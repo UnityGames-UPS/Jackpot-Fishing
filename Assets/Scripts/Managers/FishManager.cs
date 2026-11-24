@@ -8,7 +8,7 @@ internal class FishManager : MonoBehaviour
 {
   internal static FishManager Instance;
 
-  [Header("Editor Mock (M spawns, K kills, F toggles a room freeze)")]
+  [Header("Editor Mock (M spawns, K kills, F toggles a room freeze, Shift+F extends it)")]
   [SerializeField] private bool enableMockSpawning = true;
   [SerializeField] private int mockFishIndex = 25;
   [Tooltip("Optional: Config.json. Mock fish then use its hitboxRadius/segments per type (for tuning hitboxes).")]
@@ -116,6 +116,9 @@ internal class FishManager : MonoBehaviour
 
     if (Input.GetKeyDown(KeyCode.F))
       MockToggleFreeze();
+
+    if (Input.GetKeyDown(KeyCode.E))
+      MockEnergyBoost();
   }
 #endif
 
@@ -146,9 +149,9 @@ internal class FishManager : MonoBehaviour
     }
 
     // Not expected; such a fish ignores the freeze (RoomFreeze.FishTime) and still spawns.
-    if (RoomFreeze.IsFrozen && path.SpawnTime >= RoomFreeze.StartMs)
+    if (RoomFreeze.IsFrozen && path.SpawnTime >= RoomFreeze.HoldMs)
       GameLog.Warn(LogCategory.Fish, WithFishJson(
-        $"Fish {dto.id} ({dto.type}) spawned during a room freeze (spawnTime {path.SpawnTime:F0} >= freeze start {RoomFreeze.StartMs:F0}); it won't be frozen", dto));
+        $"Fish {dto.id} ({dto.type}) spawned during a room freeze (spawnTime {path.SpawnTime:F0} >= freeze start {RoomFreeze.HoldMs:F0}); it won't be frozen", dto));
 
     // Already swam off (stale event or late join).
     if (path.ProgressAt(ServerClock.NowMs) >= 1.0)
@@ -200,8 +203,68 @@ internal class FishManager : MonoBehaviour
       return;
     }
 
+    if (fish.PendingVisualDeath)
+    {
+      GameLog.Info(LogCategory.Fish, WithEventJson($"Kill {fishId} ({fish.data?.variant}): ignored, effect in progress"));
+      return;
+    }
+
     GameLog.Info(LogCategory.Fish, WithEventJson($"Kill {fishId} ({fish.data?.variant}, state {fish.State})"));
     fish.Kill();
+  }
+
+  // Effect fish KILL (shot_result with splashHits). The server already resolved every fish:
+  // KILL splash fish die inside the effect, MISS_GATE ones flash, REWARD ones are only paid.
+  // Everything that dies is locked (unhittable, unpickable) right away.
+  internal void PlayEffectKill(EffectFish effectFish, ShotResultPayload result, bool own, float payout)
+  {
+    var killed = new List<BaseFish>();
+    var damaged = new List<BaseFish>();
+    if (result.splashHits != null)
+    {
+      foreach (var hit in result.splashHits)
+      {
+        if (hit == null || !TryGetFish(hit.fishId, out var fish) || fish == effectFish || fish.State != FishState.Alive)
+          continue;
+
+        if (hit.outcome == MLFGShotOutcome.Reward || (hit.outcome == MLFGShotOutcome.Kill && hit.isDespawned == false))
+        {
+          if (own)
+            PlayRewardPayout(hit.fishId, (float)(hit.payout ?? 0), false);
+        }
+        else if (hit.outcome == MLFGShotOutcome.Kill)
+        {
+          killed.Add(fish);
+        }
+        else if (hit.outcome == MLFGShotOutcome.MissGate)
+        {
+          damaged.Add(fish);
+        }
+      }
+    }
+
+    effectFish.MarkPendingDeath();
+    effectFish.StopPathMovement();
+    foreach (var fish in killed)
+    {
+      fish.MarkPendingDeath();
+      fish.StopPathMovement();
+    }
+
+    var blastPoints = new List<Vector3>();
+    if (result.killEffect?.blastAreas != null)
+    {
+      foreach (var area in result.killEffect.blastAreas)
+      {
+        if (area != null)
+          blastPoints.Add(Playfield.ServerToWorld(new Vector2(area.x, area.y)));
+      }
+    }
+
+    GameLog.Info(LogCategory.Fish, WithEventJson(
+      $"Effect kill {effectFish.Id} ({effectFish.data?.variant}, {result.killEffect?.type ?? "no killEffect"}): " +
+      $"{killed.Count} killed, {damaged.Count} damaged, {blastPoints.Count} blast points{(own ? "" : " (opponent)")}"));
+    effectFish.PlayServerKillEffect(killed, damaged, blastPoints, own, payout);
   }
 
   // game:fish_despawned. Expired fish swim off and fade; anything else is treated as killed.
@@ -210,11 +273,36 @@ internal class FishManager : MonoBehaviour
     if (!TryGetFish(fishId, out var fish))
       return;
 
+    if (fish.PendingVisualDeath)
+    {
+      GameLog.Info(LogCategory.Fish, WithEventJson($"Despawn {fishId} ({fish.data?.variant}) reason={reason ?? "none"}: ignored, effect in progress"));
+      return;
+    }
+
     GameLog.Info(LogCategory.Fish, WithEventJson($"Despawn {fishId} ({fish.data?.variant}) reason={reason ?? "none"} state={fish.State}"));
     if (reason == MLFGDespawnReason.Expired)
+    {
       fish.Leave();
-    else
-      fish.Kill();
+      return;
+    }
+
+    // fish_despawned (killed) arrives before the shot_result that explains the kill. Wait briefly so
+    // the result can claim the fish (effect fish routines, splash victims); kill it only if not.
+    StartCoroutine(KillAfterDespawnGrace(fish, fishId));
+  }
+
+  private const float KilledDespawnGrace = 0.5f; // seconds a killed despawn waits for its shot_result
+
+  private IEnumerator KillAfterDespawnGrace(BaseFish fish, string fishId)
+  {
+    yield return new WaitForSecondsRealtime(KilledDespawnGrace);
+
+    // Same fish still on screen (not pooled and reused) and not taken over by an effect.
+    if (fish == null || fish.Id != fishId || fish.State != FishState.Alive || fish.PendingVisualDeath)
+      yield break;
+
+    GameLog.Info(LogCategory.Fish, $"Despawn {fishId} ({fish.data?.variant}): no shot_result in {KilledDespawnGrace:F1}s, killing");
+    fish.Kill();
   }
 
   // Own-shot KILL payout. Works whether the fish is alive, mid-death, or already released.
@@ -245,84 +333,131 @@ internal class FishManager : MonoBehaviour
       UIManager.Instance?.PlayRainbowWinAnimation(fish, fish.data, payout);
   }
 
+  // One fish caught by an electric cannon discharge (ours or an opponent's). Coins only for ours.
+  internal void ApplyEnergyBoostKill(EnergyBoostKill kill, bool own)
+  {
+    if (kill == null || string.IsNullOrEmpty(kill.fishId))
+      return;
+
+    float payout = (float)(kill.payout ?? 0);
+    // The new kills list omits isDespawned; an immortal fish is still paid and kept.
+    bool stays = kill.isDespawned == false ||
+      (kill.isDespawned == null && TryGetFish(kill.fishId, out var target) && target is ImmortalFish);
+    if (stays)
+    {
+      // Immortal or special fish: paid, never removed.
+      if (own)
+        PlayRewardPayout(kill.fishId, payout, false);
+      return;
+    }
+
+    if (own)
+      PlayKillPayout(kill.fishId, payout);
+    KillFish(kill.fishId);
+  }
+
   // --------------------------------------------------------
   // ROOM FREEZE
   // --------------------------------------------------------
 
-  // An unfreeze this far before EndMs belongs to an earlier freeze of an extended (double) freeze.
+  // game:room_unfrozen is sent once, when the room's (possibly extended) freeze ends. One this
+  // far before our EndMs means the clocks disagree; it's logged and ignored (endTime ends it).
   private const double UnfreezeToleranceMs = 250;
 
-  // FREEZE ack, game:room_frozen or init's activeFreeze. Repeats of the same freeze are ignored.
-  internal void BeginRoomFreeze(MLFGActiveFreeze freeze, string source)
+  // FREEZE ack, game:room_frozen or init's activeFreeze: a new freeze or an extension (same
+  // startTime, later endTime). own = we clicked it; cooldownEndMs = userCooldownExpiresAt.
+  internal void BeginRoomFreeze(MLFGActiveFreeze freeze, string source, bool own, double cooldownEndMs)
   {
-    if (freeze == null || freeze.startTime <= 0 || RoomFreeze.HasSeen(freeze.startTime))
+    if (freeze == null || freeze.startTime <= 0)
       return;
 
     double end = freeze.endTime > freeze.startTime ? freeze.endTime : freeze.startTime + freeze.durationMs;
+
+    // Our personal cooldown, even when the room part below is a repeat.
+    if (own)
+      UIManager.Instance?.StartFreezeCooldown(cooldownEndMs > 0 ? cooldownEndMs : end);
+
+    if (RoomFreeze.Covers(freeze.startTime, end))
+      return;
+
     string remaining = freeze.remainingMs.HasValue
       ? $", server remainingMs {freeze.remainingMs:F0} vs ours {end - ServerClock.NowMs:F0}"
       : "";
 
     if (RoomFreeze.IsFrozen)
     {
-      RoomFreeze.Extend(freeze.startTime, end, freeze.activatorUserId);
+      if (freeze.startTime != RoomFreeze.ServerStartMs)
+        GameLog.Warn(LogCategory.Fish, WithEventJson(
+          $"Freeze ({source}) start {freeze.startTime:F0} differs from the room's {RoomFreeze.ServerStartMs:F0}; treated as an extension"));
+      double before = RoomFreeze.EndMs;
+      RoomFreeze.Extend(end, freeze.activatorUserId);
       GameLog.Info(LogCategory.Fish, WithEventJson(
-        $"Double freeze ({source}) by {freeze.activatorUserId}: start {freeze.startTime:F0} end {end:F0}; held since {RoomFreeze.StartMs:F0}, " +
-        $"now until {RoomFreeze.EndMs:F0} ({RoomFreeze.DurationMs:F0} ms){remaining}"));
+        $"Freeze extended ({source}) by {freeze.activatorUserId}: end {before:F0} -> {RoomFreeze.EndMs:F0} (+{RoomFreeze.EndMs - before:F0} ms), " +
+        $"held {RoomFreeze.HeldSpanMs:F0} ms in all{remaining}"));
+    }
+    else if (RoomFreeze.IsLateExtension(freeze.startTime, end, out double resumeHoldMs))
+    {
+      // Our endTime fallback already let the fish go; hold them again where they stopped.
+      RoomFreeze.Begin(freeze.startTime, resumeHoldMs, end, freeze.activatorUserId);
+      GameLog.Warn(LogCategory.Fish, WithEventJson(
+        $"Late freeze extension ({source}) by {freeze.activatorUserId} after our local end: frozen again until {end:F0}, " +
+        $"fish moved {ServerClock.NowMs - resumeHoldMs:F0} ms in between{remaining}"));
     }
     else
     {
-      RoomFreeze.Begin(freeze.startTime, end, freeze.activatorUserId);
+      RoomFreeze.Begin(freeze.startTime, freeze.startTime, end, freeze.activatorUserId);
       GameLog.Info(LogCategory.Fish, WithEventJson(
-        $"Room frozen ({source}) by {freeze.activatorUserId}: {RoomFreeze.StartMs:F0} -> {RoomFreeze.EndMs:F0} ({RoomFreeze.DurationMs:F0} ms), " +
+        $"Room frozen ({source}) by {freeze.activatorUserId}: {RoomFreeze.ServerStartMs:F0} -> {RoomFreeze.EndMs:F0} ({RoomFreeze.HeldSpanMs:F0} ms), " +
         $"now {ServerClock.NowMs:F0}, {activeFishes.Count} fish{remaining}"));
     }
 
-    bool own = source == MockSource ||
-      (!string.IsNullOrEmpty(freeze.activatorUserId) && freeze.activatorUserId == SocketIOManager.Instance?.UserId);
-    UIManager.Instance?.OnRoomFreezeStarted(freeze.startTime, end, own);
+    UIManager.Instance?.OnRoomFrozen();
   }
 
-  // game:room_unfrozen (atMs = unfrozenAt), or the local fallback once EndMs has passed, whichever
-  // comes first. Fish move on by the time they were held: the whole span, or less on an early end.
-  internal void EndRoomFreeze(double atMs, string source)
+  // game:room_unfrozen (atMs = unfrozenAt, final = true), the local fallback once EndMs has passed,
+  // or the mock. Fish move on by the time they were held: the whole span, or less on an early end.
+  internal void EndRoomFreeze(double atMs, string source, bool final = false)
   {
     if (!RoomFreeze.IsFrozen)
-      return;
-
-    if (atMs > 0 && atMs < RoomFreeze.EndMs - UnfreezeToleranceMs && source != MockSource)
     {
-      GameLog.Info(LogCategory.Fish, WithEventJson(
-        $"Unfreeze ({source}) at {atMs:F0} before the extended end {RoomFreeze.EndMs:F0}; still frozen"));
+      if (final)
+        RoomFreeze.ForgetEnded();
       return;
     }
 
-    double start = RoomFreeze.StartMs;
-    double shift = atMs > 0 ? Math.Min(RoomFreeze.DurationMs, Math.Max(0, atMs - start)) : RoomFreeze.DurationMs;
+    if (atMs > 0 && atMs < RoomFreeze.EndMs - UnfreezeToleranceMs && source != MockSource)
+    {
+      GameLog.Warn(LogCategory.Fish, WithEventJson(
+        $"Unfreeze ({source}) at {atMs:F0} before our end {RoomFreeze.EndMs:F0}; still frozen until then"));
+      return;
+    }
+
+    double hold = RoomFreeze.HoldMs;
+    double shift = atMs > 0 ? Math.Min(RoomFreeze.HeldSpanMs, Math.Max(0, atMs - hold)) : RoomFreeze.HeldSpanMs;
     int shifted = 0;
     foreach (var fish in activeFishes)
     {
       // Fish that spawned during the freeze were never held, so they don't move on.
-      if (fish.Path != null && fish.Path.SpawnTime < start)
+      if (fish.Path != null && fish.Path.SpawnTime < hold)
       {
         fish.Path.ShiftSpawnTime(shift);
         shifted++;
       }
     }
 
-    RoomFreeze.Clear();
+    RoomFreeze.End(hold + shift);
+    if (final)
+      RoomFreeze.ForgetEnded();
     GameLog.Info(LogCategory.Fish, WithEventJson(
       $"Room unfrozen ({source}): shifted {shifted}/{activeFishes.Count} fish by {shift:F0} ms, now {ServerClock.NowMs:F0}"));
-    UIManager.Instance?.OnRoomFreezeEnded();
+    UIManager.Instance?.OnRoomFreezeEnded(false);
   }
 
   // A re-init replaces the fish, so there is nothing to shift.
   internal void ResetRoomFreeze()
   {
-    if (!RoomFreeze.IsFrozen)
-      return;
     RoomFreeze.Clear();
-    UIManager.Instance?.OnRoomFreezeEnded();
+    UIManager.Instance?.OnRoomFreezeEnded(true);
   }
 
   // Releases every fish immediately (re-init after a reconnect).
@@ -519,15 +654,23 @@ internal class FishManager : MonoBehaviour
   // Counts as our own freeze, so the button timer runs too.
   private void MockToggleFreeze()
   {
-    if (RoomFreeze.IsFrozen)
+    double now = ServerClock.NowMs;
+    const double duration = 10000; // matches Config.json freeze.durationMs
+
+    // Shift+F while frozen: an opponent's rolling extension (end = max(end, now + duration)).
+    if (RoomFreeze.IsFrozen && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)))
     {
-      EndRoomFreeze(ServerClock.NowMs, MockSource);
+      BeginRoomFreeze(new MLFGActiveFreeze { startTime = RoomFreeze.ServerStartMs, durationMs = duration, endTime = Math.Max(RoomFreeze.EndMs, now + duration), activatorUserId = "mock_opponent" }, MockSource, false, 0);
       return;
     }
 
-    double now = ServerClock.NowMs;
-    const double duration = 10000; // matches Config.json freeze.durationMs
-    BeginRoomFreeze(new MLFGActiveFreeze { startTime = now, durationMs = duration, endTime = now + duration, activatorUserId = MockSource }, MockSource);
+    if (RoomFreeze.IsFrozen)
+    {
+      EndRoomFreeze(now, MockSource);
+      return;
+    }
+
+    BeginRoomFreeze(new MLFGActiveFreeze { startTime = now, durationMs = duration, endTime = now + duration, activatorUserId = MockSource }, MockSource, true, now + duration);
   }
 
   private void MockKillRandomFish()
@@ -540,6 +683,27 @@ internal class FishManager : MonoBehaviour
     string id = fish.Id;
     fish.Kill();
     PlayKillPayout(id, 10f);
+  }
+
+  // Editor mock of our own electric cannon: up to 5 random alive fish caught, immortal ones paid only.
+  private void MockEnergyBoost()
+  {
+    var alive = activeFishes.FindAll(f => f.State == FishState.Alive);
+    var kills = new List<EnergyBoostKill>();
+    for (int i = 0; i < 5 && alive.Count > 0; i++)
+    {
+      int pick = UnityEngine.Random.Range(0, alive.Count);
+      BaseFish fish = alive[pick];
+      alive.RemoveAt(pick);
+      kills.Add(new EnergyBoostKill
+      {
+        fishId = fish.Id,
+        type = fish.data?.variant,
+        payout = 10,
+        isDespawned = !(fish is ImmortalFish)
+      });
+    }
+    UIManager.Instance?.PlayEnergyBoost(kills, true);
   }
 
   internal float GetCoinBlastScale(FishType fishType)

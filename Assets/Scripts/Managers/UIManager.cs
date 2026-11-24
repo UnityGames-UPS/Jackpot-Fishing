@@ -66,9 +66,24 @@ public class UIManager : MonoBehaviour
   [Tooltip("Placeholder for the screen freeze effect (art pending): full-screen overlay above the fish, on while the room is frozen.")]
   [SerializeField] private GameObject screenFreezeOverlay;
   private Coroutine freezeCountdown;
-  private double ownFreezeEndMs; // the button stays off until our own freeze ends
+  private double ownFreezeEndMs; // our personal freeze cooldown (userCooldownExpiresAt)
+  // Our cooldown per roomId, so leaving and rejoining a room (hall switch) keeps it. Session only.
+  private readonly Dictionary<string, double> freezeCooldownByRoom = new();
   private bool freezeRequestPending;
   private bool OwnFreezeActive => ServerClock.NowMs < ownFreezeEndMs;
+
+  [Header("Energy Boost (art pending, all optional)")]
+  [Tooltip("Charge counter, e.g. 40%: the server's progressPercent for the current bet.")]
+  [SerializeField] private TMP_Text energyCounterText;
+  [Tooltip("Optional charge bar: an Image with Type Filled. fillAmount = progressPercent / 100.")]
+  [SerializeField] private Image energyFillImage;
+  [Tooltip("Sends ENERGY_BOOST at the current bet. Interactable only while the server says isReady.")]
+  [SerializeField] private Button energyBoostButton;
+  [Tooltip("Placeholder for the electric discharge (art pending): full-screen overlay above the fish, off by default.")]
+  [SerializeField] private GameObject energyBoostPanel;
+  [SerializeField] private float energyBoostPanelDuration = 1f;
+  private Coroutine energyBoostRoutine;
+  private readonly List<(EnergyBoostKill kill, bool own, float at)> energyBoostQueue = new();
 
   [Header("Popup PANEL")]
 
@@ -174,6 +189,14 @@ public class UIManager : MonoBehaviour
     }
     if (freezeOverlay) freezeOverlay.gameObject.SetActive(false);
     if (screenFreezeOverlay) screenFreezeOverlay.SetActive(false);
+
+    if (energyBoostButton)
+    {
+      energyBoostButton.onClick.RemoveAllListeners();
+      energyBoostButton.onClick.AddListener(OnClickEnergyBoost);
+    }
+    if (energyBoostPanel) energyBoostPanel.SetActive(false);
+    OnEnergyChanged();
 
     if (LowBalanceCloseBtn)
     {
@@ -387,6 +410,7 @@ public class UIManager : MonoBehaviour
     SetTorpedoBulletValue();
     RefreshBetButtons();
     GunManager.Instance?.ApplyLocalBet(betIndex);
+    SocketIOManager.Instance?.RequestEnergyState(betIndex);
   }
 
   void SetBetText()
@@ -468,6 +492,108 @@ public class UIManager : MonoBehaviour
   }
 
   // --------------------------------------------------------
+  // ELECTRIC CANNON (ENERGY BOOST)
+  // --------------------------------------------------------
+
+  // Init, every energy update (acks, shot_result, boost) and request settles.
+  internal void OnEnergyChanged()
+  {
+    var socket = SocketIOManager.Instance;
+    var energy = socket?.Energy;
+    float percent = EnergyPercent(energy);
+    if (energyCounterText)
+      energyCounterText.text = $"{percent:0.#}%";
+    if (energyFillImage)
+      energyFillImage.fillAmount = percent / 100f;
+    // Off while the charge for a new bet is on its way: 100% at a low bet drops on a raise.
+    if (energyBoostButton)
+      energyBoostButton.interactable = socket != null && socket.EnergyBoostEnabled && energy != null &&
+        energy.isReady && socket.EnergyIsForCurrentBet && !socket.EnergyClaimPending && !socket.EnergyStatePending &&
+        energyBoostRoutine == null;
+  }
+
+  // The server's progressPercent; older payloads without it fall back to currentCharge / maxCharge.
+  private static float EnergyPercent(MLFGEnergyState energy)
+  {
+    if (energy == null)
+      return 0f;
+    double percent = energy.progressPercent ??
+      (energy.maxCharge > 0 ? energy.currentCharge / energy.maxCharge * 100.0 : 0.0);
+    return Mathf.Clamp((float)percent, 0f, 100f);
+  }
+
+  // Free: no balance check. The server rejects if the turnover doesn't cover the current bet.
+  private void OnClickEnergyBoost()
+  {
+    var socket = SocketIOManager.Instance;
+    if (socket == null || socket.EnergyClaimPending || socket.EnergyStatePending || !socket.EnergyIsForCurrentBet ||
+        energyBoostRoutine != null)
+      return;
+
+    if (energyBoostButton) energyBoostButton.interactable = false;
+    socket.SendEnergyBoost(BetCounter, _ => OnEnergyChanged());
+  }
+
+  // Fallback while the claim ack's balance is unconfirmed: the next server balance overwrites it.
+  internal void AddProvisionalWin(double win)
+  {
+    if (win <= 0)
+      return;
+    serverBalance += win;
+    UpdateBalance((float)serverBalance);
+  }
+
+  // Our ENERGY_BOOST result or an opponent's game:energy_boost_triggered. Shows the panel for
+  // energyBoostPanelDuration and kills the caught fish left to right across it. A discharge
+  // arriving while the panel is up restarts the timer and joins the queue.
+  internal void PlayEnergyBoost(List<EnergyBoostKill> kills, bool own)
+  {
+    // TODO (art pending): replace the placeholder panel with the electric discharge effect and sound.
+    float duration = Mathf.Max(0.01f, energyBoostPanelDuration);
+    float now = Time.unscaledTime;
+    if (kills != null)
+    {
+      double nowMs = ServerClock.NowMs;
+      foreach (var kill in kills)
+      {
+        if (kill == null)
+          continue;
+        float x = 0f;
+        if (FishManager.Instance != null && FishManager.Instance.TryGetFish(kill.fishId, out var fish))
+          x = Mathf.Clamp01(fish.AimServerPointAt(nowMs).x / Playfield.Width);
+        energyBoostQueue.Add((kill, own, now + x * duration * 0.9f));
+      }
+    }
+
+    GameLog.Info(LogCategory.UI, $"Energy boost ({(own ? "own" : "opponent")}): {kills?.Count ?? 0} fish");
+    if (energyBoostRoutine != null)
+      StopCoroutine(energyBoostRoutine);
+    energyBoostRoutine = StartCoroutine(EnergyBoostRoutine(now + duration));
+    OnEnergyChanged();
+  }
+
+  private IEnumerator EnergyBoostRoutine(float endTime)
+  {
+    if (energyBoostPanel) energyBoostPanel.SetActive(true);
+    while (Time.unscaledTime < endTime || energyBoostQueue.Count > 0)
+    {
+      float now = Time.unscaledTime;
+      for (int i = energyBoostQueue.Count - 1; i >= 0; i--)
+      {
+        var entry = energyBoostQueue[i];
+        if (entry.at > now)
+          continue;
+        energyBoostQueue.RemoveAt(i);
+        FishManager.Instance?.ApplyEnergyBoostKill(entry.kill, entry.own);
+      }
+      yield return null;
+    }
+    if (energyBoostPanel) energyBoostPanel.SetActive(false);
+    energyBoostRoutine = null;
+    OnEnergyChanged();
+  }
+
+  // --------------------------------------------------------
   // ROOM FREEZE
   // --------------------------------------------------------
 
@@ -489,45 +615,69 @@ public class UIManager : MonoBehaviour
     SocketIOManager.Instance.SendFreeze(ok =>
     {
       freezeRequestPending = false;
-      // On success the button timer (OnRoomFreezeStarted) keeps it off until our freeze ends.
+      // On success StartFreezeCooldown keeps it off until our cooldown ends.
       if (freezeButton) freezeButton.interactable = !OwnFreezeActive;
     });
   }
 
-  internal void OnFreezeRejected(string message)
+  // cooldownExpiresAt comes with the "Freeze cooldown active" rejection.
+  internal void OnFreezeRejected(string message, double cooldownExpiresAt)
   {
     if (!string.IsNullOrEmpty(message) && message.Contains("Insufficient balance"))
       ShowLowBalancePopup();
-    // TODO: show other rejection messages once the backend's list is known.
+    if (cooldownExpiresAt > ServerClock.NowMs)
+      StartFreezeCooldown(cooldownExpiresAt);
+    // TODO: show other rejection messages to the player.
   }
 
-  // Each new freeze in the room (ack, game:room_frozen, init / JOIN_LEVEL ack), anyone's.
-  // The screen overlay is room-wide; the button timer only runs for our own freeze, so the
-  // button stays usable during an opponent's (double freeze).
-  internal void OnRoomFreezeStarted(double startMs, double endMs, bool own)
+  // Room frozen or extended, by anyone (ack, game:room_frozen, init / JOIN_LEVEL ack).
+  internal void OnRoomFrozen()
   {
-    GameLog.Info(LogCategory.UI, $"Freeze started until {endMs:F0}, own {own}");
     // TODO (art pending): replace the black screen overlay with the real freeze effect and sound,
     // and show "frozen by {username}" for opponents.
     if (screenFreezeOverlay) screenFreezeOverlay.SetActive(true);
+  }
 
-    if (!own)
+  // reset = re-init (new room), which also drops our cooldown display.
+  internal void OnRoomFreezeEnded(bool reset)
+  {
+    GameLog.Info(LogCategory.UI, "Freeze ended" + (reset ? " (re-init)" : ""));
+    if (screenFreezeOverlay) screenFreezeOverlay.SetActive(false);
+    if (!reset)
       return;
 
     StopFreezeTimer();
-    ownFreezeEndMs = endMs;
-    if (freezeButton) freezeButton.interactable = false;
-    freezeCountdown = StartCoroutine(FreezeTimer(endMs, endMs - startMs));
-  }
-
-  // The room unfroze or was re-initialised.
-  internal void OnRoomFreezeEnded()
-  {
-    GameLog.Info(LogCategory.UI, "Freeze ended");
-    if (screenFreezeOverlay) screenFreezeOverlay.SetActive(false);
-    StopFreezeTimer();
     ownFreezeEndMs = 0;
     if (freezeButton) freezeButton.interactable = !freezeRequestPending;
+  }
+
+  // Our personal cooldown after we freeze or extend (userCooldownExpiresAt). The button is off and
+  // its radial overlay counts it down; other players' freezes don't touch it.
+  internal void StartFreezeCooldown(double endMs)
+  {
+    if (endMs <= ServerClock.NowMs || (endMs == ownFreezeEndMs && freezeCountdown != null))
+      return;
+
+    GameLog.Info(LogCategory.UI, $"Freeze cooldown until {endMs:F0}");
+    StopFreezeTimer();
+    ownFreezeEndMs = endMs;
+    string roomId = SocketIOManager.Instance?.RoomId;
+    if (!string.IsNullOrEmpty(roomId))
+      freezeCooldownByRoom[roomId] = endMs;
+    if (freezeButton) freezeButton.interactable = false;
+    double durationMs = SocketIOManager.Instance != null ? SocketIOManager.Instance.FreezeDurationMs : endMs - ServerClock.NowMs;
+    freezeCountdown = StartCoroutine(FreezeTimer(endMs, durationMs));
+  }
+
+  // Our cooldown in roomId if it's still running, else 0.
+  internal double RememberedFreezeCooldown(string roomId)
+  {
+    if (string.IsNullOrEmpty(roomId) || !freezeCooldownByRoom.TryGetValue(roomId, out double endMs))
+      return 0;
+    if (endMs > ServerClock.NowMs)
+      return endMs;
+    freezeCooldownByRoom.Remove(roomId);
+    return 0;
   }
 
   private void StopFreezeTimer()
@@ -540,9 +690,8 @@ public class UIManager : MonoBehaviour
     if (freezeOverlay) freezeOverlay.gameObject.SetActive(false);
   }
 
-  // Our own freeze's button timer: the black radial overlay goes 1 -> 0. Driven by the server
-  // clock, not a tween, so a rejoin mid-freeze starts part-revealed and a hidden tab catches up.
-  // The fill direction (clockwise flag) is set on the Image.
+  // The black radial overlay goes 1 -> 0. Driven by the server clock, not a tween, so a rejoin
+  // starts part-revealed and a hidden tab catches up. Fill direction is set on the Image.
   private IEnumerator FreezeTimer(double endMs, double durationMs)
   {
     if (freezeOverlay)

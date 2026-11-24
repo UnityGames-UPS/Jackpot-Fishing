@@ -11,8 +11,10 @@ public class GunManager : MonoBehaviour
   [SerializeField] private Camera worldCamera;
 
   [Header("Seats")]
-  [Tooltip("A rig laid out in the scene and left inactive. Every seat is a clone of it, made under the same parent.")]
+  [Tooltip("A rig laid out in the scene and left inactive. Every seat is a clone of it.")]
   [SerializeField] private SeatRig seatRigTemplate;
+  [Tooltip("Where the cloned rigs are parented. Empty = the template's own parent.")]
+  [SerializeField] private RectTransform seatRigParent;
   [Tooltip("Rigs cloned on Awake. More are made if an init has more seats.")]
   [SerializeField] private int prewarmSeats = 4;
 
@@ -41,8 +43,10 @@ public class GunManager : MonoBehaviour
 
     while (seatRigs.Count < count)
     {
-      // Same parent and local layout as the template, so PlaceAt keeps its edge gap.
-      SeatRig rig = Instantiate(seatRigTemplate, seatRigTemplate.transform.parent, false);
+      // Keep the template's world pose under the chosen parent, so PlaceAt still reads
+      // the designed edge gap from the clone's position.
+      Transform parent = seatRigParent != null ? seatRigParent : seatRigTemplate.transform.parent;
+      SeatRig rig = Instantiate(seatRigTemplate, parent, true);
       rig.name = $"GunRig (seat {seatRigs.Count})";
       rig.gameObject.SetActive(false);
       seatRigs.Add(rig);
@@ -123,6 +127,18 @@ public class GunManager : MonoBehaviour
     }
 
     GameLog.Error(LogCategory.Bullet, $"Gun of type {typeof(T)} not found");
+  }
+
+  // The server says a locked shot's fish is gone (REFUND, TARGET_NOT_FOUND or our laser_stopped).
+  // Fish are pooled, so match by id: the object may already be another fish.
+  internal void OnTargetLost(string fishId, bool serverStoppedLaser = false)
+  {
+    if (string.IsNullOrEmpty(fishId))
+      return;
+    if (currentGun is TorpedoGun torpedoGun)
+      torpedoGun.OnTargetLost(fishId);
+    else if (currentGun is LazerGun lazerGun)
+      lazerGun.OnTargetLost(fishId, serverStoppedLaser);
   }
 
   internal void ForceStopTorpedoFire(BaseFish killedFish)
@@ -285,6 +301,14 @@ public class GunManager : MonoBehaviour
 
     GameLog.Warn(LogCategory.Bullet, SocketIOManager.Instance.WithInboundJson($"No seat for shooter {shooterId} at ({origin?.x},{origin?.y})"));
     return null;
+  }
+
+  // An opponent paid for something without a shot (e.g. FREEZE). Unknown or own user: ignored.
+  internal void SetOpponentBalance(string userId, double balance)
+  {
+    if (string.IsNullOrEmpty(userId))
+      return;
+    FindOpponentRig(userId)?.SetBalance(balance);
   }
 
   internal void HandleRemoteFire(BulletFiredPayload fired)

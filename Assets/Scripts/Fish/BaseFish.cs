@@ -84,6 +84,12 @@ internal partial class BaseFish : MonoBehaviour
   protected Tween damageTween;
   protected bool movementFrozen;
 
+  // Path dash (torpedo crab escape): a local progress that runs ahead of the server clock.
+  private double? frozenProgress; // where StopPathMovement held the fish
+  private double? dashProgress;
+  private double dashRate;        // progress per second
+  private const double DefaultDashLifespanMs = 30000;
+
   private Tween lifecycleTween;
   private Action released;
   private float baseAnimationSpeed;
@@ -205,7 +211,21 @@ internal partial class BaseFish : MonoBehaviour
 
   private void UpdateServerMovement()
   {
-    double progress = Path.ProgressAt(ServerClock.NowMs);
+    double progress;
+    if (dashProgress.HasValue)
+    {
+      progress = dashProgress.Value + dashRate * Time.unscaledDeltaTime;
+      dashProgress = progress;
+      if (progress >= 1.0)
+      {
+        Release();
+        return;
+      }
+    }
+    else
+    {
+      progress = Path.ProgressAt(ServerClock.NowMs);
+    }
     Vector2 pos = Path.PositionAt(progress);
 
     transform.position = Playfield.ServerToWorld(pos);
@@ -403,6 +423,25 @@ internal partial class BaseFish : MonoBehaviour
     BindLifecycle(fishImage.DOFade(0f, leaveFadeDuration), Release);
   }
 
+  // Runs the rest of the server path from where the fish was stopped, speedMultiplier times its
+  // average path speed, then releases it. Not hittable or pickable meanwhile (State Leaving).
+  internal void DashToPathEnd(float speedMultiplier)
+  {
+    if (State == FishState.Pooled || !IsServerDriven)
+    {
+      Leave();
+      return;
+    }
+
+    State = FishState.Leaving;
+    exitStartedAt = Time.unscaledTime;
+    SetPickable(false);
+    double lifespanMs = Path.Lifespan > 0 ? Path.Lifespan : DefaultDashLifespanMs;
+    dashRate = Mathf.Max(0.01f, speedMultiplier) * 1000.0 / lifespanMs;
+    dashProgress = Math.Max(0.0, frozenProgress ?? Path.ProgressAt(ServerClock.NowMs));
+    movementFrozen = false;
+  }
+
   // Must call onComplete exactly once when the death visuals are done (Release is idempotent,
   // so calling it twice is harmless; never calling it is caught by the watchdog).
   protected virtual void PlayDeath(Action onComplete)
@@ -461,6 +500,9 @@ internal partial class BaseFish : MonoBehaviour
       imageAnimation.SetAnimationSpeed(baseAnimationSpeed);
 
     ResetLegacyState();
+    frozenProgress = null;
+    dashProgress = null;
+    dashRate = 0;
     FishManager.Instance?.RestoreFromAnimParent(this);
 
     transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);

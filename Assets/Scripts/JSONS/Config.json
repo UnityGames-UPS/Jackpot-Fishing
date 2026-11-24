@@ -808,7 +808,7 @@
       "spawnWeight": 7,
       "effectConfig": {
         "durationMs": 3500,
-        "pullRadius": 220
+        "pullRadius": 2000
       },
       "hitboxRadius": 140,
       "multiplierWeights": [

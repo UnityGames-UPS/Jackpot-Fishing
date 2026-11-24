@@ -76,6 +76,8 @@ internal partial class BaseFish
   internal void StopPathMovement()
   {
     SetPickable(false);
+    if (!movementFrozen && IsServerDriven)
+      frozenProgress = Path.ProgressAt(ServerClock.NowMs);
     movementFrozen = true;
   }
 

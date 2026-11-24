@@ -12,12 +12,14 @@ internal class EffectFish : BaseFish
   [SerializeField] private float blueBlastScaleMultiplier = 1f;
   [SerializeField] private float effectScaleMultiplier = 1f;
   [SerializeField] private float effectFishTorpedoWaitTimeout = 2f;
+  [SerializeField] private Color splashDamageColor = new Color(1f, 0.35f, 0.35f, 1f); // MISS_GATE splash fish flash
   [Header("Bubble Crab Death")]
   [SerializeField] private float bubbleCrabShakeRadius = 12f;
   [SerializeField] private float bubbleCrabShakeSpeed = 45f;
   [SerializeField] private Image bubbleCrabWhirlpoolImage;
   [SerializeField] private float bubbleCrabWhirlpoolFadeInDuration = 0.2f;
   [SerializeField] private float bubbleCrabWhirlpoolRotateDuration = 1.2f;
+  [SerializeField] private float bubbleCrabMinWhirlpoolDuration = 1.5f; // whirlpool hold when no fish is caught
   [SerializeField] private float bubbleCrabSpawnRadiusMultiplier = 2.2f;
   [SerializeField] private float bubbleCrabRadialSpeedLerpDuration = 0.2f;
   [SerializeField] private float bubbleCraAngularSpeedLerpDuration = 0.4f;
@@ -45,6 +47,8 @@ internal class EffectFish : BaseFish
   [SerializeField] private float rockCrabEscapeScaleMultiplier = 1.15f;
   [SerializeField] private float rockCrabEscapeScaleDuration = 0.2f;
   [SerializeField] private float rockCrabTorpedoCoinBlastScaleMultiplier = 1.2f;
+  [SerializeField] private float rockCrabEscapeSpeedMultiplier = 4f;     // × average path speed
+  [SerializeField] private float rockCrabEscapeAnimSpeedMultiplier = 3f;
   [Header("Rock Crab Torpedo Visual")]
   [SerializeField] private float rockCrabTorpedoRockAngle = 6f;
   [SerializeField] private float rockCrabTorpedoRockDuration = 0.16f;
@@ -122,6 +126,48 @@ internal class EffectFish : BaseFish
   private int rockCrabBonusWinIndex;
   private int rockCrabTorpedoFiredCount;
 
+  // Set per kill by PlayServerKillEffect. Defaults suit the legacy callers (own kill, no extras).
+  private bool effectIsOwn = true;                                  // coins and win only for our kills
+  private readonly List<BaseFish> damagedFishes = new List<BaseFish>(); // MISS_GATE splash fish
+  private readonly List<Vector3> serverBlastPoints = new List<Vector3>(); // torpedo_blast, world space
+
+  internal static bool IsEffectVariant(string variant) =>
+    variant == RockCrabVariant || variant == BlueFishVariant || variant == BubbleCrabVariant;
+
+  // ML-JF: the server already decided who dies (killed) and who survived the roll (damaged);
+  // this only plays the effect. payout is the consolidated win (0 for an opponent's kill).
+  internal void PlayServerKillEffect(List<BaseFish> killed, List<BaseFish> damaged, List<Vector3> blastPoints, bool own, float payout)
+  {
+    if (data == null)
+      return;
+
+    effectIsOwn = own;
+    damagedFishes.Clear();
+    if (damaged != null)
+      damagedFishes.AddRange(damaged);
+    serverBlastPoints.Clear();
+    if (blastPoints != null)
+      serverBlastPoints.AddRange(blastPoints);
+    SetPendingWinAmount(own ? payout : 0f);
+
+    switch (data.variant)
+    {
+      case RockCrabVariant: TriggerRockCrabDeath(killed); break;
+      case BlueFishVariant: TriggerBlueFishDeath(killed); break; // damaged fish get no flash
+      case BubbleCrabVariant: TriggerBubbleCrabDeath(killed); break;
+    }
+  }
+
+  private void PlayDamageOnSurvivors()
+  {
+    foreach (var fish in damagedFishes)
+    {
+      if (fish != null && fish.State == FishState.Alive)
+        fish.StartCoroutine(fish.DamageAnimation(splashDamageColor));
+    }
+    damagedFishes.Clear();
+  }
+
   internal override void Initialize(FishData data)
   {
     base.Initialize(data);
@@ -196,6 +242,9 @@ internal class EffectFish : BaseFish
     pendingEffectTotalBet = 0f;
     rockCrabBonusWinIndex = 0;
     rockCrabTorpedoFiredCount = 0;
+    effectIsOwn = true;
+    damagedFishes.Clear();
+    serverBlastPoints.Clear();
     base.ResetFish();
   }
 
@@ -345,6 +394,8 @@ internal class EffectFish : BaseFish
     }
     
     StartBubbleCrabWhirlpoolImage();
+    float whirlpoolStartTime = Time.time;
+    PlayDamageOnSurvivors();
     if (bubbleCrabShakeRoutine != null)
       StopCoroutine(bubbleCrabShakeRoutine);
     bubbleCrabShakeRoutine = StartCoroutine(BubbleCrabShakeRoutine());
@@ -372,8 +423,14 @@ internal class EffectFish : BaseFish
       yield return new WaitUntil(() => remaining <= 0);
     }
 
+    // The whirlpool stays up for a minimum time even when nothing was caught (all MISS_GATE).
+    float hold = bubbleCrabMinWhirlpoolDuration - (Time.time - whirlpoolStartTime);
+    if (hold > 0f)
+      yield return new WaitForSeconds(hold);
+
     PlayCoinBlast(this);
-    FishManager.Instance?.PlayEffectFishStarCoins(this, validTargets.Count);
+    if (effectIsOwn)
+      FishManager.Instance?.PlayEffectFishStarCoins(this, validTargets.Count);
 
     foreach (var fish in validTargets)
     {
@@ -420,10 +477,12 @@ internal class EffectFish : BaseFish
 
     rockCrabPendingTorpedos = 0;
     int targetCount = validTargets.Count;
-    List<Vector3> torpedoTargets = GetRockCrabTorpedoTargets();
-    if (torpedoTargets.Count == 0)
-      yield break;
-    const int torpedoCount = 3;
+    // The server's blast points when it sent them, else the old screen grid.
+    List<Vector3> torpedoTargets = serverBlastPoints.Count > 0
+      ? new List<Vector3>(serverBlastPoints)
+      : GetRockCrabTorpedoTargets();
+    // No targets: skip the launch but still finish, so the killed fish don't hang.
+    int torpedoCount = torpedoTargets.Count > 0 ? 3 : 0;
     for (int i = 0; i < torpedoCount; i++)
     {
       if (isDespawning || !rockCrabDeathActive)
@@ -455,6 +514,7 @@ internal class EffectFish : BaseFish
     }
 
     TryPlayPendingWin();
+    PlayDamageOnSurvivors();
 
     for (int i = 0; i < targetCount; i++)
     {
@@ -473,7 +533,7 @@ internal class EffectFish : BaseFish
 
     rockCrabFinishing = true;
     rockCrabDeathActive = false;
-    PendingVisualDeath = false;
+    // PendingVisualDeath stays set until the dash, so a late kill or despawn can't fade the crab.
     yield return new WaitForSecondsRealtime(1f);
     yield return StartCoroutine(RockCrabEscapeScaleRoutine());
     StartRockCrabEscape();
@@ -506,7 +566,8 @@ internal class EffectFish : BaseFish
     if (rockCrabPendingTorpedos > 0)
       rockCrabPendingTorpedos--;
 
-    FishManager.Instance?.PlayRockCrabTorpedoStarCoins(impactPosition);
+    if (effectIsOwn)
+      FishManager.Instance?.PlayRockCrabTorpedoStarCoins(impactPosition);
   }
 
   private List<Vector3> GetRockCrabTorpedoTargets()
@@ -738,13 +799,14 @@ internal class EffectFish : BaseFish
     };
   }
 
-  // The old escape was a Curvy speed burst off the end of the path; now the crab just fades out.
-  // TODO: replace with an escape animation once the torpedo_crab killEffect is wired up.
+  // The crab doesn't die: it races off along the rest of its server path, animation sped up.
   private void StartRockCrabEscape()
   {
     rockCrabEscaping = true;
     rockCrabFinishing = false;
-    Leave();
+    SetAnimationSpeedMultiplier(rockCrabEscapeAnimSpeedMultiplier);
+    DashToPathEnd(rockCrabEscapeSpeedMultiplier); // Leaving from here: Kill() is a no-op
+    PendingVisualDeath = false;
   }
 
   internal bool IsTorpedoTargetable =>
@@ -920,7 +982,8 @@ internal class EffectFish : BaseFish
     if (!blueFishCoinBlastPlayed)
     {
       PlayCoinBlast(this);
-      FishManager.Instance?.PlayEffectFishStarCoins(this, validTargets.Count);
+      if (effectIsOwn)
+        FishManager.Instance?.PlayEffectFishStarCoins(this, validTargets.Count);
       foreach (var fish in validTargets)
         PlayCoinBlast(fish);
     }
@@ -1336,7 +1399,8 @@ internal class EffectFish : BaseFish
     if (blueFishEffectTargets != null)
     {
       PlayCoinBlast(this);
-      FishManager.Instance?.PlayEffectFishStarCoins(this, blueFishEffectTargets.Count);
+      if (effectIsOwn)
+        FishManager.Instance?.PlayEffectFishStarCoins(this, blueFishEffectTargets.Count);
       foreach (var fish in blueFishEffectTargets)
         PlayCoinBlast(fish);
     }
@@ -1399,6 +1463,9 @@ internal class EffectFish : BaseFish
 
   private void PlayCoinBlast(BaseFish fish)
   {
+    if (!effectIsOwn) // opponents' kills: effect visuals only
+      return;
+
     if (fish == null || fish.data == null)
     {
       Debug.LogError("Fish Data not found");
@@ -1420,6 +1487,9 @@ internal class EffectFish : BaseFish
 
   private void PlayCoinBlast(BaseFish fish, float scaleMultiplier)
   {
+    if (!effectIsOwn) // opponents' kills: effect visuals only
+      return;
+
     if (fish == null || fish.data == null)
     {
       Debug.LogError("Fish Data not found");

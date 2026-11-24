@@ -481,6 +481,23 @@ public class LazerGun : BaseGun
     hasLastLockedPosition = false;
   }
 
+  // Server: this fish is gone. Drop it; Update moves to the next fish of the locked variant or
+  // stops. serverStopped: the server already ended the stream (laser_stopped), so no LASER_STOP.
+  internal void OnTargetLost(string fishId, bool serverStopped)
+  {
+    if (serverStopped && streamFishId == fishId)
+      streamFishId = null;
+
+    if (lockedFish == null || lockedFish.Id != fishId)
+      return;
+
+    lastLockedPosition = lockedFish.ColliderMidPoint;
+    hasLastLockedPosition = true;
+    lockedFish.StopLaserImpact();
+    lockedFish = null;
+    lockedFishRect = null;
+  }
+
   // Old-backend hit result (LegacyHitResultHandler). ML-FG shots are paced by fireIntervalMs.
   internal void OnHitResult() { }
 }

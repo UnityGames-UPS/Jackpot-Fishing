@@ -38,7 +38,8 @@ internal class TorpedoShot
     Rejected = true;
   }
 
-  // hitFishId is null when the target died or left before the torpedo got there (a miss).
+  // hitFishId is null when the target died or left before the torpedo got there. SHOOT still
+  // names the locked target, so the server can refund it (REFUND) if the fish is gone.
   internal void OnImpact(double ts, Vector2 serverAimTarget, string fishId)
   {
     if (impacted)
@@ -58,7 +59,7 @@ internal class TorpedoShot
 
     if (GameLog.IsOn(LogCategory.Bullet))
       GameLog.Info(LogCategory.Bullet, $"Torpedo {BulletId} impact -> {hitFishId ?? "miss"} at ({aimTarget.x:F0},{aimTarget.y:F0})");
-    SocketIOManager.Instance?.SendShoot(MLFGWeaponIds.Torpedo, BulletId, Origin, Origin, aimTarget, 0, BetIndex, hitFishId, impactTs);
+    SocketIOManager.Instance?.SendShoot(MLFGWeaponIds.Torpedo, BulletId, Origin, Origin, aimTarget, 0, BetIndex, hitFishId ?? FishId, impactTs);
   }
 }
 

@@ -38,7 +38,29 @@ public class SocketIOManager : MonoBehaviour
   // gameData.capabilities.freeze.cost (config default 30 coins).
   private const float DefaultFreezeCost = 30f;
   internal float FreezeCost { get; private set; } = DefaultFreezeCost;
+  // gameData.capabilities.freeze.durationMs: one click's freeze and personal cooldown length.
+  private const double DefaultFreezeDurationMs = 10000;
+  internal double FreezeDurationMs { get; private set; } = DefaultFreezeDurationMs;
   private bool freezePending;
+  // Electric cannon (energy boost): our charge, from init and every FIRE/SHOOT/claim ack.
+  internal MLFGEnergyState Energy { get; private set; }
+  internal bool EnergyBoostEnabled { get; private set; }
+  internal bool EnergyClaimPending { get; private set; }
+  // Our own discharge plays once: from the ENERGY_BOOST ack or our energy_boost_triggered, whichever is first.
+  private bool ownBoostPlayed = true;
+  private int boostBetIndex; // the betIndex of our last ENERGY_BOOST
+  // The bet index Energy belongs to; -1 unknown (then treated as the current bet).
+  private int energyBetIndex = -1;
+  // GET_ENERGY_STATE on bet change, debounced so fast +/- presses send one request.
+  private const float EnergyStateDebounce = 0.2f;
+  private int energyStateBetIndex = -1; // -1: nothing waiting to be sent
+  private float energyStateSendAt;
+  // Each GET_ENERGY_STATE gets a number; only the ack of the latest one is applied or clears pending.
+  private int energyStateSeq;
+  private int energyStateAwaitingSeq; // 0: no ack awaited
+  private bool energyStateAwaitingAck => energyStateAwaitingSeq != 0;
+  // The button stays off until the charge for the new bet arrives.
+  internal bool EnergyStatePending => energyStateBetIndex >= 0 || energyStateAwaitingAck;
 
   protected string gameNamespace = "playground-multiplayer";
   private string myAuth = null;
@@ -133,7 +155,11 @@ public class SocketIOManager : MonoBehaviour
     // game:room_unfrozen is the real signal; ending locally at endTime keeps a late packet from
     // holding fish past it. Same shift either way, and the later of the two is a no-op.
     if (RoomFreeze.IsFrozen && ServerClock.NowMs >= RoomFreeze.EndMs)
-      FishManager.Instance?.EndRoomFreeze(ServerClock.NowMs, "local endTime");
+      if (FishManager.Instance != null)
+        FishManager.Instance.EndRoomFreeze(ServerClock.NowMs, "local endTime");
+
+    if (energyStateBetIndex >= 0 && Time.unscaledTime >= energyStateSendAt)
+      SendGetEnergyState();
   }
 
   private void OnDestroy()
@@ -213,6 +239,7 @@ public class SocketIOManager : MonoBehaviour
     Subscribe(MLFGEvents.RoomFrozen, p => RunWhenClockReady(() => OnRoomFrozen(p)));
     Subscribe(MLFGEvents.RoomUnfrozen, p => RunWhenClockReady(() => OnRoomUnfrozen(p)));
     Subscribe(MLFGEvents.JoinLevelAck, OnJoinLevelAck);
+    Subscribe(MLFGEvents.EnergyBoostTriggered, p => RunWhenClockReady(() => OnEnergyBoostTriggered(p)));
 
     MainSocketManager.Open();
   }
@@ -472,6 +499,14 @@ public class SocketIOManager : MonoBehaviour
     ApplyWeapons(init.gameData);
     float freezeCost = init.gameData?.capabilities?.freeze?.cost ?? 0f;
     FreezeCost = freezeCost > 0f ? freezeCost : DefaultFreezeCost;
+    double freezeDuration = init.gameData?.capabilities?.freeze?.durationMs ?? 0;
+    FreezeDurationMs = freezeDuration > 0 ? freezeDuration : DefaultFreezeDurationMs;
+    var energyBoost = init.gameData?.capabilities?.energyBoost;
+    EnergyBoostEnabled = energyBoost?.enabled ?? false;
+    Energy = energyBoost;
+    energyBetIndex = init.player?.betIndex ?? -1;
+    energyStateBetIndex = -1;
+    energyStateAwaitingSeq = 0;
 
     bets = init.gameData?.bets != null && init.gameData.bets.Count > 0
       ? init.gameData.bets
@@ -479,6 +514,7 @@ public class SocketIOManager : MonoBehaviour
 
     UIManager.Instance.ResetBalance(init.player?.balance ?? 0);
     UIManager.Instance.HandeGameInit();
+    UIManager.Instance.OnEnergyChanged();
     GunManager.Instance?.SetupSeats(seats, SeatIndex, init.players, init.roomSeats, UserId, init.player?.username);
 
     // A re-init (reconnect) starts from the server's fish list, not ours.
@@ -489,8 +525,14 @@ public class SocketIOManager : MonoBehaviour
       FishManager.Instance.ClearAllFish();
       // Before the fish spawn, so they come in frozen (their spawnTimes are assumed unshifted).
       FishManager.Instance.ResetRoomFreeze();
+      // Init has no userCooldownExpiresAt, and after an extension activatorUserId is the last
+      // extender, so our cooldown in this room comes from what we remembered this session.
+      // Without that (page reload): if we're the activator, it runs to endTime.
+      double cooldown = UIManager.Instance.RememberedFreezeCooldown(RoomId);
       if (activeFreeze != null)
-        FishManager.Instance.BeginRoomFreeze(activeFreeze, source);
+        FishManager.Instance.BeginRoomFreeze(activeFreeze, source, cooldown > 0 || IsOwnUser(activeFreeze.activatorUserId), cooldown);
+      else if (cooldown > 0)
+        UIManager.Instance.StartFreezeCooldown(cooldown);
       if (activeFish != null)
       {
         foreach (var fish in activeFish)
@@ -593,10 +635,27 @@ public class SocketIOManager : MonoBehaviour
       FishManager.Instance.RemoveFish(id, despawn.reason);
   }
 
+  // A shot's result can arrive twice (SHOOT ack and shot_result); only the first is played.
+  private const int HandledShotMemory = 128;
+  private readonly HashSet<string> handledShots = new HashSet<string>();
+  private readonly Queue<string> handledShotOrder = new Queue<string>();
+
+  private bool MarkShotHandled(string shotId)
+  {
+    if (string.IsNullOrEmpty(shotId))
+      return true;
+    if (!handledShots.Add(shotId))
+      return false;
+    handledShotOrder.Enqueue(shotId);
+    if (handledShotOrder.Count > HandledShotMemory)
+      handledShots.Remove(handledShotOrder.Dequeue());
+    return true;
+  }
+
   private void OnShotResult(JObject payload)
   {
     var result = payload.ToObject<ShotResultPayload>();
-    if (result == null)
+    if (result == null || !MarkShotHandled(result.shotId ?? result.bulletId))
       return;
 
     bool ownShot = IsOwnShot(result.shooterId);
@@ -610,8 +669,47 @@ public class SocketIOManager : MonoBehaviour
 
     float payout = (float)(result.payout ?? 0);
 
+    // Effect fish: one routine plays the kill and every splash hit. payout already includes the
+    // splash payouts. Falls through to the plain path when the fish isn't on screen.
+    bool playedEffect = false;
+    if (result.outcome == MLFGShotOutcome.Kill && result.isDespawned != false &&
+        FishManager.Instance.TryGetFish(result.fishId, out var killedFish) &&
+        killedFish is EffectFish effectFish && killedFish.State == FishState.Alive && !killedFish.PendingVisualDeath &&
+        EffectFish.IsEffectVariant(killedFish.data?.variant))
+    {
+      FishManager.Instance.PlayEffectKill(effectFish, result, ownShot, payout);
+      playedEffect = true;
+    }
+
+    // Diagnostic: an effect kill that falls back to the plain fade. Warn, so it shows with Fish logs off.
+    if (!playedEffect && result.outcome == MLFGShotOutcome.Kill && result.category == "effects")
+    {
+      bool found = FishManager.Instance.TryGetFish(result.fishId, out var f);
+      GameLog.Warn(LogCategory.Fish, WithJson(
+        $"Effect kill {result.fishId} ({result.type}) skipped the effect: found={found} class={(found ? f.GetType().Name : "-")} " +
+        $"state={(found ? f.State.ToString() : "-")} pending={found && f.PendingVisualDeath} variant={(found ? f.data?.variant : "-")} isDespawned={result.isDespawned}",
+        inboundJson));
+    }
+
+    bool refund = result.outcome == MLFGShotOutcome.Refund;
+
+    if (playedEffect)
+    {
+      // Kill, splash hits and payout are all played by the effect.
+    }
+    // Locked target was gone when the shot arrived: the cost comes back (balance is applied below).
+    else if (refund)
+    {
+      if (ownShot)
+      {
+        UIManager.Instance.PlayRefundText((float)(result.payout ?? result.amount ?? 0));
+        GunManager.Instance?.OnTargetLost(result.targetFishId ?? result.fishId);
+      }
+      GameLog.Info(LogCategory.Balance, WithJson(
+        $"REFUND {result.weaponType} {result.bulletId} -> {result.targetFishId ?? result.fishId} payout {result.payout ?? 0:N2} (own={ownShot})", inboundJson));
+    }
     // Immortal and special fish are paid but keep swimming.
-    if (result.outcome == MLFGShotOutcome.Reward || (result.outcome == MLFGShotOutcome.Kill && result.isDespawned == false))
+    else if (result.outcome == MLFGShotOutcome.Reward || (result.outcome == MLFGShotOutcome.Kill && result.isDespawned == false))
     {
       if (ownShot)
         FishManager.Instance.PlayRewardPayout(result.fishId, payout, result.isCriticalHit == true);
@@ -624,17 +722,30 @@ public class SocketIOManager : MonoBehaviour
       FishManager.Instance.KillFish(result.fishId);
     }
 
-    if (result.splashHits != null)
+    // Splash hits when no effect played them (the effect fish was already gone).
+    if (!playedEffect && result.splashHits != null)
     {
       foreach (var hit in result.splashHits)
       {
-        if (hit?.outcome == MLFGShotOutcome.Kill && hit.isDespawned != false)
+        if (hit == null)
+          continue;
+        if (hit.outcome == MLFGShotOutcome.Reward || (hit.outcome == MLFGShotOutcome.Kill && hit.isDespawned == false))
+        {
+          // Immortal fish caught in an effect: paid, never removed.
+          if (ownShot)
+            FishManager.Instance.PlayRewardPayout(hit.fishId, (float)(hit.payout ?? 0), false);
+        }
+        else if (hit.outcome == MLFGShotOutcome.Kill)
+        {
           FishManager.Instance.KillFish(hit.fishId);
+        }
       }
     }
 
-    if (!ownShot)
+    if (!ownShot && !refund) // no beam tick on a fish that is already gone
       GunManager.Instance?.HandleRemoteShot(result);
+    else if (result.energy != null)
+      ApplyEnergy(result.energy, "shot_result", result.betIndex);
 
     double? shooterBalance = result.ShooterBalance;
     if (ownShot && shooterBalance.HasValue)
@@ -655,8 +766,14 @@ public class SocketIOManager : MonoBehaviour
   private void OnLaserStopped(JObject payload)
   {
     var stopped = payload.ToObject<LaserStoppedPayload>();
-    if (stopped == null || IsOwnShot(stopped.shooterId))
+    if (stopped == null)
       return;
+    // Ours: the server stopped our beam (target gone). Drop the lock on that fish.
+    if (IsOwnShot(stopped.shooterId))
+    {
+      GunManager.Instance?.OnTargetLost(stopped.targetFishId, serverStoppedLaser: true);
+      return;
+    }
     GunManager.Instance?.StopRemoteLaser(stopped.shooterId);
   }
 
@@ -669,18 +786,35 @@ public class SocketIOManager : MonoBehaviour
       GameLog.Warn(LogCategory.Socket, WithJson("game:room_frozen without startTime", inboundJson));
       return;
     }
-    FishManager.Instance?.BeginRoomFreeze(freeze, "room_frozen");
+
+    string activator = frozen.activatorUserId ?? freeze.activatorUserId;
+    bool own = IsOwnUser(activator);
+    if (!own && frozen.balance.HasValue)
+      GunManager.Instance?.SetOpponentBalance(activator, frozen.balance.Value);
+
+    GameLog.Info(LogCategory.Socket, WithJson(
+      $"room_frozen {frozen.actionType ?? "?"} by {activator}{(own ? " (us)" : "")}: +{frozen.extendedByMs?.ToString("F0") ?? "?"} ms, " +
+      $"total {frozen.totalDurationMs?.ToString("F0") ?? "?"} ms", inboundJson));
+    FishManager.Instance?.BeginRoomFreeze(freeze, $"room_frozen {frozen.actionType}", own, frozen.userCooldownExpiresAt ?? 0);
   }
 
   private void OnRoomUnfrozen(JObject payload)
   {
     var unfrozen = payload.ToObject<RoomUnfrozenPayload>();
-    FishManager.Instance?.EndRoomFreeze(unfrozen?.unfrozenAt ?? 0, "room_unfrozen");
+    if (unfrozen?.totalFrozenMs != null && RoomFreeze.IsFrozen)
+      GameLog.Info(LogCategory.Fish, WithJson(
+        $"room_unfrozen: server totalFrozenMs {unfrozen.totalFrozenMs:F0}, ours {RoomFreeze.EndMs - RoomFreeze.ServerStartMs:F0}", inboundJson));
+    FishManager.Instance?.EndRoomFreeze(unfrozen?.unfrozenAt ?? 0, "room_unfrozen", true);
   }
 
+  // Our own freeze (userId match). False with no userId yet.
+  private bool IsOwnUser(string userId) =>
+    !string.IsNullOrEmpty(userId) && userId == UserId;
+
   // FREEZE: room-wide fish freeze for FreezeCost. onSettled(true) once the server accepts.
-  // The ack carries our new balance and activeFreeze; game:room_frozen repeats it for everyone.
-  // Allowed during an opponent's freeze (double freeze); UIManager blocks it during our own.
+  // During another player's freeze it extends the room (actionType EXTENDED). The ack carries our
+  // balance, the room's activeFreeze and our cooldown; game:room_frozen repeats it for everyone.
+  // UIManager blocks it during our own cooldown; the server rejects it too (cooldownExpiresAt).
   internal void SendFreeze(Action<bool> onSettled = null)
   {
     if (freezePending)
@@ -692,7 +826,7 @@ public class SocketIOManager : MonoBehaviour
 
     string requestId = "freeze_" + Guid.NewGuid().ToString("N");
     freezePending = true;
-    bool sent = SendRequest(MLFGRequestTypes.Freeze, new FreezePayload { requestId = requestId }, ack =>
+    bool sent = SendRequest(MLFGRequestTypes.Freeze, new FreezePayload { roomId = RoomId, requestId = requestId }, ack =>
     {
       freezePending = false;
       if (ack == null)
@@ -703,20 +837,25 @@ public class SocketIOManager : MonoBehaviour
       }
 
       string json = ack.ToString(Formatting.None);
+      var result = (ack["payload"] as JObject ?? ack).ToObject<FreezeAckPayload>();
       if (IsRejected(ack))
       {
-        // Shape { success: false, message } per the backend; exact messages still to be captured.
-        string message = (string)(ack.SelectToken("payload.message") ?? ack["message"]);
-        GameLog.Warn(LogCategory.Socket, WithJson($"FREEZE {requestId} rejected: {message}", json));
-        UIManager.Instance.OnFreezeRejected(message);
+        // { success: false, payload: { message, cooldownExpiresAt? } }
+        GameLog.Warn(LogCategory.Socket, WithJson($"FREEZE {requestId} rejected: {result?.message}", json));
+        UIManager.Instance.OnFreezeRejected(result?.message, result?.cooldownExpiresAt ?? 0);
         onSettled?.Invoke(false);
         return;
       }
 
       ApplyAckBalance(MLFGRequestTypes.Freeze, requestId, ack);
-      var freeze = (ack.SelectToken("payload.activeFreeze") ?? ack["activeFreeze"])?.ToObject<MLFGActiveFreeze>();
+      var freeze = result?.activeFreeze;
       if (freeze != null)
-        RunWhenClockReady(() => FishManager.Instance?.BeginRoomFreeze(freeze, "FREEZE ack"));
+      {
+        GameLog.Info(LogCategory.Socket, $"FREEZE {requestId} {result.actionType ?? "?"}: +{result.extendedByMs?.ToString("F0") ?? "?"} ms, " +
+          $"room until {freeze.endTime:F0}, our cooldown until {result.userCooldownExpiresAt?.ToString("F0") ?? "?"}");
+        double cooldown = result.userCooldownExpiresAt ?? 0;
+        RunWhenClockReady(() => FishManager.Instance?.BeginRoomFreeze(freeze, $"FREEZE ack {result.actionType}", true, cooldown));
+      }
       else
         GameLog.Warn(LogCategory.Socket, WithJson($"FREEZE {requestId} ack has no activeFreeze, waiting for game:room_frozen", json));
       onSettled?.Invoke(true);
@@ -727,6 +866,207 @@ public class SocketIOManager : MonoBehaviour
       freezePending = false;
       onSettled?.Invoke(false);
     }
+  }
+
+  // --------------------------------------------------------
+  // ELECTRIC CANNON (ENERGY BOOST)
+  // --------------------------------------------------------
+
+  // FIRE/SHOOT acks carry payload.energy (live-confirmed on SHOOT). betIndex is the one we sent.
+  private void ApplyAckEnergy(JObject ack, int betIndex)
+  {
+    var energy = (ack.SelectToken("payload.energy") ?? ack["energy"]) as JObject;
+    if (energy != null)
+      ApplyEnergy(energy.ToObject<MLFGEnergyState>(), "ack", betIndex);
+  }
+
+  // Server-authoritative: shown as sent. betIndex is the bet the state belongs to (the request's,
+  // or the payload's). A state for a bet we've left (a shot ack in flight across a bet change)
+  // is dropped so the bar doesn't flicker. Matched by index, not currentBet: a torpedo reports
+  // currentBet = bet × 4 (live: 0.8 at bet 0.2). null betIndex: applied, bet unknown.
+  private void ApplyEnergy(MLFGEnergyState energy, string source, int? betIndex)
+  {
+    if (energy == null)
+      return;
+    int current = CurrentBetIndex;
+    if (betIndex.HasValue && betIndex.Value != current)
+    {
+      GameLog.Info(LogCategory.Socket, $"Energy from {source} ignored: for bet index {betIndex.Value}, current is {current}");
+      return;
+    }
+    Energy = energy;
+    energyBetIndex = betIndex ?? -1;
+    UIManager.Instance?.OnEnergyChanged();
+  }
+
+  private int CurrentBetIndex => UIManager.Instance != null ? UIManager.Instance.BetCounter : 0;
+
+  // Energy's isReady counts only for the bet it belongs to. After a GET_ENERGY_STATE that timed
+  // out, was rejected or carried no energy, Energy still holds the old bet's state.
+  internal bool EnergyIsForCurrentBet => energyBetIndex < 0 || energyBetIndex == CurrentBetIndex;
+
+  // Bet changed (also the reset on every init): ask for our charge rescaled to the new bet.
+  internal void RequestEnergyState(int betIndex)
+  {
+    if (!EnergyBoostEnabled)
+      return;
+    if (Energy != null && energyBetIndex == betIndex)
+    {
+      energyStateBetIndex = -1; // already scaled to this bet (e.g. back to the bet we just left)
+      UIManager.Instance?.OnEnergyChanged();
+      return;
+    }
+    energyStateBetIndex = betIndex;
+    energyStateSendAt = Time.unscaledTime + EnergyStateDebounce;
+    UIManager.Instance?.OnEnergyChanged();
+  }
+
+  private void SendGetEnergyState()
+  {
+    int betIndex = energyStateBetIndex;
+    energyStateBetIndex = -1;
+    if (!IsConnected || string.IsNullOrEmpty(RoomId))
+    {
+      UIManager.Instance?.OnEnergyChanged();
+      return;
+    }
+
+    int seq = ++energyStateSeq;
+    energyStateAwaitingSeq = seq;
+    bool sent = SendRequest(MLFGRequestTypes.GetEnergyState, new GetEnergyStatePayload { roomId = RoomId, betIndex = betIndex }, ack =>
+    {
+      // A newer request (or a re-init) has replaced this one: its charge is for a bet we left.
+      if (seq != energyStateAwaitingSeq)
+      {
+        GameLog.Info(LogCategory.Socket, $"GET_ENERGY_STATE #{seq} at bet {betIndex} superseded, ack ignored");
+        return;
+      }
+      energyStateAwaitingSeq = 0;
+      if (ack == null)
+      {
+        UIManager.Instance?.OnEnergyChanged();
+        return;
+      }
+      string json = ack.ToString(Formatting.None);
+      if (IsRejected(ack))
+      {
+        string message = (string)(ack.SelectToken("payload.message") ?? ack["message"]);
+        GameLog.Warn(LogCategory.Socket, WithJson($"GET_ENERGY_STATE at bet {betIndex} rejected: {message}", json));
+        UIManager.Instance?.OnEnergyChanged();
+        return;
+      }
+      // The ack is the only source (game:energy_state_update from changes.md isn't sent).
+      // Accepts payload.energy or a flat payload.
+      var payload = ack["payload"] as JObject;
+      var energy = (payload?["energy"] ?? ack["energy"]) as JObject;
+      if (energy == null && payload != null && (payload["progressPercent"] != null || payload["currentCharge"] != null))
+        energy = payload;
+      if (energy != null)
+        ApplyEnergy(energy.ToObject<MLFGEnergyState>(), "GET_ENERGY_STATE ack", betIndex);
+      else
+      {
+        GameLog.Warn(LogCategory.Socket, WithJson($"GET_ENERGY_STATE at bet {betIndex} ack has no energy", json));
+        UIManager.Instance?.OnEnergyChanged();
+      }
+    });
+    if (!sent)
+    {
+      energyStateAwaitingSeq = 0;
+      UIManager.Instance?.OnEnergyChanged();
+    }
+  }
+
+  // ENERGY_BOOST: free discharge at betIndex; only turnover is consumed. The server picks the
+  // fish. onSettled(true) once accepted. The discharge plays from the ack if it carries the
+  // result, otherwise from our own game:energy_boost_triggered.
+  internal void SendEnergyBoost(int betIndex, Action<bool> onSettled = null)
+  {
+    if (EnergyClaimPending)
+    {
+      GameLog.Info(LogCategory.Socket, "ENERGY_BOOST not sent: request pending");
+      onSettled?.Invoke(false);
+      return;
+    }
+
+    string requestId = $"boost_{(long)ServerClock.NowMs}_{Guid.NewGuid().ToString("N").Substring(0, 6)}";
+    EnergyClaimPending = true;
+    ownBoostPlayed = false;
+    boostBetIndex = betIndex;
+    var request = new EnergyBoostPayload { roomId = RoomId, requestId = requestId, betIndex = betIndex };
+    bool sent = SendRequest(MLFGRequestTypes.EnergyBoost, request, ack =>
+    {
+      EnergyClaimPending = false;
+      if (ack == null)
+      {
+        GameLog.Error(LogCategory.Socket, $"ENERGY_BOOST {requestId} ack timed out");
+        onSettled?.Invoke(false);
+        return;
+      }
+
+      string json = ack.ToString(Formatting.None);
+      if (IsRejected(ack))
+      {
+        ownBoostPlayed = true; // a late broadcast for a rejected request is not ours to play
+        string message = (string)(ack.SelectToken("payload.message") ?? ack["message"]);
+        GameLog.Warn(LogCategory.Socket, WithJson($"ENERGY_BOOST {requestId} at bet {betIndex} rejected: {message}", json));
+        onSettled?.Invoke(false);
+        return;
+      }
+
+      // TODO: confirm the live ack shape; this log is the capture.
+      GameLog.Info(LogCategory.Socket, WithJson($"ENERGY_BOOST {requestId} accepted", json));
+      var result = (ack["payload"] as JObject ?? ack).ToObject<EnergyBoostResult>();
+      if (result?.kills != null)
+        PlayOwnEnergyBoost(result, "ack");
+      else if (result?.energy != null)
+        ApplyEnergy(result.energy, "ENERGY_BOOST ack", betIndex);
+      onSettled?.Invoke(true);
+    });
+
+    if (!sent)
+    {
+      EnergyClaimPending = false;
+      ownBoostPlayed = true;
+      onSettled?.Invoke(false);
+    }
+  }
+
+  // First of the ack / our broadcast: balance, energy and the discharge. The second only applies energy.
+  private void PlayOwnEnergyBoost(EnergyBoostResult result, string source)
+  {
+    if (result.energy != null)
+      ApplyEnergy(result.energy, $"ENERGY_BOOST {source}", boostBetIndex);
+    if (ownBoostPlayed)
+      return;
+    ownBoostPlayed = true;
+
+    if (result.balance.HasValue)
+      UIManager.Instance.ApplyServerBalance(result.balance.Value);
+    else
+    {
+      GameLog.Warn(LogCategory.Balance, $"ENERGY_BOOST {source} has no balance, adding totalWinAmount {result.totalWinAmount ?? 0:N2} locally");
+      UIManager.Instance.AddProvisionalWin(result.totalWinAmount ?? 0);
+    }
+    RunWhenClockReady(() => UIManager.Instance.PlayEnergyBoost(result.kills, true));
+  }
+
+  // Room broadcast of any player's discharge.
+  private void OnEnergyBoostTriggered(JObject payload)
+  {
+    GameLog.Info(LogCategory.Socket, WithJson("game:energy_boost_triggered", inboundJson));
+    var result = payload.ToObject<EnergyBoostResult>();
+    if (result == null)
+      return;
+
+    if (IsOwnShot(result.activatorUserId))
+    {
+      PlayOwnEnergyBoost(result, "broadcast");
+      return;
+    }
+
+    if (result.balance.HasValue && !string.IsNullOrEmpty(result.activatorUserId))
+      GunManager.Instance?.SetOpponentBalance(result.activatorUserId, result.balance.Value);
+    UIManager.Instance.PlayEnergyBoost(result.kills, false);
   }
 
   private void OnFormationAlert(JObject payload)
@@ -763,7 +1103,9 @@ public class SocketIOManager : MonoBehaviour
 
   // FIRE charges the shot. onAccepted runs on a successful ack; onRejected runs if the shot
   // can't be sent, times out or the server refuses it.
-  internal void SendFire(string weaponType, string bulletId, Vector2 origin, float angle, int betIndex, Action onAccepted, Action onRejected)
+  // targetFishId (locked shots only) lets the server refuse a shot at a fish that is already gone
+  // (TARGET_NOT_FOUND, nothing charged).
+  internal void SendFire(string weaponType, string bulletId, Vector2 origin, float angle, int betIndex, Action onAccepted, Action onRejected, string targetFishId = null)
   {
     var payload = new FirePayload
     {
@@ -773,7 +1115,8 @@ public class SocketIOManager : MonoBehaviour
       clientTs = (long)ServerClock.NowMs,
       roomId = RoomId,
       bulletId = bulletId,
-      betIndex = betIndex
+      betIndex = betIndex,
+      targetFishId = targetFishId
     };
 
     bool sent = SendRequest(MLFGRequestTypes.Fire, payload, ack =>
@@ -789,11 +1132,13 @@ public class SocketIOManager : MonoBehaviour
         string message = (string)(ack.SelectToken("payload.message") ?? ack["message"]);
         GameLog.Warn(LogCategory.Balance, WithJson($"FIRE {weaponType} {bulletId} rejected by server: {message}", ack.ToString(Formatting.None)));
         onRejected?.Invoke();
-        UIManager.Instance.OnFireRejected(message);
+        if (!HandleTargetNotFound(ack, targetFishId))
+          UIManager.Instance.OnFireRejected(message);
         return;
       }
 
       ApplyAckBalance(MLFGRequestTypes.Fire, bulletId, ack);
+      ApplyAckEnergy(ack, betIndex);
       onAccepted?.Invoke();
     });
 
@@ -832,13 +1177,28 @@ public class SocketIOManager : MonoBehaviour
       {
         string message = (string)(ack.SelectToken("payload.message") ?? ack["message"]);
         GameLog.Warn(LogCategory.Balance, WithJson($"SHOOT {weaponType} {bulletId} rejected by server: {message}", ack.ToString(Formatting.None)));
-        if (weaponType == MLFGWeaponIds.Laser)
+        if (!HandleTargetNotFound(ack, targetFishId) && weaponType == MLFGWeaponIds.Laser)
           UIManager.Instance.OnFireRejected(message); // the laser's SHOOT is the charge
         onSettled?.Invoke(false);
         return;
       }
 
       ApplyAckBalance(MLFGRequestTypes.Shoot, bulletId, ack);
+      ApplyAckEnergy(ack, betIndex);
+
+      // The shooter gets the full result here (the shot_result broadcast skips the sender), so
+      // play kills, rewards and effects from the ack. OnShotResult drops a repeat by shotId.
+      if (ack["payload"] is JObject result && result["outcome"] != null)
+      {
+        string json = result.ToString(Formatting.None);
+        RunWhenClockReady(() =>
+        {
+          string previous = inboundJson;
+          inboundJson = json;
+          try { OnShotResult(result); }
+          finally { inboundJson = previous; }
+        });
+      }
       onSettled?.Invoke(true);
     });
 
@@ -942,6 +1302,17 @@ public class SocketIOManager : MonoBehaviour
 
   private static bool IsRejected(JObject ack) =>
     ack["success"] is JValue success && success.Type == JTokenType.Boolean && !(bool)success;
+
+  // A locked shot refused because its fish is already gone (nothing charged): drop the lock.
+  private bool HandleTargetNotFound(JObject ack, string targetFishId)
+  {
+    string code = (string)(ack.SelectToken("payload.code") ?? ack["code"]);
+    if (code != MLFGErrorCodes.TargetNotFound)
+      return false;
+    string fishId = (string)(ack.SelectToken("payload.targetFishId") ?? ack["targetFishId"]) ?? targetFishId;
+    GunManager.Instance?.OnTargetLost(fishId);
+    return true;
+  }
 
   private void ApplyAckBalance(string type, string bulletId, JObject ack)
   {

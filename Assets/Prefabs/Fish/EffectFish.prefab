@@ -226,11 +226,13 @@ MonoBehaviour:
   blueBlastScaleMultiplier: 1
   effectScaleMultiplier: 1.6
   effectFishTorpedoWaitTimeout: 2
+  splashDamageColor: {r: 1, g: 0.35, b: 0.35, a: 1}
   bubbleCrabShakeRadius: 15
   bubbleCrabShakeSpeed: 150
   bubbleCrabWhirlpoolImage: {fileID: 879306516690903961}
   bubbleCrabWhirlpoolFadeInDuration: 0.4
   bubbleCrabWhirlpoolRotateDuration: 1.2
+  bubbleCrabMinWhirlpoolDuration: 1.5
   bubbleCrabSpawnRadiusMultiplier: 2.2
   bubbleCrabRadialSpeedLerpDuration: 0.2
   bubbleCraAngularSpeedLerpDuration: 0.4
@@ -257,6 +259,8 @@ MonoBehaviour:
   rockCrabEscapeScaleMultiplier: 1.4
   rockCrabEscapeScaleDuration: 0.4
   rockCrabTorpedoCoinBlastScaleMultiplier: 2.2
+  rockCrabEscapeSpeedMultiplier: 4
+  rockCrabEscapeAnimSpeedMultiplier: 3
   rockCrabTorpedoRockAngle: 1
   rockCrabTorpedoRockDuration: 0.15
   blueFishShakeRadius: 15

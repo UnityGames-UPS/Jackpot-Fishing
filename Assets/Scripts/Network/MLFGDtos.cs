@@ -27,6 +27,9 @@ internal static class MLFGEvents
   internal const string LaserStopped = "game:laser_stopped";
   internal const string RoomFrozen = "game:room_frozen";
   internal const string RoomUnfrozen = "game:room_unfrozen";
+  // Electric cannon: any player's discharge (room broadcast). changes.md's game:energy_state_update
+  // isn't sent; the GET_ENERGY_STATE ack carries the charge.
+  internal const string EnergyBoostTriggered = "game:energy_boost_triggered";
   // May arrive as its own event or only as the JOIN_LEVEL ack callback (unconfirmed); both are handled.
   internal const string JoinLevelAck = "JOIN_LEVEL_ACK";
   // The server's "error" event is delivered by Best.SocketIO as SocketIOEventTypes.Error.
@@ -42,6 +45,8 @@ internal static class MLFGRequestTypes
   internal const string LaserStop = "LASER_STOP";
   internal const string JoinLevel = "JOIN_LEVEL";
   internal const string Freeze = "FREEZE";
+  internal const string EnergyBoost = "ENERGY_BOOST";
+  internal const string GetEnergyState = "GET_ENERGY_STATE";
 }
 
 // Hall ids (keys of init's `halls`), sent as JOIN_LEVEL's level.
@@ -67,6 +72,13 @@ internal static class MLFGShotOutcome
   internal const string MissGate = "MISS_GATE";
   internal const string Kill = "KILL";
   internal const string Reward = "REWARD"; // paid, but the fish stays alive
+  internal const string Refund = "REFUND"; // locked target gone before impact: the shot's cost is returned
+}
+
+// Request rejection codes (ack payload.code).
+internal static class MLFGErrorCodes
+{
+  internal const string TargetNotFound = "TARGET_NOT_FOUND"; // FIRE at a locked fish that is already gone; nothing charged
 }
 
 internal static class MLFGDespawnReason
@@ -162,11 +174,67 @@ public class MLFGGameData
   public MLFGCapabilities capabilities;
 }
 
-// gameData.capabilities. energyBoost is not parsed yet.
+// gameData.capabilities.
 [Serializable]
 public class MLFGCapabilities
 {
   public MLFGFreezeConfig freeze;
+  public MLFGEnergyBoostConfig energyBoost;
+}
+
+// Electric cannon charge: init's capabilities.energyBoost, FIRE/SHOOT acks' payload.energy,
+// own shot_result.energy, the GET_ENERGY_STATE ack and the ENERGY_BOOST ack / broadcast.
+// Server-authoritative: progressPercent (0..100, scaled to currentBet) and isReady are shown as
+// sent, never computed. currentCharge can pass maxCharge (turnover carries over).
+[Serializable]
+public class MLFGEnergyState
+{
+  public double currentCharge;
+  public double maxCharge;
+  public bool isReady;
+  public double? progressPercent; // missing on older servers: the UI falls back to currentCharge / maxCharge
+  // NOT the bet: a torpedo shot reports its amount (bet × 4). The client tracks the bet by
+  // betIndex instead (SocketIOManager.energyBetIndex) and never compares this to bets.
+  public double? currentBet;
+  public double accumulatedTurnover;
+  public int shotsCount;
+}
+
+// init's capabilities.energyBoost: the config plus our current charge.
+[Serializable]
+public class MLFGEnergyBoostConfig : MLFGEnergyState
+{
+  public bool enabled;
+  public double referenceBet;
+  public double baseChargePerShot;
+  public double chargeThreshold;
+  public double hitChanceMultiplier;
+  public int maxTargets;
+}
+
+[Serializable]
+public class EnergyBoostKill
+{
+  public string fishId;
+  public string type;
+  public double? multiplier;
+  public double? payout;
+  public bool? isDespawned; // false: immortal/special fish, paid but stays alive
+}
+
+// game:energy_boost_triggered (room broadcast), and the ENERGY_BOOST ack payload if it carries the
+// same shape (unconfirmed). balance is the activator's new balance.
+[Serializable]
+public class EnergyBoostResult
+{
+  public string activatorUserId;
+  public string activatorUsername;
+  public int? activatorSeat;
+  public double? effectiveBet;
+  public List<EnergyBoostKill> kills;
+  public double? totalWinAmount;
+  public double? balance;
+  public MLFGEnergyState energy;
 }
 
 [Serializable]
@@ -187,20 +255,48 @@ public class MLFGActiveFreeze
   public double? remainingMs; // init only
 }
 
-// game:room_frozen: the freeze fields at the top level, and again nested under `freeze`.
+// game:room_frozen, sent for a new freeze (actionType INITIAL) and for every extension
+// (EXTENDED: same startTime, later endTime). Flat; older servers also nested it under `freeze`.
 [Serializable]
 public class RoomFrozenPayload : MLFGActiveFreeze
 {
   public string roomId;
+  public string actionType;               // MLFGFreezeAction
+  public double? extendedByMs;
+  public double? totalDurationMs;
+  public double? userCooldownExpiresAt;   // the activator's cooldown
+  public double? balance;                 // the activator's balance
   public MLFGActiveFreeze freeze;
 }
 
-// game:room_unfrozen. The guide's freezeDurationMs isn't sent.
+// FREEZE ack payload. activeFreeze is the room's freeze after this click.
+[Serializable]
+public class FreezeAckPayload
+{
+  public double? balance;
+  public string actionType;
+  public double? extendedByMs;
+  public double? userCooldownExpiresAt;
+  public MLFGActiveFreeze activeFreeze;
+  // Rejections
+  public string message;
+  public double? cooldownExpiresAt;
+}
+
+internal static class MLFGFreezeAction
+{
+  internal const string Initial = "INITIAL";
+  internal const string Extended = "EXTENDED";
+}
+
+// game:room_unfrozen: sent once, when the whole (extended) freeze ends.
 [Serializable]
 public class RoomUnfrozenPayload
 {
   public string roomId;
   public double unfrozenAt;
+  public double? startTime;
+  public double? totalFrozenMs;
 }
 
 [Serializable]
@@ -229,6 +325,7 @@ public class MLFGPlayer
   public double balance;
   public string username;
   public string userId;
+  public int? betIndex; // the bet init's capabilities.energyBoost is scaled to
 }
 
 [Serializable]
@@ -275,6 +372,7 @@ public class FishDespawnedPayload
 public class SplashHit
 {
   public string fishId;
+  public string type;
   public string outcome;
   public double? payout;
   public bool? isDespawned;
@@ -307,8 +405,28 @@ public class ShotResultPayload
   public double? balance; // same as shooterBalance
 
   public List<SplashHit> splashHits;
+  public MLFGKillEffect killEffect; // effect fish kills only
+  public MLFGEnergyState energy; // the shooter's charge after this shot
 
   internal double? ShooterBalance => shooterBalance ?? balance;
+}
+
+// Effect fish post-kill data. Only the parts the client animates from are parsed; radius,
+// counts and durations are client-side animation settings on EffectFish.
+[Serializable]
+public class MLFGKillEffect
+{
+  public string type; // chain_lightning | torpedo_blast | whirlpool
+  public MLFGVec3 origin;
+  public List<MLFGBlastArea> blastAreas; // torpedo_blast: where the torpedoes land, server px
+}
+
+[Serializable]
+public class MLFGBlastArea
+{
+  public float x;
+  public float y;
+  public string targetFishId;
 }
 
 [Serializable]
@@ -335,6 +453,7 @@ public class LaserStoppedPayload
 {
   public string shooterId;
   public string roomId;
+  public string targetFishId;
 }
 
 [Serializable]
@@ -373,6 +492,8 @@ public class FirePayload
   public string roomId;
   public string bulletId;
   public int betIndex;
+  [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+  public string targetFishId; // locked shots only (torpedo): the server rejects with TARGET_NOT_FOUND if it's gone
 }
 
 [Serializable]
@@ -388,7 +509,7 @@ public class ShootPayload
   public int bounceCount;
   public int betIndex;
   [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
-  public string targetFishId; // hits only
+  public string targetFishId; // hits, and the torpedo's locked target (so a lost target is refunded)
 }
 
 [Serializable]
@@ -408,7 +529,23 @@ public class HomePayload
 [Serializable]
 public class FreezePayload
 {
+  public string roomId;
   public string requestId;
+}
+
+[Serializable]
+public class EnergyBoostPayload
+{
+  public string roomId;
+  public string requestId;
+  public int betIndex;
+}
+
+[Serializable]
+public class GetEnergyStatePayload
+{
+  public string roomId;
+  public int betIndex;
 }
 
 [Serializable]

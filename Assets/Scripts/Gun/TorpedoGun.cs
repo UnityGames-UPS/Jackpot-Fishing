@@ -187,7 +187,7 @@ public class TorpedoGun : BaseGun
 
     if (GameLog.IsOn(LogCategory.Bullet))
       GameLog.Info(LogCategory.Bullet, $"Torpedo {bulletId} -> {fish.Id} ({fish.data?.variant}) angle {angle:F1}");
-    socket.SendFire(MLFGWeaponIds.Torpedo, bulletId, origin, angle, betIndex, shot.OnFireAccepted, shot.OnFireRejected);
+    socket.SendFire(MLFGWeaponIds.Torpedo, bulletId, origin, angle, betIndex, shot.OnFireAccepted, shot.OnFireRejected, fish.Id);
 
     // The server rejects a FIRE sooner than fireIntervalMs.
     nextAllowedFireTime = Time.time + socket.FireIntervalFor(MLFGWeaponIds.Torpedo, minFireCooldown);
@@ -325,6 +325,13 @@ public class TorpedoGun : BaseGun
       if (torpedoLockTarget == fish)
         ClearTorpedoLockVisual();
     }
+  }
+
+  // Server: this fish is gone. Same as a kill (moves to the next fish of the locked variant).
+  internal void OnTargetLost(string fishId)
+  {
+    if (currentTarget != null && currentTarget.Id == fishId)
+      OnFishKilled(currentTarget);
   }
 
   internal BaseFish GetLockedFish()

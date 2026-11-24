@@ -6,6 +6,7 @@ Config `id` is now `FISH-JF` (was `ML-FG` / `ML-JF`). The client never sends or 
 
 Sources, newest first. When they disagree, the config wins over the docs:
 - `Assets/Scripts/JSONS/Config.json`: the server's live config (fish, weapons, halls, jackpots)
+- `Assets/Scripts/MD/changes.md`: electric cannon (`ENERGY_BOOST`, `GET_ENERGY_STATE`) and jackpot wheel (wheel not built yet)
 - `Assets/Scripts/MD/NewNewNewJFMD.md`: halls, progressive jackpots, electric cannon, unified fish contract
 - `Assets/Scripts/MD/moreFeat.md`: immortal, special, jackpot and effect fish payloads
 - `Assets/Scripts/MD/JackpotFishing_IntegrationGuide.md`: core protocol (FIRE/SHOOT, spawns, freeze, clock sync)
@@ -51,7 +52,7 @@ Wired in code but not yet tested against the live server.
 | `players` (`userId`, `username`, `seatIndex`, `balance`, `betIndex`) | Used: opponents' rigs (name, balance, bet) in `GunManager.SetupSeats` |
 | `gameData.levels`, `currentHall`, `halls` | Used by `HallSwitcherManager` (see Halls) |
 | `gameData.capabilities.freeze` | `cost` → `SocketIOManager.FreezeCost` (fallback 30). `durationMs` unused (the freeze object carries its own) |
-| `gameData.capabilities.energyBoost` (config + current `currentCharge`, `isReady`, `accumulatedTurnover`) | Not parsed (see Electric cannon) |
+| `gameData.capabilities.energyBoost` (config + current `currentCharge`, `isReady`, `accumulatedTurnover`) | Used: `enabled` and the starting charge → `SocketIOManager.Energy` (see Electric cannon) |
 | `activeFreeze` | Used (init and JOIN_LEVEL ack): re-init clears any freeze, then starts this one before `activeFish` spawns. Live mid-freeze init confirmed: `{ startTime, durationMs, endTime, activatorUserId, remainingMs }`; `remainingMs` is only logged against our own `endTime − NowMs` |
 | `jackpotPools` | Not parsed (see Progressive jackpots) |
 | `roomId` | Used. The live init sends it (format `<id>:room-<hall>-<uuid>`; missing from the sample file). `room:joined` is not sent on our own join, but did arrive when another player joined our room; it now logs its raw payload (Socket) to learn the shape. It still sets `RoomId` if it carries a `roomId` |
@@ -76,6 +77,8 @@ How joining works now: the client sends no join request. On connect the server p
 - **Done** Seats: config has 3 bottom seats (x 480 / 960 / 1440). `GunManager.SetupSeats` places rigs from the server's seats and hides the extra 4th rig on every init, so the scene needs no change. Minor: `SeatRig.SeatIndex` is never reset, so it would only matter if the server's seat count shrank mid-session
 
 ### Progressive jackpots (Speed / Lucky / JILI)
+> **Paused (2026-11-23):** the backend changed the jackpot feature, so the spec below (from `NewNewNewJFMD.md` §3 / `jackpotConfig`) may be out of date. Don't build against it until the user shares the new contract. Existing client pieces to reuse later: `UIManager.UpdatePaytableMultipliers` (legacy `InitFishGroup` input, never called), `JackpotDragon.TriggerDeathSequence` (rewards legacy-only), static scene texts (`SpeedJackpotTitleText`, `LuckyJackpotTitleText`, the rules text, `JackpotInfoButton`). No HUD counters or win modal exist in the scene yet.
+
 - **Todo** Read `jackpotPools` from `game:init` into 3 HUD counters
 - **Todo** `game:jackpot_pools_update`: roll the counters to the new values
 - **Todo** `game:jackpot_win` modal: title `tierName`; badge by `multiplierType` (normal / 2X / 5X re-multiplied); `+totalJackpotWin`; "Won by {winnerUsername} on {fishType}"; audio + coin fountain; closes itself after ~4 s
@@ -83,36 +86,48 @@ How joining works now: the client sends no join request. On connect the server p
 - **Blocked** UI art for the HUD counters, modal and badges
 
 ### Electric cannon (energy boost)
-- **Todo** Energy meter from `energy` in `game:shot_result` (`chargeUnits`, `chargeThreshold`, `isReady`)
-- **Todo** `CLAIM_ENERGY_BOOST` (`betIndex`, `requestId`); handle the ack's `kills[]` (respect `isDespawned`), `totalWinAmount` and the reset `energy`
-- **Todo** Handle the `Insufficient turnover accumulated for selected bet` rejection
-- **Todo** `game:energy_boost_claimed` broadcast for opponents' discharges
-- **Blocked** UI and VFX. The old `LazerGun` "electric" gun is now the laser weapon, not this feature
+> **Waiting on backend (2026-11-24):** turnover / progress changes inconsistently (e.g. torpedo shots scale energy to bet × 4, question 18f). The backend is fixing it and will report back; re-test the bar, `isReady` and `ENERGY_BOOST` live after that, and recheck `currentBet` semantics. Client side is done otherwise.
+
+Per `MD/changes.md` §1 (2026-11-24), on placeholder UI. Server-authoritative: the client shows `progressPercent` (0–100, scaled to `currentBet`) and `isReady` as sent and does no energy math. Energy is cleared by the server when the player leaves the room.
+- **Done** Charge from init `capabilities.energyBoost`, every FIRE/SHOOT ack's `payload.energy`, own `shot_result.energy`, the `GET_ENERGY_STATE` ack → `SocketIOManager.Energy` → `UIManager.OnEnergyChanged`. `MLFGEnergyState` has `progressPercent` / `currentBet` (falls back to `currentCharge / maxCharge` when `progressPercent` is missing)
+- **Done** Stale filter by **bet index**, not `currentBet`: each state is tagged with the `betIndex` it belongs to (the FIRE/SHOOT/GET_ENERGY_STATE/ENERGY_BOOST we sent, `shot_result.betIndex`, init `player.betIndex`) as `energyBetIndex`; a state for another index is dropped. `currentBet` can't be used: a torpedo reports bet × 4 (live: `currentBet` 0.8 at bet 0.2), which disabled the button and could collide with a real bet in Regal (0.5 × 4 = 2)
+- **Done** Bet change (`UIManager.OnBetChanged`, also the reset on each init) → `SocketIOManager.RequestEnergyState`: `GET_ENERGY_STATE { roomId, betIndex }`, debounced 0.2 s, skipped if `Energy.currentBet` already matches. The ack is the only source (`payload.energy` or a flat payload; warns with the JSON if it has none). `game:energy_state_update` from `changes.md` isn't actually sent, so it isn't subscribed. Requests are numbered: only the latest one's ack is applied and clears pending, so bet spam can't apply an old bet's charge or briefly enable the button. The boost button is off while a request is debouncing or awaiting its ack, and whenever `energyBetIndex` isn't the current bet index (`EnergyIsForCurrentBet`: covers a timed-out, rejected or energy-less ack). Live-confirmed: init `energyBoost` and the SHOOT ack's `energy` carry `progressPercent` / `currentBet`; the FIRE ack has no energy
+- **Done** `ENERGY_BOOST { roomId, requestId, betIndex }` via `SocketIOManager.SendEnergyBoost` (was `CLAIM_ENERGY_BOOST`): one at a time; rejection logged, button re-enabled. Accepted ack logged raw
+- **Done** `game:energy_boost_triggered` (was `game:energy_boost_claimed`): ours plays once, from the ack if it has `kills`, else from the broadcast (`ownBoostPlayed`); balance from `balance`, else `AddProvisionalWin(totalWinAmount)` with a warning. Opponents: discharge plays and kills their fish (no coins for us), their rig balance from `balance`
+- **Done** Kills `{ fishId, payout, multiplier }` have no `isDespawned`: an `ImmortalFish` is paid and kept, everything else is killed (`FishManager.ApplyEnergyBoostKill`)
+- **Done (needs Inspector wiring)** `UIManager` Energy Boost header: `energyCounterText` ("40%"), new optional `energyFillImage` (Image, Type Filled), `energyBoostButton` (only on `isReady`, not while a boost, energy-state request or panel is running), `energyBoostPanel` (placeholder full-screen overlay, off by default), `energyBoostPanelDuration` (1 s). Kills are spread left → right across the panel time by fish x
+- **Done** Editor mock: **E** discharges on up to 5 random alive fish
+- **Blocked** Real UI, cannon/discharge VFX and sound (art pending). The old `LazerGun` "electric" gun is now the laser weapon, not this feature
+
+### Jackpot wheel
+- **Todo** `game:jackpot_wheel_triggered` / `JACKPOT_WHEEL_SPIN` per `MD/changes.md` §2. Not started (user: not for now)
 
 ### Freeze
-Only fish paths freeze; shooting, bullets and `ServerClock.NowMs` keep running. It's room-wide.
-- **Done** `RoomFreeze` (static state) + `ServerPath.ProgressAt` samples at `RoomFreeze.FishTime` (held at `startTime`). Every position, hit circle, pick and expiry check goes through it
-- **Done** `SocketIOManager.SendFreeze` (`FREEZE`, `requestId`): ack balance via `ApplyAckBalance`, ack `activeFreeze` → `FishManager.BeginRoomFreeze`. One request at a time, not while frozen. Rejection `{ success: false, message }` logged and passed to `UIManager.OnFreezeRejected` (only "Insufficient balance" handled). Rejection shape confirmed: `{ success: false, payload: { message } }`; seen so far: `Room is already frozen`
-- **Done** Live shapes confirmed: ack `{ success, payload: { balance, activeFreeze } }`; `game:room_frozen` has the freeze fields at the top level and again under `freeze` (plus `roomId`, `balance`); `game:room_unfrozen` is only `{ roomId, unfrozenAt }` (no `freezeDurationMs`; arrived ~90 ms after `endTime`)
-- **Done** `game:room_frozen` → `BeginRoomFreeze` (idempotent by `startTime`), `game:room_unfrozen` → `EndRoomFreeze(unfrozenAt)`: shifts the `spawnTime` of fish spawned before the freeze by the time held. Local fallback in `SocketIOManager.Update` ends it at `endTime`; whichever comes first wins
-- **Waiting on backend** Double freeze: the server currently rejects FREEZE during another player's freeze with `{ success: false, payload: { message: "Room is already frozen" } }` (logged as a warning, nothing else happens). The backend dev is adding stacking. Client side is ready but unverified: a new freeze while frozen extends the hold to the later `endTime` (`RoomFreeze.Extend`), and an unfreeze > 250 ms before the extended end is ignored. Revisit both once the backend's stacking shape is known (new `endTime` on the first freeze? separate unfreezes?)
+Rolling freeze, per `Assets/Scripts/MD/Frozenfeature.md`. Only fish paths freeze; shooting, bullets and `ServerClock.NowMs` keep running. It's room-wide. Any player off their own cooldown can freeze; during a freeze that **extends** the room: `endTime = max(endTime, click + durationMs)`, same `startTime`. Each activator gets a personal cooldown of `durationMs` (`userCooldownExpiresAt`).
+- **Done** `RoomFreeze` (static state: server `startTime`, `HoldMs`, `EndMs`) + `ServerPath.ProgressAt` samples at `RoomFreeze.FishTime` (held at `HoldMs`). Every position, hit circle, pick and expiry check goes through it
+- **Done** `SocketIOManager.SendFreeze` (`FREEZE`, `roomId`, `requestId`). Ack (`FreezeAckPayload`): balance, `actionType` INITIAL/EXTENDED, `extendedByMs`, `userCooldownExpiresAt`, `activeFreeze` → `FishManager.BeginRoomFreeze(own: true)`. Rejection `{ success: false, payload: { message, cooldownExpiresAt? } }` → `UIManager.OnFreezeRejected` (insufficient balance popup; cooldown starts the button timer)
+- **Done** `game:room_frozen` (`RoomFrozenPayload`, flat, falls back to nested `freeze`): INITIAL begins, EXTENDED moves `EndMs` (repeat of ack + broadcast ignored via `RoomFreeze.Covers`). Own = `activatorUserId == UserId` → cooldown from `userCooldownExpiresAt`; opponent → their rig balance from `balance` (`GunManager.SetOpponentBalance`)
+- **Done** `game:room_unfrozen` (once, at the final end; `unfrozenAt`, `startTime`, `totalFrozenMs` logged vs ours) → `EndRoomFreeze`: shifts the `spawnTime` of held fish by the time held. Local fallback in `SocketIOManager.Update` ends it at `EndMs`; whichever comes first wins
+- **Done** Late extension: an EXTENDED that arrives after our local `EndMs` fallback re-freezes from where the fish stopped (`RoomFreeze.IsLateExtension`), not from the original start (fish would jump back). They move for the latency in between; logged as a warning
+- **Done** Init / JOIN_LEVEL ack `activeFreeze` (`remainingMs` logged vs ours). Init has no cooldown field, and after an extension `activatorUserId` is the last extender, so rejoining after freeze + opponent extension left our button unlocked (seen in testing; the re-freeze went through). Client now remembers our cooldown per `roomId` for the session (`UIManager.RememberedFreezeCooldown`) and restores it on init. A page reload still loses it: then, if we're the activator, the cooldown runs to the room's `endTime`, otherwise the button stays open
+- **Backend ask** Add our `userCooldownExpiresAt` to init / JOIN_LEVEL ack, and enforce the cooldown across rejoin / hall switch (a FREEZE within the cooldown after rejoining was accepted)
 - **Done** Fish spawned during a freeze (not expected): warning logged, spawned anyway, not frozen and not shifted
-- **Done** Editor mock: **F** toggles a 10 s freeze (early toggle shifts by the time actually frozen)
-- **Done** `Config.json` `freeze.durationMs` 30000 → 10000 (client copy; the server's config has to change too)
-- **Done (needs Inspector wiring)** `UIManager` Freeze header: `freezeButton` (sends FREEZE; off only while a request is pending or **our own** freeze runs, so it works during an opponent's), `freezeCostText` (cost as-is, e.g. "30"), `freezeOverlay` (black Filled Radial 360 `Image` over the button, the only timer, **own freeze only**; off by default; `fillAmount` 1 → 0 from `endTime − ServerClock.NowMs` over `durationMs`, so late joiners start part-revealed), `screenFreezeOverlay` (placeholder full-screen black overlay above the fish, on while the room is frozen). All optional
-- **Blocked** Screen freeze effect art (black `screenFreezeOverlay` stands in), sound, "frozen by {username}" for opponents (`TODO` in `UIManager.OnRoomFreezeChanged`)
+- **Done** Editor mock: **F** toggles our own 10 s freeze (with cooldown); **Shift+F** while frozen is an opponent's extension
+- **Done (needs Inspector wiring)** `UIManager` Freeze header: `freezeButton` (off while a request is pending or during **our cooldown**), `freezeCostText` ("30"), `freezeOverlay` (black Filled Radial 360 `Image` on the button, 1 → 0 over our cooldown, `capabilities.freeze.durationMs` long), `screenFreezeOverlay` (placeholder full-screen black overlay above the fish while the room is frozen)
+- **Todo** Show rejection messages to the player (`TODO` in `UIManager.OnFreezeRejected`)
+- **Blocked** Screen freeze effect art (black `screenFreezeOverlay` stands in), sound, "frozen by {username}" for opponents (`TODO` in `UIManager.OnRoomFrozen`)
 
 ### Fish behaviour
 - **Todo** `rewardLabel` / `criticalLabel` win banner for immortal, special and jackpot fish (`TODO` in `SocketIOManager.OnShotResult`)
 - **Todo** Jackpot fish and dragon mega win on `isCriticalHit` for `KILL`. Reconnect `JackpotDragon.TriggerDeathSequence` (currently legacy-only)
-- **Todo** Effect fish `killEffect`. Drive the existing `EffectFish` routines from server data instead of local targeting:
-  - `thunder_shark`: chain lightning routine (was blue fish), `killEffect.targets`
-  - `torpedo_crab`: torpedo routine (was rock crab), `killEffect.blastAreas`
-  - `sea_anemone`: whirlpool routine (was bubble crab), `killEffect.origin` / `pullRadius` / `durationMs`
-- **Todo** Splash `REWARD` items (immortal fish caught in effects): pay out without killing
+- **Done (needs testing)** Effect fish kills from `shot_result` (`FishManager.PlayEffectKill` → `EffectFish.PlayServerKillEffect`). The server picks who dies; the client only animates, and the server's `effectConfig` (radius, counts, durations) is ignored. Splash `KILL` fish die inside the effect, `MISS_GATE` fish flash red (`splashDamageColor`), `REWARD` fish are paid and keep swimming. Everything that dies is locked (unhittable, unpickable) on `shot_result`. `KillFish` / `RemoveFish` ignore fish with `PendingVisualDeath`, so a late `fish_despawned` can't cut an effect short. Coins and the win play only for our own kills; the top-level `payout` already includes the splash payouts
+  - `torpedo_crab`: 3 back torpedoes at `killEffect.blastAreas` x/y (the old grid when missing); kills and flashes on impact; then the crab doesn't die but dashes to its path end (`BaseFish.DashToPathEnd`, `rockCrabEscapeSpeedMultiplier` 4× path speed, `rockCrabEscapeAnimSpeedMultiplier` 3×)
+  - `thunder_shark`: chain lightning over the KILL fish; MISS_GATE fish get nothing
+  - `sea_anemone`: whirlpool sucks in and spins only the KILL fish; MISS_GATE fish flash when the whirlpool starts
+- **Done (needs testing)** Splash `REWARD` items (immortal fish caught in effects): paid, never killed
 - **Todo** Treasure bowl bucket and immortal win animations from the old pass (see `LegacyHitResultHandler`)
 - **Done** Curvy removed from scripts (`CurvyPathProvider`, `SpawnBatchContext`, spline/speed code in `BaseFish.Legacy`, `NormalFish`, `EffectFish`, `ImmortalFish`). Fish move only on server paths; king squid keeps only its bubble-spread loop
-- **Todo** Rock crab escape (`EffectFish.StartRockCrabEscape`) was a Curvy speed burst; now it just fades out with `Leave()`. Replace when `torpedo_crab` `killEffect` lands
+- **Todo** `MISS_GATE` on our own / opponent hits: guide says show a bubble hit effect on the fish; nothing plays now
 - **Todo** Opponents' kills and rewards show no coins or wins (only our own)
 - **Todo** Tune `hitboxRadius` / dragon `segments` against the art (mock with `FishManager.mockConfig` = `Config.json`, Physics 2D "Always Show Colliders"), then hand the numbers to the backend for `Config.json`
 - **Todo** Backend to apply `segments` to any fish that has them, not only `jackpot_dragon` (`lanternfish` 3 circles, `hammerhead_shark` 3, `golden_clownfish` 3, `thunder_shark` 3, `king_squid` 3, `golden_shark` 3, `jackpot_dragon` 7 circles in `Config.json`; all offsets ≥ 0 with the head at 0), in hit tests and spawn payloads
@@ -121,7 +136,7 @@ Only fish paths freeze; shooting, bullets and `ServerClock.NowMs` keep running. 
 
 ### Bullet sync and laser (backend guide "Weapons & Bullet Synchronization", received 2026-11)
 Decisions agreed with the backend:
-- Either `shot_result` `KILL` or `fish_despawned` `killed` kills the fish (`Kill()` is already idempotent).
+- Either `shot_result` `KILL` or `fish_despawned` `killed` kills the fish (`Kill()` is already idempotent). `fish_despawned` arrives **before** `shot_result`, so a killed despawn waits 0.5 s (`FishManager.KilledDespawnGrace`) for the result to claim the fish (effect routines) before it kills it.
 - A torpedo whose target dies keeps flying to the fish's last position and explodes there. It is not removed mid-air.
 - Remove `MISS_GATE` bullets from the scene.
 - When the laser changes target, keep sending `SHOOT` with the new `targetFishId`. No `LASER_STOP` in between.
@@ -133,6 +148,12 @@ Work items:
 - Opponent torpedoes are not ended by `shot_result`; they explode at their fish or its death spot
 - **Todo** `LASER_STOP` goes through `SendRequest`, which expects an ack. If the server doesn't ack it, each stop logs an ack-timeout warning after 5 s; check live and drop the ack if so
 - **Todo** Floating score text at `aimTarget` (guide asks for it; nothing exists yet, own kills use star coins / rainbow win)
+
+### Refunds (`MD/Refund.md`)
+- **Done (needs testing)** `shot_result` / SHOOT ack `outcome: "REFUND"` (`MLFGShotOutcome.Refund`): own shot → `UIManager.PlayRefundText(payout ?? amount)` (existing `RefundTextPopup` / `Refund.prefab`, "Coins Refunded" + amount) and `GunManager.OnTargetLost(targetFishId)`. Balance from `balance` / `shooterBalance` as for any shot. Opponent refunds: their bullet ends as a miss, no beam tick
+- **Done (needs testing)** FIRE carries `targetFishId` for the torpedo. Rejection `code: "TARGET_NOT_FOUND"` (FIRE, or the laser's SHOOT) → shot cancelled as before (no SHOOT), lock dropped, no low-balance popup (`SocketIOManager.HandleTargetNotFound`)
+- **Done (needs testing)** Torpedo SHOOT names the locked fish even when it died mid-flight (`hitFishId ?? FishId`), so the server can refund it. Was `null` (a plain miss)
+- **Done (needs testing)** Own `game:laser_stopped` → `LazerGun.OnTargetLost`: beam leaves that fish (next same-variant fish or stops) without resending `LASER_STOP`. `TorpedoGun.OnTargetLost` reuses `OnFishKilled` (next same-variant fish)
 
 ### Weapons
 - **Done (code)** Normal-gun bet tiers Base / Buff / Buffed (`GunTier.cs`): bets split into thirds; gun, bullet and hit-marker sprites per tier (`TierSprites` on `SimpleGun`, `BulletView`, `HitMarker`); switch animation on every bet change while the normal gun is out. Opponents' tier comes from their `betIndex`. **Todo:** assign the tier sprites in the scene and prefabs.
@@ -160,10 +181,13 @@ Work items:
 12. ~~Is `fireIntervalMs` enforced?~~ Yes. ~~Does SHOOT check `aimTarget`?~~ Yes, against the hitbox, plus that `targetFishId` is alive. `targetFishId` in `bullet_fired`: being added.
 13. Socket error `Too many request requests`: a per-socket limit on `request` events, separate from `fireIntervalMs`. Measured: tripped at 6 requests in 1 s / 31 in 5 s (laser at 330 ms, FIRE + SHOOT per tick), so about 6/s. Once tripped it keeps refusing (no ack, so FIRE times out) even at 1 request per 1.5 s, for 5+ s. Every shot costs 2 requests, so this caps every gun at ~3 shots/s. **Ask:** leave FIRE/SHOOT out of this limit (they already have `fireIntervalMs`), or raise it to ≥ 10/s. Also: exact count/window, per socket or per event, and how long the block lasts.
 
-14. Torpedo at a fish that died mid-flight: the client sends SHOOT with no `targetFishId` (a miss). Is the 4× bet refunded, and is the refund reported in the SHOOT ack or in `shot_result`?
+14. ~~Torpedo at a fish that died mid-flight: refunded?~~ Answered by `MD/Refund.md`: `outcome: "REFUND"`. Still to confirm: (a) does FIRE accept `targetFishId` for the Stage 1 check (client now sends it for torpedoes), or is it only checked on SHOOT? (b) is the torpedo refund `payout` the full 4× `amount`? (c) is `game:laser_stopped` also sent to the shooter (client handles it either way)? (d) can a laser SHOOT itself be rejected with `TARGET_NOT_FOUND`, or does it always come back as `REFUND`?
 15. ~~`shot_result` field names~~ Answered by a live sample: it sends all of `bulletId`, `shotId`, `targetFishId`, `fishId`, `balance` and `shooterBalance`.
 16. ~~+15 ms buffer: laser only?~~ Not needed: × 1.1 already gives more than +15 ms on every gun.
-17. Freeze: (a) during a freeze, are init's `activeFish` spawnTimes unshifted (client assumes yes, per the guide's math)? Check on the next mid-freeze join: fish should sit where they are on the other client. (b) ~~FREEZE while already frozen~~ Currently rejected (`Room is already frozen`); backend is adding stacking, shape to come. (c) Rejection messages (insufficient balance, already frozen, ...). (d) Server hit checks use the frozen position at SHOOT `clientTs` (assumed).
+17. Freeze: (a) during a freeze, are init's `activeFish` spawnTimes unshifted (client assumes yes, per the guide's math)? Check on the next mid-freeze join: fish should sit where they are on the other client. (b) ~~FREEZE while already frozen~~ Answered: rolling extension (`MD/Frozenfeature.md`). Still to confirm live: ack `activeFreeze.activatorUserId` on EXTENDED (original or clicker?), and whether init could carry our `userCooldownExpiresAt`. (c) Rejection messages (insufficient balance, already frozen, ...). (d) Server hit checks use the frozen position at SHOOT `clientTs` (assumed).
+18. Electric cannon (`MD/changes.md`): (a) does the `ENERGY_BOOST` ack carry the result (`kills`, `balance`, `energy`), or does it come only as `game:energy_boost_triggered`? The client handles both. (b) ~~`game:energy_state_update`~~ Not received; the client relies on the `GET_ENERGY_STATE` ack. (c) ~~`GET_ENERGY_STATE` ack shape~~ Answered (live): flat energy in `payload` (`currentCharge`, `maxCharge`, `isReady`, `progressPercent`, `currentBet`). (d) Is `game:fish_despawned` also sent for the boost's kills? (e) Can `kills` include immortal/special fish, and should they carry `isDespawned: false`? (f) `currentBet` units: the bet value for normal/laser, but the **shot amount (bet × 4) for torpedo** (live: `amount` 0.8, `currentBet` 0.8 at `betIndex` 1 = 0.2). So a torpedo shot's `progressPercent` / `isReady` are scaled to 4× the bet: the bar drops when switching to torpedo and jumps back on the next normal shot, and `isReady` can be false on a torpedo ack while `ENERGY_BOOST` at the bet would succeed. **Ask:** scale energy to `bets[betIndex]` for every weapon, as the spec says (Required = Current Bet × 100). `currentCharge` is turnover in money (0.1 at bet 0.1 = 1 %), so `currentCharge / maxCharge` is not a percent; `progressPercent` is always used.
+
+19. Effect fish: (a) ~~is `game:fish_despawned` sent for effect kills?~~ Yes, and before `shot_result` (handled with a 0.5 s grace). (b) `energy.currentCharge` 386 with `maxCharge` 100 in the live `torpedo_crab` sample: expected?
 
 ## Fish list (`fishesData`, renamed to config `type`)
 
@@ -177,6 +201,18 @@ Work items:
 | jackpot | `jackpot_fish` (jackpot_rainbow_fish), `jackpot_dragon` (jackpot_dragon_fish) |
 
 ## Session log
+- **2026-11-24**: Refunds bound to `MD/Refund.md`: `REFUND` outcome → existing refund popup + lock drop, `TARGET_NOT_FOUND` on FIRE/SHOOT, torpedo FIRE/SHOOT carry the locked `targetFishId`, own `laser_stopped` handled. Question 14 mostly answered; follow-ups added. Not compiled yet.
+- **2026-11-24**: Electric cannon ported to `MD/changes.md` §1: `ENERGY_BOOST` (with `roomId`), `game:energy_boost_triggered`, `GET_ENERGY_STATE` on bet change + `game:energy_state_update`, `progressPercent` counter and optional fill image, stale-bet filter, own discharge plays once. Live payloads confirmed `progressPercent` / `currentBet` in init and SHOOT acks and a flat `GET_ENERGY_STATE` ack; boost button also requires the energy to be for the current bet. Fix after live torpedo ack (`currentBet` = bet × 4 disabled the button): energy now tracked by `betIndex`, `currentBet` never compared. Backend acknowledged the turnover issue and is fixing it; feature waits on that. Then: `game:energy_state_update` isn't actually sent, so it was dropped; the `GET_ENERGY_STATE` ack is the only source and requests are numbered (latest ack wins). Jackpot wheel not started. Not compiled yet.
+- **2026-11-24**: `GunManager.seatRigParent` (optional) sets where seat rigs are cloned; empty keeps the template's parent. Clones keep the template's world pose. Not compiled yet.
+- **2026-11-24**: Found it: the new warning showed the effect fish already `Dying` when `shot_result` arrived. `game:fish_despawned` (killed) comes first and faded it. Killed despawns now wait 0.5 s for the result before killing. Not compiled yet.
+- **2026-11-24**: Effect fish still played the plain fade live (all three, torpedo kills; `shot_result` arrives before the SHOOT ack). Own SHOOT acks that carry an `outcome` now also run `OnShotResult`, deduped by `shotId`. Added a Warn when an `effects` KILL skips the effect (found / class / state / pending / variant). Cause not found yet. Not compiled yet.
+- **2026-11-24**: Live `sea_anemone` kill with only a MISS_GATE splash showed no whirlpool: the routine's hold was the caught fish's orbit, so with none it despawned the frame the whirlpool started. Added `bubbleCrabMinWhirlpoolDuration` (1.5 s). Not compiled yet.
+- **2026-11-24**: Effect fish kill effects driven by `shot_result` `splashHits` / `killEffect.blastAreas`: per-fish KILL / MISS_GATE / REWARD handling, effect fish and victims locked immediately, despawn guard, torpedo crab path dash. Not compiled yet.
+- **2026-11-23 (2)**: Investigated effect fish against a live `torpedo_crab` `shot_result`. No code changes; findings and backend question 19 added under Fish behaviour.
+- **2026-11-23**: Audited the jackpot feature: backend spec vs client (no pools or jackpot events wired, paytable and dragon rewards legacy-only). The backend has since changed the jackpot feature, so it's paused until a new contract arrives. No code changes.
+- **2026-11-19 (2)**: Freeze cooldown remembered per room for the session, restored on init (rejoin after an opponent's extension left the button unlocked). Backend asked for `userCooldownExpiresAt` in init and cooldown enforcement across rejoin. Full long payloads are in Editor.log (Console truncates). Not compiled yet.
+- **2026-11-19**: Rolling freeze per `MD/Frozenfeature.md`. Fixed: extensions keep `startTime`, which the client treated as a repeat and ignored. Button timer is now our personal cooldown (`userCooldownExpiresAt`, also from the cooldown rejection); `roomId` in FREEZE; opponent balance from `room_frozen`; late-extension re-freeze; Shift+F mock. Not compiled yet.
+- **2026-11-18**: Electric cannon first pass: energy counter from init and FIRE/SHOOT acks, `CLAIM_ENERGY_BOOST` with a placeholder 1 s panel killing the caught fish, opponent `game:energy_boost_claimed`, editor mock **E**. Needs Inspector wiring; not compiled yet.
 - **2026-11-17 (9)**: Bet-change transition restarts on every press (`ImageAnimation.RestartAnimation`, no first-frame delay).
 - **2026-11-17 (8)**: Bets no longer loop. Bet + is non-interactable on the last bet and - on the first (`UIManager.RefreshBetButtons`).
 - **2026-11-17 (7)**: Seat rigs pooled from one inactive scene template (`GunManager.seatRigTemplate`, `prewarmSeats`). Each init activates one rig per `gameData.seats` entry and retires the rest. Needs scene wiring by the user.

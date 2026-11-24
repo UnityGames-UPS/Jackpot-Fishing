@@ -1,0 +1,819 @@
+{
+  "id": "f8cd80d3-76c6-4361-92f1-dd2c9f3ffe6a",
+  "gameData": {
+    "weapons": {
+      "laser": {
+        "cost": 1,
+        "targetingMode": "target_lock",
+        "fireIntervalMs": 300,
+        "bulletSpeed": 0,
+        "maxBounces": 0,
+        "maxBulletBounces": 0,
+        "minBet": 0.1,
+        "maxBet": 1000
+      },
+      "normal": {
+        "cost": 1,
+        "targetingMode": "raycast",
+        "fireIntervalMs": 250,
+        "bulletSpeed": 1200,
+        "maxBounces": 3,
+        "maxBulletBounces": 3,
+        "minBet": 0.1,
+        "maxBet": 1000
+      },
+      "torpedo": {
+        "cost": 4,
+        "targetingMode": "target_lock",
+        "fireIntervalMs": 600,
+        "bulletSpeed": 800,
+        "maxBounces": 0,
+        "maxBulletBounces": 0,
+        "minBet": 0.1,
+        "maxBet": 1000
+      }
+    },
+    "fishes": [
+      {
+        "type": "flying_fish",
+        "variants": [
+          "flying_fish"
+        ]
+      },
+      {
+        "type": "clownfish",
+        "variants": [
+          "clownfish"
+        ]
+      },
+      {
+        "type": "angelfish",
+        "variants": [
+          "angelfish"
+        ]
+      },
+      {
+        "type": "blowfish",
+        "variants": [
+          "blowfish"
+        ]
+      },
+      {
+        "type": "pufferfish",
+        "variants": [
+          "pufferfish"
+        ]
+      },
+      {
+        "type": "sea_turtle",
+        "variants": [
+          "sea_turtle"
+        ]
+      },
+      {
+        "type": "jellyfish",
+        "variants": [
+          "jellyfish"
+        ]
+      },
+      {
+        "type": "lobster",
+        "variants": [
+          "lobster"
+        ]
+      },
+      {
+        "type": "hermit_crab",
+        "variants": [
+          "hermit_crab"
+        ]
+      },
+      {
+        "type": "octopus",
+        "variants": [
+          "octopus"
+        ]
+      },
+      {
+        "type": "lanternfish",
+        "variants": [
+          "lanternfish"
+        ]
+      },
+      {
+        "type": "manta_ray",
+        "variants": [
+          "manta_ray"
+        ]
+      },
+      {
+        "type": "hammerhead_shark",
+        "variants": [
+          "hammerhead_shark"
+        ]
+      },
+      {
+        "type": "golden_angelfish",
+        "variants": [
+          "golden_angelfish"
+        ]
+      },
+      {
+        "type": "golden_clownfish",
+        "variants": [
+          "golden_clownfish"
+        ]
+      },
+      {
+        "type": "golden_manta_ray",
+        "variants": [
+          "golden_manta_ray"
+        ]
+      },
+      {
+        "type": "armored_fish",
+        "variants": [
+          "armored_fish"
+        ]
+      },
+      {
+        "type": "anglerfish",
+        "variants": [
+          "anglerfish"
+        ]
+      },
+      {
+        "type": "fortune_terrapin",
+        "variants": [
+          "fortune_terrapin"
+        ]
+      },
+      {
+        "type": "thunder_shark",
+        "variants": [
+          "thunder_shark"
+        ]
+      },
+      {
+        "type": "torpedo_crab",
+        "variants": [
+          "torpedo_crab"
+        ]
+      },
+      {
+        "type": "sea_anemone",
+        "variants": [
+          "sea_anemone"
+        ]
+      },
+      {
+        "type": "king_squid",
+        "variants": [
+          "king_squid"
+        ]
+      },
+      {
+        "type": "golden_shark",
+        "variants": [
+          "golden_shark"
+        ]
+      },
+      {
+        "type": "treasure_bowl",
+        "variants": [
+          "treasure_bowl"
+        ]
+      },
+      {
+        "type": "jackpot_fish",
+        "variants": [
+          "jackpot_fish"
+        ]
+      },
+      {
+        "type": "jackpot_dragon",
+        "variants": [
+          "jackpot_dragon"
+        ]
+      }
+    ],
+    "spawnInterval": 1500,
+    "maxConcurrentFish": 25,
+    "seats": [
+      {
+        "x": 370,
+        "y": 1080,
+        "z": 0
+      },
+      {
+        "x": 960,
+        "y": 1080,
+        "z": 0
+      },
+      {
+        "x": 1550,
+        "y": 1080,
+        "z": 0
+      }
+    ],
+    "bets": [
+      0.1,
+      0.2,
+      0.5,
+      1,
+      2,
+      5,
+      10
+    ],
+    "levels": [
+      "joy",
+      "regal",
+      "regal_single"
+    ],
+    "capabilities": {
+      "freeze": {
+        "cost": 30,
+        "durationMs": 10000
+      },
+      "energyBoost": {
+        "enabled": true,
+        "referenceBet": 1,
+        "baseChargePerShot": 1,
+        "chargeThreshold": 100,
+        "hitChanceMultiplier": 2,
+        "maxTargets": 15,
+        "currentCharge": 0.1,
+        "maxCharge": 100,
+        "isReady": false,
+        "accumulatedTurnover": 0.1,
+        "shotsCount": 1199
+      }
+    }
+  },
+  "activeFish": [
+    {
+      "id": "9f91ac2d-2ebe-435a-817f-baf3338e1242",
+      "type": "flying_fish",
+      "variant": "flying_fish",
+      "pathType": "spline",
+      "speed": 194.72824,
+      "spawnTime": 1795092887746,
+      "lifespan": 11239,
+      "hitboxRadius": 35,
+      "multiplier": 2,
+      "category": "normal",
+      "name": "Flying Fish",
+      "pathParams": {
+        "points": [
+          {
+            "x": 2040,
+            "y": 538,
+            "z": 0
+          },
+          {
+            "x": -120,
+            "y": 186,
+            "z": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "b862e505-0f20-42c3-99b6-2006b98193ce",
+      "type": "blowfish",
+      "variant": "blowfish",
+      "pathType": "spline",
+      "speed": 98.82153,
+      "spawnTime": 1795092889243,
+      "lifespan": 22653,
+      "hitboxRadius": 35,
+      "multiplier": 5,
+      "category": "normal",
+      "name": "Blowfish",
+      "pathParams": {
+        "points": [
+          {
+            "x": -120,
+            "y": 303,
+            "z": 0
+          },
+          {
+            "x": -10.72,
+            "y": 327.51,
+            "z": 0
+          },
+          {
+            "x": 98.43,
+            "y": 352.52,
+            "z": 0
+          },
+          {
+            "x": 207.44,
+            "y": 378.03,
+            "z": 0
+          },
+          {
+            "x": 316.32,
+            "y": 404.04,
+            "z": 0
+          },
+          {
+            "x": 425.06,
+            "y": 430.55,
+            "z": 0
+          },
+          {
+            "x": 533.67,
+            "y": 457.56,
+            "z": 0
+          },
+          {
+            "x": 642.15,
+            "y": 485.06,
+            "z": 0
+          },
+          {
+            "x": 750.48,
+            "y": 513.06,
+            "z": 0
+          },
+          {
+            "x": 858.69,
+            "y": 541.57,
+            "z": 0
+          },
+          {
+            "x": 966.75,
+            "y": 570.57,
+            "z": 0
+          },
+          {
+            "x": 1074.69,
+            "y": 600.07,
+            "z": 0
+          },
+          {
+            "x": 1182.48,
+            "y": 630.06,
+            "z": 0
+          },
+          {
+            "x": 1290.15,
+            "y": 660.56,
+            "z": 0
+          },
+          {
+            "x": 1397.67,
+            "y": 691.56,
+            "z": 0
+          },
+          {
+            "x": 1505.06,
+            "y": 723.05,
+            "z": 0
+          },
+          {
+            "x": 1612.32,
+            "y": 755.04,
+            "z": 0
+          },
+          {
+            "x": 1719.44,
+            "y": 787.53,
+            "z": 0
+          },
+          {
+            "x": 1826.43,
+            "y": 820.52,
+            "z": 0
+          },
+          {
+            "x": 1933.28,
+            "y": 854.01,
+            "z": 0
+          },
+          {
+            "x": 2040,
+            "y": 888,
+            "z": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "379eb032-c9da-4d7a-be01-a84131e5500e",
+      "type": "sea_turtle",
+      "variant": "sea_turtle",
+      "pathType": "spline",
+      "speed": 113.50495,
+      "spawnTime": 1795092889243,
+      "lifespan": 39041,
+      "hitboxRadius": 55,
+      "multiplier": 8,
+      "category": "normal",
+      "name": "Sea Turtle",
+      "motionKeyframes": [
+        {
+          "t": 0,
+          "d": 0
+        },
+        {
+          "t": 3029,
+          "d": 344
+        },
+        {
+          "t": 16492,
+          "d": 802
+        },
+        {
+          "t": 19521,
+          "d": 1146
+        },
+        {
+          "t": 22550,
+          "d": 1490
+        },
+        {
+          "t": 36012,
+          "d": 1948
+        },
+        {
+          "t": 39041,
+          "d": 2292
+        }
+      ],
+      "pathParams": {
+        "points": [
+          {
+            "x": -139,
+            "y": 933,
+            "z": 0
+          },
+          {
+            "x": 2059,
+            "y": 283,
+            "z": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "8777a0a9-a413-407f-b415-4df06b7fb3b3",
+      "type": "octopus",
+      "variant": "octopus",
+      "pathType": "spline",
+      "speed": 107.1694,
+      "spawnTime": 1795092889243,
+      "lifespan": 20419,
+      "hitboxRadius": 50,
+      "multiplier": 20,
+      "category": "normal",
+      "name": "Octopus",
+      "pathParams": {
+        "points": [
+          {
+            "x": 2050,
+            "y": 298,
+            "z": 0
+          },
+          {
+            "x": 1963.56,
+            "y": 291.75,
+            "z": 0
+          },
+          {
+            "x": 1877.14,
+            "y": 285.19,
+            "z": 0
+          },
+          {
+            "x": 1790.73,
+            "y": 278.33,
+            "z": 0
+          },
+          {
+            "x": 1704.31,
+            "y": 271.2,
+            "z": 0
+          },
+          {
+            "x": 1617.88,
+            "y": 263.84,
+            "z": 0
+          },
+          {
+            "x": 1531.43,
+            "y": 256.26,
+            "z": 0
+          },
+          {
+            "x": 1444.95,
+            "y": 248.5,
+            "z": 0
+          },
+          {
+            "x": 1358.41,
+            "y": 240.58,
+            "z": 0
+          },
+          {
+            "x": 1271.83,
+            "y": 232.53,
+            "z": 0
+          },
+          {
+            "x": 1185.17,
+            "y": 224.37,
+            "z": 0
+          },
+          {
+            "x": 1098.44,
+            "y": 216.14,
+            "z": 0
+          },
+          {
+            "x": 1011.62,
+            "y": 207.86,
+            "z": 0
+          },
+          {
+            "x": 924.7,
+            "y": 199.56,
+            "z": 0
+          },
+          {
+            "x": 837.67,
+            "y": 191.26,
+            "z": 0
+          },
+          {
+            "x": 750.52,
+            "y": 182.99,
+            "z": 0
+          },
+          {
+            "x": 663.24,
+            "y": 174.79,
+            "z": 0
+          },
+          {
+            "x": 575.82,
+            "y": 166.66,
+            "z": 0
+          },
+          {
+            "x": 488.24,
+            "y": 158.65,
+            "z": 0
+          },
+          {
+            "x": 400.5,
+            "y": 150.78,
+            "z": 0
+          },
+          {
+            "x": 312.58,
+            "y": 143.08,
+            "z": 0
+          },
+          {
+            "x": 224.48,
+            "y": 135.57,
+            "z": 0
+          },
+          {
+            "x": 136.18,
+            "y": 128.28,
+            "z": 0
+          },
+          {
+            "x": 47.68,
+            "y": 121.23,
+            "z": 0
+          },
+          {
+            "x": -41.05,
+            "y": 114.47,
+            "z": 0
+          },
+          {
+            "x": -130,
+            "y": 108,
+            "z": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "0bc489fc-d8fd-454a-a0f3-80a8cab1cd5f",
+      "type": "golden_angelfish",
+      "variant": "golden_angelfish",
+      "pathType": "spline",
+      "speed": 116.37332,
+      "spawnTime": 1795092890743,
+      "lifespan": 19094,
+      "hitboxRadius": 60,
+      "multiplier": 50,
+      "category": "golden",
+      "name": "Golden Angelfish",
+      "pathParams": {
+        "points": [
+          {
+            "x": 2068,
+            "y": 970,
+            "z": 0
+          },
+          {
+            "x": 1957.27,
+            "y": 960.86,
+            "z": 0
+          },
+          {
+            "x": 1846.54,
+            "y": 951.82,
+            "z": 0
+          },
+          {
+            "x": 1735.8,
+            "y": 942.89,
+            "z": 0
+          },
+          {
+            "x": 1625.05,
+            "y": 934.06,
+            "z": 0
+          },
+          {
+            "x": 1514.29,
+            "y": 925.33,
+            "z": 0
+          },
+          {
+            "x": 1403.52,
+            "y": 916.71,
+            "z": 0
+          },
+          {
+            "x": 1292.75,
+            "y": 908.2,
+            "z": 0
+          },
+          {
+            "x": 1181.97,
+            "y": 899.78,
+            "z": 0
+          },
+          {
+            "x": 1071.18,
+            "y": 891.48,
+            "z": 0
+          },
+          {
+            "x": 960.38,
+            "y": 883.28,
+            "z": 0
+          },
+          {
+            "x": 849.58,
+            "y": 875.18,
+            "z": 0
+          },
+          {
+            "x": 738.77,
+            "y": 867.18,
+            "z": 0
+          },
+          {
+            "x": 627.95,
+            "y": 859.3,
+            "z": 0
+          },
+          {
+            "x": 517.12,
+            "y": 851.51,
+            "z": 0
+          },
+          {
+            "x": 406.29,
+            "y": 843.83,
+            "z": 0
+          },
+          {
+            "x": 295.45,
+            "y": 836.26,
+            "z": 0
+          },
+          {
+            "x": 184.6,
+            "y": 828.79,
+            "z": 0
+          },
+          {
+            "x": 73.74,
+            "y": 821.42,
+            "z": 0
+          },
+          {
+            "x": -37.13,
+            "y": 814.16,
+            "z": 0
+          },
+          {
+            "x": -148,
+            "y": 807,
+            "z": 0
+          }
+        ]
+      }
+    }
+  ],
+  "seatIndex": 0,
+  "roomSeats": {
+    "68943f9e78b78d29628836fd": 1,
+    "a56d1a11-e499-42ec-9713-6716b261e6e7": 0
+  },
+  "players": [
+    {
+      "userId": "68943f9e78b78d29628836fd",
+      "username": "meh",
+      "seatIndex": 1,
+      "balance": 1834.69,
+      "betIndex": 0
+    },
+    {
+      "userId": "a56d1a11-e499-42ec-9713-6716b261e6e7",
+      "username": "maahul",
+      "seatIndex": 0,
+      "balance": 10169.29,
+      "betIndex": 0
+    }
+  ],
+  "player": {
+    "balance": 10169.29,
+    "username": "maahul",
+    "userId": "a56d1a11-e499-42ec-9713-6716b261e6e7",
+    "betIndex": 0
+  },
+  "activeFreeze": {
+    "startTime": 1795092892011,
+    "durationMs": 10000,
+    "endTime": 1795092902011,
+    "activatorUserId": "a56d1a11-e499-42ec-9713-6716b261e6e7",
+    "totalDurationMs": 10000,
+    "lastExtendedByMs": 10000,
+    "activators": [
+      "a56d1a11-e499-42ec-9713-6716b261e6e7"
+    ],
+    "remainingMs": 4927
+  },
+  "currentHall": "joy",
+  "halls": {
+    "joy": {
+      "bets": [
+        0.1,
+        0.2,
+        0.5,
+        1,
+        2,
+        5,
+        10
+      ],
+      "mode": "multiplayer",
+      "name": "Joy Hall",
+      "roomLimit": 3
+    },
+    "regal": {
+      "bets": [
+        1,
+        2,
+        5,
+        10,
+        20,
+        50,
+        100
+      ],
+      "mode": "multiplayer",
+      "name": "Regal Hall",
+      "roomLimit": 3
+    },
+    "regal_single": {
+      "bets": [
+        1,
+        2,
+        5,
+        10,
+        20,
+        50,
+        100
+      ],
+      "mode": "single",
+      "name": "Regal Hall (Single)",
+      "roomLimit": 1
+    }
+  },
+  "jackpotPools": {
+    "speed": 64.9864,
+    "lucky": 211.23979999999997,
+    "jili": 1011.2398000000001
+  }
+}
