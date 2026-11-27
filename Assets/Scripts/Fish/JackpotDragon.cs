@@ -4,9 +4,13 @@ using UnityEngine;
 internal class JackpotDragon : BaseFish
 {
   [Header("Death Animation")]
+  [Tooltip("Frames played when the dragon dies.")]
   [SerializeField] private Sprite[] deathAnimationFrames;
+  [Tooltip("Frames per second for the death animation.")]
   [SerializeField] private float deathAnimationSpeed = 10f;
+  [Tooltip("Size of the dragon while the death animation plays (pixels).")]
   [SerializeField] private Vector2 deathSizeDelta = new Vector2(400f, 400f);
+  [Tooltip("Center point for the death frames (0.5, 0.5 = middle).")]
   [SerializeField] private Vector2 deathPivot = new Vector2(0.5f, 0.5f); // centers the death frames on the hit point
   private float pendingWinAmount;
   private bool playLegacyRewards;

@@ -4,11 +4,17 @@ using UnityEngine;
 
 internal class StarCoinSetView : MonoBehaviour
 {
+  [Tooltip("The coins in this set.")]
   [SerializeField] private List<RectTransform> coins = new List<RectTransform>();
+  [Tooltip("Seconds for the coins to pop in.")]
   [SerializeField] private float scaleUpDuration = 0.2f;
+  [Tooltip("Seconds the coins wait after popping in, before flying.")]
   [SerializeField] private float postScaleHoldDuration = 0.2f;
+  [Tooltip("Seconds for a coin to fly to the end point.")]
   [SerializeField] private float coinMoveDuration = 0.6f;
+  [Tooltip("Extra wait between each coin starting to fly (seconds).")]
   [SerializeField] private float coinMoveStagger = 0.05f;
+  [Tooltip("Part of the flight spent going to the first stop (0.7 = 70%).")]
   [SerializeField, Range(0.1f, 0.9f)] private float firstTargetMovePercent = 0.7f;
 
   private readonly List<Vector3> coinInitialScales = new List<Vector3>();

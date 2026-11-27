@@ -15,14 +15,19 @@ public class BulletView : MonoBehaviour
   private const float FastForwardStep = 0.01f; // latency compensation steps (s)
   private const float MaxFastForward = 0.5f;   // never fast-forward more than this (s)
 
+  [Tooltip("Bullet speed in server pixels per second. Should match the server.")]
   [SerializeField] private float serverSpeed = 1200f; // server px per second (matches the reference client)
+  [Tooltip("Safety limit: remove the bullet after this many seconds.")]
   [SerializeField] private float maxLifetime = 10f; // safety net; bounces normally end a miss first
 
   [Header("Bet Tier Art")]
+  [Tooltip("The bullet image.")]
   [SerializeField] private Image bulletImage;
+  [Tooltip("Bullet art for each bet level.")]
   [SerializeField] private TierSprites bulletSprites;
 
   [Header("On Fish Hit")]
+  [Tooltip("Flash color on a fish when this bullet hits it.")]
   [SerializeField] private Color fishDamageColor;
 
   internal static int InFlight { get; private set; } // own bullets only

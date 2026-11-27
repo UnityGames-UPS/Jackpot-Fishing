@@ -8,13 +8,21 @@ internal class ElectricLinkEffectView : MonoBehaviour
     Y
   }
 
+  [Tooltip("The box that holds the lightning. It is moved and turned to join two fish. Empty = this object.")]
   [SerializeField] private RectTransform maskRoot;
+  [Tooltip("The lightning animation.")]
   [SerializeField] private ImageAnimation linkAnimation;
+  [Tooltip("The lightning image that gets stretched.")]
   [SerializeField] private RectTransform linkRect;
+  [Tooltip("Camera used to turn world positions into UI positions.")]
   [SerializeField] private Camera worldCamera;
+  [Tooltip("Do not draw lightning if the two points are closer than this (pixels).")]
   [SerializeField] private float minLinkDistance = 20f;
+  [Tooltip("Which side of the image is its length: X = wide art, Y = tall art.")]
   [SerializeField] private LengthAxis lengthAxis = LengthAxis.X;
+  [Tooltip("On = stretch the lightning art when the link is longer than the art.")]
   [SerializeField] private bool allowStretchForLongLinks = true;
+  [Tooltip("Extra turn added to the lightning, to fix art that faces the wrong way.")]
   [SerializeField] private float rotationOffsetDegrees = 0f;
   private Vector2 baseSize;
 

@@ -6,65 +6,122 @@ using UnityEngine.UI;
 
 internal class EffectFish : BaseFish
 {
+  [Tooltip("The bubble whirlpool shown when the bubble crab dies.")]
   [SerializeField] private BubbleWhirlpoolController bubbleWhirlpool;
   [Header("Effect Fish Shared")]
+  [Tooltip("Moves the blue blast effect from the fish center.")]
   [SerializeField] private Vector3 blueBlastLocalOffset = Vector3.zero;
+  [Tooltip("Size of the blue blast effect.")]
   [SerializeField] private float blueBlastScaleMultiplier = 1f;
+  [Tooltip("Size of this fish's death effects and coin blast.")]
   [SerializeField] private float effectScaleMultiplier = 1f;
+  [Tooltip("Max seconds to wait for torpedoes still flying at this fish.")]
   [SerializeField] private float effectFishTorpedoWaitTimeout = 2f;
+  [Tooltip("Flash color on fish that were hit by the effect but did not die.")]
   [SerializeField] private Color splashDamageColor = new Color(1f, 0.35f, 0.35f, 1f); // MISS_GATE splash fish flash
   [Header("Bubble Crab Death")]
+  [Tooltip("How far the bubble crab shakes when it dies (pixels).")]
   [SerializeField] private float bubbleCrabShakeRadius = 12f;
+  [Tooltip("How fast the bubble crab shakes.")]
   [SerializeField] private float bubbleCrabShakeSpeed = 45f;
+  [Tooltip("The whirlpool image under the bubble crab.")]
   [SerializeField] private Image bubbleCrabWhirlpoolImage;
+  [Tooltip("Seconds for the whirlpool to fade in.")]
   [SerializeField] private float bubbleCrabWhirlpoolFadeInDuration = 0.2f;
+  [Tooltip("Seconds for the whirlpool to spin once.")]
   [SerializeField] private float bubbleCrabWhirlpoolRotateDuration = 1.2f;
+  [Tooltip("Shortest time the whirlpool stays (seconds), even if no fish is caught.")]
   [SerializeField] private float bubbleCrabMinWhirlpoolDuration = 1.5f; // whirlpool hold when no fish is caught
+  [Tooltip("Makes the bubble ring bigger while the crab dies (x normal).")]
   [SerializeField] private float bubbleCrabSpawnRadiusMultiplier = 2.2f;
+  [Tooltip("Seconds to speed up how fast bubbles move inward.")]
   [SerializeField] private float bubbleCrabRadialSpeedLerpDuration = 0.2f;
+  [Tooltip("Seconds to speed up how fast bubbles spin.")]
   [SerializeField] private float bubbleCraAngularSpeedLerpDuration = 0.4f;
+  [Tooltip("Time between bubbles while the crab dies (x normal). Smaller = more bubbles.")]
   [SerializeField] private float bubbleCrabSpawnIntervalMultiplier = 0.5f;
+  [Tooltip("How fast bubbles move inward while the crab dies (x normal).")]
   [SerializeField] private float bubbleCrabRadialSpeedMultiplier = 1.2f;
+  [Tooltip("How fast bubbles spin while the crab dies (x normal).")]
   [SerializeField] private float bubbleCrabAngularSpeedMultiplier = 7f;
+  [Tooltip("Seconds caught fish swirl around the crab.")]
   [SerializeField] private float affectedFishTravelDuration = 1.2f;
+  [Tooltip("How much the swirl circle grows for caught fish (pixels). Negative = pulled in.")]
   [SerializeField] private float affectedFishRadiusOffset = 6f;
+  [Tooltip("Seconds caught fish pulse in size at the start.")]
   [SerializeField] private float affectedFishPulseDuration = 0.7f;
+  [Tooltip("How much caught fish grow when they pulse (0.08 = 8%).")]
   [SerializeField] private float affectedFishPulseScale = 0.08f;
+  [Tooltip("How fast caught fish pulse.")]
   [SerializeField] private float affectedFishPulseScaleSpeed = 8f;
+  [Tooltip("How much faster caught fish animate.")]
   [SerializeField] private float affectedFishAnimationSpeedMultiplier = 2f;
+  [Tooltip("How fast caught fish circle the crab (degrees per second).")]
   [SerializeField] private float affectedFishAngularSpeed = 720f;
+  [Tooltip("Circle speed at the start of the swirl (x the speed above).")]
   [SerializeField] private float affectedFishAngularSpeedMinMultiplier = 0.35f;
+  [Tooltip("Circle speed at the end of the swirl (x the speed above).")]
   [SerializeField] private float affectedFishAngularSpeedMaxMultiplier = 1.2f;
+  [Tooltip("How fast caught fish spin on the spot (degrees per second).")]
   [SerializeField] private float affectedFishSelfSpinSpeed = 360f;
+  [Tooltip("Max seconds to wait for the killing torpedo to land on the bubble crab.")]
   [SerializeField] private float bubbleCrabTorpedoImpactTimeout = 2f;
+  [Tooltip("The torpedo shown on the rock crab's back.")]
   [SerializeField] private GameObject rockCrabTorpedoVisual;
   [Header("Rock Crab Death")]
+  [Tooltip("How far the rock crab shakes when it dies (pixels).")]
   [SerializeField] private float rockCrabShakeRadius = 10f;
+  [Tooltip("How fast the rock crab shakes.")]
   [SerializeField] private float rockCrabShakeSpeed = 40f;
+  [Tooltip("Seconds before the rock crab starts firing torpedoes.")]
   [SerializeField] private float rockCrabPreFireDelay = 0.4f;
+  [Tooltip("Seconds between each rock crab torpedo.")]
   [SerializeField] private float rockCrabTorpedoInterval = 0.08f;
+  [Tooltip("Max seconds to wait for all rock crab torpedoes to land.")]
   [SerializeField] private float rockCrabTorpedoHitTimeout = 2f;
+  [Tooltip("How much bigger the rock crab gets before it runs off.")]
   [SerializeField] private float rockCrabEscapeScaleMultiplier = 1.15f;
+  [Tooltip("Seconds for that grow.")]
   [SerializeField] private float rockCrabEscapeScaleDuration = 0.2f;
+  [Tooltip("Size of the coin blast where each rock crab torpedo lands.")]
   [SerializeField] private float rockCrabTorpedoCoinBlastScaleMultiplier = 1.2f;
-  [SerializeField] private float rockCrabEscapeSpeedMultiplier = 4f;     // × average path speed
-  [SerializeField] private float rockCrabEscapeAnimSpeedMultiplier = 3f;
+  [Tooltip("How fast the rock crab runs off (x its normal swim speed).")]
+  [SerializeField] private float rockCrabEscapeSpeedMultiplier = 10f;    // × average path speed (path length / lifespan)
+  [Tooltip("How much faster the rock crab animates while running off.")]
+  [SerializeField] private float rockCrabEscapeAnimSpeedMultiplier = 2f;
   [Header("Rock Crab Torpedo Visual")]
+  [Tooltip("How far the back torpedo rocks side to side (degrees).")]
   [SerializeField] private float rockCrabTorpedoRockAngle = 6f;
+  [Tooltip("Seconds for one rock of the back torpedo.")]
   [SerializeField] private float rockCrabTorpedoRockDuration = 0.16f;
   [Header("Blue Fish Death")]
+  [Tooltip("How far the blue shark shakes when it dies (pixels).")]
   [SerializeField] private float blueFishShakeRadius = 10f;
+  [Tooltip("How fast the blue shark shakes.")]
   [SerializeField] private float blueFishShakeSpeed = 45f;
+  [Tooltip("How much faster the blue shark animates when it dies.")]
   [SerializeField] private float blueFishAnimationSpeedMultiplier = 2f;
+  [Tooltip("The finish blast starts when the last pulled fish is this close (pixels).")]
   [SerializeField] private float blueFishExplosionDistance = 60f;
+  [Tooltip("Seconds to pull caught fish to the blue shark.")]
   [SerializeField] private float blueFishAttractDuration = 1.2f;
+  [Tooltip("Shortest pull time (seconds), even for a fish right next to the shark.")]
+  [SerializeField] private float blueFishMinAttractDuration = 0.8f; // pull time before the finish can fire, even for a fish right next to the shark
+  [Tooltip("How fast pulled fish spin (degrees per second).")]
   [SerializeField] private float blueFishAffectedSpinSpeed = 360f;
+  [Tooltip("How thick the lightning between fish is (pixels).")]
   [SerializeField] private float electricLinkHeight = 200f;
+  [Tooltip("Seconds each lightning link stays.")]
   [SerializeField] private float electricLinkDuration = 0.35f;
+  [Tooltip("Seconds between each new lightning link.")]
   [SerializeField] private float electricChainDelay = 0.1f;
+  [Tooltip("How big the electric ball starts before it shrinks (x end size).")]
   [SerializeField] private float electricBallStartScaleMultiplier = 1.4f;
+  [Tooltip("End size of the electric ball (x the fish's width).")]
   [SerializeField] private float electricBallTargetSizeMultiplier = 1.5f;
+  [Tooltip("Seconds for the electric ball to shrink.")]
   [SerializeField] private float electricBallScaleDownDuration = 0.25f;
+  [Tooltip("Extra seconds added after the lightning chain, before the pull ends.")]
   [SerializeField] private float blueFishChainExtraDelayBuffer = 0.15f;
   private Coroutine bubbleCrabShakeRoutine;
   private Coroutine bubbleCrabEffectRoutine;
@@ -129,14 +186,14 @@ internal class EffectFish : BaseFish
   // Set per kill by PlayServerKillEffect. Defaults suit the legacy callers (own kill, no extras).
   private bool effectIsOwn = true;                                  // coins and win only for our kills
   private readonly List<BaseFish> damagedFishes = new List<BaseFish>(); // MISS_GATE splash fish
-  private readonly List<Vector3> serverBlastPoints = new List<Vector3>(); // torpedo_blast, world space
 
   internal static bool IsEffectVariant(string variant) =>
     variant == RockCrabVariant || variant == BlueFishVariant || variant == BubbleCrabVariant;
 
   // ML-JF: the server already decided who dies (killed) and who survived the roll (damaged);
-  // this only plays the effect. payout is the consolidated win (0 for an opponent's kill).
-  internal void PlayServerKillEffect(List<BaseFish> killed, List<BaseFish> damaged, List<Vector3> blastPoints, bool own, float payout)
+  // this only plays the effect, with client-side targets and timings. payout is the
+  // consolidated win (0 for an opponent's kill).
+  internal void PlayServerKillEffect(List<BaseFish> killed, List<BaseFish> damaged, bool own, float payout)
   {
     if (data == null)
       return;
@@ -145,9 +202,6 @@ internal class EffectFish : BaseFish
     damagedFishes.Clear();
     if (damaged != null)
       damagedFishes.AddRange(damaged);
-    serverBlastPoints.Clear();
-    if (blastPoints != null)
-      serverBlastPoints.AddRange(blastPoints);
     SetPendingWinAmount(own ? payout : 0f);
 
     switch (data.variant)
@@ -244,7 +298,6 @@ internal class EffectFish : BaseFish
     rockCrabTorpedoFiredCount = 0;
     effectIsOwn = true;
     damagedFishes.Clear();
-    serverBlastPoints.Clear();
     base.ResetFish();
   }
 
@@ -477,10 +530,8 @@ internal class EffectFish : BaseFish
 
     rockCrabPendingTorpedos = 0;
     int targetCount = validTargets.Count;
-    // The server's blast points when it sent them, else the old screen grid.
-    List<Vector3> torpedoTargets = serverBlastPoints.Count > 0
-      ? new List<Vector3>(serverBlastPoints)
-      : GetRockCrabTorpedoTargets();
+    // Screen grid: one point per column (FishManager.RockCrabTorpedoGridTargets). Server positions are ignored.
+    List<Vector3> torpedoTargets = GetRockCrabTorpedoTargets();
     // No targets: skip the launch but still finish, so the killed fish don't hang.
     int torpedoCount = torpedoTargets.Count > 0 ? 3 : 0;
     for (int i = 0; i < torpedoCount; i++)
@@ -1354,8 +1405,10 @@ internal class EffectFish : BaseFish
       timer += Time.deltaTime;
       float t = Mathf.Clamp01(timer / duration);
       fish.transform.position = Vector3.Lerp(startPos, targetPos, t);
+      // The min pull time keeps a fish that starts right next to the shark from finishing at once.
       if (!blueFishFinishTriggered &&
           fish == blueFishLastTarget &&
+          Time.time - blueFishMoveStartTime >= blueFishMinAttractDuration &&
           blueFishExplosionDistance > 0f &&
           Vector3.Distance(fish.transform.position, targetPos) <= blueFishExplosionDistance)
       {

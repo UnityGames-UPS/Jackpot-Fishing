@@ -69,24 +69,37 @@ public class TorpedoBulletView : MonoBehaviour
   private enum Phase { Phase1, Phase2, Finished }
 
   [Header("Phase 1")]
+  [Tooltip("Seconds for the first part of the flight (the launch).")]
   [SerializeField] float phase1Duration = 0.18f;
+  [Tooltip("How far the launch goes, as a part of the full distance.")]
   [SerializeField, Range(0f, 1f)] float phase1DistanceFactor = 0.2f;
+  [Tooltip("Part of the launch used to get back to normal size.")]
   [SerializeField, Range(0f, 1f)] float phase1HeightRestoreDistanceFactor = 0.3f;
+  [Tooltip("How much the torpedo grows during the launch (0.8 = 80%).")]
   [SerializeField] float pulseAmount = 0.8f;
 
   [Header("Phase 2")]
+  [Tooltip("Speed of the second part, flying to the target.")]
   [SerializeField] float phase2Speed = 12f;
+  [Tooltip("Safety limit: max seconds for the second part.")]
   [SerializeField] float maxLifetime = 0.6f;
+  [Tooltip("Counts as a hit when this close to the target.")]
   [SerializeField] float hitDistance = 0.1f;
+  [Tooltip("Part of the last flight where the torpedo shrinks back.")]
   [SerializeField, Range(0f, 1f)] float phase2ScaleDownDistanceFactor = 0.2f;
 
   [Header("Visuals")]
+  [Tooltip("Side view frames. Not used right now.")]
   [SerializeField] Sprite[] sideAnim;
+  [Tooltip("Back view frames, played while flying.")]
   [SerializeField] Sprite[] backAnim;
+  [Tooltip("Frames per second for the torpedo animation.")]
   [SerializeField] float animSpeed = 19f;
+  [Tooltip("How fast the torpedo turns to face the target (degrees per second).")]
   [SerializeField] float rotationSpeed = 720f;
 
   [Header("On Fish Hit")]
+  [Tooltip("Flash color on a fish when the torpedo hits it.")]
   [SerializeField] private Color fishDamageColor = new Color(1f, 0.35f, 0.35f, 1f);
 
   private ImageAnimation anim;

@@ -6,14 +6,21 @@ using DG.Tweening;
 public class TorpedoGun : BaseGun
 {
   [Header("Recoil")]
+  [Tooltip("How far the gun kicks back when firing.")]
   [SerializeField] private float recoilDistance = 0.15f;
+  [Tooltip("Seconds for the kick back.")]
   [SerializeField] private float recoilDuration = 0.08f;
+  [Tooltip("Seconds for the gun to come back.")]
   [SerializeField] private float returnDuration = 0.12f;
+  [Tooltip("How the kick back moves.")]
   [SerializeField] private Ease recoilEase = Ease.OutQuad;
 
   [Header("Muzzle Flash")]
+  [Tooltip("Seconds for the muzzle flash to show.")]
   [SerializeField] private float muzzleFadeIn = 0.03f;
+  [Tooltip("Seconds for the muzzle flash to hide.")]
   [SerializeField] private float muzzleFadeOut = 0.08f;
+  [Tooltip("Seconds the muzzle flash stays fully on.")]
   [SerializeField] private float muzzleFadeInterval = 0.05f;
 
   private bool isFiring;
@@ -26,6 +33,7 @@ public class TorpedoGun : BaseGun
   [Header("Torpedo Fire Intervals")]
   [Tooltip("Seconds between torpedoes, used only until init sends the weapon's fireIntervalMs.")]
   [SerializeField] private float minFireCooldown = 0.25f;
+  [Tooltip("Seconds before the lock can jump to another fish of the same kind.")]
   [SerializeField] private float variantSwitchCooldown = 0.35f;
   private float nextAllowedFireTime;
   private float nextAllowedVariantSwitchTime;
@@ -34,11 +42,16 @@ public class TorpedoGun : BaseGun
   private Image muzzleImage;
   private Vector3 initialLocalPos;
   [Header("Torpedo Lock Visual")]
+  [Tooltip("The lock-on ring shown on the target fish.")]
   [SerializeField] private RectTransform torpedoLockRect;
+  [Tooltip("How big the lock ring starts before it shrinks onto the fish.")]
   [SerializeField] private float torpedoLockScaleMultiplier = 1.2f;
+  [Tooltip("Seconds for the lock ring to shrink onto the fish.")]
   [SerializeField] private float torpedoLockScaleDuration = 0.2f;
+  [Tooltip("Seconds for the lock ring to spin once.")]
   [SerializeField] private float torpedoLockRotateDuration = 1.25f;
   [Header("Torpedo Spawn Point")]
+  [Tooltip("Where torpedoes start from.")]
   [SerializeField] private Transform torpedoSpawnPoint;
   private Canvas torpedoLockCanvas;
   private Vector3 torpedoLockInitScale;

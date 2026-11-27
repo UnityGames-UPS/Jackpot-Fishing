@@ -9,18 +9,26 @@ using TMPro;
 public class SeatRig : MonoBehaviour
 {
   [Header("Guns")]
+  [Tooltip("All guns on this seat.")]
   [SerializeField] internal BaseGun[] guns;
+  [Tooltip("The gun shown first (the normal gun).")]
   [SerializeField] internal BaseGun defaultGun;
+  [Tooltip("Plays when switching back to the normal gun.")]
   [SerializeField] internal ImageAnimation gunSwitchAnimation;
 
   [Header("Gun Panel")]
   [Tooltip("Bet/balance panel. Shown on every occupied rig; it fills the gap between the cannon and the screen edge.")]
   [FormerlySerializedAs("localOnlyUI")]
   [SerializeField] private GameObject gunPanel;
+  [Tooltip("Button to raise the bet.")]
   [SerializeField] internal Button plusBetButton;
+  [Tooltip("Button to lower the bet.")]
   [SerializeField] internal Button minusBetButton;
+  [Tooltip("Shows this seat's bet.")]
   [SerializeField] internal TMP_Text betText;
+  [Tooltip("Shows this seat's balance.")]
   [SerializeField] internal TMP_Text balanceText;
+  [Tooltip("Shows the player's name.")]
   [SerializeField] private TMP_Text nameText;
 
   internal int SeatIndex { get; private set; } = -1;

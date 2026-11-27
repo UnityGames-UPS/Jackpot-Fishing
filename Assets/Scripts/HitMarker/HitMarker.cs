@@ -4,12 +4,17 @@ using UnityEngine.UI;
 
 public class HitMarker : MonoBehaviour
 {
+  [Tooltip("The hit marker image.")]
   [SerializeField] private Image image;
+  [Tooltip("Seconds for the marker to pop in.")]
   [SerializeField] private float scaleDuration = 0.08f;
+  [Tooltip("Seconds the marker waits before fading.")]
   [SerializeField] private float fadeDelay = 0.05f;
+  [Tooltip("Seconds for the marker to fade out.")]
   [SerializeField] private float fadeDuration = 0.15f;
 
   [Header("Bet Tier Art")]
+  [Tooltip("Marker art for each bet level.")]
   [SerializeField] private TierSprites markerSprites;
 
   private Tween tween;

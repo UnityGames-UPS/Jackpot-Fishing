@@ -25,8 +25,11 @@ internal static class GunTiers
 [Serializable]
 internal struct TierSprites
 {
+  [Tooltip("Art for low bets.")]
   [SerializeField] private Sprite baseSprite;
+  [Tooltip("Art for middle bets.")]
   [SerializeField] private Sprite buffSprite;
+  [Tooltip("Art for high bets.")]
   [SerializeField] private Sprite buffedSprite;
 
   internal Sprite Get(GunTier tier) => tier switch

@@ -12,20 +12,29 @@ public class HallSwitcherManager : MonoBehaviour
   internal static HallSwitcherManager Instance;
 
   [Header("Header")]
+  [Tooltip("Shows the name of the hall you are in.")]
   [SerializeField] private TMP_Text currentHallText;
+  [Tooltip("Opens and closes the hall list.")]
   [SerializeField] private Button toggleButton; // flipped on Y while open
 
   [Header("Panel")]
+  [Tooltip("The hall list panel that slides open.")]
   [SerializeField] private RectTransform panel;
+  [Tooltip("Title on the panel. Shows once it is fully open.")]
   [SerializeField] private TMP_Text titleText; // only visible once the panel is fully open
   [Tooltip("One per hall other than the current one, relabelled on every init.")]
   [SerializeField] private Button[] hallButtons;
+  [Tooltip("Labels for the hall buttons, in the same order.")]
   [SerializeField] private TMP_Text[] hallButtonTexts; // same order as hallButtons
 
   [Header("Confirm Popup")]
+  [Tooltip("Popup that asks if you want to switch halls.")]
   [SerializeField] private GameObject confirmPopup;
+  [Tooltip("Message in the confirm popup.")]
   [SerializeField] private TMP_Text confirmMessageText;
+  [Tooltip("Yes: switch halls.")]
   [SerializeField] private Button confirmYesButton;
+  [Tooltip("No: stay in this hall.")]
   [SerializeField] private Button confirmNoButton;
   [Tooltip("Invisible full-screen button inside the popup; a click on it closes the popup like No.")]
   [SerializeField] private Button confirmBackgroundButton;
@@ -35,10 +44,15 @@ public class HallSwitcherManager : MonoBehaviour
   [SerializeField] private GameObject loadingPanel;
 
   [Header("Timing (seconds)")]
+  [Tooltip("Seconds before the open hall list closes by itself.")]
   [SerializeField] private float autoCloseDuration = 4f;
+  [Tooltip("Seconds for the list to open.")]
   [SerializeField] private float openDuration = 0.4f;
+  [Tooltip("Seconds for the list to close.")]
   [SerializeField] private float closeDuration = 0.3f;
+  [Tooltip("Seconds for the title to fade in.")]
   [SerializeField] private float titleFadeDuration = 0.2f;
+  [Tooltip("Shortest time the loading screen shows (seconds).")]
   [SerializeField] private float minLoadingDuration = 1f;
   [Tooltip("Gives up on a switch if the ack and the new game:init haven't both arrived by then.")]
   [SerializeField] private float switchTimeout = 10f;

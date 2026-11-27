@@ -5,6 +5,7 @@ using UnityEngine;
 // call SetMuteAll; the sound button calls SetUserMute. Mute via the .mute flag only, never Pause().
 internal class AudioController : MonoBehaviour
 {
+  [Tooltip("All sounds that get muted together.")]
   [SerializeField] private List<AudioSource> sources = new();
 
   private bool userMuted;

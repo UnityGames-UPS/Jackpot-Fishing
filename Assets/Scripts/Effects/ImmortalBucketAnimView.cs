@@ -6,27 +6,47 @@ using UnityEngine;
 internal class ImmortalBucketAnimView : MonoBehaviour
 {
   [Header("Big Bucket")]
+  [Tooltip("The big bucket.")]
   [SerializeField] private RectTransform bigBucketRect;
+  [Tooltip("The big bucket's animation.")]
   [SerializeField] private ImageAnimation bigBucketAnim;
+  [Tooltip("The glow behind the big bucket.")]
   [SerializeField] private ImageAnimation glowAnim;
+  [Tooltip("How high the big bucket jumps up (pixels).")]
   [SerializeField] private float bigRiseY = 120f;
+  [Tooltip("How low the big bucket drops after the jump (pixels).")]
   [SerializeField] private float bigFallY = -40f;
+  [Tooltip("Seconds for the big bucket to go up.")]
   [SerializeField] private float bigRiseDuration = 0.35f;
+  [Tooltip("Seconds for the big bucket to come down.")]
   [SerializeField] private float bigFallDuration = 0.35f;
+  [Tooltip("How much bigger the big bucket gets (x its normal size).")]
   [SerializeField] private float bigScaleMultiplier = 1.3f;
 
   [Header("Small Buckets")]
+  [Tooltip("The small buckets that fly out around the big one.")]
   [SerializeField] private List<SmallBucket> smallBuckets = new List<SmallBucket>();
+  [Tooltip("How far apart the small buckets spread sideways (pixels).")]
   [SerializeField] private float smallSpreadX = 80f;
+  [Tooltip("How high the small buckets jump (pixels).")]
   [SerializeField] private float smallRiseY = 50f;
+  [Tooltip("How low the small buckets drop after the jump (pixels).")]
   [SerializeField] private float smallFallY = -20f;
+  [Tooltip("Seconds for small buckets to go up.")]
   [SerializeField] private float smallRiseDuration = 0.3f;
+  [Tooltip("Seconds for small buckets to come down.")]
   [SerializeField] private float smallFallDuration = 0.3f;
+  [Tooltip("Random sideways change for each small bucket (pixels).")]
   [SerializeField] private float smallRandomX = 90f;
+  [Tooltip("Random up/down change for each small bucket (pixels).")]
   [SerializeField] private float smallRandomY = 60f;
+  [Tooltip("Random extra jump height for each small bucket (pixels).")]
   [SerializeField] private float smallRandomRiseY = 45f;
+  [Tooltip("Random extra drop for each small bucket (pixels).")]
   [SerializeField] private float smallRandomFallY = 30f;
+  [Tooltip("Random extra seconds added to each small bucket's rise.")]
   [SerializeField] private float smallRandomRiseDuration = 0.12f;
+  [Tooltip("Random extra seconds added to each small bucket's fall.")]
   [SerializeField] private float smallRandomFallDuration = 0.12f;
 
   private Vector3 bigBaseScale;

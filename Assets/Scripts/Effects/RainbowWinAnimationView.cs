@@ -6,21 +6,33 @@ using UnityEngine;
 internal class RainbowWinAnimationView : MonoBehaviour
 {
   [Header("Image Animations")]
+  [Tooltip("The spinning rainbow circle.")]
   [SerializeField] private ImageAnimation rainbowCircleAnimation;
+  [Tooltip("The blast behind the circle.")]
   [SerializeField] private ImageAnimation blastAnimation;
+  [Tooltip("The fish shown in the middle.")]
   [SerializeField] private ImageAnimation fishAnimation;
 
   [Header("Win Text")]
+  [Tooltip("Text that shows how much was won.")]
   [SerializeField] private TMP_Text winAmountLabel;
 
   [Header("Timing")]
+  [Tooltip("Seconds for the circle to pop in.")]
   [SerializeField] private float appearDuration = 0.18f;
+  [Tooltip("How the circle pop-in moves.")]
   [SerializeField] private Ease appearEase = Ease.OutBack;
+  [Tooltip("Seconds for the win text to pop in.")]
   [SerializeField] private float textAppearDuration = 0.22f;
+  [Tooltip("How the win text pop-in moves.")]
   [SerializeField] private Ease textAppearEase = Ease.OutBack;
+  [Tooltip("How much the win text grows when it pulses (0.12 = 12% bigger).")]
   [SerializeField] private float pulseScale = 0.12f;
+  [Tooltip("Seconds for one text pulse.")]
   [SerializeField] private float pulseDuration = 0.55f;
+  [Tooltip("Seconds the whole thing stays on screen. 0 = never hides by itself.")]
   [SerializeField] private float ttl = 2.5f;
+  [Tooltip("How much faster the middle fish animates than normal.")]
   [SerializeField] private float fishSpeedMultiplier = 2f;
 
   private Vector3 rainbowInitScale;

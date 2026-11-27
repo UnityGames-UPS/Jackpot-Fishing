@@ -8,11 +8,17 @@ using System.Collections;
 public class OrientationChange : MonoBehaviour
 {
   public static OrientationChange Instance;
+  [Tooltip("Main UI root that turns for portrait or landscape.")]
   [SerializeField] private RectTransform UIWrapperPrimary;
+  [Tooltip("Second UI root that turns with it.")]
   [SerializeField] private RectTransform UIWrapperSecondary;
+  [Tooltip("Main canvas scaler, changed on rotate.")]
   [SerializeField] private CanvasScaler CanvasScalerPrimary;
+  [Tooltip("Second canvas scaler, changed on rotate.")]
   [SerializeField] private CanvasScaler CanvasScalerSecondary;
+  [Tooltip("Seconds for the turn animation.")]
   [SerializeField] private float transitionDuration = 0.2f;
+  [Tooltip("Seconds to wait for the device to finish turning before changing the UI.")]
   [SerializeField] private float waitForRotation = 0.2f;
 
   private Tween matchTweenPrimary;

@@ -19,47 +19,129 @@ public class UIManager : MonoBehaviour
   internal static UIManager Instance;
 
   [Header("Gun Panel")]
+  [Tooltip("Shows your balance. Filled from your seat.")]
   [SerializeField] private TMP_Text BalanceText;
+  [Tooltip("Shows your bet. Filled from your seat.")]
   [SerializeField] private TMP_Text TotalBetText;
+  [Tooltip("Raise bet. Filled from your seat.")]
   [SerializeField] private Button PlusBetButton;
+  [Tooltip("Lower bet. Filled from your seat.")]
   [SerializeField] private Button MinusBetButton;
   internal float currentBet;
   internal float currentBalance;
 
   [Header("Refund Text")]
+  [Tooltip("Where refund text shows up.")]
   [SerializeField] private Transform refundTextAnchor;
+  [Tooltip("Moves the refund text left or right.")]
   [SerializeField] private float refundTextOffsetX;
+  [Tooltip("Moves the refund text up or down.")]
   [SerializeField] private float refundTextOffsetY;
 
   [Header("Win Animation")]
+  [Tooltip("Pool for the big win animation.")]
   [SerializeField] private RainbowAnimationPool rainbowAnimationPool;
 
   [Header("LEFT PANEL")]
+  [Tooltip("Opens the left menu.")]
   [SerializeField] private Button LeftPanelopenbtn;
+  [Tooltip("Tap outside the left menu to close it.")]
   [SerializeField] private Button LeftPanelBGCloseButton;
+  [Tooltip("The left menu that slides in.")]
   [SerializeField] private RectTransform Leftpanel;
+  [Tooltip("Opens the info / help screen.")]
   [SerializeField] private Button InfoBtn;
+  [Tooltip("Turns sound on.")]
   [SerializeField] private Button SoundOnBtn;
+  [Tooltip("Turns sound off.")]
   [SerializeField] private Button SoundOffBtn;
+  [Tooltip("Opens the rooster panel.")]
   [SerializeField] private Button RoosterBtn;
 
   [Header("Top PANEL")]
+  [Tooltip("Opens the top panel.")]
   [SerializeField] private Button TopBtn;
-  [SerializeField] private RectTransform ExpandedTopPanel;
+  [Tooltip("Seconds to slide the top panel open.")]
+  [SerializeField] private float topPanelOpenDuration = 0.4f;
+  [Tooltip("Seconds to slide the top panel closed.")]
+  [SerializeField] private float topPanelCloseDuration = 0.3f;
+  [Tooltip("Closes the top panel by itself after this many seconds. 0 = stays open.")]
+  [SerializeField] private float topPanelAutoCloseSeconds = 0f;
+  private float[] tierInfoClosedY; // each tier's info box Y in the scene = closed
+  private Tween topPanelTween;
+  private Coroutine topPanelAutoClose;
+
+  [Header("Jackpot (art pending)")]
+  [Tooltip("One entry per jackpot tier on the top bar. Tier id: speed, lucky or jili.")]
+  [SerializeField] private JackpotTierView[] jackpotTiers =
+  {
+    new() { tierId = MLFGJackpotTierIds.Speed, fallbackMinBet = 0.2f },
+    new() { tierId = MLFGJackpotTierIds.Lucky, fallbackMinBet = 0.8f },
+    new() { tierId = MLFGJackpotTierIds.Jili, fallbackMinBet = 5f },
+  };
+  [Tooltip("Seconds a pool amount takes to roll to a new value.")]
+  [SerializeField] private float jackpotPoolRollDuration = 0.6f;
+  private MLFGJackpotConfig jackpotConfig; // from init; null until the server sends it
+  private double[] jackpotPoolShown;
+  private Tween[] jackpotPoolTweens;
+
+  [Serializable]
+  private class JackpotTierView
+  {
+    [Tooltip("speed, lucky or jili.")]
+    public string tierId;
+    [Tooltip("Shows this tier's pool amount.")]
+    public TMP_Text poolText;
+    [Tooltip("Black overlay, on while the current bet is too low for this tier.")]
+    public GameObject lockedOverlay;
+    [Tooltip("Bet that unlocks this tier when init doesn't send jackpotTiers.")]
+    public float fallbackMinBet;
+    [Tooltip("This tier's info box in the top panel. Its position in the scene is the closed position.")]
+    public RectTransform infoBox;
+    [Tooltip("anchoredPosition.y of the info box when the top panel is open.")]
+    public float infoOpenY;
+  }
+
+  [Header("Jackpot Wheel (art pending)")]
+  [Tooltip("Full-screen invisible button: a tap stops the wheel. Off by default.")]
+  [SerializeField] private Button jackpotWheelTapCatcher;
+  [Tooltip("Wheel root: the 'tap to stop' text now, the wheel art later. Off by default.")]
+  [SerializeField] private GameObject jackpotWheelRoot;
+  [Tooltip("Longest wait for the fish's death animation before the wheel shows anyway (seconds).")]
+  [SerializeField] private float jackpotWheelMaxDeathWait = 4f;
+  [Tooltip("The wheel spins by itself this many seconds before the server's timeout.")]
+  [SerializeField] private float jackpotWheelTimeoutMargin = 0.5f;
+  private const float DefaultWheelTimeoutSeconds = 10f;
+  private JackpotWheelTriggeredPayload activeWheel;
+  private float wheelDeadline; // unscaled time when the wheel spins by itself
+  private bool wheelShown;
+  private bool wheelSpinSent;
+  private Coroutine wheelRoutine;
 
   [Header("Right PANEL")]
+  [Tooltip("Turns target lock on or off.")]
   [SerializeField] private Button TargetLockBttn;
+  [Tooltip("Glow shown while target lock is on.")]
   [SerializeField] private GameObject TargetLockFGAnim;
+  [Tooltip("Turns the torpedo gun on or off.")]
   [SerializeField] private Button TorpedoBttn;
+  [Tooltip("Glow shown while the torpedo gun is on.")]
   [SerializeField] private GameObject TorpedoFGAnim;
+  [Tooltip("Label shown while the torpedo gun is off.")]
   [SerializeField] private GameObject TorpedoText;
+  [Tooltip("Torpedo cost box, shown while the torpedo gun is on.")]
   [SerializeField] private GameObject TorpedoBulletValueGO;
+  [Tooltip("Shows the torpedo cost.")]
   [SerializeField] private TMP_Text TorpedoBulletValueText;
+  [Tooltip("Auto aim button. Not used right now.")]
   [SerializeField] private Button AutoAimBtn;
+  [Tooltip("Auto select button. Not used right now.")]
   [SerializeField] private Button AutoSelectBtn;
 
   [Header("Freeze (art pending, all optional)")]
+  [Tooltip("Freezes all fish. Costs coins.")]
   [SerializeField] private Button freezeButton;
+  [Tooltip("Shows the freeze cost.")]
   [SerializeField] private TMP_Text freezeCostText;
   [Tooltip("Black Filled (Radial 360) image over the button: the freeze timer. Off by default; fillAmount 1 -> 0 over the freeze.")]
   [SerializeField] private Image freezeOverlay;
@@ -81,71 +163,113 @@ public class UIManager : MonoBehaviour
   [SerializeField] private Button energyBoostButton;
   [Tooltip("Placeholder for the electric discharge (art pending): full-screen overlay above the fish, off by default.")]
   [SerializeField] private GameObject energyBoostPanel;
+  [Tooltip("Seconds the energy boost effect stays on screen.")]
   [SerializeField] private float energyBoostPanelDuration = 1f;
   private Coroutine energyBoostRoutine;
   private readonly List<(EnergyBoostKill kill, bool own, float at)> energyBoostQueue = new();
 
   [Header("Popup PANEL")]
 
+  [Tooltip("Tap the dark background to close the open popup.")]
   [SerializeField] private Button PopupPanelBGButton;
+  [Tooltip("The rooster popup.")]
   [SerializeField] private GameObject RoosterObject;
+  [Tooltip("The info / help popup.")]
   [SerializeField] private GameObject InfoObject;
+  [Tooltip("The quit popup.")]
   [SerializeField] private GameObject QuitPopupObject;
+  [Tooltip("Popup shown when you do not have enough balance.")]
   [SerializeField] private GameObject LowBalancePopupObject;
+  [Tooltip("Popup shown while reconnecting.")]
   [SerializeField] private GameObject ReconnectionPopupObject;
+  [Tooltip("Popup shown when the connection is lost.")]
   [SerializeField] private GameObject DisconnectPopupObject;
 
   [Header("Low Balance Panel")]
+  [Tooltip("Closes the low balance popup.")]
   [SerializeField] private Button LowBalanceCloseBtn;
 
   [Header("Disconnect Panel")]
+  [Tooltip("Closes the disconnect popup.")]
   [SerializeField] private Button DisconnectPopupCloseBtn;
 
   [Header("Quit Panel")]
+  [Tooltip("Opens the quit popup.")]
   [SerializeField] private Button QuitBtn;
+  [Tooltip("Yes: leave the game.")]
   [SerializeField] private Button QuitYesBtn;
+  [Tooltip("No: stay in the game.")]
   [SerializeField] private Button QuitNoBtn;
 
   [Header("Help Panel")]
+  [Tooltip("Closes the help screen.")]
   [SerializeField] private Button CloseHelp;
 
+  [Tooltip("Shows the features tab.")]
   [SerializeField] private Button FeatureBtn;
+  [Tooltip("Highlight on the features tab when picked.")]
   [SerializeField] private GameObject FeatureHighlight;
+  [Tooltip("The features tab content.")]
   [SerializeField] private GameObject FeaturePanel;
 
+  [Tooltip("Shows the paytable tab.")]
   [SerializeField] private Button PaytableBtn;
+  [Tooltip("Highlight on the paytable tab when picked.")]
   [SerializeField] private GameObject PaytableHighlight;
+  [Tooltip("The paytable tab content.")]
   [SerializeField] private GameObject PaytablePanel;
 
+  [Tooltip("Shows the controls tab.")]
   [SerializeField] private Button UIBtn;
+  [Tooltip("Highlight on the controls tab when picked.")]
   [SerializeField] private GameObject UIHighlight;
+  [Tooltip("The controls tab content.")]
   [SerializeField] private GameObject UIPanel;
 
   [Header("Info Panel")]
+  [Tooltip("Previous info page.")]
   [SerializeField] private Button HNavPrev;
+  [Tooltip("Next info page.")]
   [SerializeField] private Button HNavNext;
+  [Tooltip("Shows the info page number.")]
   [SerializeField] private TMP_Text pageCount;
+  [Tooltip("The info pages, in order.")]
   [SerializeField] private List<GameObject> InfoPages;
 
   [Header("Paytable Panel")]
+  [Tooltip("Previous paytable page.")]
   [SerializeField] private Button INavPrev;
+  [Tooltip("Next paytable page.")]
   [SerializeField] private Button INavNext;
+  [Tooltip("Shows the paytable page number.")]
   [SerializeField] private TMP_Text IpageCount;
+  [Tooltip("The paytable pages, in order.")]
   [SerializeField] private List<GameObject> PaytablePages;
+  [Tooltip("Payout text for each normal fish.")]
   [SerializeField] private List<TMP_Text> NormalFishesMultTexts;
+  [Tooltip("Payout text for each golden fish.")]
   [SerializeField] private List<TMP_Text> GoldenFishMultTexts;
+  [Tooltip("Payout and win text for each special fish.")]
   [SerializeField] private List<TMP_Text> SpecialFishesMultTexts;
+  [Tooltip("Payout text only, for each special fish (second page).")]
   [SerializeField] private List<TMP_Text> SpecialFishesMultTexts2;
+  [Tooltip("Payout text for each effect fish.")]
   [SerializeField] private List<TMP_Text> EffectFishsesMultTexts;
+  [Tooltip("Payout text for each immortal fish.")]
   [SerializeField] private List<TMP_Text> ImmortalFishesMultTexts;
+  [Tooltip("Payout text for the jackpot fish.")]
   [SerializeField] private TMP_Text JackpotFishesMultText;
+  [Tooltip("Payout text for the jackpot dragon.")]
   [SerializeField] private TMP_Text JackpotDragonMultText;
 
   [Header("Close Panel Btn")]
+  [Tooltip("Closes the rooster popup.")]
   [SerializeField] private Button CloseRooster;
 
   [Header("Lifecycle")]
+  [Tooltip("Talks to the web page / app that hosts the game.")]
   [SerializeField] private JSFunctCalls jsFunctCalls;
+  [Tooltip("Mutes and unmutes the game sound.")]
   [SerializeField] private AudioController audioController;
 
   private int infoPageIndex = 0;
@@ -167,6 +291,13 @@ public class UIManager : MonoBehaviour
   void Awake()
   {
     Instance = this;
+    // The scene holds the info boxes closed.
+    if (jackpotTiers != null)
+    {
+      tierInfoClosedY = new float[jackpotTiers.Length];
+      for (int i = 0; i < jackpotTiers.Length; i++)
+        tierInfoClosedY[i] = jackpotTiers[i]?.infoBox ? jackpotTiers[i].infoBox.anchoredPosition.y : 0f;
+    }
     if (jsFunctCalls != null)
       jsFunctCalls.RegisterVisibilityListener(gameObject.name);
   }
@@ -238,6 +369,14 @@ public class UIManager : MonoBehaviour
       TopBtn.onClick.RemoveAllListeners();
       TopBtn.onClick.AddListener(OnClickOpenTopPanel);
     }
+
+    if (jackpotWheelTapCatcher)
+    {
+      jackpotWheelTapCatcher.onClick.RemoveAllListeners();
+      jackpotWheelTapCatcher.onClick.AddListener(SpinJackpotWheel);
+      jackpotWheelTapCatcher.gameObject.SetActive(false);
+    }
+    if (jackpotWheelRoot) jackpotWheelRoot.SetActive(false);
 
     if (PopupPanelBGButton)
     {
@@ -317,9 +456,6 @@ public class UIManager : MonoBehaviour
     // --- Initial states ---
     if (Leftpanel)
       Leftpanel.anchoredPosition = new Vector2(-280f, Leftpanel.anchoredPosition.y);
-
-    if (ExpandedTopPanel)
-      ExpandedTopPanel.anchoredPosition = new Vector2(ExpandedTopPanel.anchoredPosition.x, 200f);
 
 
     if (TargetLockBttn)
@@ -409,6 +545,7 @@ public class UIManager : MonoBehaviour
     SetBetText();
     SetTorpedoBulletValue();
     RefreshBetButtons();
+    RefreshJackpotLocks();
     GunManager.Instance?.ApplyLocalBet(betIndex);
     SocketIOManager.Instance?.RequestEnergyState(betIndex);
   }
@@ -720,22 +857,27 @@ public class UIManager : MonoBehaviour
     SetBalanceText(currentBalance);
   }
 
-  internal void PlayRefundText(float amount)
+  internal void PlayRefundText(float amount) => PlayFloatingText(amount, "");
+
+  // e.g. "+500" floating up near our gun (jackpot wheel / jackpot win). Placeholder until the win art.
+  internal void PlayWinText(float amount) => PlayFloatingText(amount, "+");
+
+  private void PlayFloatingText(float amount, string prefix)
   {
     if (amount <= 0f)
       return;
     if (refundTextAnchor == null)
       return;
 
-    var refund = RefundTextPool.Instance.GetFromPool();
-    if (refund == null)
+    var popup = RefundTextPool.Instance.GetFromPool();
+    if (popup == null)
       return;
 
     float offsetX = UnityEngine.Random.Range(0f, refundTextOffsetX);
     float offsetY = UnityEngine.Random.Range(0f, refundTextOffsetY);
     Vector3 pos = refundTextAnchor.position +
                   new Vector3(offsetX, offsetY, 0f);
-    refund.Play(pos, amount);
+    popup.Play(pos, amount, prefix);
   }
 
   internal void PlayCoinBlastForFish(BaseFish fish)
@@ -898,6 +1040,7 @@ public class UIManager : MonoBehaviour
   {
     if (!isLeftPanelOpen)
     {
+      CloseTopPanel();
       Leftpanel.DOAnchorPosX(0f, 0.4f).SetEase(Ease.OutCubic);
       isLeftPanelOpen = true;
       LeftPanelBGCloseButton.gameObject.SetActive(true);
@@ -977,16 +1120,192 @@ public class UIManager : MonoBehaviour
   #endregion
 
   #region Top Panel
-  void OnClickOpenTopPanel()
+  void OnClickOpenTopPanel() => SetTopPanelOpen(!isTopPanelOpen);
+
+  internal void CloseTopPanel() => SetTopPanelOpen(false);
+
+  // Each tier's info box slides to its own open Y (JILI's differs). A new tap replaces the running
+  // slide, so fast taps never stack tweens.
+  private void SetTopPanelOpen(bool open)
   {
-    if (!ExpandedTopPanel) return;
+    if (jackpotTiers == null || tierInfoClosedY == null || open == isTopPanelOpen)
+      return;
+    isTopPanelOpen = open;
 
-    if (!isTopPanelOpen)
-      ExpandedTopPanel.DOAnchorPosY(0f, 0.4f).SetEase(Ease.OutCubic);
-    else
-      ExpandedTopPanel.DOAnchorPosY(200f, 0.4f).SetEase(Ease.InCubic);
+    topPanelTween?.Kill();
+    var slide = DOTween.Sequence();
+    for (int i = 0; i < jackpotTiers.Length && i < tierInfoClosedY.Length; i++)
+    {
+      var box = jackpotTiers[i]?.infoBox;
+      if (!box)
+        continue;
+      slide.Join(open
+        ? box.DOAnchorPosY(jackpotTiers[i].infoOpenY, topPanelOpenDuration).SetEase(Ease.OutCubic)
+        : box.DOAnchorPosY(tierInfoClosedY[i], topPanelCloseDuration).SetEase(Ease.InCubic));
+    }
+    topPanelTween = slide;
 
-    isTopPanelOpen = !isTopPanelOpen;
+    if (topPanelAutoClose != null)
+    {
+      StopCoroutine(topPanelAutoClose);
+      topPanelAutoClose = null;
+    }
+    if (open && topPanelAutoCloseSeconds > 0f)
+      topPanelAutoClose = StartCoroutine(AutoCloseTopPanel());
+  }
+
+  private IEnumerator AutoCloseTopPanel()
+  {
+    yield return new WaitForSecondsRealtime(topPanelAutoCloseSeconds);
+    topPanelAutoClose = null;
+    CloseTopPanel();
+  }
+  #endregion
+
+  #region Jackpot
+  // From game:init (or a JOIN_LEVEL ack). Either argument may be null.
+  internal void ApplyJackpotInit(MLFGJackpotConfig config, MLFGJackpotPools pools)
+  {
+    jackpotConfig = config;
+    RefreshJackpotLocks();
+    if (pools != null)
+      SetJackpotPools(pools, false);
+  }
+
+  // A tier is unlocked at bet >= its minBet (config from init, else the Inspector fallback).
+  private void RefreshJackpotLocks()
+  {
+    if (jackpotTiers == null)
+      return;
+    bool enabled = jackpotConfig?.enabled ?? true;
+    foreach (var tier in jackpotTiers)
+    {
+      if (tier == null || tier.lockedOverlay == null)
+        continue;
+      double minBet = tier.fallbackMinBet;
+      if (jackpotConfig?.tiers != null && !string.IsNullOrEmpty(tier.tierId) &&
+          jackpotConfig.tiers.TryGetValue(tier.tierId, out var config) && config?.minBet != null)
+        minBet = config.minBet.Value;
+      bool unlocked = enabled && currentBet >= minBet - 0.0001;
+      tier.lockedOverlay.SetActive(!unlocked);
+    }
+  }
+
+  // Init snaps the amounts; game:jackpot_pools_update rolls them. Tiers missing from pools keep their text.
+  internal void SetJackpotPools(MLFGJackpotPools pools, bool animate)
+  {
+    if (pools == null || jackpotTiers == null)
+      return;
+    if (jackpotPoolShown == null || jackpotPoolShown.Length != jackpotTiers.Length)
+    {
+      jackpotPoolShown = new double[jackpotTiers.Length];
+      jackpotPoolTweens = new Tween[jackpotTiers.Length];
+    }
+
+    for (int i = 0; i < jackpotTiers.Length; i++)
+    {
+      var tier = jackpotTiers[i];
+      double? target = tier != null ? pools.For(tier.tierId) : null;
+      if (!target.HasValue || tier.poolText == null)
+        continue;
+
+      int index = i;
+      jackpotPoolTweens[index]?.Kill();
+      if (!animate || jackpotPoolRollDuration <= 0f)
+      {
+        SetPoolText(index, target.Value);
+        continue;
+      }
+      jackpotPoolTweens[index] = DOTween.To(() => jackpotPoolShown[index], v => SetPoolText(index, v), target.Value, jackpotPoolRollDuration)
+        .SetEase(Ease.OutQuad);
+    }
+  }
+
+  private void SetPoolText(int index, double value)
+  {
+    jackpotPoolShown[index] = value;
+    jackpotTiers[index].poolText.text = value.ToString("N2");
+  }
+
+  // game:jackpot_wheel_triggered for us. The wheel shows once the killed fish's death finishes
+  // (or after jackpotWheelMaxDeathWait), and spins by itself before the server's timeout.
+  internal void ShowJackpotWheel(JackpotWheelTriggeredPayload trigger)
+  {
+    CloseJackpotWheel();
+    activeWheel = trigger;
+    float timeout = trigger.timeoutSeconds > 0 ? (float)trigger.timeoutSeconds.Value : DefaultWheelTimeoutSeconds;
+    wheelDeadline = Time.unscaledTime + Mathf.Max(0f, timeout - jackpotWheelTimeoutMargin);
+
+    string wheelSpinId = trigger.wheelSpinId;
+    float maxWait = 0f;
+    if (FishManager.Instance != null && FishManager.Instance.TryGetFish(trigger.fishId, out var fish) && fish.State != FishState.Pooled)
+    {
+      fish.AddReleaseCallback(() => RevealJackpotWheel(wheelSpinId));
+      maxWait = jackpotWheelMaxDeathWait;
+    }
+    wheelRoutine = StartCoroutine(JackpotWheelRoutine(wheelSpinId, maxWait));
+  }
+
+  private IEnumerator JackpotWheelRoutine(string wheelSpinId, float maxWait)
+  {
+    float revealAt = Time.unscaledTime + maxWait;
+    while (!wheelShown && Time.unscaledTime < revealAt && Time.unscaledTime < wheelDeadline)
+      yield return null;
+    RevealJackpotWheel(wheelSpinId);
+
+    while (Time.unscaledTime < wheelDeadline)
+      yield return null;
+    wheelRoutine = null;
+    SpinJackpotWheel();
+  }
+
+  private void RevealJackpotWheel(string wheelSpinId)
+  {
+    if (activeWheel == null || activeWheel.wheelSpinId != wheelSpinId || wheelShown)
+      return;
+    wheelShown = true;
+    CloseTopPanel();
+    if (jackpotWheelRoot) jackpotWheelRoot.SetActive(true);
+    if (jackpotWheelTapCatcher)
+    {
+      jackpotWheelTapCatcher.gameObject.SetActive(true);
+      jackpotWheelTapCatcher.interactable = true;
+    }
+    // TODO(art): fill each slice's TMP label from activeWheel.segments[i].label and start the idle spin.
+  }
+
+  // The player's tap, or the countdown running out. Sends JACKPOT_WHEEL_SPIN once.
+  private void SpinJackpotWheel()
+  {
+    if (activeWheel == null || wheelSpinSent)
+      return;
+    wheelSpinSent = true;
+    if (jackpotWheelTapCatcher) jackpotWheelTapCatcher.interactable = false;
+    // TODO(art): keep spinning until the result's targetSegmentIndex arrives.
+    SocketIOManager.Instance?.SendJackpotWheelSpin(activeWheel.wheelSpinId);
+  }
+
+  // Our wheel's result (ack or broadcast, applied once by SocketIOManager). Balance is already applied.
+  internal void OnJackpotWheelResult(JackpotWheelResultPayload result)
+  {
+    // TODO(art): ease the wheel to result.targetSegmentIndex, then show the outcome
+    // (result.outcome.isJackpot ? tierName : multiplier) before closing.
+    CloseJackpotWheel();
+    PlayWinText((float)(result.outcome?.winAmount ?? 0));
+  }
+
+  internal void CloseJackpotWheel()
+  {
+    if (wheelRoutine != null)
+    {
+      StopCoroutine(wheelRoutine);
+      wheelRoutine = null;
+    }
+    activeWheel = null;
+    wheelShown = false;
+    wheelSpinSent = false;
+    if (jackpotWheelRoot) jackpotWheelRoot.SetActive(false);
+    if (jackpotWheelTapCatcher) jackpotWheelTapCatcher.gameObject.SetActive(false);
   }
   #endregion
 

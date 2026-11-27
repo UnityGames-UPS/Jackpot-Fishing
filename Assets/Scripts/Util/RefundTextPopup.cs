@@ -4,10 +4,15 @@ using TMPro;
 
 public class RefundTextPopup : MonoBehaviour
 {
+  [Tooltip("The refund text.")]
   [SerializeField] private TMP_Text label;
+  [Tooltip("How far the text floats up.")]
   [SerializeField] private float riseDistance = 0.6f;
+  [Tooltip("Seconds to float up.")]
   [SerializeField] private float riseDuration = 0.45f;
+  [Tooltip("Seconds to fade out.")]
   [SerializeField] private float fadeDuration = 0.2f;
+  [Tooltip("Seconds the text waits before fading.")]
   [SerializeField] private float fadeOutDealy = 1f;
 
   private Tween tween;
@@ -23,7 +28,7 @@ public class RefundTextPopup : MonoBehaviour
       canvasGroup = gameObject.AddComponent<CanvasGroup>();
   }
 
-  internal void Play(Vector3 worldPos, float amount)
+  internal void Play(Vector3 worldPos, float amount, string prefix = "")
   {
     tween?.Kill();
 
@@ -31,7 +36,7 @@ public class RefundTextPopup : MonoBehaviour
     transform.localScale = Vector3.one;
 
     if (label != null)
-      label.text = $"{amount:0.##}";
+      label.text = $"{prefix}{amount:0.##}";
 
     canvasGroup.alpha = 0f;
     gameObject.SetActive(true);

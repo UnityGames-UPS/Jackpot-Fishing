@@ -22,11 +22,13 @@ internal class LogSettings : MonoBehaviour
   [SerializeField] private bool balance = false;
 
   [Header("UI & Lifecycle")]
+  [Tooltip("Popups, buttons, panels.")]
   [SerializeField] private bool ui = true;
   [Tooltip("Focus/visibility, orientation, JS bridge, exit")]
   [SerializeField] private bool lifecycle = true;
 
   [Header("Paused Features")]
+  [Tooltip("Logs from the old backend code.")]
   [SerializeField] private bool legacy = false;
 
   [Header("General")]

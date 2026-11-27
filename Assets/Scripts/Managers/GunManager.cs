@@ -7,7 +7,9 @@ public class GunManager : MonoBehaviour
   private const float SeatMatchTolerance = 2f; // server px, when matching a shot origin to a seat
 
   internal static GunManager Instance;
+  [Tooltip("The play area. Taps outside it do not aim or fire.")]
   [SerializeField] private RectTransform bgRect;
+  [Tooltip("Camera used to turn taps into world positions.")]
   [SerializeField] private Camera worldCamera;
 
   [Header("Seats")]

@@ -59,7 +59,7 @@
   },
   "seats": [
     {
-      "x": 480,
+      "x": 370,
       "y": 1080,
       "z": 0
     },
@@ -69,7 +69,7 @@
       "z": 0
     },
     {
-      "x": 1440,
+      "x": 1550,
       "y": 1080,
       "z": 0
     }
@@ -179,7 +179,7 @@
       "hitChance": 0.176,
       "multiplier": 5,
       "spawnWeight": 30,
-      "hitboxRadius": 45
+      "hitboxRadius": 35
     },
     {
       "name": "Pufferfish",
@@ -203,7 +203,7 @@
       "hitChance": 0.1467,
       "multiplier": 6,
       "spawnWeight": 25,
-      "hitboxRadius": 50
+      "hitboxRadius": 40
     },
     {
       "name": "Sea Turtle",
@@ -237,7 +237,7 @@
       "hitChance": 0.11,
       "multiplier": 8,
       "spawnWeight": 22,
-      "hitboxRadius": 50
+      "hitboxRadius": 55
     },
     {
       "name": "Jellyfish",
@@ -266,7 +266,7 @@
       "hitChance": 0.2,
       "multiplier": 10,
       "spawnWeight": 20,
-      "hitboxRadius": 50
+      "hitboxRadius": 55
     },
     {
       "name": "Lobster",
@@ -291,7 +291,7 @@
       "hitChance": 0.3,
       "multiplier": 12,
       "spawnWeight": 18,
-      "hitboxRadius": 55
+      "hitboxRadius": 50
     },
     {
       "name": "Hermit Crab",
@@ -344,7 +344,7 @@
       "hitChance": 0.4,
       "multiplier": 20,
       "spawnWeight": 15,
-      "hitboxRadius": 55
+      "hitboxRadius": 50
     },
     {
       "name": "Lanternfish",
@@ -365,10 +365,24 @@
           "min": 90
         }
       },
+      "segments": [
+        {
+          "offset": 0,
+          "radius": 30
+        },
+        {
+          "offset": 70,
+          "radius": 50
+        },
+        {
+          "offset": 140,
+          "radius": 35
+        }
+      ],
       "hitChance": 0.4,
       "multiplier": 25,
       "spawnWeight": 14,
-      "hitboxRadius": 60
+      "hitboxRadius": 30
     },
     {
       "name": "Manta Ray",
@@ -392,7 +406,7 @@
       "hitChance": 0.4,
       "multiplier": 30,
       "spawnWeight": 12,
-      "hitboxRadius": 65
+      "hitboxRadius": 70
     },
     {
       "name": "Hammerhead Shark",
@@ -414,10 +428,24 @@
           "min": 90
         }
       },
+      "segments": [
+        {
+          "offset": 0,
+          "radius": 55
+        },
+        {
+          "offset": 110,
+          "radius": 60
+        },
+        {
+          "offset": 205,
+          "radius": 50
+        }
+      ],
       "hitChance": 0.4,
       "multiplier": 35,
       "spawnWeight": 10,
-      "hitboxRadius": 75
+      "hitboxRadius": 55
     },
     {
       "name": "Golden Angelfish",
@@ -467,10 +495,24 @@
           "min": 70
         }
       },
+      "segments": [
+        {
+          "offset": 0,
+          "radius": 40
+        },
+        {
+          "offset": 50,
+          "radius": 40
+        },
+        {
+          "offset": 100,
+          "radius": 25
+        }
+      ],
       "hitChance": 0.4,
       "multiplier": 55,
       "spawnWeight": 7,
-      "hitboxRadius": 55
+      "hitboxRadius": 40
     },
     {
       "name": "Golden Manta Ray",
@@ -494,7 +536,7 @@
       "hitChance": 0.4,
       "multiplier": 60,
       "spawnWeight": 6,
-      "hitboxRadius": 70
+      "hitboxRadius": 85
     },
     {
       "name": "Armored Fish",
@@ -527,7 +569,7 @@
       ],
       "rewardLabel": "Armored Fish Reward",
       "spawnWeight": 8,
-      "hitboxRadius": 65,
+      "hitboxRadius": 80,
       "criticalLabel": "Super Win (5x)",
       "multiplierWeights": [
         50,
@@ -569,7 +611,7 @@
       ],
       "rewardLabel": "Anglerfish Reward",
       "spawnWeight": 6,
-      "hitboxRadius": 70,
+      "hitboxRadius": 80,
       "criticalLabel": "Super Win (5x)",
       "multiplierWeights": [
         50,
@@ -621,7 +663,7 @@
       ],
       "rewardLabel": "Fortune Terrapin Reward",
       "spawnWeight": 5,
-      "hitboxRadius": 75,
+      "hitboxRadius": 80,
       "criticalLabel": "Super Win (5x)",
       "multiplierWeights": [
         50,
@@ -653,6 +695,20 @@
           "min": 80
         }
       },
+      "segments": [
+        {
+          "offset": 0,
+          "radius": 65
+        },
+        {
+          "offset": 84,
+          "radius": 85
+        },
+        {
+          "offset": 201,
+          "radius": 55
+        }
+      ],
       "hitChance": 0.4,
       "effectType": "chain_lightning",
       "multipliers": [
@@ -663,9 +719,26 @@
       "spawnWeight": 10,
       "effectConfig": {
         "maxTargets": 5,
-        "chainRadius": 350
+        "eligibleTargetFishes": [
+          "flying_fish",
+          "clownfish",
+          "angelfish",
+          "blowfish",
+          "pufferfish",
+          "sea_turtle",
+          "jellyfish",
+          "lobster",
+          "hermit_crab",
+          "octopus",
+          "lanternfish",
+          "manta_ray",
+          "hammerhead_shark",
+          "golden_angelfish",
+          "golden_clownfish",
+          "golden_manta_ray"
+        ]
       },
-      "hitboxRadius": 80,
+      "hitboxRadius": 65,
       "multiplierWeights": [
         60,
         40
@@ -700,10 +773,27 @@
       "rewardLabel": "Torpedo Blast",
       "spawnWeight": 8,
       "effectConfig": {
-        "blastRadius": 200,
-        "torpedoCount": 3
+        "torpedoCount": 3,
+        "eligibleTargetFishes": [
+          "flying_fish",
+          "clownfish",
+          "angelfish",
+          "blowfish",
+          "pufferfish",
+          "sea_turtle",
+          "jellyfish",
+          "lobster",
+          "hermit_crab",
+          "octopus",
+          "lanternfish",
+          "manta_ray",
+          "hammerhead_shark",
+          "golden_angelfish",
+          "golden_clownfish",
+          "golden_manta_ray"
+        ]
       },
-      "hitboxRadius": 65,
+      "hitboxRadius": 95,
       "multiplierWeights": [
         60,
         40
@@ -751,10 +841,27 @@
       "rewardLabel": "Whirlpool",
       "spawnWeight": 7,
       "effectConfig": {
-        "durationMs": 3500,
-        "pullRadius": 220
+        "maxTargets": 5,
+        "eligibleTargetFishes": [
+          "flying_fish",
+          "clownfish",
+          "angelfish",
+          "blowfish",
+          "pufferfish",
+          "sea_turtle",
+          "jellyfish",
+          "lobster",
+          "hermit_crab",
+          "octopus",
+          "lanternfish",
+          "manta_ray",
+          "hammerhead_shark",
+          "golden_angelfish",
+          "golden_clownfish",
+          "golden_manta_ray"
+        ]
       },
-      "hitboxRadius": 60,
+      "hitboxRadius": 140,
       "multiplierWeights": [
         60,
         40
@@ -784,6 +891,20 @@
           "min": 100
         }
       },
+      "segments": [
+        {
+          "offset": 0,
+          "radius": 155
+        },
+        {
+          "offset": 153,
+          "radius": 145
+        },
+        {
+          "offset": 314,
+          "radius": 135
+        }
+      ],
       "hitChance": 0.4,
       "multipliers": [
         60,
@@ -792,7 +913,7 @@
       ],
       "rewardLabel": "King Squid Rewards",
       "spawnWeight": 8,
-      "hitboxRadius": 95,
+      "hitboxRadius": 155,
       "despawnOnKill": false,
       "multiplierWeights": [
         60,
@@ -819,6 +940,20 @@
           "min": 70
         }
       },
+      "segments": [
+        {
+          "offset": 0,
+          "radius": 107
+        },
+        {
+          "offset": 166,
+          "radius": 142
+        },
+        {
+          "offset": 355,
+          "radius": 91
+        }
+      ],
       "hitChance": 0.4,
       "multipliers": [
         80,
@@ -827,7 +962,7 @@
       ],
       "rewardLabel": "Golden Shark Rewards",
       "spawnWeight": 8,
-      "hitboxRadius": 85,
+      "hitboxRadius": 107,
       "despawnOnKill": false,
       "multiplierWeights": [
         60,
@@ -863,7 +998,7 @@
       ],
       "rewardLabel": "Small Prize (3x)",
       "spawnWeight": 10,
-      "hitboxRadius": 85,
+      "hitboxRadius": 190,
       "criticalLabel": "Critical Hit Jackpot",
       "despawnOnKill": false,
       "multiplierWeights": [
@@ -893,14 +1028,14 @@
           "min": 90
         }
       },
-      "hitChance": 0.4,
+      "hitChance": 0.65,
       "multipliers": [
         66,
         88,
         168
       ],
       "rewardLabel": "Jackpot Fish Win",
-      "spawnWeight": 8,
+      "spawnWeight": 80,
       "hitboxRadius": 65,
       "criticalLabel": "Jackpot Fish Mega Win",
       "multiplierWeights": [
@@ -932,27 +1067,31 @@
       "segments": [
         {
           "offset": 0,
-          "radius": 75
+          "radius": 115
         },
         {
-          "offset": 90,
-          "radius": 70
+          "offset": 195,
+          "radius": 115
         },
         {
-          "offset": 180,
-          "radius": 65
+          "offset": 379,
+          "radius": 115
         },
         {
-          "offset": 270,
-          "radius": 60
+          "offset": 566,
+          "radius": 115
         },
         {
-          "offset": 360,
-          "radius": 55
+          "offset": 768,
+          "radius": 115
         },
         {
-          "offset": 450,
-          "radius": 45
+          "offset": 973,
+          "radius": 115
+        },
+        {
+          "offset": 1165,
+          "radius": 115
         }
       ],
       "hitChance": 0.4,
@@ -962,8 +1101,8 @@
         320
       ],
       "rewardLabel": "Jackpot Dragon Win",
-      "spawnWeight": 80,
-      "hitboxRadius": 75,
+      "spawnWeight": 2,
+      "hitboxRadius": 115,
       "criticalLabel": "Jackpot Dragon Mega Win",
       "multiplierWeights": [
         60,
@@ -975,7 +1114,7 @@
   ],
   "freeze": {
     "cost": 30,
-    "durationMs": 30000
+    "durationMs": 10000
   },
   "weapons": {
     "laser": {
@@ -983,7 +1122,7 @@
       "maxBounces": 0,
       "bulletSpeed": 0,
       "targetingMode": "target_lock",
-      "fireIntervalMs": 33,
+      "fireIntervalMs": 300,
       "maxBulletBounces": 0,
       "hitChanceMultiplier": 1
     },
@@ -992,7 +1131,7 @@
       "maxBounces": 3,
       "bulletSpeed": 1200,
       "targetingMode": "raycast",
-      "fireIntervalMs": 33,
+      "fireIntervalMs": 250,
       "maxBulletBounces": 3,
       "hitChanceMultiplier": 1
     },
@@ -1001,7 +1140,7 @@
       "maxBounces": 0,
       "bulletSpeed": 800,
       "targetingMode": "target_lock",
-      "fireIntervalMs": 100,
+      "fireIntervalMs": 600,
       "maxBulletBounces": 0,
       "hitChanceMultiplier": 1
     }
@@ -1059,7 +1198,12 @@
       "anglerfish",
       "fortune_terrapin"
     ],
-    "baseTriggerRate": 0.005
+    "wheelEligibleFishes": [
+      "jackpot_dragon",
+      "jackpot_fish"
+    ],
+    "baseTriggerRate": 0.005,
+    "wheelTriggerRate": 0.5
   },
   "spawnInterval": 1500,
   "maxConcurrentFish": 25,
@@ -1101,6 +1245,17 @@
           "lanternfish"
         ],
         "repeatIntervalMs": 6000
+      },
+      {
+        "type": "s_curve",
+        "weight": 70,
+        "direction": "LEFT_TO_RIGHT",
+        "fishCount": 16,
+        "allowedSpecies": [
+          "blowfish",
+          "golden_clownfish"
+        ],
+        "repeatIntervalMs": 65000
       }
     ],
     "intervalMs": 45000,
@@ -1108,7 +1263,7 @@
       "max": 75000,
       "min": 40000
     },
-    "phaseDurationMs": 30000,
+    "phaseDurationMs": 55000,
     "triggerProbability": 0.45,
     "textAnimationDurationMs": 3000
   },

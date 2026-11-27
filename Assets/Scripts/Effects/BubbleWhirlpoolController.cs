@@ -4,16 +4,23 @@ using UnityEngine;
 public class BubbleWhirlpoolController : MonoBehaviour
 {
   [Header("Pool")]
+  [Tooltip("The bubble that gets copied to make the whirlpool.")]
   [SerializeField] private BubbleWhirlpoolBubble bubblePrefab;
+  [Tooltip("How many bubbles to make at the start.")]
   [SerializeField] private int initialPoolSize = 24;
 
   [Header("Spawn")]
+  [Tooltip("Seconds between new bubbles.")]
   [SerializeField] private float spawnInterval = 0.2f;
+  [Tooltip("How far from the center bubbles appear (pixels).")]
   [SerializeField] private float spawnRadius = 200f;
 
   [Header("Motion")]
+  [Tooltip("How fast bubbles move toward the center.")]
   [SerializeField] private float radialSpeed = 100f;
+  [Tooltip("How fast bubbles spin around the center (degrees per second).")]
   [SerializeField] private float angularSpeed = 50f;
+  [Tooltip("A bubble goes away once it gets this close to the center.")]
   [SerializeField] private float returnDistance = 0.1f;
 
   private BubbleWhirlpoolPool pool;

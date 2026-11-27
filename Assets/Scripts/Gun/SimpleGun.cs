@@ -5,22 +5,31 @@ using DG.Tweening;
 public class SimpleGun : BaseGun
 {
   [Header("Recoil")]
+  [Tooltip("How far the gun kicks back when firing.")]
   [SerializeField] private float recoilDistance = 0.15f;
+  [Tooltip("Seconds for the kick back.")]
   [SerializeField] private float recoilDuration = 0.08f;
+  [Tooltip("Seconds for the gun to come back.")]
   [SerializeField] private float returnDuration = 0.12f;
+  [Tooltip("How the kick back moves.")]
   [SerializeField] private Ease recoilEase = Ease.OutQuad;
 
   [Header("Muzzle Flash")]
+  [Tooltip("Seconds for the muzzle flash to show.")]
   [SerializeField] private float muzzleFadeIn = 0.03f;
+  [Tooltip("Seconds for the muzzle flash to hide.")]
   [SerializeField] private float muzzleFadeOut = 0.08f;
 
   [Header("Firing")]
   [Tooltip("Shots per second, used only until init sends the weapon's fireIntervalMs.")]
   [SerializeField] protected float fireRate = 6f;
+  [Tooltip("Most bullets allowed on screen at once. The gun waits when full.")]
   [SerializeField] private int maxBulletsInFlight = 30;
 
   [Header("Bet Tier Art")]
+  [Tooltip("The gun image.")]
   [SerializeField] private Image gunImage;
+  [Tooltip("Gun art for each bet level.")]
   [SerializeField] private TierSprites gunSprites;
 
   internal GunTier Tier { get; private set; }

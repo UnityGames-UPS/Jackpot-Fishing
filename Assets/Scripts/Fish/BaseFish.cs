@@ -35,25 +35,35 @@ internal partial class BaseFish : MonoBehaviour
 {
   private const double HeadingLookAhead = 0.01; // matches the reference client's heading sample
 
+  [Tooltip("This fish's art and settings. Filled when the fish spawns.")]
   [SerializeField] internal FishData data;
 
   // Wire these on the prefab. Missing ones are filled from this object in Awake/OnValidate.
   [Header("References")]
+  [Tooltip("The image that shows the fish.")]
   [SerializeField] protected Image fishImage;
+  [Tooltip("Plays the fish's frames.")]
   [SerializeField] protected ImageAnimation imageAnimation;
+  [Tooltip("This fish's RectTransform.")]
   [SerializeField] private RectTransform rect;
   [Tooltip("Hit circles; the dragon needs one per segment. Missing ones are added at spawn.")]
   [SerializeField] private List<CircleCollider2D> hitColliders = new List<CircleCollider2D>();
   [FormerlySerializedAs("torpedoViewportPadding")]
+  [Tooltip("Extra space around the screen edge for counting the fish as on screen (part of the screen, tiny number).")]
   [SerializeField] private float viewportPadding = 0.0005f;
 
   [Header("Server Movement")]
+  [Tooltip("How fast the fish turns at path corners (degrees per second).")]
   [SerializeField] private float turnSpeed = 540f;      // deg/s, smooths heading changes at path corners
+  [Tooltip("How much the fish must move sideways before it flips to face the other way.")]
   [SerializeField] private float flipThreshold = 0.15f; // |dir.x| needed to flip facing, avoids flapping on vertical runs
 
   [Header("Despawn")]
+  [Tooltip("Seconds to fade out when the fish swims off.")]
   [SerializeField] private float leaveFadeDuration = 0.25f;
+  [Tooltip("Seconds to fade out after dying.")]
   [SerializeField] private float deathFadeDuration = 0.15f;
+  [Tooltip("Safety limit: remove the fish after this many seconds if its death animation gets stuck.")]
   [SerializeField] private float maxDeathDuration = 8f; // watchdog for death animations that never complete
 
   internal FishState State { get; private set; } = FishState.Pooled;
@@ -116,6 +126,36 @@ internal partial class BaseFish : MonoBehaviour
 
 #if UNITY_EDITOR
   protected virtual void OnValidate() => ResolveReferences();
+
+  // Testing aid: hit circles coloured by state, in the Scene view (and the Game view with Gizmos on).
+  // Green alive, red doomed (locked by an effect or dying), yellow leaving (expired, crab dash).
+  // Toggle per class in the Gizmos dropdown.
+  private static readonly Color GizmoAlive = new Color(0f, 1f, 0.3f, 0.9f);
+  private static readonly Color GizmoDoomed = new Color(1f, 0.1f, 0.1f, 1f);
+  private static readonly Color GizmoLeaving = new Color(1f, 0.85f, 0f, 0.9f);
+
+  private void OnDrawGizmos()
+  {
+    if (!Application.isPlaying || State == FishState.Pooled)
+      return;
+
+    Gizmos.color = PendingVisualDeath || State == FishState.Dying ? GizmoDoomed
+      : State == FishState.Leaving ? GizmoLeaving
+      : GizmoAlive;
+
+    float scale = Mathf.Max(Mathf.Abs(transform.lossyScale.x), Mathf.Abs(transform.lossyScale.y));
+    for (int i = 0; i < activeColliderCount && i < hitColliders.Count; i++)
+    {
+      var col = hitColliders[i];
+      if (col == null)
+        continue;
+      Vector3 center = transform.TransformPoint(col.offset);
+      float radius = col.radius * scale;
+      Gizmos.DrawWireSphere(center, radius);
+      if (Gizmos.color == GizmoDoomed)
+        Gizmos.DrawWireSphere(center, radius * 0.85f); // thicker ring so doomed fish stand out
+    }
+  }
 #endif
 
   // Fallbacks for references not wired on the prefab (null-checked, never per spawn).

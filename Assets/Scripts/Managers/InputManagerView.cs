@@ -9,7 +9,9 @@ public class InputManagerView : MonoBehaviour,
   private BaseFish currentPointerFish;
   private Vector2 lastPointerScreenPos;
   private bool pointerHeld;
+  [Tooltip("The aim crosshair.")]
   [SerializeField] private RectTransform crosshairRect;
+  [Tooltip("Canvas the crosshair is on. Empty = found from the crosshair.")]
   [SerializeField] private Canvas crosshairCanvas;
 
   void Awake()

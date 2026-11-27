@@ -9,57 +9,97 @@ internal class FishManager : MonoBehaviour
   internal static FishManager Instance;
 
   [Header("Editor Mock (M spawns, K kills, F toggles a room freeze, Shift+F extends it)")]
+  [Tooltip("Editor only: turn on the M / K / F test keys.")]
   [SerializeField] private bool enableMockSpawning = true;
+  [Tooltip("Editor only: which entry in Fish Visual Definitions M spawns.")]
   [SerializeField] private int mockFishIndex = 25;
   [Tooltip("Optional: Config.json. Mock fish then use its hitboxRadius/segments per type (for tuning hitboxes).")]
   [SerializeField] private TextAsset mockConfig;
   private Dictionary<string, MockHitbox> mockHitboxes;
 
   [Header("Fish Visual Definitions")]
+  [Tooltip("Art and settings for each fish kind. Variant must match the server's fish type.")]
   [SerializeField] private List<FishData> fishesData;
 
   [Header("Fish pools")]
+  [Tooltip("Pool for normal fish.")]
   [SerializeField] internal GenericObjectPool<NormalFish> normalFishPool;
+  [Tooltip("Pool for golden fish.")]
   [SerializeField] internal GenericObjectPool<GoldenFish> goldenFishPool;
+  [Tooltip("Pool for special fish.")]
   [SerializeField] internal GenericObjectPool<SpecialFish> specialFishPool;
+  [Tooltip("Pool for effect fish (crabs, blue shark).")]
   [SerializeField] internal GenericObjectPool<EffectFish> effectFishPool;
+  [Tooltip("Pool for immortal fish.")]
   [SerializeField] internal GenericObjectPool<ImmortalFish> immortalFishPool;
+  [Tooltip("Pool for jackpot fish.")]
   [SerializeField] internal GenericObjectPool<JackpotFish> jackpotFishPool;
+  [Tooltip("Pool for the jackpot dragon.")]
   [SerializeField] internal GenericObjectPool<JackpotDragon> jackpotDragonPool;
   [Header("Rock Crab Torpedo Targets")]
+  [Tooltip("Screen points the rock crab torpedoes fly to, in rows.")]
   [SerializeField] private Transform[] rockCrabTorpedoGridTargets;
+  [Tooltip("How many points are in each row of the list above.")]
   [SerializeField, Min(1)] private int rockCrabTorpedoGridColumns = 3;
+  [Tooltip("Smallest random shift added to each torpedo target.")]
   [SerializeField] private Vector2 rockCrabTorpedoOffsetMin = Vector2.zero;
+  [Tooltip("Largest random shift added to each torpedo target.")]
   [SerializeField] private Vector2 rockCrabTorpedoOffsetMax = Vector2.zero;
   [Header("Fish Anim Parent")]
+  [Tooltip("Dying fish are moved here so their effects draw on top.")]
   [SerializeField] private Transform animParent;
   [Header("Coin Blast Scales")]
+  [Tooltip("Coin blast size for normal fish.")]
   [SerializeField] private float normalCoinBlastScale = 1f;
+  [Tooltip("Coin blast size for special fish.")]
   [SerializeField] private float specialCoinBlastScale = 1f;
+  [Tooltip("Coin blast size for golden fish.")]
   [SerializeField] private float goldenCoinBlastScale = 1f;
+  [Tooltip("Coin blast size for immortal fish.")]
   [SerializeField] private float immortalCoinBlastScale = 1f;
+  [Tooltip("Coin blast size for jackpot fish.")]
   [SerializeField] private float jackpotFishCoinBlastScale = 1f;
+  [Tooltip("Coin blast size for the jackpot dragon.")]
   [SerializeField] private float jackpotDragonCoinBlastScale = 1f;
   [Header("Laser Impact Scales")]
+  [Tooltip("Laser hit effect size on normal fish.")]
   [SerializeField] private float normalLaserImpactScale = 1f;
+  [Tooltip("Laser hit effect size on special fish.")]
   [SerializeField] private float specialLaserImpactScale = 1f;
+  [Tooltip("Laser hit effect size on golden fish.")]
   [SerializeField] private float goldenLaserImpactScale = 1f;
+  [Tooltip("Laser hit effect size on effect fish.")]
   [SerializeField] private float effectLaserImpactScale = 1f;
+  [Tooltip("Laser hit effect size on immortal fish.")]
   [SerializeField] private float immortalLaserImpactScale = 1f;
+  [Tooltip("Laser hit effect size on jackpot fish.")]
   [SerializeField] private float jackpotFishLaserImpactScale = 1f;
+  [Tooltip("Laser hit effect size on the jackpot dragon.")]
   [SerializeField] private float jackpotDragonLaserImpactScale = 1f;
   [Header("Star Coins")]
+  [Tooltip("Where star coins fly to at the end.")]
   [SerializeField] private Transform starCoinTarget;
+  [Tooltip("Where star coins stop first, on the way.")]
   [SerializeField] private Transform starCoinFirstTarget;
+  [Tooltip("Big star coin set. Used for big fish and non-normal fish.")]
   [SerializeField] private StarCoinSetPool starCoinBigPool;
+  [Tooltip("Smallest star coin set.")]
   [SerializeField] private StarCoinSetPool starCoinSmallPoolA;
+  [Tooltip("Middle star coin set.")]
   [SerializeField] private StarCoinSetPool starCoinSmallPoolB;
+  [Tooltip("The first this many normal fish in the list use the smallest coin set.")]
   [SerializeField, Min(0)] private int normalSmallPoolAThreshold = 3;
+  [Tooltip("The next this many normal fish use the middle coin set.")]
   [SerializeField, Min(0)] private int normalSmallPoolBThreshold = 5;
+  [Tooltip("Normal fish at this list number or later use the big coin set. 0 = off.")]
   [SerializeField, Min(0)] private int normalBigPoolThreshold = 8;
+  [Tooltip("Seconds to wait before star coins show.")]
   [SerializeField, Min(0f)] private float starCoinDelay = 0.5f;
+  [Tooltip("How far from an effect fish its star coins appear (pixels).")]
   [SerializeField] private float effectStarCoinOffsetRadius = 30f;
+  [Tooltip("Extra distance per pixel of fish width (bigger fish = further).")]
   [SerializeField] private float effectStarCoinOffsetRadiusPerFishWidth = 0.4f;
+  [Tooltip("Most distance star coins can appear from an effect fish (pixels).")]
   [SerializeField] private float effectStarCoinOffsetRadiusMax = 120f;
   private bool starCoinTargetMissingLogged;
   internal Transform AnimParent => animParent;
@@ -68,6 +108,7 @@ internal class FishManager : MonoBehaviour
   [Tooltip("Fixed 1920x1080 rect (Parent1) that server coordinates map onto.")]
   [SerializeField] private RectTransform playfieldRect;
 
+  [Tooltip("Debug view: the fish alive right now. Do not edit.")]
   [SerializeField] private List<BaseFish> activeFishes = new();
   private readonly Dictionary<string, BaseFish> fishById = new();
   private readonly Dictionary<BaseFish, Transform> cachedParents = new();
@@ -251,20 +292,10 @@ internal class FishManager : MonoBehaviour
       fish.StopPathMovement();
     }
 
-    var blastPoints = new List<Vector3>();
-    if (result.killEffect?.blastAreas != null)
-    {
-      foreach (var area in result.killEffect.blastAreas)
-      {
-        if (area != null)
-          blastPoints.Add(Playfield.ServerToWorld(new Vector2(area.x, area.y)));
-      }
-    }
-
     GameLog.Info(LogCategory.Fish, WithEventJson(
       $"Effect kill {effectFish.Id} ({effectFish.data?.variant}, {result.killEffect?.type ?? "no killEffect"}): " +
-      $"{killed.Count} killed, {damaged.Count} damaged, {blastPoints.Count} blast points{(own ? "" : " (opponent)")}"));
-    effectFish.PlayServerKillEffect(killed, damaged, blastPoints, own, payout);
+      $"{killed.Count} killed, {damaged.Count} damaged{(own ? "" : " (opponent)")}"));
+    effectFish.PlayServerKillEffect(killed, damaged, own, payout);
   }
 
   // game:fish_despawned. Expired fish swim off and fade; anything else is treated as killed.
@@ -987,17 +1018,27 @@ internal class FishManager : MonoBehaviour
 [Serializable]
 public class FishData
 {
+  [Tooltip("Fish kind. Must match the server's fish type (e.g. king_squid).")]
   public string variant;                 // e.g. "angelfish"
+  [Tooltip("Set by the server at spawn. Leave empty.")]
   public string fishId;
+  [Tooltip("The fish's swim frames.")]
   public Sprite[] animationFrames;
+  [Tooltip("Frames per second.")]
   public float animationSpeed = 5f;
+  [Tooltip("On = keep looping the swim frames.")]
   public bool loop = true;
+  [Tooltip("Size of the fish image (pixels).")]
   public Vector2 spriteSize;
   // Normalized RectTransform pivot. The path point (and the server hit circle) sits on it, so
   // shift it to center the art on the hitbox. Hitboxes themselves come from the server.
+  [Tooltip("Center point of the art. Change this to line the art up with the hitbox (0.5, 0.5 = middle).")]
   public Vector2 pivot = new Vector2(0.5f, 0.5f);
+  [Tooltip("Size of the coin blast when this fish dies.")]
   public float coinBlastScaleMult = 1.8f;
+  [Tooltip("Old backend: how long the fish lives (ms). Set by the server.")]
   public int duration = 10000;
+  [Tooltip("Which group the fish is in. Picks the pool and behavior.")]
   public FishType fishType = FishType.Normal;
 }
 

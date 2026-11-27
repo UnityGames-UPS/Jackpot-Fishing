@@ -1,6 +1,7 @@
 using UnityEngine;
 internal class SpecialFishRingView : MonoBehaviour
 {
+  [Tooltip("Seconds for the ring to spin once.")]
   [SerializeField] private float rotationDuration = 1.2f;
 
   private BaseFish targetFish;

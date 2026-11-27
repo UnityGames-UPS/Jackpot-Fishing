@@ -13,15 +13,22 @@ internal class ImageAnimation : MonoBehaviour
   }
   internal RectTransform rect;
   internal ImageState currentAnimationState;
+  [Tooltip("The frames to play, in order.")]
   public List<Sprite> textureArray;
+  [Tooltip("The image that shows the frames. Empty = this object.")]
   public Image rendererDelegate;
+  [Tooltip("On = share the material with other images (faster).")]
   public bool useSharedMaterial = true;
+  [Tooltip("On = play again from the start when done.")]
   public bool doLoopAnimation = true;
   private int indexOfTexture;
   private float idealFrameRate = 0.0416666679f;
   private float delayBetweenAnimation;
+  [Tooltip("Frames per second.")]
   public float AnimationSpeed = 5f;
+  [Tooltip("Seconds to wait before each loop starts again.")]
   public float delayBetweenLoop;
+  [Tooltip("On = start playing as soon as the object turns on.")]
   public bool PlayOnAwake = false;
   public Action OnAnimationComplete;
 

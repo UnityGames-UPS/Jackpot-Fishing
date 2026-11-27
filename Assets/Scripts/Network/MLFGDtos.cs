@@ -30,6 +30,11 @@ internal static class MLFGEvents
   // Electric cannon: any player's discharge (room broadcast). changes.md's game:energy_state_update
   // isn't sent; the GET_ENERGY_STATE ack carries the charge.
   internal const string EnergyBoostTriggered = "game:energy_boost_triggered";
+  // Jackpot (Bchanges.md §2, NewNewNewJFMD.md §3). Payload shapes unconfirmed: handlers log the raw JSON.
+  internal const string JackpotPoolsUpdate = "game:jackpot_pools_update";
+  internal const string JackpotWin = "game:jackpot_win";
+  internal const string JackpotWheelTriggered = "game:jackpot_wheel_triggered";
+  internal const string JackpotWheelResult = "game:jackpot_wheel_result";
   // May arrive as its own event or only as the JOIN_LEVEL ack callback (unconfirmed); both are handled.
   internal const string JoinLevelAck = "JOIN_LEVEL_ACK";
   // The server's "error" event is delivered by Best.SocketIO as SocketIOEventTypes.Error.
@@ -47,6 +52,7 @@ internal static class MLFGRequestTypes
   internal const string Freeze = "FREEZE";
   internal const string EnergyBoost = "ENERGY_BOOST";
   internal const string GetEnergyState = "GET_ENERGY_STATE";
+  internal const string JackpotWheelSpin = "JACKPOT_WHEEL_SPIN";
 }
 
 // Hall ids (keys of init's `halls`), sent as JOIN_LEVEL's level.
@@ -172,6 +178,7 @@ public class MLFGGameData
   public List<float> bets;
   public List<string> levels; // hall ids, in display order
   public MLFGCapabilities capabilities;
+  public MLFGJackpotConfig jackpotConfig; // unconfirmed whether init sends it here, at the root, or at all
 }
 
 // gameData.capabilities.
@@ -341,6 +348,16 @@ public class MLFGInitData
   public string currentHall;
   public Dictionary<string, MLFGHall> halls;
   public MLFGActiveFreeze activeFreeze; // null when the room isn't frozen
+  public MLFGJackpotPools jackpotPools; // null when the server doesn't send pools
+  // Live init (InitJson.json) sends the tiers and eligible fish at the root, not as jackpotConfig.
+  public Dictionary<string, MLFGJackpotTier> jackpotTiers;
+  public List<string> jackpotEligibleFishes;
+  public MLFGJackpotConfig jackpotConfig; // not sent by the live init; kept in case it moves here
+
+  internal MLFGJackpotConfig JackpotConfig =>
+    jackpotTiers != null
+      ? new MLFGJackpotConfig { tiers = jackpotTiers, eligibleFishes = jackpotEligibleFishes }
+      : jackpotConfig ?? gameData?.jackpotConfig;
 }
 
 [Serializable]
@@ -411,22 +428,13 @@ public class ShotResultPayload
   internal double? ShooterBalance => shooterBalance ?? balance;
 }
 
-// Effect fish post-kill data. Only the parts the client animates from are parsed; radius,
-// counts and durations are client-side animation settings on EffectFish.
+// Effect fish post-kill data. Only the type is read (for logs). Positions, radius, counts and
+// durations are not used: the animation and its targets are client-side (EffectFish), and the
+// server only decides who dies (splashHits).
 [Serializable]
 public class MLFGKillEffect
 {
   public string type; // chain_lightning | torpedo_blast | whirlpool
-  public MLFGVec3 origin;
-  public List<MLFGBlastArea> blastAreas; // torpedo_blast: where the torpedoes land, server px
-}
-
-[Serializable]
-public class MLFGBlastArea
-{
-  public float x;
-  public float y;
-  public string targetFishId;
 }
 
 [Serializable]
@@ -563,4 +571,123 @@ public class JoinLevelAckPayload : MLFGInitData
   public string mode; // "multiplayer" | "single"
   public string level;
   public string hall;
+}
+
+// ---------- Jackpot ----------
+
+// Tier ids: keys of jackpotConfig.tiers and jackpotPools, and jackpot_win's tier.
+internal static class MLFGJackpotTierIds
+{
+  internal const string Speed = "speed";
+  internal const string Lucky = "lucky";
+  internal const string Jili = "jili";
+}
+
+// init's jackpotPools and the game:jackpot_pools_update payload. Missing tiers stay null.
+[Serializable]
+public class MLFGJackpotPools
+{
+  public double? speed;
+  public double? lucky;
+  public double? jili;
+
+  internal double? For(string tierId) => tierId switch
+  {
+    MLFGJackpotTierIds.Speed => speed,
+    MLFGJackpotTierIds.Lucky => lucky,
+    MLFGJackpotTierIds.Jili => jili,
+    _ => null
+  };
+}
+
+// One tier of jackpotConfig.tiers. A tier unlocks at bet >= minBet; multipliedBet / reMultipliedBet
+// raise the payout by multipliedFactor / reMultipliedFactor.
+[Serializable]
+public class MLFGJackpotTier
+{
+  public string name;
+  public double? seed;
+  public double? minBet;
+  public double? multipliedBet;
+  public double? reMultipliedBet;
+  public double? multipliedFactor;
+  public double? reMultipliedFactor;
+}
+
+[Serializable]
+public class MLFGJackpotConfig
+{
+  public bool enabled = true;
+  public Dictionary<string, MLFGJackpotTier> tiers;
+  public List<string> eligibleFishes;
+  public List<string> wheelEligibleFishes;
+}
+
+// game:jackpot_win (room broadcast). From NewNewNewJFMD.md §3, which may be outdated.
+[Serializable]
+public class JackpotWinPayload
+{
+  public string tier; // MLFGJackpotTierIds
+  public string tierName;
+  public double? basePoolAmount;
+  public double? multiplierFactor;
+  public string multiplierType; // normal | multiplied | re-multiplied
+  public double? totalJackpotWin;
+  public string fishId;
+  public string fishType;
+  public string winnerUserId;
+  public string winnerUsername;
+  public double? balance;
+}
+
+// One wheel slice. Either a multiplier (isJackpot false) or a jackpot tier.
+[Serializable]
+public class WheelSegment
+{
+  public int segmentIndex;
+  public double? multiplier;
+  public string label;
+  public string jackpotTier; // MINI | MINOR | MAJOR | GRAND (per Bchanges.md)
+  public bool isJackpot;
+}
+
+// game:jackpot_wheel_triggered (room broadcast).
+[Serializable]
+public class JackpotWheelTriggeredPayload
+{
+  public string wheelSpinId;
+  public string userId;
+  public string fishId;
+  public string fishType;
+  public double? bet;
+  public double? timeoutSeconds;
+  public List<WheelSegment> segments;
+}
+
+[Serializable]
+public class WheelOutcome
+{
+  public bool isJackpot;
+  public string tier;
+  public string tierName;
+  public double? multiplier;
+  public double? winAmount;
+}
+
+// JACKPOT_WHEEL_SPIN ack payload and the game:jackpot_wheel_result broadcast (same shape per Bchanges.md).
+[Serializable]
+public class JackpotWheelResultPayload
+{
+  public string wheelSpinId;
+  public string userId;
+  public int? targetSegmentIndex;
+  public WheelOutcome outcome;
+  public double? balance;
+}
+
+[Serializable]
+public class JackpotWheelSpinPayload
+{
+  public string roomId;
+  public string wheelSpinId;
 }

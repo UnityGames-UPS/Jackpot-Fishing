@@ -4,10 +4,14 @@ using UnityEngine;
 public class GenericObjectPool<T> : MonoBehaviour where T : MonoBehaviour
 {
   [Header("Object Pool Settings")]
+  [Tooltip("How many to make at the start. More are made when needed.")]
   [SerializeField] private int InitialCount; 
+  [Tooltip("The object that gets copied.")]
   [SerializeField] protected T PrefabToPool;
+  [Tooltip("Where the copies are placed in the scene.")]
   [SerializeField] protected Transform ParentTransform;
   protected Queue<T> PoolQueue = new Queue<T>();
+  [Tooltip("Debug view: the copies in use right now. Do not edit.")]
   [SerializeField] protected List<T> ItemsInUse = new List<T>();
 
   internal virtual void Start() => InitializePool(InitialCount);

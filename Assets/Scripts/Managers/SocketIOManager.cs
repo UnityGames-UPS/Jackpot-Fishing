@@ -15,20 +15,28 @@ using DG.Tweening;
 public class SocketIOManager : MonoBehaviour
 {
   internal static SocketIOManager Instance;
+  [Tooltip("Full-screen cover that blocks taps while connecting.")]
   [SerializeField] private GameObject blocker;
   private SocketManager MainSocketManager;
   private Socket MainGameSocket;
+  [Tooltip("Talks to the web page / app that hosts the game.")]
   [SerializeField] internal JSFunctCalls JSManager;
+  [Tooltip("Editor only: server address to connect to.")]
   [SerializeField] protected string TestSocketURI = "https://devrealtime.dingdinghouse.com/";
   protected string SocketURI = null;
+  [Tooltip("Editor only: login token for the test server.")]
   [SerializeField] private string testToken;
 
   [Header("ML-FG")]
+  [Tooltip("Seconds to wait for the server to answer a request.")]
   [SerializeField] private float requestAckTimeout = 5f;
+  [Tooltip("Max seconds to wait for the first clock sync before showing fish.")]
   [SerializeField] private float clockSyncWait = 2f; // max wait for the first clock sync before processing fish events
 
   [Header("Paused features (old backend)")]
+  [Tooltip("Bet values for this hall. Filled from the server on init.")]
   [SerializeField] internal List<float> bets = new();
+  [Tooltip("Old backend fish payout data. Paused.")]
   [SerializeField] internal List<InitFishGroup> initFishes;
 
   // Bet multipliers per gun (0: normal 1: torpedo 2: laser), from init's weapons.*.cost.
@@ -61,6 +69,11 @@ public class SocketIOManager : MonoBehaviour
   private bool energyStateAwaitingAck => energyStateAwaitingSeq != 0;
   // The button stays off until the charge for the new bet arrives.
   internal bool EnergyStatePending => energyStateBetIndex >= 0 || energyStateAwaitingAck;
+  // Jackpot wheel: our current spin. Its result applies once, from the JACKPOT_WHEEL_SPIN ack or
+  // our game:jackpot_wheel_result, whichever comes first.
+  private string ownWheelSpinId;
+  private bool wheelSpinPending;
+  private bool ownWheelResultHandled = true;
 
   protected string gameNamespace = "playground-multiplayer";
   private string myAuth = null;
@@ -240,6 +253,10 @@ public class SocketIOManager : MonoBehaviour
     Subscribe(MLFGEvents.RoomUnfrozen, p => RunWhenClockReady(() => OnRoomUnfrozen(p)));
     Subscribe(MLFGEvents.JoinLevelAck, OnJoinLevelAck);
     Subscribe(MLFGEvents.EnergyBoostTriggered, p => RunWhenClockReady(() => OnEnergyBoostTriggered(p)));
+    Subscribe(MLFGEvents.JackpotPoolsUpdate, OnJackpotPoolsUpdate);
+    Subscribe(MLFGEvents.JackpotWin, OnJackpotWin);
+    Subscribe(MLFGEvents.JackpotWheelTriggered, p => RunWhenClockReady(() => OnJackpotWheelTriggered(p)));
+    Subscribe(MLFGEvents.JackpotWheelResult, OnJackpotWheelResult);
 
     MainSocketManager.Open();
   }
@@ -515,6 +532,10 @@ public class SocketIOManager : MonoBehaviour
     UIManager.Instance.ResetBalance(init.player?.balance ?? 0);
     UIManager.Instance.HandeGameInit();
     UIManager.Instance.OnEnergyChanged();
+    var jackpotConfig = init.JackpotConfig;
+    UIManager.Instance.ApplyJackpotInit(jackpotConfig, init.jackpotPools);
+    // A wheel open in the old room is gone: the server would reject its spin.
+    ResetJackpotWheel();
     GunManager.Instance?.SetupSeats(seats, SeatIndex, init.players, init.roomSeats, UserId, init.player?.username);
 
     // A re-init (reconnect) starts from the server's fish list, not ours.
@@ -542,7 +563,7 @@ public class SocketIOManager : MonoBehaviour
 
     GameLog.Info(LogCategory.Socket, WithJson(
       $"{source}: hall {init.currentHall}, room {RoomId}, seat {SeatIndex}, user {UserId}, players {init.players?.Count ?? 0}, weapon '{NormalWeaponId}', " +
-      $"freeze cost {FreezeCost} active {(activeFreeze != null ? "yes" : "no")}, maxBounces {BouncesFor(NormalWeaponId)}, bulletSpeed {BulletSpeedFor(NormalWeaponId)?.ToString() ?? "default"}, " +
+      $"freeze cost {FreezeCost} active {(activeFreeze != null ? "yes" : "no")}, jackpot config {(jackpotConfig != null ? "yes" : "no")} pools {(init.jackpotPools != null ? "yes" : "no")}, maxBounces {BouncesFor(NormalWeaponId)}, bulletSpeed {BulletSpeedFor(NormalWeaponId)?.ToString() ?? "default"}, " +
       $"fire intervals (with margin) normal {FireIntervalFor(NormalWeaponId, 0f) * 1000f:F0} / torpedo {FireIntervalFor(MLFGWeaponIds.Torpedo, 0f) * 1000f:F0} / laser {FireIntervalFor(MLFGWeaponIds.Laser, 0f) * 1000f:F0} ms, balance {init.player?.balance}, activeFish {activeFish?.Count ?? 0}",
       json));
 
@@ -1068,6 +1089,157 @@ public class SocketIOManager : MonoBehaviour
       GunManager.Instance?.SetOpponentBalance(result.activatorUserId, result.balance.Value);
     UIManager.Instance.PlayEnergyBoost(result.kills, false);
   }
+
+  #region Jackpot
+  // Payload shapes are unconfirmed (Bchanges.md / NewNewNewJFMD.md examples aren't exact), so every
+  // jackpot event logs its raw JSON at Info for capture.
+
+  private void OnJackpotPoolsUpdate(JObject payload)
+  {
+    GameLog.Info(LogCategory.Socket, WithJson("game:jackpot_pools_update", inboundJson));
+    // May arrive flat ({ speed, lucky, jili }) or wrapped in { jackpotPools: {...} }.
+    var pools = (payload["jackpotPools"] as JObject ?? payload).ToObject<MLFGJackpotPools>();
+    if (pools != null)
+      UIManager.Instance.SetJackpotPools(pools, true);
+  }
+
+  private void OnJackpotWin(JObject payload)
+  {
+    GameLog.Info(LogCategory.Socket, WithJson("game:jackpot_win", inboundJson));
+    var win = payload.ToObject<JackpotWinPayload>();
+    if (win == null)
+      return;
+
+    // TODO(art): win celebration modal (tierName, multiplierType badge, winner, fishType).
+    if (IsOwnUser(win.winnerUserId))
+    {
+      UIManager.Instance.PlayWinText((float)(win.totalJackpotWin ?? 0));
+      // Open question: does shot_result already carry this win's balance? Apply it only if sent here.
+      if (win.balance.HasValue)
+        UIManager.Instance.ApplyServerBalance(win.balance.Value);
+    }
+    else if (win.balance.HasValue && !string.IsNullOrEmpty(win.winnerUserId))
+    {
+      GunManager.Instance?.SetOpponentBalance(win.winnerUserId, win.balance.Value);
+    }
+  }
+
+  private void OnJackpotWheelTriggered(JObject payload)
+  {
+    GameLog.Info(LogCategory.Socket, WithJson("game:jackpot_wheel_triggered", inboundJson));
+    var trigger = payload.ToObject<JackpotWheelTriggeredPayload>();
+    if (trigger == null || string.IsNullOrEmpty(trigger.wheelSpinId))
+      return;
+
+    // TODO(art): opponents' wheels (spin over their seat).
+    if (!IsOwnUser(trigger.userId))
+      return;
+
+    ownWheelSpinId = trigger.wheelSpinId;
+    ownWheelResultHandled = false;
+    wheelSpinPending = false;
+    UIManager.Instance.ShowJackpotWheel(trigger);
+  }
+
+  // Sent on the player's tap or when the countdown runs out. One request per spin.
+  internal void SendJackpotWheelSpin(string wheelSpinId)
+  {
+    if (wheelSpinId != ownWheelSpinId || ownWheelResultHandled)
+    {
+      GameLog.Info(LogCategory.Socket, $"JACKPOT_WHEEL_SPIN {wheelSpinId} not sent: no open spin (current {ownWheelSpinId})");
+      return;
+    }
+    if (wheelSpinPending)
+    {
+      GameLog.Info(LogCategory.Socket, $"JACKPOT_WHEEL_SPIN {wheelSpinId} not sent: request pending");
+      return;
+    }
+
+    wheelSpinPending = true;
+    var request = new JackpotWheelSpinPayload { roomId = RoomId, wheelSpinId = wheelSpinId };
+    bool sent = SendRequest(MLFGRequestTypes.JackpotWheelSpin, request, ack =>
+    {
+      wheelSpinPending = false;
+      if (ack == null)
+      {
+        // The broadcast may still bring the result; if not, the wheel must not hang.
+        GameLog.Error(LogCategory.Socket, $"JACKPOT_WHEEL_SPIN {wheelSpinId} ack timed out");
+        if (!ownWheelResultHandled && wheelSpinId == ownWheelSpinId)
+          UIManager.Instance.CloseJackpotWheel();
+        return;
+      }
+
+      string json = ack.ToString(Formatting.None);
+      if (IsRejected(ack))
+      {
+        string message = (string)(ack.SelectToken("payload.message") ?? ack["message"]);
+        GameLog.Warn(LogCategory.Socket, WithJson($"JACKPOT_WHEEL_SPIN {wheelSpinId} rejected: {message}", json));
+        if (!ownWheelResultHandled && wheelSpinId == ownWheelSpinId)
+        {
+          ownWheelResultHandled = true;
+          UIManager.Instance.CloseJackpotWheel();
+        }
+        return;
+      }
+
+      GameLog.Info(LogCategory.Socket, WithJson($"JACKPOT_WHEEL_SPIN {wheelSpinId} accepted", json));
+      var result = (ack["payload"] as JObject ?? ack).ToObject<JackpotWheelResultPayload>();
+      if (result != null)
+        HandleOwnWheelResult(result, wheelSpinId, "ack");
+    });
+
+    if (!sent)
+    {
+      wheelSpinPending = false;
+      UIManager.Instance.CloseJackpotWheel();
+    }
+  }
+
+  // Room broadcast of any player's wheel result. Ours may come before or after the ack, or alone
+  // if the server spins by itself on timeout.
+  private void OnJackpotWheelResult(JObject payload)
+  {
+    GameLog.Info(LogCategory.Socket, WithJson("game:jackpot_wheel_result", inboundJson));
+    var result = payload.ToObject<JackpotWheelResultPayload>();
+    if (result == null)
+      return;
+
+    if (IsOwnUser(result.userId) || (!string.IsNullOrEmpty(result.wheelSpinId) && result.wheelSpinId == ownWheelSpinId))
+    {
+      HandleOwnWheelResult(result, result.wheelSpinId ?? ownWheelSpinId, "broadcast");
+      return;
+    }
+
+    // TODO(art): opponents' wheel result over their seat.
+    if (result.balance.HasValue && !string.IsNullOrEmpty(result.userId))
+      GunManager.Instance?.SetOpponentBalance(result.userId, result.balance.Value);
+  }
+
+  private void HandleOwnWheelResult(JackpotWheelResultPayload result, string wheelSpinId, string source)
+  {
+    if (ownWheelResultHandled || wheelSpinId != ownWheelSpinId)
+      return;
+    ownWheelResultHandled = true;
+
+    if (result.balance.HasValue)
+      UIManager.Instance.ApplyServerBalance(result.balance.Value);
+    else
+      GameLog.Warn(LogCategory.Balance, $"Jackpot wheel {source} has no balance");
+
+    GameLog.Info(LogCategory.Socket,
+      $"Jackpot wheel {wheelSpinId} ({source}): slice {result.targetSegmentIndex?.ToString() ?? "-"}, " +
+      $"{(result.outcome?.isJackpot == true ? result.outcome.tierName ?? result.outcome.tier : $"{result.outcome?.multiplier ?? 0}x")}, win {result.outcome?.winAmount ?? 0:N2}");
+    UIManager.Instance.OnJackpotWheelResult(result);
+  }
+
+  private void ResetJackpotWheel()
+  {
+    ownWheelSpinId = null;
+    wheelSpinPending = false;
+    ownWheelResultHandled = true;
+    UIManager.Instance.CloseJackpotWheel();
+  }
+  #endregion
 
   private void OnFormationAlert(JObject payload)
   {

@@ -1,0 +1,67 @@
+{
+  "shooterId": "a56d1a11-e499-42ec-9713-6716b261e6e7",
+  "shooterUsername": "maahul",
+  "shotId": "5f1a7eec-8fef-418c-8998-77c4767c6b6b",
+  "bulletId": "torpedo_7f34e448a288",
+  "weaponType": "torpedo",
+  "amount": 0.4,
+  "betIndex": 0,
+  "targetFishId": "95e38240-8612-41d6-b3cb-b0befdaf880d",
+  "origin": {
+    "x": 370,
+    "y": 1080,
+    "z": 0
+  },
+  "aimTarget": {
+    "x": 1670,
+    "y": 486,
+    "z": 0
+  },
+  "outcome": "KILL",
+  "fishId": "95e38240-8612-41d6-b3cb-b0befdaf880d",
+  "type": "thunder_shark",
+  "payout": 63.2,
+  "multiplier": 70,
+  "isDespawned": true,
+  "rewardLabel": "Chain Lightning",
+  "category": "effects",
+  "balance": 29573.24,
+  "shooterBalance": 29573.24,
+  "splashHits": [
+    {
+      "fishId": "d69f68cc-d1c0-44a9-a22a-e066cf3b81c8",
+      "type": "jackpot_fish",
+      "outcome": "KILL",
+      "payout": 35.2,
+      "multiplier": 88,
+      "isDespawned": true,
+      "rewardLabel": "Jackpot Fish Win",
+      "category": "jackpot"
+    }
+  ],
+  "killEffect": {
+    "type": "chain_lightning",
+    "origin": {
+      "x": 1669.9520414380702,
+      "y": 486.0577806314063,
+      "z": 0
+    },
+    "targets": [
+      {
+        "fishId": "d69f68cc-d1c0-44a9-a22a-e066cf3b81c8",
+        "pos": {
+          "x": 1821.023949086118,
+          "y": 507.66451028388224,
+          "z": 0
+        }
+      }
+    ]
+  },
+  "energy": {
+    "currentCharge": 0.8,
+    "maxCharge": 100,
+    "isReady": false,
+    "progressPercent": 2,
+    "currentBet": 0.4
+  }
+}

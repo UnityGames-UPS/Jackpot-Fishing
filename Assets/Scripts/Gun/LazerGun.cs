@@ -4,17 +4,26 @@ using UnityEngine;
 public class LazerGun : BaseGun
 {
   [Header("Beam")]
+  [Tooltip("The beam image.")]
   [SerializeField] private RectTransform laserBeam;
+  [Tooltip("Longest the beam can be (screen pixels).")]
   [SerializeField] private float maxLength = 2500f;
+  [Tooltip("Canvas the beam is on. Used to size the beam right.")]
   [SerializeField] private Canvas canvas;
+  [Tooltip("Camera used to turn world positions into screen positions.")]
   [SerializeField] private Camera worldCamera;
 
   [Header("Impact")]
+  [Tooltip("The hit effect at the end of the beam.")]
   [SerializeField] private RectTransform laserImpactAnimation;
+  [Tooltip("The glow behind the hit effect.")]
   [SerializeField] private RectTransform laserImpactBGAnimation;
+  [Tooltip("Size of the hit effect.")]
   [SerializeField] private float impactScaleFactor = 0.8f;
   [Header("Hit")]
+  [Tooltip("Flash color on a fish hit by the beam.")]
   [SerializeField] private Color fishDamageColor = new Color(1f, 0.35f, 0.35f, 1f);
+  [Tooltip("Shortest time between hit flashes on a fish (seconds).")]
   [SerializeField] private float minDamageAnimationInterval = 0.2f;
 
   [Header("Firing")]

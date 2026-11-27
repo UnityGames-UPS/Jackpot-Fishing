@@ -259,23 +259,24 @@ MonoBehaviour:
   rockCrabEscapeScaleMultiplier: 1.4
   rockCrabEscapeScaleDuration: 0.4
   rockCrabTorpedoCoinBlastScaleMultiplier: 2.2
-  rockCrabEscapeSpeedMultiplier: 4
-  rockCrabEscapeAnimSpeedMultiplier: 3
+  rockCrabEscapeSpeedMultiplier: 20
+  rockCrabEscapeAnimSpeedMultiplier: 2
   rockCrabTorpedoRockAngle: 1
   rockCrabTorpedoRockDuration: 0.15
   blueFishShakeRadius: 15
   blueFishShakeSpeed: 150
-  blueFishAnimationSpeedMultiplier: 2
+  blueFishAnimationSpeedMultiplier: 2.5
   blueFishExplosionDistance: 3
-  blueFishAttractDuration: 0.5
+  blueFishAttractDuration: 0.8
+  blueFishMinAttractDuration: 1.2
   blueFishAffectedSpinSpeed: 360
-  electricLinkHeight: 150
-  electricLinkDuration: 0.5
-  electricChainDelay: 0.5
+  electricLinkHeight: 300
+  electricLinkDuration: 1
+  electricChainDelay: 1
   electricBallStartScaleMultiplier: 1.4
-  electricBallTargetSizeMultiplier: 0.8
-  electricBallScaleDownDuration: 0.25
-  blueFishChainExtraDelayBuffer: 0.15
+  electricBallTargetSizeMultiplier: 0.6
+  electricBallScaleDownDuration: 0.7
+  blueFishChainExtraDelayBuffer: 0.4
 --- !u!114 &-2121867848832435175
 MonoBehaviour:
   m_ObjectHideFlags: 0

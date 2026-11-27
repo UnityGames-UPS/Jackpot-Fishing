@@ -36,165 +36,323 @@
     "fishes": [
       {
         "type": "flying_fish",
+        "name": "Flying Fish",
+        "category": "normal",
         "variants": [
           "flying_fish"
-        ]
+        ],
+        "multiplier": 2
       },
       {
         "type": "clownfish",
+        "name": "Clownfish",
+        "category": "normal",
         "variants": [
           "clownfish"
-        ]
+        ],
+        "multiplier": 3
       },
       {
         "type": "angelfish",
+        "name": "Angelfish",
+        "category": "normal",
         "variants": [
           "angelfish"
-        ]
+        ],
+        "multiplier": 4
       },
       {
         "type": "blowfish",
+        "name": "Blowfish",
+        "category": "normal",
         "variants": [
           "blowfish"
-        ]
+        ],
+        "multiplier": 5
       },
       {
         "type": "pufferfish",
+        "name": "Pufferfish",
+        "category": "normal",
         "variants": [
           "pufferfish"
-        ]
+        ],
+        "multiplier": 6
       },
       {
         "type": "sea_turtle",
+        "name": "Sea Turtle",
+        "category": "normal",
         "variants": [
           "sea_turtle"
-        ]
+        ],
+        "multiplier": 8
       },
       {
         "type": "jellyfish",
+        "name": "Jellyfish",
+        "category": "normal",
         "variants": [
           "jellyfish"
-        ]
+        ],
+        "multiplier": 10
       },
       {
         "type": "lobster",
+        "name": "Lobster",
+        "category": "normal",
         "variants": [
           "lobster"
-        ]
+        ],
+        "multiplier": 12
       },
       {
         "type": "hermit_crab",
+        "name": "Hermit Crab",
+        "category": "normal",
         "variants": [
           "hermit_crab"
-        ]
+        ],
+        "multiplier": 15
       },
       {
         "type": "octopus",
+        "name": "Octopus",
+        "category": "normal",
         "variants": [
           "octopus"
-        ]
+        ],
+        "multiplier": 20
       },
       {
         "type": "lanternfish",
+        "name": "Lanternfish",
+        "category": "normal",
         "variants": [
           "lanternfish"
-        ]
+        ],
+        "multiplier": 25
       },
       {
         "type": "manta_ray",
+        "name": "Manta Ray",
+        "category": "normal",
         "variants": [
           "manta_ray"
-        ]
+        ],
+        "multiplier": 30
       },
       {
         "type": "hammerhead_shark",
+        "name": "Hammerhead Shark",
+        "category": "normal",
         "variants": [
           "hammerhead_shark"
-        ]
+        ],
+        "multiplier": 35
       },
       {
         "type": "golden_angelfish",
+        "name": "Golden Angelfish",
+        "category": "golden",
         "variants": [
           "golden_angelfish"
-        ]
+        ],
+        "multiplier": 50
       },
       {
         "type": "golden_clownfish",
+        "name": "Golden Clown Fish",
+        "category": "golden",
         "variants": [
           "golden_clownfish"
-        ]
+        ],
+        "multiplier": 55
       },
       {
         "type": "golden_manta_ray",
+        "name": "Golden Manta Ray",
+        "category": "golden",
         "variants": [
           "golden_manta_ray"
-        ]
+        ],
+        "multiplier": 60
       },
       {
         "type": "armored_fish",
+        "name": "Armored Fish",
+        "category": "special",
         "variants": [
           "armored_fish"
-        ]
+        ],
+        "multipliers": [
+          20,
+          25,
+          30,
+          100,
+          125,
+          150
+        ],
+        "rewardLabel": "Armored Fish Reward",
+        "criticalLabel": "Super Win (5x)",
+        "criticalThresholdMultiplier": 100
       },
       {
         "type": "anglerfish",
+        "name": "Anglerfish",
+        "category": "special",
         "variants": [
           "anglerfish"
-        ]
+        ],
+        "multipliers": [
+          30,
+          35,
+          40,
+          150,
+          175,
+          200
+        ],
+        "rewardLabel": "Anglerfish Reward",
+        "criticalLabel": "Super Win (5x)",
+        "criticalThresholdMultiplier": 150
       },
       {
         "type": "fortune_terrapin",
+        "name": "Fortune Terrapin",
+        "category": "special",
         "variants": [
           "fortune_terrapin"
-        ]
+        ],
+        "multipliers": [
+          40,
+          45,
+          50,
+          200,
+          225,
+          250
+        ],
+        "rewardLabel": "Fortune Terrapin Reward",
+        "criticalLabel": "Super Win (5x)",
+        "criticalThresholdMultiplier": 200
       },
       {
         "type": "thunder_shark",
+        "name": "Thunder Shark",
+        "category": "effects",
         "variants": [
           "thunder_shark"
-        ]
+        ],
+        "multipliers": [
+          70,
+          90
+        ],
+        "rewardLabel": "Chain Lightning",
+        "effectType": "chain_lightning"
       },
       {
         "type": "torpedo_crab",
+        "name": "Torpedo Crab",
+        "category": "effects",
         "variants": [
           "torpedo_crab"
-        ]
+        ],
+        "multipliers": [
+          80,
+          100
+        ],
+        "rewardLabel": "Torpedo Blast",
+        "effectType": "torpedo_blast"
       },
       {
         "type": "sea_anemone",
+        "name": "Sea Anemone",
+        "category": "effects",
         "variants": [
           "sea_anemone"
-        ]
+        ],
+        "multipliers": [
+          90,
+          110
+        ],
+        "rewardLabel": "Whirlpool",
+        "effectType": "whirlpool"
       },
       {
         "type": "king_squid",
+        "name": "King Squid",
+        "category": "immortal",
         "variants": [
           "king_squid"
-        ]
+        ],
+        "multipliers": [
+          60,
+          120,
+          180
+        ],
+        "rewardLabel": "King Squid Rewards"
       },
       {
         "type": "golden_shark",
+        "name": "Golden Shark",
+        "category": "immortal",
         "variants": [
           "golden_shark"
-        ]
+        ],
+        "multipliers": [
+          80,
+          160,
+          240
+        ],
+        "rewardLabel": "Golden Shark Rewards"
       },
       {
         "type": "treasure_bowl",
+        "name": "Treasure Bowl",
+        "category": "immortal",
         "variants": [
           "treasure_bowl"
-        ]
+        ],
+        "multipliers": [
+          3,
+          168,
+          666,
+          888
+        ],
+        "rewardLabel": "Small Prize (3x)",
+        "criticalLabel": "Critical Hit Jackpot",
+        "criticalThresholdMultiplier": 168
       },
       {
         "type": "jackpot_fish",
+        "name": "Jackpot Fish",
+        "category": "jackpot",
         "variants": [
           "jackpot_fish"
-        ]
+        ],
+        "multipliers": [
+          66,
+          88,
+          168
+        ],
+        "rewardLabel": "Jackpot Fish Win",
+        "criticalLabel": "Jackpot Fish Mega Win",
+        "criticalThresholdMultiplier": 168
       },
       {
         "type": "jackpot_dragon",
+        "name": "Jackpot Dragon",
+        "category": "jackpot",
         "variants": [
           "jackpot_dragon"
-        ]
+        ],
+        "multipliers": [
+          160,
+          240,
+          320
+        ],
+        "rewardLabel": "Jackpot Dragon Win",
+        "criticalLabel": "Jackpot Dragon Mega Win",
+        "criticalThresholdMultiplier": 320
       }
     ],
     "spawnInterval": 1500,
@@ -233,7 +391,7 @@
     "capabilities": {
       "freeze": {
         "cost": 30,
-        "durationMs": 30000
+        "durationMs": 10000
       },
       "energyBoost": {
         "enabled": true,
@@ -242,819 +400,30 @@
         "chargeThreshold": 100,
         "hitChanceMultiplier": 2,
         "maxTargets": 15,
-        "currentCharge": 3394.6,
+        "currentCharge": 0,
         "maxCharge": 100,
-        "isReady": true,
-        "accumulatedTurnover": 3394.6,
-        "shotsCount": 2845
+        "isReady": false,
+        "progressPercent": 0,
+        "currentBet": 0.1
       }
     }
   },
-  "activeFish": [
-    {
-      "id": "656d84a4-155e-4ccc-8352-dcd4bda92e93",
-      "type": "flying_fish",
-      "variant": "flying_fish",
-      "pathType": "spline",
-      "speed": 173.38632,
-      "spawnTime": 1793859531018,
-      "lifespan": 9503,
-      "hitboxRadius": 35,
-      "multiplier": 2,
-      "category": "normal",
-      "name": "Flying Fish",
-      "pathParams": {
-        "points": [
-          {
-            "x": 1249,
-            "y": 1200,
-            "z": 0
-          },
-          {
-            "x": 1180.55,
-            "y": 1154.15,
-            "z": 0
-          },
-          {
-            "x": 1112.1,
-            "y": 1108.3,
-            "z": 0
-          },
-          {
-            "x": 1043.65,
-            "y": 1062.45,
-            "z": 0
-          },
-          {
-            "x": 975.2,
-            "y": 1016.6,
-            "z": 0
-          },
-          {
-            "x": 906.75,
-            "y": 970.75,
-            "z": 0
-          },
-          {
-            "x": 838.3,
-            "y": 924.9,
-            "z": 0
-          },
-          {
-            "x": 769.85,
-            "y": 879.05,
-            "z": 0
-          },
-          {
-            "x": 701.4,
-            "y": 833.2,
-            "z": 0
-          },
-          {
-            "x": 632.95,
-            "y": 787.35,
-            "z": 0
-          },
-          {
-            "x": 564.5,
-            "y": 741.5,
-            "z": 0
-          },
-          {
-            "x": 496.05,
-            "y": 695.65,
-            "z": 0
-          },
-          {
-            "x": 427.6,
-            "y": 649.8,
-            "z": 0
-          },
-          {
-            "x": 359.15,
-            "y": 603.95,
-            "z": 0
-          },
-          {
-            "x": 290.7,
-            "y": 558.1,
-            "z": 0
-          },
-          {
-            "x": 222.25,
-            "y": 512.25,
-            "z": 0
-          },
-          {
-            "x": 153.8,
-            "y": 466.4,
-            "z": 0
-          },
-          {
-            "x": 85.35,
-            "y": 420.55,
-            "z": 0
-          },
-          {
-            "x": 16.9,
-            "y": 374.7,
-            "z": 0
-          },
-          {
-            "x": -51.55,
-            "y": 328.85,
-            "z": 0
-          },
-          {
-            "x": -120,
-            "y": 283,
-            "z": 0
-          }
-        ]
-      }
-    },
-    {
-      "id": "cfa24411-a6d4-499f-b972-46a6950eab0e",
-      "type": "torpedo_crab",
-      "variant": "torpedo_crab",
-      "pathType": "spline",
-      "speed": 98.59615,
-      "spawnTime": 1793859531018,
-      "lifespan": 22874,
-      "hitboxRadius": 65,
-      "multiplier": 1,
-      "multipliers": [
-        80,
-        100
-      ],
-      "multiplierWeights": [
-        60,
-        40
-      ],
-      "rewardLabel": "Torpedo Blast",
-      "category": "effects",
-      "name": "Torpedo Crab",
-      "effectType": "torpedo_blast",
-      "effectConfig": {
-        "blastRadius": 200,
-        "torpedoCount": 3
-      },
-      "pathParams": {
-        "points": [
-          {
-            "x": -157,
-            "y": 970,
-            "z": 0
-          },
-          {
-            "x": 2077,
-            "y": 661,
-            "z": 0
-          }
-        ]
-      }
-    },
-    {
-      "id": "a1b4827f-010d-4713-9d1c-4c1cdb6f6b11",
-      "type": "sea_turtle",
-      "variant": "sea_turtle",
-      "pathType": "spline",
-      "speed": 110.59845,
-      "spawnTime": 1793859532516,
-      "lifespan": 35706,
-      "hitboxRadius": 50,
-      "multiplier": 8,
-      "category": "normal",
-      "name": "Sea Turtle",
-      "motionKeyframes": [
-        {
-          "t": 0,
-          "d": 0
-        },
-        {
-          "t": 2770,
-          "d": 306
-        },
-        {
-          "t": 15083,
-          "d": 715
-        },
-        {
-          "t": 17853,
-          "d": 1021
-        },
-        {
-          "t": 20623,
-          "d": 1328
-        },
-        {
-          "t": 32936,
-          "d": 1736
-        },
-        {
-          "t": 35706,
-          "d": 2043
-        }
-      ],
-      "pathParams": {
-        "points": [
-          {
-            "x": 235,
-            "y": 1210,
-            "z": 0
-          },
-          {
-            "x": 325.75,
-            "y": 1163.15,
-            "z": 0
-          },
-          {
-            "x": 416.5,
-            "y": 1116.3,
-            "z": 0
-          },
-          {
-            "x": 507.25,
-            "y": 1069.45,
-            "z": 0
-          },
-          {
-            "x": 598,
-            "y": 1022.6,
-            "z": 0
-          },
-          {
-            "x": 688.75,
-            "y": 975.75,
-            "z": 0
-          },
-          {
-            "x": 779.5,
-            "y": 928.9,
-            "z": 0
-          },
-          {
-            "x": 870.25,
-            "y": 882.05,
-            "z": 0
-          },
-          {
-            "x": 961,
-            "y": 835.2,
-            "z": 0
-          },
-          {
-            "x": 1051.75,
-            "y": 788.35,
-            "z": 0
-          },
-          {
-            "x": 1142.5,
-            "y": 741.5,
-            "z": 0
-          },
-          {
-            "x": 1233.25,
-            "y": 694.65,
-            "z": 0
-          },
-          {
-            "x": 1324,
-            "y": 647.8,
-            "z": 0
-          },
-          {
-            "x": 1414.75,
-            "y": 600.95,
-            "z": 0
-          },
-          {
-            "x": 1505.5,
-            "y": 554.1,
-            "z": 0
-          },
-          {
-            "x": 1596.25,
-            "y": 507.25,
-            "z": 0
-          },
-          {
-            "x": 1687,
-            "y": 460.4,
-            "z": 0
-          },
-          {
-            "x": 1777.75,
-            "y": 413.55,
-            "z": 0
-          },
-          {
-            "x": 1868.5,
-            "y": 366.7,
-            "z": 0
-          },
-          {
-            "x": 1959.25,
-            "y": 319.85,
-            "z": 0
-          },
-          {
-            "x": 2050,
-            "y": 273,
-            "z": 0
-          }
-        ]
-      }
-    },
-    {
-      "id": "43c37cb3-600c-409a-8a34-bfa00e43a280",
-      "type": "sea_anemone",
-      "variant": "sea_anemone",
-      "pathType": "spline",
-      "speed": 111.3138,
-      "spawnTime": 1793859532516,
-      "lifespan": 39935,
-      "hitboxRadius": 60,
-      "multiplier": 1,
-      "multipliers": [
-        90,
-        110
-      ],
-      "multiplierWeights": [
-        60,
-        40
-      ],
-      "rewardLabel": "Whirlpool",
-      "category": "effects",
-      "name": "Sea Anemone",
-      "effectType": "whirlpool",
-      "effectConfig": {
-        "durationMs": 3500,
-        "pullRadius": 220
-      },
-      "motionKeyframes": [
-        {
-          "t": 0,
-          "d": 0
-        },
-        {
-          "t": 2337,
-          "d": 260
-        },
-        {
-          "t": 17631,
-          "d": 686
-        },
-        {
-          "t": 19967,
-          "d": 946
-        },
-        {
-          "t": 22304,
-          "d": 1206
-        },
-        {
-          "t": 37598,
-          "d": 1632
-        },
-        {
-          "t": 39935,
-          "d": 1892
-        }
-      ],
-      "pathParams": {
-        "points": [
-          {
-            "x": 204,
-            "y": -148,
-            "z": 0
-          },
-          {
-            "x": 297.2,
-            "y": -131.9,
-            "z": 0
-          },
-          {
-            "x": 390.4,
-            "y": -115.8,
-            "z": 0
-          },
-          {
-            "x": 483.6,
-            "y": -99.7,
-            "z": 0
-          },
-          {
-            "x": 576.8,
-            "y": -83.6,
-            "z": 0
-          },
-          {
-            "x": 670,
-            "y": -67.5,
-            "z": 0
-          },
-          {
-            "x": 763.2,
-            "y": -51.4,
-            "z": 0
-          },
-          {
-            "x": 856.4,
-            "y": -35.3,
-            "z": 0
-          },
-          {
-            "x": 949.6,
-            "y": -19.2,
-            "z": 0
-          },
-          {
-            "x": 1042.8,
-            "y": -3.1,
-            "z": 0
-          },
-          {
-            "x": 1136,
-            "y": 13,
-            "z": 0
-          },
-          {
-            "x": 1229.2,
-            "y": 29.1,
-            "z": 0
-          },
-          {
-            "x": 1322.4,
-            "y": 45.2,
-            "z": 0
-          },
-          {
-            "x": 1415.6,
-            "y": 61.3,
-            "z": 0
-          },
-          {
-            "x": 1508.8,
-            "y": 77.4,
-            "z": 0
-          },
-          {
-            "x": 1602,
-            "y": 93.5,
-            "z": 0
-          },
-          {
-            "x": 1695.2,
-            "y": 109.6,
-            "z": 0
-          },
-          {
-            "x": 1788.4,
-            "y": 125.7,
-            "z": 0
-          },
-          {
-            "x": 1881.6,
-            "y": 141.8,
-            "z": 0
-          },
-          {
-            "x": 1974.8,
-            "y": 157.9,
-            "z": 0
-          },
-          {
-            "x": 2068,
-            "y": 174,
-            "z": 0
-          }
-        ]
-      }
-    },
-    {
-      "id": "f2966de5-e353-4add-8838-cd41316da2ed",
-      "type": "jellyfish",
-      "variant": "jellyfish",
-      "pathType": "spline",
-      "speed": 92.96268,
-      "spawnTime": 1793859532516,
-      "lifespan": 23940,
-      "hitboxRadius": 50,
-      "multiplier": 10,
-      "category": "normal",
-      "name": "Jellyfish",
-      "pathParams": {
-        "points": [
-          {
-            "x": 2050,
-            "y": 187,
-            "z": 0
-          },
-          {
-            "x": 1941,
-            "y": 209.4,
-            "z": 0
-          },
-          {
-            "x": 1832,
-            "y": 231.8,
-            "z": 0
-          },
-          {
-            "x": 1723,
-            "y": 254.2,
-            "z": 0
-          },
-          {
-            "x": 1614,
-            "y": 276.6,
-            "z": 0
-          },
-          {
-            "x": 1505,
-            "y": 299,
-            "z": 0
-          },
-          {
-            "x": 1396,
-            "y": 321.4,
-            "z": 0
-          },
-          {
-            "x": 1287,
-            "y": 343.8,
-            "z": 0
-          },
-          {
-            "x": 1178,
-            "y": 366.2,
-            "z": 0
-          },
-          {
-            "x": 1069,
-            "y": 388.6,
-            "z": 0
-          },
-          {
-            "x": 960,
-            "y": 411,
-            "z": 0
-          },
-          {
-            "x": 851,
-            "y": 433.4,
-            "z": 0
-          },
-          {
-            "x": 742,
-            "y": 455.8,
-            "z": 0
-          },
-          {
-            "x": 633,
-            "y": 478.2,
-            "z": 0
-          },
-          {
-            "x": 524,
-            "y": 500.6,
-            "z": 0
-          },
-          {
-            "x": 415,
-            "y": 523,
-            "z": 0
-          },
-          {
-            "x": 306,
-            "y": 545.4,
-            "z": 0
-          },
-          {
-            "x": 197,
-            "y": 567.8,
-            "z": 0
-          },
-          {
-            "x": 88,
-            "y": 590.2,
-            "z": 0
-          },
-          {
-            "x": -21,
-            "y": 612.6,
-            "z": 0
-          },
-          {
-            "x": -130,
-            "y": 635,
-            "z": 0
-          }
-        ]
-      }
-    },
-    {
-      "id": "3b5c2818-f00e-4fa6-a324-9e5bc9074512",
-      "type": "king_squid",
-      "variant": "king_squid",
-      "pathType": "spline",
-      "speed": 88.92924,
-      "spawnTime": 1793859534020,
-      "lifespan": 17433,
-      "hitboxRadius": 95,
-      "multiplier": 1,
-      "despawnOnKill": false,
-      "multipliers": [
-        60,
-        120,
-        180
-      ],
-      "multiplierWeights": [
-        60,
-        30,
-        10
-      ],
-      "rewardLabel": "King Squid Rewards",
-      "category": "immortal",
-      "name": "King Squid",
-      "pathParams": {
-        "points": [
-          {
-            "x": 1411,
-            "y": 1291,
-            "z": 0
-          },
-          {
-            "x": 1027,
-            "y": -211,
-            "z": 0
-          }
-        ]
-      }
-    },
-    {
-      "id": "29cf469f-2152-49a6-b516-ba6d10ed973a",
-      "type": "treasure_bowl",
-      "variant": "treasure_bowl",
-      "pathType": "spline",
-      "speed": 48.24905,
-      "spawnTime": 1793859534020,
-      "lifespan": 40976,
-      "hitboxRadius": 85,
-      "multiplier": 1,
-      "despawnOnKill": false,
-      "multipliers": [
-        3,
-        168,
-        666,
-        888
-      ],
-      "multiplierWeights": [
-        85,
-        10,
-        4,
-        1
-      ],
-      "rewardLabel": "Small Prize (3x)",
-      "criticalLabel": "Critical Hit Jackpot",
-      "criticalThresholdMultiplier": 168,
-      "category": "immortal",
-      "name": "Treasure Bowl",
-      "pathParams": {
-        "points": [
-          {
-            "x": 240,
-            "y": -193,
-            "z": 0
-          },
-          {
-            "x": 333.65,
-            "y": -161.35,
-            "z": 0
-          },
-          {
-            "x": 427.3,
-            "y": -129.7,
-            "z": 0
-          },
-          {
-            "x": 520.95,
-            "y": -98.05,
-            "z": 0
-          },
-          {
-            "x": 614.6,
-            "y": -66.4,
-            "z": 0
-          },
-          {
-            "x": 708.25,
-            "y": -34.75,
-            "z": 0
-          },
-          {
-            "x": 801.9,
-            "y": -3.1,
-            "z": 0
-          },
-          {
-            "x": 895.55,
-            "y": 28.55,
-            "z": 0
-          },
-          {
-            "x": 989.2,
-            "y": 60.2,
-            "z": 0
-          },
-          {
-            "x": 1082.85,
-            "y": 91.85,
-            "z": 0
-          },
-          {
-            "x": 1176.5,
-            "y": 123.5,
-            "z": 0
-          },
-          {
-            "x": 1270.15,
-            "y": 155.15,
-            "z": 0
-          },
-          {
-            "x": 1363.8,
-            "y": 186.8,
-            "z": 0
-          },
-          {
-            "x": 1457.45,
-            "y": 218.45,
-            "z": 0
-          },
-          {
-            "x": 1551.1,
-            "y": 250.1,
-            "z": 0
-          },
-          {
-            "x": 1644.75,
-            "y": 281.75,
-            "z": 0
-          },
-          {
-            "x": 1738.4,
-            "y": 313.4,
-            "z": 0
-          },
-          {
-            "x": 1832.05,
-            "y": 345.05,
-            "z": 0
-          },
-          {
-            "x": 1925.7,
-            "y": 376.7,
-            "z": 0
-          },
-          {
-            "x": 2019.35,
-            "y": 408.35,
-            "z": 0
-          },
-          {
-            "x": 2113,
-            "y": 440,
-            "z": 0
-          }
-        ]
-      }
-    }
-  ],
-  "seatIndex": 1,
+  "activeFish": [],
+  "seatIndex": 0,
   "roomSeats": {
-    "68943f9e78b78d29628836fd": 0,
-    "a56d1a11-e499-42ec-9713-6716b261e6e7": 1
+    "a56d1a11-e499-42ec-9713-6716b261e6e7": 0
   },
   "players": [
     {
-      "userId": "68943f9e78b78d29628836fd",
-      "username": "meh",
-      "seatIndex": 0,
-      "balance": 483.39,
-      "betIndex": 0
-    },
-    {
       "userId": "a56d1a11-e499-42ec-9713-6716b261e6e7",
       "username": "maahul",
-      "seatIndex": 1,
-      "balance": 7748.99,
+      "seatIndex": 0,
+      "balance": 33130.84,
       "betIndex": 0
     }
   ],
   "player": {
-    "balance": 7748.99,
+    "balance": 33130.84,
     "username": "maahul",
     "userId": "a56d1a11-e499-42ec-9713-6716b261e6e7",
     "betIndex": 0
@@ -1106,8 +475,40 @@
     }
   },
   "jackpotPools": {
-    "speed": 63.688,
-    "lucky": 210.266,
-    "jili": 1010.2660000000001
-  }
+    "speed": 69.45439999999999,
+    "lucky": 214.59079999999997,
+    "jili": 1014.5908000000001
+  },
+  "jackpotTiers": {
+    "jili": {
+      "name": "JILI Jackpot",
+      "minBet": 5,
+      "multipliedBet": 10,
+      "multipliedFactor": 2,
+      "reMultipliedBet": 80,
+      "reMultipliedFactor": 5
+    },
+    "lucky": {
+      "name": "Lucky Jackpot",
+      "minBet": 0.8,
+      "multipliedBet": 2,
+      "multipliedFactor": 2
+    },
+    "speed": {
+      "name": "Speed Jackpot",
+      "minBet": 0.2,
+      "multipliedBet": 0.6,
+      "multipliedFactor": 2
+    }
+  },
+  "jackpotEligibleFishes": [
+    "jackpot_dragon",
+    "jackpot_fish",
+    "treasure_bowl",
+    "king_squid",
+    "golden_shark",
+    "armored_fish",
+    "anglerfish",
+    "fortune_terrapin"
+  ]
 }

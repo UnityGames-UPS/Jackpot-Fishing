@@ -4,7 +4,9 @@ using DG.Tweening;
 
 public class BubbleWhirlpoolBubble : MonoBehaviour
 {
+  [Tooltip("How big the bubble gets at its largest (x its normal size).")]
   [SerializeField] private float peakScaleMultiplier = 2f;
+  [Tooltip("When the bubble is biggest, as a part of its trip (0.5 = halfway).")]
   [SerializeField, Range(0.01f, 0.99f)] private float peakScaleAtPercent = 0.5f;
   private RectTransform rectTransform;
   private Image bubbleImage;

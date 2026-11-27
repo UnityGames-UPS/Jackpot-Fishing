@@ -5,8 +5,11 @@ internal class ImmortalFish : BaseFish
 {
   private Coroutine speedPulseRoutine;
   private Coroutine winAnimSpeedRoutine;
+  [Tooltip("Bubble burst played after the win.")]
   [SerializeField] private ImageAnimation bubbleSpreadAnim;
+  [Tooltip("How much faster the fish animates when it pays out.")]
   [SerializeField] private float winAnimSpeedMultiplier = 3f;
+  [Tooltip("Seconds the fast animation lasts.")]
   [SerializeField] private float winAnimSpeedDuration = 1.2f;
   internal bool BucketAnimPlaying { get; private set; }
 
