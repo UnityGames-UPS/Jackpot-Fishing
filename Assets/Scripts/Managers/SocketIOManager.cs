@@ -1320,7 +1320,8 @@ public class SocketIOManager : MonoBehaviour
       roomId = RoomId,
       bulletId = bulletId,
       betIndex = betIndex,
-      targetFishId = targetFishId
+      targetFishId = targetFishId,
+      targetFishType = FishTypeOf(targetFishId)
     };
 
     bool sent = SendRequest(MLFGRequestTypes.Fire, payload, ack =>
@@ -1366,7 +1367,8 @@ public class SocketIOManager : MonoBehaviour
       bulletId = bulletId,
       bounceCount = bounceCount,
       betIndex = betIndex,
-      targetFishId = targetFishId
+      targetFishId = targetFishId,
+      targetFishType = FishTypeOf(targetFishId)
     };
 
     bool sent = SendRequest(MLFGRequestTypes.Shoot, payload, ack =>
@@ -1410,6 +1412,32 @@ public class SocketIOManager : MonoBehaviour
       onSettled?.Invoke(false);
   }
 
+  // Server fish type of a fish ID, for the targetFishType field next to every targetFishId we send.
+  // Types are remembered after the first lookup, so a fish that has already despawned (a laser
+  // stop after its target died, a torpedo landing late) still sends its type. Null if never seen.
+  private readonly Dictionary<string, string> sentFishTypes = new Dictionary<string, string>();
+  private const int MaxSentFishTypes = 512;
+
+  private string FishTypeOf(string fishId)
+  {
+    if (string.IsNullOrEmpty(fishId))
+      return null;
+
+    if (FishManager.Instance != null && FishManager.Instance.TryGetFish(fishId, out var fish))
+    {
+      string variant = fish.data?.variant;
+      if (!string.IsNullOrEmpty(variant))
+      {
+        if (sentFishTypes.Count >= MaxSentFishTypes && !sentFishTypes.ContainsKey(fishId))
+          sentFishTypes.Clear();
+        sentFishTypes[fishId] = variant;
+        return variant;
+      }
+    }
+
+    return sentFishTypes.TryGetValue(fishId, out var known) ? known : null;
+  }
+
   // The local laser beam stopped (target gone, pointer up, tap on water, gun switch).
   // Not sent when the beam just moves to a new target: SHOOT carries the new targetFishId.
   internal void SendLaserStop(string targetFishId)
@@ -1421,7 +1449,8 @@ public class SocketIOManager : MonoBehaviour
     {
       weaponType = MLFGWeaponIds.Laser,
       roomId = RoomId,
-      targetFishId = targetFishId
+      targetFishId = targetFishId,
+      targetFishType = FishTypeOf(targetFishId)
     };
     SendRequest(MLFGRequestTypes.LaserStop, payload, _ => { });
   }

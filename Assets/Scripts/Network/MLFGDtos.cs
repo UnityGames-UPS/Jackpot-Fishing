@@ -502,6 +502,8 @@ public class FirePayload
   public int betIndex;
   [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
   public string targetFishId; // locked shots only (torpedo): the server rejects with TARGET_NOT_FOUND if it's gone
+  [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+  public string targetFishType; // server fish type (FishData.variant) of targetFishId; sent whenever the ID is
 }
 
 [Serializable]
@@ -518,6 +520,8 @@ public class ShootPayload
   public int betIndex;
   [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
   public string targetFishId; // hits, and the torpedo's locked target (so a lost target is refunded)
+  [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+  public string targetFishType; // server fish type (FishData.variant) of targetFishId; sent whenever the ID is
 }
 
 [Serializable]
@@ -526,6 +530,8 @@ public class LaserStopPayload
   public string weaponType;
   public string roomId;
   public string targetFishId;
+  [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+  public string targetFishType; // server fish type (FishData.variant) of targetFishId
 }
 
 [Serializable]
