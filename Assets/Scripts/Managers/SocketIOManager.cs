@@ -72,6 +72,7 @@ public class SocketIOManager : MonoBehaviour
   // Jackpot wheel: our current spin. Its result applies once, from the JACKPOT_WHEEL_SPIN ack or
   // our game:jackpot_wheel_result, whichever comes first.
   private string ownWheelSpinId;
+  private string ownWheelFishId; // the fish of our last wheel: its jackpot_win is shown by the wheel
   private bool wheelSpinPending;
   private bool ownWheelResultHandled = true;
 
@@ -255,7 +256,7 @@ public class SocketIOManager : MonoBehaviour
     Subscribe(MLFGEvents.EnergyBoostTriggered, p => RunWhenClockReady(() => OnEnergyBoostTriggered(p)));
     Subscribe(MLFGEvents.JackpotPoolsUpdate, OnJackpotPoolsUpdate);
     Subscribe(MLFGEvents.JackpotWin, OnJackpotWin);
-    Subscribe(MLFGEvents.JackpotWheelTriggered, p => RunWhenClockReady(() => OnJackpotWheelTriggered(p)));
+    Subscribe(MLFGEvents.JackpotWheelTriggered, OnJackpotWheelTriggered);
     Subscribe(MLFGEvents.JackpotWheelResult, OnJackpotWheelResult);
 
     MainSocketManager.Open();
@@ -763,6 +764,9 @@ public class SocketIOManager : MonoBehaviour
       }
     }
 
+    if (ownShot)
+      TryReadWheelTrigger(payload, result.fishId, result.type);
+
     if (!ownShot && !refund) // no beam tick on a fish that is already gone
       GunManager.Instance?.HandleRemoteShot(result);
     else if (result.energy != null)
@@ -1110,35 +1114,70 @@ public class SocketIOManager : MonoBehaviour
     if (win == null)
       return;
 
-    // TODO(art): win celebration modal (tierName, multiplierType badge, winner, fishType).
-    if (IsOwnUser(win.winnerUserId))
-    {
+    // Sent only to the winner (backend, 2026-11-27). TODO(art): win celebration modal.
+    // A wheel's JACKPOT slice also sends this (live): the wheel result already shows that win, so
+    // only a jackpot won outside the wheel plays the text here.
+    if (!string.IsNullOrEmpty(win.fishId) && win.fishId == ownWheelFishId)
+      GameLog.Info(LogCategory.Socket, $"jackpot_win {win.tier} {win.totalJackpotWin:N2} is our wheel's ({win.fishId}); text shown by the wheel");
+    else
       UIManager.Instance.PlayWinText((float)(win.totalJackpotWin ?? 0));
-      // Open question: does shot_result already carry this win's balance? Apply it only if sent here.
-      if (win.balance.HasValue)
-        UIManager.Instance.ApplyServerBalance(win.balance.Value);
-    }
-    else if (win.balance.HasValue && !string.IsNullOrEmpty(win.winnerUserId))
-    {
-      GunManager.Instance?.SetOpponentBalance(win.winnerUserId, win.balance.Value);
-    }
+    if (win.balance.HasValue)
+      UIManager.Instance.ApplyServerBalance(win.balance.Value);
   }
 
+  // Fallback: the backend now sends the trigger in the kill's SHOOT ack (2026-11-27), but if the
+  // separate event still arrives it goes through the same path and repeats are ignored.
   private void OnJackpotWheelTriggered(JObject payload)
   {
     GameLog.Info(LogCategory.Socket, WithJson("game:jackpot_wheel_triggered", inboundJson));
     var trigger = payload.ToObject<JackpotWheelTriggeredPayload>();
-    if (trigger == null || string.IsNullOrEmpty(trigger.wheelSpinId))
+    if (trigger != null)
+      HandleWheelTrigger(trigger, "event");
+  }
+
+  // Live: killEffect.jackpotWheel. Falls back to any object holding a wheelSpinId in case it moves.
+  private void TryReadWheelTrigger(JObject result, string fishId, string fishType)
+  {
+    var holder = result.SelectToken("killEffect.jackpotWheel") as JObject;
+    if (holder == null && result.SelectToken("$..wheelSpinId")?.Parent?.Parent is JObject found)
+    {
+      holder = found;
+      GameLog.Warn(LogCategory.Socket, WithJson($"Jackpot wheel for {fishId} found outside killEffect.jackpotWheel", result.ToString(Formatting.None)));
+    }
+    if (holder == null)
       return;
 
-    // TODO(art): opponents' wheels (spin over their seat).
-    if (!IsOwnUser(trigger.userId))
+    var trigger = holder.ToObject<JackpotWheelTriggeredPayload>();
+    if (trigger == null)
       return;
+    if (string.IsNullOrEmpty(trigger.fishId)) trigger.fishId = fishId;
+    if (string.IsNullOrEmpty(trigger.fishType)) trigger.fishType = fishType;
+    HandleWheelTrigger(trigger, "kill result");
+  }
 
+  // Jackpot data is sent only to the winner, so a trigger without a userId is ours.
+  private void HandleWheelTrigger(JackpotWheelTriggeredPayload trigger, string source)
+  {
+    if (string.IsNullOrEmpty(trigger.wheelSpinId))
+      return;
+    if (!string.IsNullOrEmpty(trigger.userId) && !IsOwnUser(trigger.userId))
+    {
+      GameLog.Warn(LogCategory.Socket, $"Jackpot wheel {trigger.wheelSpinId} ({source}) is for {trigger.userId}, not us; ignored");
+      return;
+    }
+    if (trigger.wheelSpinId == ownWheelSpinId)
+    {
+      GameLog.Info(LogCategory.Socket, $"Jackpot wheel {trigger.wheelSpinId} ({source}) already open; repeat ignored");
+      return;
+    }
+
+    GameLog.Info(LogCategory.Socket,
+      $"Jackpot wheel {trigger.wheelSpinId} ({source}): fish {trigger.fishId} ({trigger.fishType}), {trigger.segments?.Count ?? 0} slices, timeout {trigger.timeoutSeconds?.ToString() ?? "default"} s");
     ownWheelSpinId = trigger.wheelSpinId;
+    ownWheelFishId = trigger.fishId;
     ownWheelResultHandled = false;
     wheelSpinPending = false;
-    UIManager.Instance.ShowJackpotWheel(trigger);
+    RunWhenClockReady(() => UIManager.Instance.ShowJackpotWheel(trigger));
   }
 
   // Sent on the player's tap or when the countdown runs out. One request per spin.
@@ -1195,8 +1234,8 @@ public class SocketIOManager : MonoBehaviour
     }
   }
 
-  // Room broadcast of any player's wheel result. Ours may come before or after the ack, or alone
-  // if the server spins by itself on timeout.
+  // Our wheel's result as an event. May come before or after the ack, or alone if the server spins
+  // by itself on timeout.
   private void OnJackpotWheelResult(JObject payload)
   {
     GameLog.Info(LogCategory.Socket, WithJson("game:jackpot_wheel_result", inboundJson));
@@ -1204,15 +1243,8 @@ public class SocketIOManager : MonoBehaviour
     if (result == null)
       return;
 
-    if (IsOwnUser(result.userId) || (!string.IsNullOrEmpty(result.wheelSpinId) && result.wheelSpinId == ownWheelSpinId))
-    {
-      HandleOwnWheelResult(result, result.wheelSpinId ?? ownWheelSpinId, "broadcast");
-      return;
-    }
-
-    // TODO(art): opponents' wheel result over their seat.
-    if (result.balance.HasValue && !string.IsNullOrEmpty(result.userId))
-      GunManager.Instance?.SetOpponentBalance(result.userId, result.balance.Value);
+    // Sent only to the winner (backend, 2026-11-27).
+    HandleOwnWheelResult(result, result.wheelSpinId ?? ownWheelSpinId, "event");
   }
 
   private void HandleOwnWheelResult(JackpotWheelResultPayload result, string wheelSpinId, string source)
@@ -1228,7 +1260,7 @@ public class SocketIOManager : MonoBehaviour
 
     GameLog.Info(LogCategory.Socket,
       $"Jackpot wheel {wheelSpinId} ({source}): slice {result.targetSegmentIndex?.ToString() ?? "-"}, " +
-      $"{(result.outcome?.isJackpot == true ? result.outcome.tierName ?? result.outcome.tier : $"{result.outcome?.multiplier ?? 0}x")}, win {result.outcome?.winAmount ?? 0:N2}");
+      $"{(result.outcome?.IsJackpot == true ? result.outcome.tierName ?? result.outcome.tier : $"{result.outcome?.multiplier ?? 0}x")}, win {result.outcome?.winAmount ?? 0:N2}");
     UIManager.Instance.OnJackpotWheelResult(result);
   }
 

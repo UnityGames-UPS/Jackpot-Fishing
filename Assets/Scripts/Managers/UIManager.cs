@@ -30,8 +30,10 @@ public class UIManager : MonoBehaviour
   internal float currentBet;
   internal float currentBalance;
 
-  [Header("Refund Text")]
-  [Tooltip("Where refund text shows up.")]
+  [Header("Refund / Win Text")]
+  [Tooltip("Pool for the floating win text (+amount). Its own prefab, not the refund one.")]
+  [SerializeField] private WinTextPool winTextPool;
+  [Tooltip("Where refund and win text show up.")]
   [SerializeField] private Transform refundTextAnchor;
   [Tooltip("Moves the refund text left or right.")]
   [SerializeField] private float refundTextOffsetX;
@@ -857,19 +859,27 @@ public class UIManager : MonoBehaviour
     SetBalanceText(currentBalance);
   }
 
-  internal void PlayRefundText(float amount) => PlayFloatingText(amount, "");
+  internal void PlayRefundText(float amount) => PlayFloatingText(amount, "", RefundTextPool.Instance);
 
   // e.g. "+500" floating up near our gun (jackpot wheel / jackpot win). Placeholder until the win art.
-  internal void PlayWinText(float amount) => PlayFloatingText(amount, "+");
+  internal void PlayWinText(float amount)
+  {
+    if (winTextPool == null)
+    {
+      GameLog.Warn(LogCategory.UI, $"Win text +{amount:0.##} not shown: winTextPool not assigned");
+      return;
+    }
+    PlayFloatingText(amount, "+", winTextPool);
+  }
 
-  private void PlayFloatingText(float amount, string prefix)
+  private void PlayFloatingText(float amount, string prefix, GenericObjectPool<RefundTextPopup> pool)
   {
     if (amount <= 0f)
       return;
-    if (refundTextAnchor == null)
+    if (refundTextAnchor == null || pool == null)
       return;
 
-    var popup = RefundTextPool.Instance.GetFromPool();
+    var popup = pool.GetFromPool();
     if (popup == null)
       return;
 
@@ -877,7 +887,7 @@ public class UIManager : MonoBehaviour
     float offsetY = UnityEngine.Random.Range(0f, refundTextOffsetY);
     Vector3 pos = refundTextAnchor.position +
                   new Vector3(offsetX, offsetY, 0f);
-    popup.Play(pos, amount, prefix);
+    popup.Play(pos, amount, prefix, pool);
   }
 
   internal void PlayCoinBlastForFish(BaseFish fish)
@@ -1271,7 +1281,8 @@ public class UIManager : MonoBehaviour
       jackpotWheelTapCatcher.gameObject.SetActive(true);
       jackpotWheelTapCatcher.interactable = true;
     }
-    // TODO(art): fill each slice's TMP label from activeWheel.segments[i].label and start the idle spin.
+    // TODO(art): fill each slice's TMP label from activeWheel.segments[i].label (6 live: MULTIPLIER
+    // slices "66X"/"88X"/"168X", JACKPOT slices "Speed Jackpot") and start the idle spin.
   }
 
   // The player's tap, or the countdown running out. Sends JACKPOT_WHEEL_SPIN once.
@@ -1288,8 +1299,8 @@ public class UIManager : MonoBehaviour
   // Our wheel's result (ack or broadcast, applied once by SocketIOManager). Balance is already applied.
   internal void OnJackpotWheelResult(JackpotWheelResultPayload result)
   {
-    // TODO(art): ease the wheel to result.targetSegmentIndex, then show the outcome
-    // (result.outcome.isJackpot ? tierName : multiplier) before closing.
+    // TODO(art): ease the wheel to the slice whose index == result.targetSegmentIndex, then show the
+    // outcome (result.outcome.IsJackpot ? tierName : multiplier, result.message) before closing.
     CloseJackpotWheel();
     PlayWinText((float)(result.outcome?.winAmount ?? 0));
   }

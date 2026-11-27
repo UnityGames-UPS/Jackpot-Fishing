@@ -1581,7 +1581,7 @@ MonoBehaviour:
   blocker: {fileID: 1574267015}
   JSManager: {fileID: 65143892}
   TestSocketURI: https://devrealtime.dingdinghouse.com/
-  testToken: 5abac7cd225a4a319f161bd80bb950a0
+  testToken: b3faf28c66924cd4a15bf47fe4367043
   requestAckTimeout: 5
   clockSyncWait: 2
   bets: []
@@ -14527,6 +14527,7 @@ MonoBehaviour:
   TotalBetText: {fileID: 1928693692}
   PlusBetButton: {fileID: 38715356}
   MinusBetButton: {fileID: 1854779944}
+  winTextPool: {fileID: 2134526111}
   refundTextAnchor: {fileID: 1778599369}
   refundTextOffsetX: 0.5
   refundTextOffsetY: 0.5
@@ -14684,6 +14685,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5805138}
+  - {fileID: 2134526110}
   - {fileID: 1992078440}
   - {fileID: 976510379}
   - {fileID: 18780012}
@@ -38789,6 +38791,54 @@ MonoBehaviour:
   InitialCount: 5
   PrefabToPool: {fileID: 1912547416451926941, guid: ff5e38a9a36f44999b9bd234f9eb1a71, type: 3}
   ParentTransform: {fileID: 1787908978}
+  ItemsInUse: []
+--- !u!1 &2134526109
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2134526110}
+  - component: {fileID: 2134526111}
+  m_Layer: 0
+  m_Name: WinTextPool
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2134526110
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2134526109}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 819296387}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2134526111
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2134526109}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18b529589f7bc4ea5a313502341aed1c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WinTextPool
+  InitialCount: 20
+  PrefabToPool: {fileID: -9103202110985112223, guid: fd6b21e56ba91402ab92d015f6647f2e, type: 3}
+  ParentTransform: {fileID: 1778599369}
   ItemsInUse: []
 --- !u!1 &2144646725
 GameObject:

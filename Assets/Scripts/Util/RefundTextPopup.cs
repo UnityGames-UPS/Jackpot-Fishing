@@ -17,6 +17,7 @@ public class RefundTextPopup : MonoBehaviour
 
   private Tween tween;
   private CanvasGroup canvasGroup;
+  private GenericObjectPool<RefundTextPopup> owner; // the pool this came from; null = RefundTextPool
 
   private void Awake()
   {
@@ -28,9 +29,10 @@ public class RefundTextPopup : MonoBehaviour
       canvasGroup = gameObject.AddComponent<CanvasGroup>();
   }
 
-  internal void Play(Vector3 worldPos, float amount, string prefix = "")
+  internal void Play(Vector3 worldPos, float amount, string prefix = "", GenericObjectPool<RefundTextPopup> pool = null)
   {
     tween?.Kill();
+    owner = pool;
 
     transform.position = worldPos;
     transform.localScale = Vector3.one;
@@ -53,6 +55,9 @@ public class RefundTextPopup : MonoBehaviour
   private void ReturnToPool()
   {
     tween?.Kill();
-    RefundTextPool.Instance.ReturnToPool(this);
+    if (owner != null)
+      owner.ReturnToPool(this);
+    else
+      RefundTextPool.Instance.ReturnToPool(this);
   }
 }

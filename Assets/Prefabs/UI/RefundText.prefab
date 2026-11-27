@@ -166,7 +166,7 @@ GameObject:
   - component: {fileID: 6592430862231098621}
   - component: {fileID: -9103202110985112223}
   m_Layer: 5
-  m_Name: Refund
+  m_Name: RefundText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

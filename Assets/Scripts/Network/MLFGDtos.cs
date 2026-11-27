@@ -623,7 +623,7 @@ public class MLFGJackpotConfig
   public List<string> wheelEligibleFishes;
 }
 
-// game:jackpot_win (room broadcast). From NewNewNewJFMD.md §3, which may be outdated.
+// game:jackpot_win, sent only to the winner. From NewNewNewJFMD.md §3, which may be outdated.
 [Serializable]
 public class JackpotWinPayload
 {
@@ -634,55 +634,72 @@ public class JackpotWinPayload
   public string multiplierType; // normal | multiplied | re-multiplied
   public double? totalJackpotWin;
   public string fishId;
-  public string fishType;
+  public string fishType; // per the doc; live sends `type`
+  public string type;
   public string winnerUserId;
   public string winnerUsername;
   public double? balance;
 }
 
-// One wheel slice. Either a multiplier (isJackpot false) or a jackpot tier.
+internal static class MLFGWheelSliceType
+{
+  internal const string Multiplier = "MULTIPLIER";
+  internal const string Jackpot = "JACKPOT";
+}
+
+// One wheel slice (live, 2026-11-27): { index, label, type, value } for a multiplier,
+// { index, label, type, tier } for a jackpot. tier is a progressive pool id (MLFGJackpotTierIds).
 [Serializable]
 public class WheelSegment
 {
-  public int segmentIndex;
-  public double? multiplier;
-  public string label;
-  public string jackpotTier; // MINI | MINOR | MAJOR | GRAND (per Bchanges.md)
-  public bool isJackpot;
+  public int index;
+  public string label; // "66X", "Speed Jackpot": shown as sent
+  public string type; // MLFGWheelSliceType
+  public double? value; // the multiplier, on MULTIPLIER slices
+  public string tier; // speed | lucky | jili, on JACKPOT slices
+
+  internal bool IsJackpot => type == MLFGWheelSliceType.Jackpot;
 }
 
-// game:jackpot_wheel_triggered (room broadcast).
+// The wheel trigger: our kill's SHOOT ack payload.killEffect.jackpotWheel (live, 2026-11-27), or
+// the game:jackpot_wheel_triggered event (fallback). Sent only to the winner, without a userId.
 [Serializable]
 public class JackpotWheelTriggeredPayload
 {
   public string wheelSpinId;
-  public string userId;
+  public string userId; // not sent
   public string fishId;
   public string fishType;
-  public double? bet;
-  public double? timeoutSeconds;
+  public double? shotCost;
+  public double? timeoutSeconds; // 60 live
   public List<WheelSegment> segments;
 }
 
 [Serializable]
 public class WheelOutcome
 {
-  public bool isJackpot;
-  public string tier;
+  public string type; // MLFGWheelSliceType
+  public double? multiplier; // MULTIPLIER only
+  public string tier; // JACKPOT only (speed | lucky | jili)
   public string tierName;
-  public double? multiplier;
   public double? winAmount;
+  public string multiplierType; // normal | multiplied | re-multiplied
+  public double? multiplierFactor;
+
+  internal bool IsJackpot => type == MLFGWheelSliceType.Jackpot;
 }
 
-// JACKPOT_WHEEL_SPIN ack payload and the game:jackpot_wheel_result broadcast (same shape per Bchanges.md).
+// JACKPOT_WHEEL_SPIN ack payload and the game:jackpot_wheel_result event: same flat shape (live).
+// The event came before the ack; whichever is first applies.
 [Serializable]
 public class JackpotWheelResultPayload
 {
   public string wheelSpinId;
-  public string userId;
-  public int? targetSegmentIndex;
+  public string userId; // not sent
+  public int? targetSegmentIndex; // a WheelSegment.index
   public WheelOutcome outcome;
   public double? balance;
+  public string message; // e.g. "Congratulations! Won 168X"
 }
 
 [Serializable]
