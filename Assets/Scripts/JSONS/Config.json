@@ -1035,7 +1035,7 @@
         168
       ],
       "rewardLabel": "Jackpot Fish Win",
-      "spawnWeight": 80,
+      "spawnWeight": 8,
       "hitboxRadius": 65,
       "criticalLabel": "Jackpot Fish Mega Win",
       "multiplierWeights": [
@@ -1142,7 +1142,18 @@
       "targetingMode": "target_lock",
       "fireIntervalMs": 600,
       "maxBulletBounces": 0,
-      "hitChanceMultiplier": 1
+      "hitChanceMultiplier": 1,
+      "ineligibleFishes": [
+        "flying_fish",
+        "clownfish",
+        "angelfish",
+        "blowfish",
+        "pufferfish",
+        "sea_turtle",
+        "jellyfish",
+        "hermit_crab",
+        "octopus"
+      ]
     }
   },
   "roomLimit": 4,
@@ -1211,7 +1222,7 @@
     "formations": [
       {
         "type": "radial_flower",
-        "weight": 20,
+        "weight": 50,
         "direction": "CENTER_OUT",
         "fishCount": 20,
         "spawnDelayMs": 0,
@@ -1222,7 +1233,7 @@
       },
       {
         "type": "v_shape",
-        "weight": 20,
+        "weight": 50,
         "spacing": 0.1,
         "direction": "LEFT_TO_RIGHT",
         "fishCount": 12,
@@ -1235,7 +1246,7 @@
       },
       {
         "type": "line",
-        "weight": 20,
+        "weight": 50,
         "spacing": 0.1,
         "direction": "RIGHT_TO_LEFT",
         "fishCount": 8,
@@ -1248,7 +1259,7 @@
       },
       {
         "type": "s_curve",
-        "weight": 100,
+        "weight": 70,
         "direction": "LEFT_TO_RIGHT",
         "fishCount": 16,
         "allowedSpecies": [
@@ -1263,8 +1274,8 @@
       "max": 75000,
       "min": 40000
     },
-    "phaseDurationMs": 5000,
-    "triggerProbability": 0.9,
+    "phaseDurationMs": 55000,
+    "triggerProbability": 0.45,
     "textAnimationDurationMs": 3000
   },
   "lagCompensationWindowMs": 400

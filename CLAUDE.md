@@ -6,82 +6,94 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is **Jackpot Fishing**, a multiplayer fish-shooting game built in Unity **6000.3.24f1**. It ships as a WebGL build that runs inside a React Native WebView or a web iframe.
 
-The current client was written against an **old backend**. The plan:
-1. The user will provide a **new backend spec**. Port the client to it, and pause features the new backend doesn't support yet. Disable or stub them; don't delete them.
-2. After the backend catches up, build out the full Jackpot Fishing feature set.
-
-Some art and animation assets are still **pending**, so work with what exists and leave clear hooks where assets are missing.
-
-The new backend is **ML-JF** (server-authoritative). Its live config is `Assets/Scripts/JSONS/Config.json`, and its docs are in `Assets/Scripts/MD/` (`JackpotFishing_IntegrationGuide.md`, `moreFeat.md`, `NewNewNewJFMD.md`). When they disagree, the config wins, but treat whatever the user provides as authoritative.
+The client was first written against an **old backend** and is being ported to the new **ML-JF** backend (server-authoritative: the server owns fish paths, hit resolution and balance). Most of the core game is ported. Features the backend doesn't support yet are paused (disabled or stubbed, not deleted). Some art and animation assets are still **pending**, so work with what exists and leave clear `TODO(art)` hooks where assets are missing.
 
 **`BACKEND_PORT.md` (repo root) tracks what is done, what is left and open backend questions.** Read it before backend work, and update it at the end of every session: move finished items, add new ones, and add a line to its session log.
+
+Backend sources, in `Assets/Scripts/`. When they disagree, the config wins, but treat whatever the user provides as authoritative:
+- `JSONS/Config.json`: the server's live config (fish, hitboxes, weapons, halls, jackpots). `JSONS/InitJson.json` is a live `game:init`; the other JSONs are captured samples.
+- `MD/`: `JackpotFishing_IntegrationGuide.md` (core protocol), `moreFeat.md` (fish payloads), `NewNewNewJFMD.md` (halls, jackpots, unified fish contract), `Bchanges.md` (electric cannon, jackpot wheel), `Frozenfeature.md` (rolling freeze), `Refund.md` (refunds).
+- `PHP/FishMock.php`: the backend's reference client.
 
 ## Edit permissions
 
 | Area | Rule |
 |---|---|
-| `Assets/Scripts/**`, `Assets/HttpServices/**` | Free to read and edit |
-| `Assets/Plugins/WebGL/CustomJsLib.jslib`, any `index.html` / WebGL template files | Free to read and edit |
+| `Assets/Scripts/**` | Free to read and edit |
+| `Assets/Plugins/WebGL/CustomJsLib.jslib`, `Assets/WebGLTemplates/**` | Free to read and edit |
 | Prefabs (`Assets/Prefabs/**`) and `Assets/Scenes/MainScene.unity` | **Read only. Ask before modifying** |
-| `Assets/Plugins/**` (DOTween, Best HTTP/SocketIO, etc.) | Read only |
+| `Assets/Plugins/**` (DOTween), `Packages/com.tivadar.best.*` (Best HTTP / WebSockets / SocketIO) | Read only |
 | Everything else (folders, ProjectSettings, Packages) | Read to understand structure; ask before changing |
 
 If a script change needs a new serialized field to be wired up in a prefab or scene, make the script change and tell the user what to hook up in the Inspector. Don't edit the YAML yourself.
 
-There is no `index.html` in the repo right now. `ProjectSettings` uses the built-in `APPLICATION:Minimal` WebGL template. A custom template would go in `Assets/WebGLTemplates/`.
+The WebGL build uses the custom template `Assets/WebGLTemplates/custom/index.html` (`ProjectSettings` → `PROJECT:custom`).
 
 ## Building and testing
 
 This is a Unity project with no CLI build scripts, linter or test suite. Builds and Play-mode runs happen in the Unity Editor (target: WebGL). The `.csproj`/`.slnx` files are Unity-generated, so don't edit them.
 
-**Compile checks:** don't try to compile from the CLI. After making script changes, ask the user to check compilation in the Unity Editor and wait for them to confirm (or paste errors) before moving on.
+**Compile checks:** don't try to compile from the CLI. Compilation happens in the Unity Editor. Don't wait for the user to confirm it compiled, and don't keep asking them to check: carry on, and they will paste any errors.
 
 Editor-only testing paths:
-- `FishManager` has mock spawning in `#if UNITY_EDITOR`: press **M** to spawn `fishesData[mockFishIndex]` on a mock server path and **K** to kill a random fish, with no backend needed.
 - In the Editor, `SocketIOManager` connects to `TestSocketURI` with the `testToken` serialized field. In a WebGL build it requests the URL and token from the host page instead (see below).
+- `FishManager` mocks (`#if UNITY_EDITOR`, no backend needed): **M** spawns `fishesData[mockFishIndex]` on a mock server path (hitboxes from `mockConfig`, normally `Config.json`), **K** kills a random fish, **F** toggles our own 10 s freeze, **Shift+F** while frozen is an opponent's extension, **E** plays an energy-boost discharge on up to 5 fish.
+- `BaseFish` draws its hit circles as Scene-view gizmos (green alive, red doomed, yellow leaving).
+- Logging goes through `GameLog` (`Socket`, `Payload`, `Clock`, `Fish`, `Bullet`, `Balance`, `UI`, `Lifecycle`, `Legacy`), toggled on the `LogSettings` component. Use `GameLog`, not `Debug.Log`. Every socket-driven log appends the raw JSON it came from (`SocketIOManager.WithInboundJson`); long payloads are cut in the Console, so read them in `Editor.log`. Info logs are off in release builds, because WebGL forwards every log to the host.
 
 ## Architecture
 
 ### Singletons and the scene
 Everything lives in `MainScene.unity`. Managers are MonoBehaviours with `internal static X Instance` set in `Awake`, and they call each other directly through those singletons:
-- `SocketIOManager`: networking, response parsing, and the orchestration of hit and kill results. This is where most backend porting work will happen.
-- `FishManager`: per-type fish pools, `FishData` templates keyed by `variant` (which must equal the server's fish `type`), active fish list, and coin and star-coin effect scaling.
-- `UIManager`: balance, bet index (`BetCounter`), gun selection buttons, popups (reconnect, disconnect, low balance) and win animations.
-- `GunManager`: owns `BaseGun[] Guns` and `currentGun`; does aiming and firing toggles.
-- `InputManagerView`: pointer events → aim and fire, plus picking the fish under the pointer for target lock.
-- `JSFunctCalls`: C# side of the JS bridge.
+- `SocketIOManager`: connection, clock sync and heartbeat, every inbound event and outbound request, and the orchestration of shot results. Most backend porting work happens here.
+- `FishManager`: per-type fish pools, `FishData` templates keyed by `variant`, active fish by id, kill / despawn / effect-kill / reward payouts, room freeze begin and end, coin and star-coin effects, editor mocks.
+- `UIManager`: balance display and the client-side fire gate (`CanAffordShot`), bet index (`BetCounter`) and bet buttons, gun selection (target lock / torpedo toggles), freeze button and cooldown, energy boost button and discharge, jackpot bar and placeholder wheel, popups (low balance, reconnect, disconnect, quit), left menu, help / paytable pages.
+- `GunManager`: seat rigs (`SeatRig`, cloned from `seatRigTemplate`, one per server seat), the local rig's `Guns` and `currentGun`, aiming and the fire loop, opponent joins / leaves / shots.
+- `HallSwitcherManager`: hall panel, confirm popup and loading cover around `JOIN_LEVEL`.
+- `InputManagerView`: pointer events → aim and fire, and the tap / drag rules for picking and locking fish.
+- `JSFunctCalls`: C# side of the JS bridge. `OrientationChange`: portrait / landscape layout. `AudioController`: mute. `LogSettings`: log toggles.
 
-### Network flow (old backend, paused)
-The legacy code lives in `Assets/Scripts/Network/Legacy/` and `BaseFish.Legacy.cs`. The ML-JF flow is in `SocketIOManager` and `Network/MLFGDtos.cs`; see `BACKEND_PORT.md`.
-Uses Best.SocketIO (`Assets/Plugins`, `com.Tivadar.Best.*`) over WebSocket on namespace `/playground`, with token auth.
-- Inbound events are `game:init` and `result`, both routed to `ParseResponse`, which switches on `root.id`: `initdata` / `spawnresult` / `hitresult`. There is also `pong`.
-- Outbound events are `request` (spawn request and hit events via `SendHitEvent(fishId, weaponType, variant)`) and `ping`, all sent through `SendDataWithNamespace`.
-- `HandleSpawnResult` maps the backend `Fish` → `FishManager.ToFishData` (the variant lookup in `fishesData`; `lifespan` becomes `duration`) → `SpawnFishFromBackend`. The old client-side Curvy paths have been removed, so legacy-spawned fish don't move. Fish move only on the server's `ServerPath`.
-- `HandleHitResult` holds most of the game feel: weapon-specific branches (`"torpedo"`, `"lazer"`), effect-fish chains (bubble crab, blue fish, rock crab), immortal fish bucket animations, rainbow and star-coin wins, and refunds. It decides on variant string literals like `immo_turtle_fish` and `effect_rockcrab_fish`.
-- DTOs (`Root`, `GameData`, `Fish`, `HitPayload`, ...) are at the bottom of `SocketIOManager.cs` and use Newtonsoft JSON.
-- Ping and pong do the heartbeat: 15 missed pongs → disconnect popup. Losing app focus starts a 180 s disconnect timer.
-- `Assets/HttpServices` holds a generic HTTP service layer that the game scripts don't use right now.
+Plain static state: `ServerClock` (server time from `time_sync` samples), `RoomFreeze` (the frozen fish clock), `Playfield` (server space 1920×1080, origin top-left, y down; one server px = one local unit on the playfield rect).
+
+### Network flow (ML-JF)
+`SocketIOManager` + `Network/MLFGDtos.cs` (event names in `MLFGEvents`, request types in `MLFGRequestTypes`, DTOs, all Newtonsoft JSON). Best.SocketIO over WebSocket on namespace `/playground-multiplayer` (hardcoded `gameNamespace`; the host's `nameSpace` is ignored), auth `{ token }`, `Reconnection = false`.
+- **Inbound:** each event is registered with `Subscribe`, which accepts an object or a JSON string, unwraps an optional `{ payload }` envelope, logs the raw JSON and catches handler exceptions. Fish, shot, freeze and boost events go through `RunWhenClockReady`, which queues them in order until the clock is synced (max `clockSyncWait`).
+- **Outbound:** every request is `request` with `{ type, payload }` and an ack callback (`SendRequest`, `requestAckTimeout` 5 s; a timeout calls the callback with `null`). Rejections are `{ success: false, payload: { message, code } }`.
+- **Join:** the server puts us in a room on connect and pushes `game:init` (`ApplyInit`: bets, weapons, seats, players, balance, capabilities, jackpot config, active fish and freeze). A `JOIN_LEVEL` ack carries the same snapshot and goes through `ApplyInit` too.
+- **Shots:** FIRE charges, SHOOT settles (see Guns). The shooter's result arrives in the SHOOT ack and may also come as `game:shot_result`; `OnShotResult` plays it once, deduped by `shotId`.
+- **Balance** is only ever the last value the server sent (init, acks, own `shot_result`, `balance:sync`, freeze / boost / wheel results). Never compute it locally.
+- **Heartbeat:** `time_sync` every 2 s doubles as the ping (`time_sync_ack` or `pong` counts as the pong). 3 missed (~6 s) → reconnect popup, 15 (~30 s) → disconnect popup. There's no automatic reconnect. Losing focus (JS visibility bridge only, not `OnApplicationFocus`) closes the socket after 60 s.
+- After the server's `Too many request requests` error, every gun pauses (1.5 s, doubling to 12 s) until a request is acked again.
+
+**Legacy (old backend):** `Network/Legacy/` (`LegacyHitResultHandler`, `LegacyDtos`), `BaseFish.Legacy.cs`, `FishManager.ToFishData` / `SpawnFishFromBackend`, `SocketIOManager.SendHitEvent` (a logged no-op) and `UIManager.UpdatePaytableMultipliers`. Nothing calls the handler. It's kept as the reference for animations not ported yet (treasure bowl bucket, immortal wins, dragon death rewards).
 
 ### WebGL ↔ host bridge
 `CustomJsLib.jslib` ↔ `JSFunctCalls`:
-- `SendPostMessage("authToken")` reads `window.ReactNativeWebView.injectedObjectJson()` (`socketURL`, `token`, `nameSpace`) and calls back `SendMessage('SocketManager', 'ReceiveAuthToken', json)`. **The GameObject must stay named `SocketManager`.**
-- Other messages are `OnEnter` and `error`. They go to the RN WebView, or to `window.parent.dispatchReactUnityEvent` when the game runs in an iframe.
+- `SendPostMessage("authToken")` reads `window.ReactNativeWebView.injectedObjectJson()` (`socketURL`, `token`, `nameSpace`) and calls back `SendMessage('SocketManager', 'ReceiveAuthToken', json)`, where the token arrives as `cookie` (`AuthTokenData`). **The GameObject must stay named `SocketManager`.**
+- Other messages to the host: `OnEnter` (after init), `OnExit`, `error`, `session_expired`. They go to the RN WebView, or to `window.parent.dispatchReactUnityEvent` when the game runs in an iframe.
+- `RegisterVisibilityChangeListener` suspends Web Audio and calls `UIManager.OnFocusChanged('1'|'0')` on visibility / blur / focus.
+- The host calls `SendMessage('OC', 'SwitchDisplay', "<w>,<h>")` on resize / rotation. **The `OrientationChange` GameObject must stay named `OC`.**
 - In WebGL builds, every Unity log is forwarded to RN through `SendLogToReactNative`.
 
 ### Fish
-`BaseFish` handles server-path movement (`ServerPath`), sprite-frame animation, viewport checks, death and despawn, and torpedo bookkeeping: incoming-torpedo counts and pending death until the killing torpedo arrives. Subclasses map one-to-one to `FishType`: `NormalFish`, `GoldenFish`, `SpecialFish`, `EffectFish` (large, holds the chain and area effects), `ImmortalFish`, `JackpotFish` and `JackpotDragon`. `FishData` assets (sprites, `spriteSize`, `pivot`) are serialized on `FishManager` and matched by `variant`, which is the server's fish `type` (e.g. `king_squid`). Code that branches on a fish uses these names too.
+`BaseFish` handles server-path movement (`ServerPath`, sampled at `RoomFreeze.FishTime`), sprite-frame animation, hit circles, viewport checks, death and release. Subclasses map one-to-one to `FishType`: `NormalFish`, `GoldenFish`, `SpecialFish`, `EffectFish`, `ImmortalFish`, `JackpotFish` and `JackpotDragon`. `FishData` entries (sprites, `spriteSize`, `pivot`) are serialized in `FishManager.fishesData` and matched by `variant`, which must equal the server's fish `type` (e.g. `king_squid`). Code that branches on a fish uses these names too.
 
-Hitboxes are server-driven: the fish's transform sits on the server path point, and its `CircleCollider2D`s come from the spawn's `hitboxRadius` (or `segments` for `jackpot_dragon`). `BaseFish.GetHitCircles` is the single source for bullets, picking and on-screen checks. To line the art up with the hitbox, change `FishData.pivot` (the fish RectTransform's pivot), which moves the graphic and leaves the circles on the path point. Never offset the hitbox to fit the art.
+`EffectFish` holds all three effect fish, under their old internal names: `torpedo_crab` = RockCrab (back torpedoes, then a dash to the path end), `sea_anemone` = BubbleCrab (whirlpool), `thunder_shark` = BlueFish (chain lightning). The server picks every victim (`shot_result.splashHits`); the client only animates. Fish with `PendingVisualDeath` ignore `KillFish` / `RemoveFish`, so a late despawn can't cut an effect short. A killed `game:fish_despawned` arrives before `shot_result`, so it waits `FishManager.KilledDespawnGrace` (0.5 s) for the result to claim the fish.
+
+Hitboxes are server-driven: the fish's transform sits on the server path point, and its `CircleCollider2D`s (added at runtime; the prefab `BoxCollider2D` is disabled) come from the spawn's `hitboxRadius`, or its `segments` (circles at `offset` px behind the head along the path). `BaseFish.GetHitCircles` is the single source for bullets, picking and on-screen checks, and `TryGetAimServerPoint` picks the torpedo / laser aim circle. To line the art up with the hitbox, change `FishData.pivot` (the fish RectTransform's pivot), which moves the graphic and leaves the circles on the path point. Never offset the hitbox to fit the art.
 
 ### Guns
-`BaseGun` (abstract `Fire()`, `UpdateAim`) → `SimpleGun` (normal bullets that bounce), `TorpedoGun` (lock-on; FIRE on launch, SHOOT on impact through `TorpedoShot`), `LazerGun` (continuous beam; SHOOT only per tick, no FIRE, and one `LASER_STOP` when the beam stops). They use `SocketIOManager.SendFire` / `SendShoot` with their `weaponType` (`MLFGWeaponIds`), and each waits `FireIntervalFor(weapon)` (config `fireIntervalMs`, which the server enforces) between shots. `SocketIOManager.GunCosts` (index 0 normal, 1 torpedo, 2 laser) holds bet multipliers and is overwritten from `weapons.*.cost` on init. Opponent shots are visual only: `game:bullet_fired` → `SeatRig.PlayRemoteFire` (normal bullets fast-forwarded by `firedAt`, torpedoes at `targetFishId`), and `shot_result` ends the opponent bullet by `bulletId`. Opponent lasers come from laser `shot_result`s and stop on `game:laser_stopped`.
+`BaseGun` (abstract `Fire()`, `UpdateAim`) → `SimpleGun` (normal bullets that bounce), `TorpedoGun` (lock-on; FIRE on launch, SHOOT on impact through `TorpedoShot`), `LazerGun` (the laser weapon: continuous beam; SHOOT only per tick, no FIRE, and one `LASER_STOP` when the beam stops). They use `SocketIOManager.SendFire` / `SendShoot` with their `weaponType` (`MLFGWeaponIds`) plus `targetFishId` / `targetFishType` for locked shots, and each waits `FireIntervalFor(weapon)` (config `fireIntervalMs` × 1.1; the server enforces the interval) between shots. `SocketIOManager.GunCosts` (index 0 normal, 1 torpedo, 2 laser) holds bet multipliers and is overwritten from `weapons.*.cost` on init. The normal gun's art follows the bet tier (`GunTier`: bets split into thirds).
+
+Each seat is a `SeatRig` with its own guns and gun panel. The local rig's panel is bound to `UIManager` on init (`BindGunPanel`). Opponent shots are visual only: `game:bullet_fired` → `SeatRig.PlayRemoteFire` (normal bullets fast-forwarded by `firedAt`, torpedoes at `targetFishId`), and `shot_result` ends the opponent bullet by `bulletId`. Opponent lasers come from laser `shot_result`s and stop on `game:laser_stopped`.
 
 ### Pooling
-Every spawnable thing (fish of each type, bullets, VFX, popups) goes through `GenericObjectPool<T>`. Because Unity can't serialize generic MonoBehaviours, each type has a one-line concrete wrapper in `Assets/Scripts/Util/WrapperPoolScripts/`, for example `internal class NormalFishPool : GenericObjectPool<NormalFish> { }`. Add a new wrapper for each new pooled type, and return objects with `ReturnToPool` rather than `Destroy`.
+Every spawnable thing (fish of each type, bullets, VFX, popups) goes through `GenericObjectPool<T>`. Because Unity can't serialize generic MonoBehaviours, each type has a one-line concrete wrapper in `Assets/Scripts/Util/WrapperPoolScripts/`, for example `internal class NormalFishPool : GenericObjectPool<NormalFish> { }`. Add a new wrapper for each new pooled type, and return objects with `ReturnToPool` rather than `Destroy`. Fish are pooled, so a held `BaseFish` reference can become a different fish: compare by id (`fish.Id`) across frames.
 
 ### Conventions
 - Two-space indentation.
-- References: prefer `[SerializeField]` references wired in the Inspector over `GetComponent`, `GetComponentInChildren`, `FindObjectOfType` or `transform.GetChild`. Keep serialized fields organized and few: group them under `[Header]`s and only expose what is actually set in the Inspector. When a reference might be unassigned, fill it behind a null check in `Awake`/`Start` (or `OnValidate`, so the Inspector shows it). Never look components up per frame or per spawn.
+- References: prefer `[SerializeField]` references wired in the Inspector over `GetComponent`, `GetComponentInChildren`, `FindObjectOfType` or `transform.GetChild`. Keep serialized fields organized and few: group them under `[Header]`s, give each a short plain-language `[Tooltip]`, and only expose what is actually set in the Inspector. When a reference might be unassigned, fill it behind a null check in `Awake`/`Start` (or `OnValidate`, so the Inspector shows it). Never look components up per frame or per spawn.
 - Access modifiers: use the narrowest one. `private` by default, `internal` for members used by other classes, and `public` only when it's actually needed (e.g. Unity interface implementations like `IPointerDownHandler`, `[Serializable]` DTO fields). Methods called from JS via `SendMessage` don't need to be `public`, because `SendMessage` finds them by name through reflection and works on private methods (see `ReceiveAuthToken`).
 - DOTween (`DOTween.defaultTimeScaleIndependent = true`) handles tweens. Sprite animations use `ImageAnimation`.
-- Death and VFX sequencing is chained through callbacks such as `fish.OnFishDespawned = () => ...` and torpedo-arrival waits, not events. Keep that ordering when you refactor hit handling.
+- Death and VFX sequencing is chained through callbacks (`BaseFish.BindLifecycle`, `AddReleaseCallback`, torpedo-arrival waits), not events. Keep that ordering when you refactor hit handling.
+- Server payload shapes are often unconfirmed. Parse defensively (tolerate missing fields, flat or `{ payload }`-wrapped), log the raw JSON when a shape is new, and note what was assumed in `BACKEND_PORT.md`.

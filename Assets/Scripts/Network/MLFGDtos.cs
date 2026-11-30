@@ -165,6 +165,7 @@ public class MLFGWeapon
   public int? maxBounces;
   public float? bulletSpeed; // server px/s
   public float? fireIntervalMs;
+  public List<string> ineligibleFishes; // torpedo only: fish types it can't lock onto
 }
 
 [Serializable]
@@ -179,6 +180,34 @@ public class MLFGGameData
   public List<string> levels; // hall ids, in display order
   public MLFGCapabilities capabilities;
   public MLFGJackpotConfig jackpotConfig; // unconfirmed whether init sends it here, at the root, or at all
+  public List<MLFGFishInfo> fishes; // the paytable: every fish type with its payout
+}
+
+// gameData.fishes[]: { type, name, category, multiplier } for fixed payouts, or { multipliers: [..] }
+// for fish that roll from a pool.
+[Serializable]
+public class MLFGFishInfo
+{
+  public string type;
+  public string name;
+  public string category;
+  public float? multiplier;
+  public List<float> multipliers;
+
+  public float MinMultiplier => Range(true);
+  public float MaxMultiplier => Range(false);
+
+  private float Range(bool min)
+  {
+    if (multipliers != null && multipliers.Count > 0)
+    {
+      float value = multipliers[0];
+      foreach (float m in multipliers)
+        value = min ? Mathf.Min(value, m) : Mathf.Max(value, m);
+      return value;
+    }
+    return multiplier ?? 0f;
+  }
 }
 
 // gameData.capabilities.
@@ -352,6 +381,8 @@ public class MLFGInitData
   // Live init (InitJson.json) sends the tiers and eligible fish at the root, not as jackpotConfig.
   public Dictionary<string, MLFGJackpotTier> jackpotTiers;
   public List<string> jackpotEligibleFishes;
+  // Same list as gameData.weapons.torpedo.ineligibleFishes, also sent at the root.
+  public List<string> torpedoIneligibleFishes;
   public MLFGJackpotConfig jackpotConfig; // not sent by the live init; kept in case it moves here
 
   internal MLFGJackpotConfig JackpotConfig =>

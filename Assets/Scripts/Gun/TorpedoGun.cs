@@ -53,39 +53,26 @@ public class TorpedoGun : BaseGun
   [Header("Torpedo Spawn Point")]
   [Tooltip("Where torpedoes start from.")]
   [SerializeField] private Transform torpedoSpawnPoint;
-  private Canvas torpedoLockCanvas;
-  private Vector3 torpedoLockInitScale;
-  private Tween torpedoLockScaleTween;
-  private Tween torpedoLockRotateTween;
-  private bool torpedoLockScaleCached;
-  private BaseFish torpedoLockTarget;
+  private LockRing lockRing;
   private Vector3 lastLockedPosition;
   private bool hasLastLockedPosition;
 
 
   // ---------------- INPUT ----------------
 
-  internal void HandlePointerDown(BaseFish hitFish)
+  // Lock mode: the lock is decided when the pointer is released. A valid fish becomes the new
+  // lock (its variant too); empty space or an invalid fish clears the lock and stops firing.
+  internal void HandleRelease(BaseFish hitFish)
   {
-    if (lockedVariant != null || currentTarget != null)
-      ClearLock();
-
-    if (!UIManager.Instance.IsValidTorpedoTarget(hitFish))
+    if (!UIManager.Instance.IsValidTorpedoTarget(hitFish) || !IsFishValidForShot(hitFish))
     {
-      StopFiring();
+      StopAndClear();
       return;
     }
 
-    string nextVariant = hitFish.data.variant;
-    if (lockedVariant != null &&
-        nextVariant != lockedVariant &&
-        Time.time < nextAllowedVariantSwitchTime)
-    {
-      StopFiring();
-      return;
-    }
-
-    lockedVariant = nextVariant;
+    if (hitFish != currentTarget)
+      ClearLock(); // re-tapping the locked fish keeps its ring animation going
+    lockedVariant = hitFish.data.variant;
     currentTarget = hitFish;
     lastLockedPosition = hitFish.ColliderMidPoint;
     hasLastLockedPosition = true;
@@ -95,13 +82,12 @@ public class TorpedoGun : BaseGun
     StartFiring();
   }
 
+  // No-lock mode, pointer held: target this fish and fire at it until it dies, leaves or the
+  // pointer is released. An invalid fish is ignored and the current target is kept.
   internal void UpdateUnlockedFire(BaseFish hitFish)
   {
-    if (!UIManager.Instance.IsValidTorpedoTarget(hitFish))
-    {
-      StopAndClear();
+    if (!UIManager.Instance.IsValidTorpedoTarget(hitFish) || !IsFishValidForShot(hitFish))
       return;
-    }
 
     // unlocked = no variant lock
     lockedVariant = null;
@@ -112,6 +98,8 @@ public class TorpedoGun : BaseGun
 
     StartFiring();
   }
+
+  internal bool IsFiring => isFiring;
 
   internal void StopFiring()
   {
@@ -131,6 +119,10 @@ public class TorpedoGun : BaseGun
 
     if (!isFiring)
       return;
+
+    // The gun turns only while shooting, and tracks the target between shots.
+    if (IsFishValidForShot(currentTarget))
+      RotateGun(currentTarget.GetAimPoint());
 
     // 🆕 local cooldown (prevents machine gun)
     if (Time.time < nextAllowedFireTime)
@@ -162,7 +154,7 @@ public class TorpedoGun : BaseGun
     {
       BaseFish invalidTarget = currentTarget;
       currentTarget = null;
-      if (torpedoLockTarget == invalidTarget)
+      if (lockRing?.Target == invalidTarget)
         ClearTorpedoLockVisual();
       if (lockedVariant != null)
         return;
@@ -204,6 +196,7 @@ public class TorpedoGun : BaseGun
 
     // The server rejects a FIRE sooner than fireIntervalMs.
     nextAllowedFireTime = Time.time + socket.FireIntervalFor(MLFGWeaponIds.Torpedo, minFireCooldown);
+    AutoFishManager.Instance?.OnLocalShot();
   }
 
   // Opponent's torpedo (bullet_fired): visual only, never sends FIRE or SHOOT. With no live target
@@ -293,7 +286,7 @@ public class TorpedoGun : BaseGun
     return closestFish;
   }
 
-  private bool IsFishValidForShot(BaseFish fish)
+  internal bool IsFishValidForShot(BaseFish fish)
   {
     if (fish == null || fish.data == null)
       return false;
@@ -321,7 +314,7 @@ public class TorpedoGun : BaseGun
       currentTarget = null;
       if (Time.time < nextAllowedVariantSwitchTime)
       {
-        if (torpedoLockTarget == fish)
+        if (lockRing?.Target == fish)
           ClearTorpedoLockVisual();
         return;
       }
@@ -335,7 +328,7 @@ public class TorpedoGun : BaseGun
         return;
       }
 
-      if (torpedoLockTarget == fish)
+      if (lockRing?.Target == fish)
         ClearTorpedoLockVisual();
     }
   }
@@ -375,11 +368,7 @@ public class TorpedoGun : BaseGun
     muzzleImage = muzzle.GetComponent<Image>();
     if (muzzleImage != null)
       muzzleImage.color = new Color(1f, 1f, 1f, 0f);
-    if (torpedoLockRect != null)
-    {
-      torpedoLockCanvas = torpedoLockRect.GetComponentInParent<Canvas>();
-      torpedoLockRect.gameObject.SetActive(false);
-    }
+    lockRing = new LockRing(torpedoLockRect, torpedoLockScaleMultiplier, torpedoLockScaleDuration, torpedoLockRotateDuration);
   }
 
   private void OnDisable()
@@ -427,96 +416,7 @@ public class TorpedoGun : BaseGun
     UpdateTorpedoLockTarget(currentTarget);
   }
 
-  private void UpdateTorpedoLockTarget(BaseFish target)
-  {
-    if (torpedoLockRect == null)
-      return;
+  private void UpdateTorpedoLockTarget(BaseFish target) => lockRing?.Track(target);
 
-    if (torpedoLockTarget == target)
-    {
-      if (torpedoLockTarget != null)
-        UpdateTorpedoLockPosition(torpedoLockTarget.GetAimPoint());
-      return;
-    }
-
-    torpedoLockTarget = target;
-
-    if (torpedoLockTarget == null)
-    {
-      ClearTorpedoLockVisual();
-      return;
-    }
-
-    StartTorpedoLockVisual();
-    UpdateTorpedoLockPosition(torpedoLockTarget.GetAimPoint());
-  }
-
-  private void StartTorpedoLockVisual()
-  {
-    if (torpedoLockRect == null)
-      return;
-
-    if (!torpedoLockScaleCached)
-    {
-      torpedoLockInitScale = torpedoLockRect.localScale;
-      torpedoLockScaleCached = true;
-    }
-
-    torpedoLockRect.gameObject.SetActive(true);
-    torpedoLockRect.localRotation = Quaternion.identity;
-    torpedoLockRect.localScale = torpedoLockInitScale * torpedoLockScaleMultiplier;
-
-    torpedoLockScaleTween?.Kill();
-    torpedoLockRotateTween?.Kill();
-
-    torpedoLockScaleTween = torpedoLockRect
-      .DOScale(torpedoLockInitScale, torpedoLockScaleDuration)
-      .SetEase(Ease.OutQuad);
-
-    torpedoLockRotateTween = torpedoLockRect
-      .DORotate(new Vector3(0f, 0f, 360f), torpedoLockRotateDuration, RotateMode.FastBeyond360)
-      .SetLoops(-1, LoopType.Restart)
-      .SetEase(Ease.Linear);
-  }
-
-  private void ClearTorpedoLockVisual()
-  {
-    if (torpedoLockRect == null)
-      return;
-
-    torpedoLockScaleTween?.Kill();
-    torpedoLockRotateTween?.Kill();
-    torpedoLockRect.localRotation = Quaternion.identity;
-    if (torpedoLockScaleCached)
-      torpedoLockRect.localScale = torpedoLockInitScale;
-    if (torpedoLockRect.gameObject.activeSelf)
-      torpedoLockRect.gameObject.SetActive(false);
-    torpedoLockTarget = null;
-  }
-
-  private void UpdateTorpedoLockPosition(Vector3 worldPos)
-  {
-    if (torpedoLockRect == null)
-      return;
-
-    Vector3 screenPos = Camera.main.WorldToScreenPoint(worldPos);
-    RectTransform canvasRect = torpedoLockCanvas != null
-      ? torpedoLockCanvas.transform as RectTransform
-      : null;
-    Camera uiCamera = null;
-
-    if (torpedoLockCanvas != null &&
-        torpedoLockCanvas.renderMode != RenderMode.ScreenSpaceOverlay)
-      uiCamera = torpedoLockCanvas.worldCamera;
-
-    if (canvasRect != null &&
-        RectTransformUtility.ScreenPointToWorldPointInRectangle(
-          canvasRect, screenPos, uiCamera, out Vector3 uiPos))
-    {
-      torpedoLockRect.position = uiPos;
-      return;
-    }
-
-    torpedoLockRect.position = screenPos;
-  }
+  private void ClearTorpedoLockVisual() => lockRing?.Clear();
 }

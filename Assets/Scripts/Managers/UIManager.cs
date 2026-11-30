@@ -169,6 +169,8 @@ public class UIManager : MonoBehaviour
   [SerializeField] private float energyBoostPanelDuration = 1f;
   private Coroutine energyBoostRoutine;
   private readonly List<(EnergyBoostKill kill, bool own, float at)> energyBoostQueue = new();
+  private const float AutoBoostRetrySeconds = 3f;
+  private float nextAutoBoostTime;
 
   [Header("Popup PANEL")]
 
@@ -287,6 +289,7 @@ public class UIManager : MonoBehaviour
   internal GunType activeGun = GunType.Simple;
   internal int BetCounter = 0;
   internal bool IsTargetLockEnabled => isTargetLock;
+  internal bool IsTorpedoOn => isTorpedoGun;
   private bool UserExited = false;
   private bool isSound = true;
 
@@ -645,10 +648,20 @@ public class UIManager : MonoBehaviour
     if (energyFillImage)
       energyFillImage.fillAmount = percent / 100f;
     // Off while the charge for a new bet is on its way: 100% at a low bet drops on a raise.
+    bool boostReady = socket != null && socket.EnergyBoostEnabled && energy != null &&
+      energy.isReady && socket.EnergyIsForCurrentBet && !socket.EnergyClaimPending && !socket.EnergyStatePending &&
+      energyBoostRoutine == null;
     if (energyBoostButton)
-      energyBoostButton.interactable = socket != null && socket.EnergyBoostEnabled && energy != null &&
-        energy.isReady && socket.EnergyIsForCurrentBet && !socket.EnergyClaimPending && !socket.EnergyStatePending &&
-        energyBoostRoutine == null;
+      energyBoostButton.interactable = boostReady;
+
+    // Auto fishing with 'Auto Use Electric Cannon': fire it as soon as it's ready.
+    // The cooldown keeps a rejected claim (e.g. turnover short) from being re-sent on every settle.
+    if (boostReady && AutoFishManager.Instance != null && AutoFishManager.Instance.ShouldAutoBoost &&
+        Time.unscaledTime >= nextAutoBoostTime)
+    {
+      nextAutoBoostTime = Time.unscaledTime + AutoBoostRetrySeconds;
+      OnClickEnergyBoost();
+    }
   }
 
   // The server's progressPercent; older payloads without it fall back to currentCharge / maxCharge.
@@ -935,62 +948,56 @@ public class UIManager : MonoBehaviour
 
   void OnClickGunSwitch(int index) //0: target lock 1: torpedo
   {
+    // During auto fishing the buttons steer the run instead (AutoFishManager.OnGunButton).
+    var auto = AutoFishManager.Instance;
+    if (auto != null && auto.IsRunning)
+    {
+      auto.OnGunButton(index == 1);
+      return;
+    }
+
+    if (index == 0)
+      SetGunMode(!isTargetLock, isTorpedoGun);
+    else
+      SetGunMode(isTargetLock, !isTorpedoGun);
+  }
+
+  // Sets the right-panel Target / Torpedo state and switches to the matching gun.
+  // Also used by auto fishing to pick its gun and to restore the player's afterwards.
+  internal void SetGunMode(bool targetLock, bool torpedo)
+  {
     GunType previousGun = activeGun;
-    bool wasTargetLock = isTargetLock;
     bool clearedLock = false;
 
-    switch (index)
+    if (isTargetLock && !targetLock)
     {
-      case 0:
-        isTargetLock = !isTargetLock;
-        if (isTargetLock)
-          TargetLockFGAnim.SetActive(true);
-        else
-          TargetLockFGAnim.SetActive(false);
-        if (wasTargetLock && !isTargetLock)
-        {
-          ClearCurrentGunLock();
-          clearedLock = true;
-        }
-        UpdateActiveGun();
-        break;
-      case 1:
-        isTorpedoGun = !isTorpedoGun;
-        if (isTorpedoGun)
-        {
-          TorpedoFGAnim.SetActive(true);
-          TorpedoText.SetActive(false);
-          TorpedoBulletValueGO.SetActive(true);
-        }
-        else
-        {
-          TorpedoFGAnim.SetActive(false);
-          TorpedoText.SetActive(true);
-          TorpedoBulletValueGO.SetActive(false);
-        }
-        UpdateActiveGun();
-        break;
+      ClearCurrentGunLock();
+      clearedLock = true;
     }
+
+    isTargetLock = targetLock;
+    isTorpedoGun = torpedo;
+
+    // Auto fishing runs the laser in lock mode, but the Target button stays unlit: it's not the player's lock.
+    bool autoRunning = AutoFishManager.Instance != null && AutoFishManager.Instance.IsRunning;
+    if (TargetLockFGAnim) TargetLockFGAnim.SetActive(isTargetLock && !autoRunning);
+    if (TorpedoFGAnim) TorpedoFGAnim.SetActive(isTorpedoGun);
+    if (TorpedoText) TorpedoText.SetActive(!isTorpedoGun);
+    if (TorpedoBulletValueGO) TorpedoBulletValueGO.SetActive(isTorpedoGun);
+
+    UpdateActiveGun();
 
     if (previousGun != activeGun && !clearedLock)
       ClearCurrentGunLock();
 
-    if (!isTargetLock && !isTorpedoGun)
-    {
-      GunManager.Instance.SwitchGun<SimpleGun>();
-    }
-    else if (isTorpedoGun && !isTargetLock)
-    {
+    if (GunManager.Instance == null)
+      return;
+    if (isTorpedoGun)
       GunManager.Instance.SwitchGun<TorpedoGun>();
-    }
-    else if (!isTorpedoGun && isTargetLock)
-    {
+    else if (isTargetLock)
       GunManager.Instance.SwitchGun<LazerGun>();
-    }
-    else if (isTorpedoGun && isTargetLock)
-    {
-      GunManager.Instance.SwitchGun<TorpedoGun>();
-    }
+    else
+      GunManager.Instance.SwitchGun<SimpleGun>();
   }
 
   private void ClearCurrentGunLock()
@@ -1065,6 +1072,7 @@ public class UIManager : MonoBehaviour
 
   void ShowLowBalancePopup()
   {
+    AutoFishManager.Instance?.Stop();
     if (!PopupPanelBGButton || !LowBalancePopupObject) return;
     PopupPanelBGButton.gameObject.SetActive(true);
     LowBalancePopupObject.SetActive(true);
@@ -1327,6 +1335,8 @@ public class UIManager : MonoBehaviour
     if (UserExited)
       return;
 
+    AutoFishManager.Instance?.Stop();
+
     OnClickClosePopup();
     PopupPanelBGButton.gameObject.SetActive(true);
     DisconnectPopupObject.SetActive(true);
@@ -1334,6 +1344,7 @@ public class UIManager : MonoBehaviour
 
   internal void ReconnectionPopup()
   {
+    AutoFishManager.Instance?.Stop();
     OnClickClosePopup();
     PopupPanelBGButton.gameObject.SetActive(true);
     ReconnectionPopupObject.SetActive(true);
@@ -1497,22 +1508,9 @@ public class UIManager : MonoBehaviour
     if (fish == null || fish.data == null)
       return false;
 
-    // ❌ Variant blacklist (fine-grained control)
-    switch (fish.data.variant)
-    {
-      case "flying_fish":
-      case "clownfish":
-      case "angelfish":
-      case "blowfish":
-      case "pufferfish":
-      case "sea_turtle":
-      case "jellyfish":
-      case "hermit_crab":
-      case "octopus":
-        return false;
-    }
-
-    return true;
+    // Server-driven: weapons.torpedo.ineligibleFishes from init.
+    var ineligible = SocketIOManager.Instance != null ? SocketIOManager.Instance.TorpedoIneligibleFishes : null;
+    return ineligible == null || !ineligible.Contains(fish.data.variant);
   }
 
 

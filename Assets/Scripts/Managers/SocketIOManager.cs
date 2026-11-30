@@ -43,6 +43,14 @@ public class SocketIOManager : MonoBehaviour
   // Defaults apply until init sends a cost for that weapon.
   private static readonly float[] DefaultGunCosts = { 1f, 4f, 1f };
   internal List<float> GunCosts { get; } = new(DefaultGunCosts);
+  // Fish types the torpedo can't lock onto: weapons.torpedo.ineligibleFishes, else init's
+  // root torpedoIneligibleFishes. Defaults (Config.json) apply until init sends either.
+  private static readonly string[] DefaultTorpedoIneligibleFishes =
+  {
+    "flying_fish", "clownfish", "angelfish", "blowfish", "pufferfish",
+    "sea_turtle", "jellyfish", "hermit_crab", "octopus",
+  };
+  internal HashSet<string> TorpedoIneligibleFishes { get; private set; } = new(DefaultTorpedoIneligibleFishes);
   // gameData.capabilities.freeze.cost (config default 30 coins).
   private const float DefaultFreezeCost = 30f;
   internal float FreezeCost { get; private set; } = DefaultFreezeCost;
@@ -515,6 +523,10 @@ public class SocketIOManager : MonoBehaviour
     seats = init.gameData?.seats;
     defaultMaxBounces = init.gameData?.maxBulletBounces ?? 3;
     ApplyWeapons(init.gameData);
+    var torpedoIneligible = Weapon(MLFGWeaponIds.Torpedo)?.ineligibleFishes ?? init.torpedoIneligibleFishes;
+    TorpedoIneligibleFishes = torpedoIneligible != null
+      ? new HashSet<string>(torpedoIneligible)
+      : new HashSet<string>(DefaultTorpedoIneligibleFishes);
     float freezeCost = init.gameData?.capabilities?.freeze?.cost ?? 0f;
     FreezeCost = freezeCost > 0f ? freezeCost : DefaultFreezeCost;
     double freezeDuration = init.gameData?.capabilities?.freeze?.durationMs ?? 0;
@@ -532,6 +544,7 @@ public class SocketIOManager : MonoBehaviour
 
     UIManager.Instance.ResetBalance(init.player?.balance ?? 0);
     UIManager.Instance.HandeGameInit();
+    AutoFishManager.Instance?.ApplyFishPayouts(init.gameData?.fishes);
     UIManager.Instance.OnEnergyChanged();
     var jackpotConfig = init.JackpotConfig;
     UIManager.Instance.ApplyJackpotInit(jackpotConfig, init.jackpotPools);
@@ -564,7 +577,7 @@ public class SocketIOManager : MonoBehaviour
 
     GameLog.Info(LogCategory.Socket, WithJson(
       $"{source}: hall {init.currentHall}, room {RoomId}, seat {SeatIndex}, user {UserId}, players {init.players?.Count ?? 0}, weapon '{NormalWeaponId}', " +
-      $"freeze cost {FreezeCost} active {(activeFreeze != null ? "yes" : "no")}, jackpot config {(jackpotConfig != null ? "yes" : "no")} pools {(init.jackpotPools != null ? "yes" : "no")}, maxBounces {BouncesFor(NormalWeaponId)}, bulletSpeed {BulletSpeedFor(NormalWeaponId)?.ToString() ?? "default"}, " +
+      $"torpedo ineligible [{string.Join(", ", TorpedoIneligibleFishes)}], freeze cost {FreezeCost} active {(activeFreeze != null ? "yes" : "no")}, jackpot config {(jackpotConfig != null ? "yes" : "no")} pools {(init.jackpotPools != null ? "yes" : "no")}, maxBounces {BouncesFor(NormalWeaponId)}, bulletSpeed {BulletSpeedFor(NormalWeaponId)?.ToString() ?? "default"}, " +
       $"fire intervals (with margin) normal {FireIntervalFor(NormalWeaponId, 0f) * 1000f:F0} / torpedo {FireIntervalFor(MLFGWeaponIds.Torpedo, 0f) * 1000f:F0} / laser {FireIntervalFor(MLFGWeaponIds.Laser, 0f) * 1000f:F0} ms, balance {init.player?.balance}, activeFish {activeFish?.Count ?? 0}",
       json));
 

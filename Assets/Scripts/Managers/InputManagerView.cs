@@ -14,6 +14,23 @@ public class InputManagerView : MonoBehaviour,
   [Tooltip("Canvas the crosshair is on. Empty = found from the crosshair.")]
   [SerializeField] private Canvas crosshairCanvas;
 
+  [Header("Tap / Drag")]
+  [Tooltip("Laser / locked torpedo: a press shorter than this (seconds) counts as a tap, and locks the fish that was under the pointer when it was pressed.")]
+  [SerializeField] private float tapMaxDuration = 0.25f;
+  [Tooltip("How far the pointer must move to count as a deliberate move, as a fraction of the screen's short side (so it's the same physical feel on desktop and on high-DPI phones). Below it: still a tap, and the no-lock torpedo won't retarget.")]
+  [SerializeField] private float moveThreshold = 0.03f;
+
+  // Fish under the pointer when it was pressed, for the tap rule.
+  private BaseFish pressFish;
+  private string pressFishId; // fish are pooled: the object may become another fish during the press
+  private float pressTime;
+  private Vector2 pressScreenPos;
+  // No-lock torpedo: where the pointer last settled. Only a move this far from it may retarget,
+  // so finger jitter, or a fish swimming under a still finger, never switches the target.
+  private Vector2 moveAnchor;
+
+  private float MoveThresholdPx => moveThreshold * Mathf.Min(Screen.width, Screen.height);
+
   void Awake()
   {
     Instance = this;
@@ -21,65 +38,61 @@ public class InputManagerView : MonoBehaviour,
       crosshairCanvas = crosshairRect.GetComponentInParent<Canvas>();
   }
 
-  void Update()
+  // Laser (always lock mode) or torpedo with target lock on: the lock changes only on release.
+  private static bool IsLockMode(BaseGun gun) =>
+    gun is LazerGun || (gun is TorpedoGun && UIManager.Instance.IsTargetLockEnabled);
+
+  // Auto fishing owns the guns: a directional run takes presses and drags as its new aim point,
+  // the other modes only show the crosshair. True = the event was handled here.
+  private bool HandleAutoFishing(PointerEventData eventData)
   {
-    if (UIManager.Instance.IsTargetLockEnabled)
+    var auto = AutoFishManager.Instance;
+    if (auto == null || !auto.IsRunning)
+      return false;
+
+    pointerHeld = true;
+    lastPointerScreenPos = AdjustScreenPos(eventData.position);
+    if (auto.IsDirectional)
     {
-      BaseFish locked =
-        (GunManager.Instance.currentGun as TorpedoGun)?.GetLockedFish();
-
-      if (locked != null)
-      {
-        Vector3 screenPos =
-          Camera.main.WorldToScreenPoint(locked.transform.position);
-
-        GunManager.Instance.UpdateAim(screenPos);
-      }
+      UpdatePointer(eventData.position);
+      auto.SetDirectionalPoint(lastPointerScreenPos);
     }
-
-    if (!pointerHeld)
-      return;
-
-    // Keep sampling fish even when pointer does NOT move
-    currentPointerFish = RaycastFish(lastPointerScreenPos);
-
-    if (GunManager.Instance.currentGun is TorpedoGun torpedoGun &&
-        !UIManager.Instance.IsTargetLockEnabled)
-      torpedoGun.UpdateUnlockedFire(currentPointerFish);
+    else
+    {
+      // Fish / torpedo run: the crosshair follows the tap, nothing else happens.
+      SetCrosshairActive(true);
+      UpdateCrosshairPosition(lastPointerScreenPos);
+    }
+    return true;
   }
 
   public void OnPointerDown(PointerEventData eventData)
   {
+    if (HandleAutoFishing(eventData))
+      return;
+
     pointerHeld = true;
     UpdatePointer(eventData.position);
 
     BaseFish hitFish = RaycastFish(lastPointerScreenPos);
+    currentPointerFish = hitFish;
+    pressFish = hitFish;
+    pressFishId = hitFish != null ? hitFish.Id : null;
+    pressTime = Time.unscaledTime;
+    pressScreenPos = lastPointerScreenPos;
+    moveAnchor = lastPointerScreenPos;
 
-    if (GunManager.Instance.currentGun is LazerGun lazerGun)
-    {
-      if (UIManager.Instance.IsTargetLockEnabled)
-        lazerGun.HandlePointerDown(hitFish);
-      else
-      {
-        lazerGun.UpdateUnlockedFire(hitFish);
-        currentPointerFish = hitFish;
-      }
+    BaseGun gun = GunManager.Instance.currentGun;
 
+    // Lock mode: a press keeps any current lock firing; nothing changes until release.
+    if (IsLockMode(gun))
       return;
-    }
 
-    if (GunManager.Instance.currentGun is TorpedoGun torpedoGun)
+    // No-lock torpedo: fire at the pressed fish while held. Empty space does nothing.
+    if (gun is TorpedoGun torpedoGun)
     {
-      if (UIManager.Instance.IsTargetLockEnabled)
-      {
-        torpedoGun.HandlePointerDown(hitFish);
-      }
-      else
-      {
+      if (hitFish != null)
         torpedoGun.UpdateUnlockedFire(hitFish);
-        currentPointerFish = hitFish;
-      }
-
       return;
     }
 
@@ -89,25 +102,30 @@ public class InputManagerView : MonoBehaviour,
 
   public void OnDrag(PointerEventData eventData)
   {
+    if (HandleAutoFishing(eventData))
+      return;
+
     pointerHeld = true;
     UpdatePointer(eventData.position);
 
-    if (GunManager.Instance.currentGun is LazerGun lazerGun &&
-        !UIManager.Instance.IsTargetLockEnabled)
-    {
-      BaseFish hitFish = RaycastFish(lastPointerScreenPos);
-      lazerGun.UpdateUnlockedFire(hitFish);
-      currentPointerFish = hitFish;
+    BaseGun gun = GunManager.Instance.currentGun;
+    if (IsLockMode(gun) || gun is not TorpedoGun torpedoGun)
       return;
-    }
 
-    if (GunManager.Instance.currentGun is TorpedoGun torpedoGun &&
-        !UIManager.Instance.IsTargetLockEnabled)
-    {
-      BaseFish hitFish = RaycastFish(lastPointerScreenPos);
+    // No-lock torpedo: retarget only on a deliberate move step (the pointer travelled
+    // MoveThresholdPx from where it last settled) that lands on a different fish. Jitter stays
+    // inside the threshold, and a fish swimming under a still pointer is no move at all, so after
+    // the target dies nothing takes its place until the player actually drags. Empty space keeps
+    // the current target. Same rule for mouse and touch.
+    float threshold = MoveThresholdPx;
+    if ((lastPointerScreenPos - moveAnchor).sqrMagnitude < threshold * threshold)
+      return;
+    moveAnchor = lastPointerScreenPos;
+
+    BaseFish hitFish = RaycastFish(lastPointerScreenPos);
+    currentPointerFish = hitFish;
+    if (hitFish != null && hitFish != torpedoGun.GetLockedFish())
       torpedoGun.UpdateUnlockedFire(hitFish);
-      currentPointerFish = hitFish;
-    }
   }
 
 
@@ -115,25 +133,62 @@ public class InputManagerView : MonoBehaviour,
   {
     pointerHeld = false;
     currentPointerFish = null;
+
+    // A directional run keeps the crosshair on its aim point after release.
+    var auto = AutoFishManager.Instance;
+    if (auto != null && auto.IsRunning)
+    {
+      if (!auto.IsDirectional)
+        SetCrosshairActive(false);
+      ClearPress();
+      return;
+    }
+
     SetCrosshairActive(false);
 
-    if (GunManager.Instance.currentGun is LazerGun lazerGun)
+    BaseGun gun = GunManager.Instance.currentGun;
+
+    if (IsLockMode(gun))
     {
-      if (!UIManager.Instance.IsTargetLockEnabled)
-        lazerGun.StopFiring();
+      BaseFish releaseFish = PickReleaseFish(AdjustScreenPos(eventData.position));
+      if (gun is LazerGun lazerGun)
+        lazerGun.HandleRelease(releaseFish);
+      else if (gun is TorpedoGun lockedTorpedo)
+        lockedTorpedo.HandleRelease(releaseFish);
+      ClearPress();
       return;
     }
 
-    if (GunManager.Instance.currentGun is TorpedoGun torpedoGun)
+    ClearPress();
+
+    if (gun is TorpedoGun torpedoGun)
     {
-      if (!UIManager.Instance.IsTargetLockEnabled)
-        torpedoGun.StopFiring();
+      torpedoGun.StopFiring();
       return;
     }
 
-    if (GunManager.Instance.currentGun is SimpleGun gun)
+    if (gun is SimpleGun)
       GunManager.Instance.SetBulletFiring(false);
+  }
 
+  // A quick tap locks the fish pressed on, even if it swam out from under the pointer during
+  // the tap. A hold or drag locks the fish under the release point.
+  private BaseFish PickReleaseFish(Vector2 releaseScreenPos)
+  {
+    float threshold = MoveThresholdPx;
+    bool isTap = Time.unscaledTime - pressTime <= tapMaxDuration &&
+                 (releaseScreenPos - pressScreenPos).sqrMagnitude <= threshold * threshold;
+
+    if (isTap && pressFish != null && pressFish.Id == pressFishId && pressFish.State == FishState.Alive)
+      return pressFish;
+
+    return RaycastFish(releaseScreenPos);
+  }
+
+  private void ClearPress()
+  {
+    pressFish = null;
+    pressFishId = null;
   }
 
   private BaseFish RaycastFish(Vector2 screenPos)
@@ -175,7 +230,10 @@ public class InputManagerView : MonoBehaviour,
   private void UpdatePointer(Vector2 screenPos)
   {
     lastPointerScreenPos = AdjustScreenPos(screenPos);
-    GunManager.Instance.UpdateAim(lastPointerScreenPos);
+    // Only the normal gun follows the pointer; the torpedo and laser turn toward their target
+    // while they are actually shooting.
+    if (GunManager.Instance.currentGun is SimpleGun)
+      GunManager.Instance.UpdateAim(lastPointerScreenPos);
     SetCrosshairActive(true);
     UpdateCrosshairPosition(lastPointerScreenPos);
   }
@@ -199,6 +257,22 @@ public class InputManagerView : MonoBehaviour,
       rotatedX * mainCamera.pixelWidth,
       rotatedY * mainCamera.pixelHeight
     );
+  }
+
+  // Auto fishing's directional aim point (server px) shown with the tap crosshair.
+  internal void ShowCrosshairAtServer(Vector2 server)
+  {
+    Camera cam = Camera.main;
+    if (cam == null || !Playfield.IsReady)
+      return;
+    SetCrosshairActive(true);
+    UpdateCrosshairPosition(RectTransformUtility.WorldToScreenPoint(cam, Playfield.ServerToWorld(server)));
+  }
+
+  internal void HideCrosshair()
+  {
+    if (!pointerHeld)
+      SetCrosshairActive(false);
   }
 
   private void SetCrosshairActive(bool active)

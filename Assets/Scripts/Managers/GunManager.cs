@@ -69,6 +69,18 @@ public class GunManager : MonoBehaviour
     currentGun.UpdateAim(worldPos);
   }
 
+  // A screen point on the play area, in server px. False outside the play area.
+  internal bool TryScreenToServer(Vector3 screenPos, out Vector2 server)
+  {
+    server = default;
+    if (!Playfield.IsReady || !RectTransformUtility.RectangleContainsScreenPoint(bgRect, screenPos, worldCamera))
+      return false;
+    if (!RectTransformUtility.ScreenPointToWorldPointInRectangle(bgRect, screenPos, worldCamera, out Vector3 worldPos))
+      return false;
+    server = Playfield.WorldToServer(worldPos);
+    return true;
+  }
+
   internal void SetBulletFiring(bool bulletFiring)
   {
     if (bulletFiring)
@@ -143,14 +155,6 @@ public class GunManager : MonoBehaviour
       lazerGun.OnTargetLost(fishId, serverStoppedLaser);
   }
 
-  internal void ForceStopTorpedoFire(BaseFish killedFish)
-  {
-    if (currentGun is TorpedoGun torpedoGun)
-    {
-      torpedoGun.OnFishKilled(killedFish);
-    }
-  }
-
   // --------------------------------------------------------
   // SEATS
   // --------------------------------------------------------
@@ -164,6 +168,7 @@ public class GunManager : MonoBehaviour
       return;
     }
 
+    AutoFishManager.Instance?.OnSeatsReset(); // new seat, maybe a new hall: auto fishing ends
     SetBulletFiring(false);
     localRig = null;
 

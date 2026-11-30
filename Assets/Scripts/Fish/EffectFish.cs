@@ -862,6 +862,7 @@ internal class EffectFish : BaseFish
 
   internal bool IsTorpedoTargetable =>
     !rockCrabDeathActive && !rockCrabFinishing && !rockCrabEscaping;
+    
   internal bool IgnoreExpiredCleanup =>
     PendingVisualDeath ||
     bubbleCrabDeathActive ||

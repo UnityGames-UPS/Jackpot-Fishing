@@ -115,39 +115,34 @@ public class LazerGun : BaseGun
     TrySendHit();
   }
 
+  internal BaseFish LockedFish => lockedFish;
+
   internal override void Fire()
   {
     // Laser does not use fire loop
   }
 
-  internal void HandlePointerDown(BaseFish hitFish)
+  // The laser is always in lock mode, and the lock is decided when the pointer is released.
+  // A valid fish becomes the new lock (its variant too); empty space clears the lock and stops
+  // the beam. Switching fish is not a stop: EnsureLaserActive moves the beam and the next SHOOT
+  // carries the new targetFishId.
+  internal void HandleRelease(BaseFish hitFish)
   {
-    if (lockedVariant != null || lockedFish != null)
-      ClearLock();
-
     if (!IsFishValidForBeam(hitFish))
     {
       StopAndClear();
       return;
     }
 
+    remote = false;
     lockedVariant = hitFish.data.variant;
-    lockedFish = hitFish;
-    lastLockedPosition = hitFish.ColliderMidPoint;
-    hasLastLockedPosition = true;
-    StartFiring();
-  }
-
-  internal void UpdateUnlockedFire(BaseFish hitFish)
-  {
-    if (!IsFishValidForBeam(hitFish))
+    if (lockedFish != hitFish)
     {
-      StopAndClear();
-      return;
+      lockedFish?.StopLaserImpact();
+      lockedFish = hitFish;
+      lockedFishRect = null;
+      laserActive = false; // EnsureLaserActive restarts the impact on the new fish
     }
-
-    lockedVariant = null;
-    lockedFish = hitFish;
     lastLockedPosition = hitFish.ColliderMidPoint;
     hasLastLockedPosition = true;
     StartFiring();
@@ -312,7 +307,7 @@ public class LazerGun : BaseGun
     // Debug.Log($"Lazer Impact Scale updated for {lockedFish.data.fishType}: type={typeScale} fish={fishScale}");
   }
 
-  private bool IsFishValidForBeam(BaseFish fish)
+  internal bool IsFishValidForBeam(BaseFish fish)
   {
     if (fish == null || fish.data == null)
       return false;
@@ -429,6 +424,7 @@ public class LazerGun : BaseGun
 
     socket.SendShoot(MLFGWeaponIds.Laser, bulletId, origin, origin, aimTarget, 0, betIndex, fishId, now,
       _ => pendingShots = Mathf.Max(0, pendingShots - 1));
+    AutoFishManager.Instance?.OnLocalShot(); // may stop the run (and this beam)
   }
 
   // Tells the server the beam stopped, once per stop. Moving to a new target is not a stop:
@@ -476,14 +472,6 @@ public class LazerGun : BaseGun
     isFiring = false;
     remote = false;
     StopLaser();
-    lockedFish = null;
-    lockedFishRect = null;
-    lockedVariant = null;
-    hasLastLockedPosition = false;
-  }
-
-  private void ClearLock()
-  {
     lockedFish = null;
     lockedFishRect = null;
     lockedVariant = null;

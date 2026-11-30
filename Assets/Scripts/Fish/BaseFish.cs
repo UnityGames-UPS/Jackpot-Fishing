@@ -634,8 +634,11 @@ internal partial class BaseFish : MonoBehaviour
     IsVisibleInViewport = TryGetAimServerPoint(ServerClock.NowMs, out _);
   }
 
-  // Torpedo/laser aim point in server px: the center of the first hit circle (config order)
-  // that is inside the playfield. False when none is; `point` is then the first circle's center.
+  // Torpedo/laser aim point in server px: the center of the hit circle nearest the fish's middle
+  // segment that is inside the playfield (middle first, then outward: mid-1, mid+1, ...), so a long
+  // fish is aimed at its body rather than whichever end is on screen first. Always a circle center,
+  // so the SHOOT aimTarget stays inside a hitbox. False when no circle is inside; `point` is then
+  // the first circle's center.
   // Frozen or dying fish use the circles as last placed, since their path keeps advancing.
   internal bool TryGetAimServerPoint(double nowMs, out Vector2 point)
   {
@@ -660,8 +663,15 @@ internal partial class BaseFish : MonoBehaviour
 
     float padX = viewportPadding * Playfield.Width;
     float padY = viewportPadding * Playfield.Height;
-    for (int i = 0; i < count; i++)
+    int mid = (count - 1) / 2;
+    for (int step = 0; step < 2 * count; step++) // 2x: out-of-range sides are skipped
     {
+      // Center-out: mid, mid-1, mid+1, mid-2, mid+2, ...
+      int half = (step + 1) / 2;
+      int i = step % 2 == 1 ? mid - half : mid + half;
+      if (i < 0 || i >= count)
+        continue;
+
       Vector2 c = circleScratch[i].center;
       if (c.x >= padX && c.x <= Playfield.Width - padX && c.y >= padY && c.y <= Playfield.Height - padY)
       {

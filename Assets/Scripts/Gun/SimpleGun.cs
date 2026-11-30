@@ -107,6 +107,7 @@ public class SimpleGun : BaseGun
     bullet.Fire(bulletId, origin, start, direction, socket.BouncesFor(weapon), socket.BulletSpeedFor(weapon), betIndex);
     socket.SendFire(weapon, bulletId, origin, angle, betIndex, null, () => bullet.CancelShot(bulletId));
     nextAllowedFireTime = Time.time + FireInterval;
+    AutoFishManager.Instance?.OnLocalShot();
   }
 
   // Opponent's bullet_fired: visual only. No balance reservation, FIRE or SHOOT.

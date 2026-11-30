@@ -29,6 +29,17 @@
         "bulletSpeed": 800,
         "maxBounces": 0,
         "maxBulletBounces": 0,
+        "ineligibleFishes": [
+          "flying_fish",
+          "clownfish",
+          "angelfish",
+          "blowfish",
+          "pufferfish",
+          "sea_turtle",
+          "jellyfish",
+          "hermit_crab",
+          "octopus"
+        ],
         "minBet": 0.1,
         "maxBet": 1000
       }
@@ -320,5 +331,16 @@
     "speed": 64.1472,
     "lucky": 210.61039999999997,
     "jili": 1010.6104000000001
-  }
+  },
+  "torpedoIneligibleFishes": [
+    "flying_fish",
+    "clownfish",
+    "angelfish",
+    "blowfish",
+    "pufferfish",
+    "sea_turtle",
+    "jellyfish",
+    "hermit_crab",
+    "octopus"
+  ]
 }
