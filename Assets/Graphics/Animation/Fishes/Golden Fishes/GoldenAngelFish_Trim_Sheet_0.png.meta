@@ -1,0 +1,601 @@
+fileFormatVersion: 2
+guid: 6dea35fb98b5846dea41943d175c8e81
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5869505673055405628
+    second: GoldenAngelFish_Trim_Sheet_0_0
+  - first:
+      213: 4005156470067163972
+    second: GoldenAngelFish_Trim_Sheet_0_1
+  - first:
+      213: -1102483925340630127
+    second: GoldenAngelFish_Trim_Sheet_0_2
+  - first:
+      213: 873230094526871875
+    second: GoldenAngelFish_Trim_Sheet_0_3
+  - first:
+      213: -102350595074514014
+    second: GoldenAngelFish_Trim_Sheet_0_4
+  - first:
+      213: -1943216775733987185
+    second: GoldenAngelFish_Trim_Sheet_0_5
+  - first:
+      213: -5892147740135575983
+    second: GoldenAngelFish_Trim_Sheet_0_6
+  - first:
+      213: -4933734541507021996
+    second: GoldenAngelFish_Trim_Sheet_0_7
+  - first:
+      213: 2725878320052794881
+    second: GoldenAngelFish_Trim_Sheet_0_8
+  - first:
+      213: 6091735513899450460
+    second: GoldenAngelFish_Trim_Sheet_0_9
+  - first:
+      213: 5419542131822973416
+    second: GoldenAngelFish_Trim_Sheet_0_10
+  - first:
+      213: 4584974657531233180
+    second: GoldenAngelFish_Trim_Sheet_0_11
+  - first:
+      213: 6238963313146894632
+    second: GoldenAngelFish_Trim_Sheet_0_12
+  - first:
+      213: -6150902184798950685
+    second: GoldenAngelFish_Trim_Sheet_0_13
+  - first:
+      213: 2734499991981515978
+    second: GoldenAngelFish_Trim_Sheet_0_14
+  - first:
+      213: -6751098639444531534
+    second: GoldenAngelFish_Trim_Sheet_0_15
+  - first:
+      213: 8106106257065620303
+    second: GoldenAngelFish_Trim_Sheet_0_16
+  - first:
+      213: 438377091454590067
+    second: GoldenAngelFish_Trim_Sheet_0_17
+  - first:
+      213: -6758736297587788750
+    second: GoldenAngelFish_Trim_Sheet_0_18
+  - first:
+      213: -6266297490687473103
+    second: GoldenAngelFish_Trim_Sheet_0_19
+  - first:
+      213: -2012839280480712443
+    second: GoldenAngelFish_Trim_Sheet_0_20
+  - first:
+      213: -7332164891487903889
+    second: GoldenAngelFish_Trim_Sheet_0_21
+  - first:
+      213: 7073700393117463210
+    second: GoldenAngelFish_Trim_Sheet_0_22
+  - first:
+      213: 8607914372643803897
+    second: GoldenAngelFish_Trim_Sheet_0_23
+  - first:
+      213: 4564218517397011118
+    second: GoldenAngelFish_Trim_Sheet_0_24
+  - first:
+      213: 3219890194291726022
+    second: GoldenAngelFish_Trim_Sheet_0_25
+  - first:
+      213: -6529590515654647231
+    second: GoldenAngelFish_Trim_Sheet_0_26
+  - first:
+      213: -2388482755519294809
+    second: GoldenAngelFish_Trim_Sheet_0_27
+  - first:
+      213: 2417362088695693328
+    second: GoldenAngelFish_Trim_Sheet_0_28
+  - first:
+      213: -8042383843237705563
+    second: GoldenAngelFish_Trim_Sheet_0_29
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: GoldenAngelFish_Trim_000
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1680
+        width: 556
+        height: 336
+      alignment: 9
+      pivot: {x: 0.49820143, y: 0.5327381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed39652d19b2c49aeb4b85a01348ff3b
+      internalID: -2091311264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenAngelFish_Trim_001
+      rect:
+        serializedVersion: 2
+        x: 556
+        y: 1680
+        width: 556
+        height: 336
+      alignment: 9
+      pivot: {x: 0.49820143, y: 0.5327381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13ba22f789f8747bfa59ef8b90ab0aae
+      internalID: 775681983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenAngelFish_Trim_002
+      rect:
+        serializedVersion: 2
+        x: 1112
+        y: 1680
+        width: 556
+        height: 336
+      alignment: 9
+      pivot: {x: 0.49820143, y: 0.5327381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 52c0f5f51f2d6457cbb74ab52393f22f
+      internalID: -1903852594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenAngelFish_Trim_003
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1344
+        width: 556
+        height: 336
+      alignment: 9
+      pivot: {x: 0.49820143, y: 0.5327381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c10b2bb93ae0b40d6a12cac12fc623ab
+      internalID: -356468205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenAngelFish_Trim_004
+      rect:
+        serializedVersion: 2
+        x: 556
+        y: 1344
+        width: 556
+        height: 336
+      alignment: 9
+      pivot: {x: 0.49820143, y: 0.5327381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 582dfb945645c45d8b4de21c1d716d29
+      internalID: -1124813395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenAngelFish_Trim_005
+      rect:
+        serializedVersion: 2
+        x: 1112
+        y: 1344
+        width: 556
+        height: 336
+      alignment: 9
+      pivot: {x: 0.49820143, y: 0.5327381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f33f7703432f940d5932d28544a17a10
+      internalID: -1490635470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenAngelFish_Trim_006
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1008
+        width: 556
+        height: 336
+      alignment: 9
+      pivot: {x: 0.49820143, y: 0.5327381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 659edc8a7046b45e4be4d286f1b9d094
+      internalID: -400759966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenAngelFish_Trim_007
+      rect:
+        serializedVersion: 2
+        x: 556
+        y: 1008
+        width: 556
+        height: 336
+      alignment: 9
+      pivot: {x: 0.49820143, y: 0.5327381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 634a6feb0e8c747f7abc40bd2dc2cc00
+      internalID: -245062209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenAngelFish_Trim_008
+      rect:
+        serializedVersion: 2
+        x: 1112
+        y: 1008
+        width: 556
+        height: 336
+      alignment: 9
+      pivot: {x: 0.49820143, y: 0.5327381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c12a838b8f36046ed997adf509dfda40
+      internalID: -423881387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenAngelFish_Trim_009
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 672
+        width: 556
+        height: 336
+      alignment: 9
+      pivot: {x: 0.49820143, y: 0.5327381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 56faf0670067844168cc3403bcd417cb
+      internalID: 1333670244
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenAngelFish_Trim_010
+      rect:
+        serializedVersion: 2
+        x: 556
+        y: 672
+        width: 556
+        height: 336
+      alignment: 9
+      pivot: {x: 0.49820143, y: 0.5327381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81d620bf7521f4279954f4f8f9b2cc9a
+      internalID: -896838931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenAngelFish_Trim_011
+      rect:
+        serializedVersion: 2
+        x: 1112
+        y: 672
+        width: 556
+        height: 336
+      alignment: 9
+      pivot: {x: 0.49820143, y: 0.5327381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5969f6617b8d8473199652704f271313
+      internalID: 504574087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenAngelFish_Trim_012
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 336
+        width: 556
+        height: 336
+      alignment: 9
+      pivot: {x: 0.49820143, y: 0.5327381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f33afd77c26994ca08422c8af7ff811b
+      internalID: 753633800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenAngelFish_Trim_013
+      rect:
+        serializedVersion: 2
+        x: 556
+        y: 336
+        width: 556
+        height: 336
+      alignment: 9
+      pivot: {x: 0.49820143, y: 0.5327381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 577dc9464ce2447c6ba18ef8a7223020
+      internalID: -2133857119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenAngelFish_Trim_014
+      rect:
+        serializedVersion: 2
+        x: 1112
+        y: 336
+        width: 556
+        height: 336
+      alignment: 9
+      pivot: {x: 0.49820143, y: 0.5327381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad62d3b2bff8b47e5804b2393913c0c5
+      internalID: -1262465277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenAngelFish_Trim_015
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 556
+        height: 336
+      alignment: 9
+      pivot: {x: 0.49820143, y: 0.5327381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d34a0402173b48e9b0d7c339e961e2d
+      internalID: -1234650890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: f68823fe587e64facb1a7997d1a91d0c
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      GoldenAngelFish_Trim_000: -2091311264
+      GoldenAngelFish_Trim_001: 775681983
+      GoldenAngelFish_Trim_002: -1903852594
+      GoldenAngelFish_Trim_003: -356468205
+      GoldenAngelFish_Trim_004: -1124813395
+      GoldenAngelFish_Trim_005: -1490635470
+      GoldenAngelFish_Trim_006: -400759966
+      GoldenAngelFish_Trim_007: -245062209
+      GoldenAngelFish_Trim_008: -423881387
+      GoldenAngelFish_Trim_009: 1333670244
+      GoldenAngelFish_Trim_010: -896838931
+      GoldenAngelFish_Trim_011: 504574087
+      GoldenAngelFish_Trim_012: 753633800
+      GoldenAngelFish_Trim_013: -2133857119
+      GoldenAngelFish_Trim_014: -1262465277
+      GoldenAngelFish_Trim_015: -1234650890
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

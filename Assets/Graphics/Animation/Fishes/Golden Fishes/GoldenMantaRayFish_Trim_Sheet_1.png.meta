@@ -1,0 +1,533 @@
+fileFormatVersion: 2
+guid: 6066e70ca53bd446885a6ed837c63fb4
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8972856877427679558
+    second: GoldenMantaRayFish_Trim_Sheet_1_0
+  - first:
+      213: -6995657852373755812
+    second: GoldenMantaRayFish_Trim_Sheet_1_1
+  - first:
+      213: -7973720943432338930
+    second: GoldenMantaRayFish_Trim_Sheet_1_2
+  - first:
+      213: -5239193363966797574
+    second: GoldenMantaRayFish_Trim_Sheet_1_3
+  - first:
+      213: 2025134405472390532
+    second: GoldenMantaRayFish_Trim_Sheet_1_4
+  - first:
+      213: 6405297211405544016
+    second: GoldenMantaRayFish_Trim_Sheet_1_5
+  - first:
+      213: 4585700213417499057
+    second: GoldenMantaRayFish_Trim_Sheet_1_6
+  - first:
+      213: -8772391413383618722
+    second: GoldenMantaRayFish_Trim_Sheet_1_7
+  - first:
+      213: -2977658793467322008
+    second: GoldenMantaRayFish_Trim_Sheet_1_8
+  - first:
+      213: 5026109279628779043
+    second: GoldenMantaRayFish_Trim_Sheet_1_9
+  - first:
+      213: 4584757116973867294
+    second: GoldenMantaRayFish_Trim_Sheet_1_10
+  - first:
+      213: -5073336909710005579
+    second: GoldenMantaRayFish_Trim_Sheet_1_11
+  - first:
+      213: -6960622707183491438
+    second: GoldenMantaRayFish_Trim_Sheet_1_12
+  - first:
+      213: -5363386489892887715
+    second: GoldenMantaRayFish_Trim_Sheet_1_13
+  - first:
+      213: -1737167129564209554
+    second: GoldenMantaRayFish_Trim_Sheet_1_14
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: GoldenMantaRayFish_Trim_015
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1284
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5020492, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1040c952873c4f18a48104eaefa6090
+      internalID: 1897072539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenMantaRayFish_Trim_016
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 1284
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5020492, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef56b4308f0854704974e92abc979ca9
+      internalID: -930201823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenMantaRayFish_Trim_017
+      rect:
+        serializedVersion: 2
+        x: 976
+        y: 1284
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5020492, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d20e832586ca416cb9e3a8a1d9a9f67
+      internalID: 1076214806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenMantaRayFish_Trim_018
+      rect:
+        serializedVersion: 2
+        x: 1464
+        y: 1284
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5020492, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e52aa7ee253b24498b6b814d64d7e631
+      internalID: 446419274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenMantaRayFish_Trim_019
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 856
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5020492, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54de68ca9e77349ca9a41488b02a613d
+      internalID: 1888604449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenMantaRayFish_Trim_020
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 856
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5020492, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1dc5f0bc278c5461283e1581e677c07d
+      internalID: -1227111485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenMantaRayFish_Trim_021
+      rect:
+        serializedVersion: 2
+        x: 976
+        y: 856
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5020492, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7708a8483290d42d3bb35305402f8f61
+      internalID: -150552709
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenMantaRayFish_Trim_022
+      rect:
+        serializedVersion: 2
+        x: 1464
+        y: 856
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5020492, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ddb37620c89964e1793970922a0c3475
+      internalID: 141155020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenMantaRayFish_Trim_023
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 428
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5020492, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e3a46e73df8a4547a950ed89f43a0f9
+      internalID: 1699804460
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenMantaRayFish_Trim_024
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 428
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5020492, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ca605ed312244bb0b2f686a3aff7994
+      internalID: -777567269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenMantaRayFish_Trim_025
+      rect:
+        serializedVersion: 2
+        x: 976
+        y: 428
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5020492, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e1e0536b589f4305a0fa7fa2f58f848
+      internalID: -967616123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenMantaRayFish_Trim_026
+      rect:
+        serializedVersion: 2
+        x: 1464
+        y: 428
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5020492, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18d30549ac7a140d1916c2d166bae117
+      internalID: -205849116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenMantaRayFish_Trim_027
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5020492, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: adb9e2433b6384cdeb2c2f614af19c91
+      internalID: 1961534675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenMantaRayFish_Trim_028
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 0
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5020492, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0755bfae3b9db4b48866d9e4d50b53c7
+      internalID: -95601218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenMantaRayFish_Trim_029
+      rect:
+        serializedVersion: 2
+        x: 976
+        y: 0
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5020492, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37dd1f42ff82648b3becd8fcffa465a1
+      internalID: 1864038016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: dfdad3eaafb0f492393da1a0d42fc2d1
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      GoldenMantaRayFish_Trim_015: 1897072539
+      GoldenMantaRayFish_Trim_016: -930201823
+      GoldenMantaRayFish_Trim_017: 1076214806
+      GoldenMantaRayFish_Trim_018: 446419274
+      GoldenMantaRayFish_Trim_019: 1888604449
+      GoldenMantaRayFish_Trim_020: -1227111485
+      GoldenMantaRayFish_Trim_021: -150552709
+      GoldenMantaRayFish_Trim_022: 141155020
+      GoldenMantaRayFish_Trim_023: 1699804460
+      GoldenMantaRayFish_Trim_024: -777567269
+      GoldenMantaRayFish_Trim_025: -967616123
+      GoldenMantaRayFish_Trim_026: -205849116
+      GoldenMantaRayFish_Trim_027: 1961534675
+      GoldenMantaRayFish_Trim_028: -95601218
+      GoldenMantaRayFish_Trim_029: 1864038016
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

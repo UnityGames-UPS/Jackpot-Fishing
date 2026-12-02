@@ -1,0 +1,819 @@
+fileFormatVersion: 2
+guid: 950915e46db0741bd96e84d30392445f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3348798037967134870
+    second: ArmoredFish_Trim_Sheet_0_0
+  - first:
+      213: -3864158984939841029
+    second: ArmoredFish_Trim_Sheet_0_1
+  - first:
+      213: -4888413824239615463
+    second: ArmoredFish_Trim_Sheet_0_2
+  - first:
+      213: 7504346348064872165
+    second: ArmoredFish_Trim_Sheet_0_3
+  - first:
+      213: -2848878071557292031
+    second: ArmoredFish_Trim_Sheet_0_4
+  - first:
+      213: 4804230295246312592
+    second: ArmoredFish_Trim_Sheet_0_5
+  - first:
+      213: -7469048194641615660
+    second: ArmoredFish_Trim_Sheet_0_6
+  - first:
+      213: 5270411256453372133
+    second: ArmoredFish_Trim_Sheet_0_7
+  - first:
+      213: 2363623343452311163
+    second: ArmoredFish_Trim_Sheet_0_8
+  - first:
+      213: -899012983581157247
+    second: ArmoredFish_Trim_Sheet_0_9
+  - first:
+      213: 8369134911839697779
+    second: ArmoredFish_Trim_Sheet_0_10
+  - first:
+      213: -2727672026654171856
+    second: ArmoredFish_Trim_Sheet_0_11
+  - first:
+      213: 5107081881278877482
+    second: ArmoredFish_Trim_Sheet_0_12
+  - first:
+      213: -3863812482227754790
+    second: ArmoredFish_Trim_Sheet_0_13
+  - first:
+      213: 7015000147218881928
+    second: ArmoredFish_Trim_Sheet_0_14
+  - first:
+      213: -6056279303130733490
+    second: ArmoredFish_Trim_Sheet_0_15
+  - first:
+      213: 1787621136359809012
+    second: ArmoredFish_Trim_Sheet_0_16
+  - first:
+      213: -8894047352307306397
+    second: ArmoredFish_Trim_Sheet_0_17
+  - first:
+      213: 1099219346683005660
+    second: ArmoredFish_Trim_Sheet_0_18
+  - first:
+      213: 5433199635268244847
+    second: ArmoredFish_Trim_Sheet_0_19
+  - first:
+      213: 6926875601014572735
+    second: ArmoredFish_Trim_Sheet_0_20
+  - first:
+      213: 7922669286922176788
+    second: ArmoredFish_Trim_Sheet_0_21
+  - first:
+      213: -3627820283244141980
+    second: ArmoredFish_Trim_Sheet_0_22
+  - first:
+      213: -6908998336549814508
+    second: ArmoredFish_Trim_Sheet_0_23
+  - first:
+      213: 3212385774929100510
+    second: ArmoredFish_Trim_Sheet_0_24
+  - first:
+      213: -8341170584905764821
+    second: ArmoredFish_Trim_Sheet_0_25
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ArmoredFish_Trim_000
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1824
+        width: 248
+        height: 152
+      alignment: 9
+      pivot: {x: 0.50403225, y: 0.55921054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 334f3275f2f084bc9867a35dd948bed1
+      internalID: 1925940480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArmoredFish_Trim_001
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 1824
+        width: 248
+        height: 152
+      alignment: 9
+      pivot: {x: 0.50403225, y: 0.55921054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a3b0bf5024d64eb381dc14e0fe2182c
+      internalID: 1929462271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArmoredFish_Trim_002
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1672
+        width: 248
+        height: 152
+      alignment: 9
+      pivot: {x: 0.50403225, y: 0.55921054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ff1d7c308866406492c142f020176db
+      internalID: -201144268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArmoredFish_Trim_003
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 1672
+        width: 248
+        height: 152
+      alignment: 9
+      pivot: {x: 0.50403225, y: 0.55921054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36bca6d6920514cf7a436fd294447134
+      internalID: -1549629324
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArmoredFish_Trim_004
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1520
+        width: 248
+        height: 152
+      alignment: 9
+      pivot: {x: 0.50403225, y: 0.55921054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 101c4d2d538fa418fb3545bdcb93300f
+      internalID: -1852377209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArmoredFish_Trim_005
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 1520
+        width: 248
+        height: 152
+      alignment: 9
+      pivot: {x: 0.50403225, y: 0.55921054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6880315f869aa4e798ad0837a333e115
+      internalID: -951440383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArmoredFish_Trim_006
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1368
+        width: 248
+        height: 152
+      alignment: 9
+      pivot: {x: 0.50403225, y: 0.55921054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1fd7d79d4bb20402595f3eb78eb389ef
+      internalID: -861632504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArmoredFish_Trim_007
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 1368
+        width: 248
+        height: 152
+      alignment: 9
+      pivot: {x: 0.50403225, y: 0.55921054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93b044b1c844e44dea9e66d71b4d837e
+      internalID: -1068278130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArmoredFish_Trim_008
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1216
+        width: 248
+        height: 152
+      alignment: 9
+      pivot: {x: 0.50403225, y: 0.55921054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c31ad1bd23174bb1b36818a177c5810
+      internalID: 909184900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArmoredFish_Trim_009
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 1216
+        width: 248
+        height: 152
+      alignment: 9
+      pivot: {x: 0.50403225, y: 0.55921054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1b3c4e86276a4507a0b0b7bfe22bfcd
+      internalID: -1869215631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArmoredFish_Trim_010
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1064
+        width: 248
+        height: 152
+      alignment: 9
+      pivot: {x: 0.50403225, y: 0.55921054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 358a438b5f797474185fb33fd0917cf8
+      internalID: -1684408686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArmoredFish_Trim_011
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 1064
+        width: 248
+        height: 152
+      alignment: 9
+      pivot: {x: 0.50403225, y: 0.55921054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a6c59e302ceeb4081a7ccd25f576af10
+      internalID: 236104274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArmoredFish_Trim_012
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 912
+        width: 248
+        height: 152
+      alignment: 9
+      pivot: {x: 0.50403225, y: 0.55921054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07cec2bdc23334866be65e2a5c74ebdb
+      internalID: 1929876311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArmoredFish_Trim_013
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 912
+        width: 248
+        height: 152
+      alignment: 9
+      pivot: {x: 0.50403225, y: 0.55921054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ee06c43c590c4364a15227fe409dc64
+      internalID: 76231768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArmoredFish_Trim_014
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 760
+        width: 248
+        height: 152
+      alignment: 9
+      pivot: {x: 0.50403225, y: 0.55921054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 929b573cd8ea4427caa1c672af0c3f4f
+      internalID: 942587518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArmoredFish_Trim_015
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 760
+        width: 248
+        height: 152
+      alignment: 9
+      pivot: {x: 0.50403225, y: 0.55921054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3d2c2229b868e4d47b6389fd2246f062
+      internalID: -466679971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArmoredFish_Trim_016
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 608
+        width: 248
+        height: 152
+      alignment: 9
+      pivot: {x: 0.50403225, y: 0.55921054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57a72f678eea449978e1bd72f8467a5d
+      internalID: -799056811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArmoredFish_Trim_017
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 608
+        width: 248
+        height: 152
+      alignment: 9
+      pivot: {x: 0.50403225, y: 0.55921054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 907a3ee7b9ef045559728e9f5ea43a2f
+      internalID: -1925444286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArmoredFish_Trim_018
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 456
+        width: 248
+        height: 152
+      alignment: 9
+      pivot: {x: 0.50403225, y: 0.55921054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5829e5b45cb32496cbbc3c119fb3a794
+      internalID: 1418878865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArmoredFish_Trim_019
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 456
+        width: 248
+        height: 152
+      alignment: 9
+      pivot: {x: 0.50403225, y: 0.55921054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8ccbb89eddae482aa602880d166975f
+      internalID: 662323629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArmoredFish_Trim_020
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 304
+        width: 248
+        height: 152
+      alignment: 9
+      pivot: {x: 0.50403225, y: 0.55921054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 387766acc88bd45599497e58309a56a3
+      internalID: 382337085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArmoredFish_Trim_021
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 304
+        width: 248
+        height: 152
+      alignment: 9
+      pivot: {x: 0.50403225, y: 0.55921054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1513f06a9e644b8b95b15464b8acc67
+      internalID: 93545688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArmoredFish_Trim_022
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 152
+        width: 248
+        height: 152
+      alignment: 9
+      pivot: {x: 0.50403225, y: 0.55921054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01e036ec9b03d40a09940073dd945aca
+      internalID: 998502876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArmoredFish_Trim_023
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 152
+        width: 248
+        height: 152
+      alignment: 9
+      pivot: {x: 0.50403225, y: 0.55921054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5bd1ebfff0e5b4a9f8ee0d7075a1bd5c
+      internalID: 1483686082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArmoredFish_Trim_024
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 248
+        height: 152
+      alignment: 9
+      pivot: {x: 0.50403225, y: 0.55921054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 515812d58e04e48e6ad2bde5e98a3dda
+      internalID: 1631006009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ArmoredFish_Trim_025
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 0
+        width: 248
+        height: 152
+      alignment: 9
+      pivot: {x: 0.50403225, y: 0.55921054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57628c255c876420d88eeeeffa1581eb
+      internalID: 1906941370
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: baca3ce9586e040a0bf012a37c103680
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      ArmoredFish_Trim_000: 1925940480
+      ArmoredFish_Trim_001: 1929462271
+      ArmoredFish_Trim_002: -201144268
+      ArmoredFish_Trim_003: -1549629324
+      ArmoredFish_Trim_004: -1852377209
+      ArmoredFish_Trim_005: -951440383
+      ArmoredFish_Trim_006: -861632504
+      ArmoredFish_Trim_007: -1068278130
+      ArmoredFish_Trim_008: 909184900
+      ArmoredFish_Trim_009: -1869215631
+      ArmoredFish_Trim_010: -1684408686
+      ArmoredFish_Trim_011: 236104274
+      ArmoredFish_Trim_012: 1929876311
+      ArmoredFish_Trim_013: 76231768
+      ArmoredFish_Trim_014: 942587518
+      ArmoredFish_Trim_015: -466679971
+      ArmoredFish_Trim_016: -799056811
+      ArmoredFish_Trim_017: -1925444286
+      ArmoredFish_Trim_018: 1418878865
+      ArmoredFish_Trim_019: 662323629
+      ArmoredFish_Trim_020: 382337085
+      ArmoredFish_Trim_021: 93545688
+      ArmoredFish_Trim_022: 998502876
+      ArmoredFish_Trim_023: 1483686082
+      ArmoredFish_Trim_024: 1631006009
+      ArmoredFish_Trim_025: 1906941370
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

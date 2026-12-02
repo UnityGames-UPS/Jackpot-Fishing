@@ -477,7 +477,7 @@
       "hitChance": 0.4,
       "multiplier": 50,
       "spawnWeight": 8,
-      "hitboxRadius": 60
+      "hitboxRadius": 40
     },
     {
       "name": "Golden Clown Fish",
@@ -544,7 +544,7 @@
       "hitChance": 0.4,
       "multiplier": 60,
       "spawnWeight": 6,
-      "hitboxRadius": 85
+      "hitboxRadius": 70
     },
     {
       "name": "Armored Fish",
@@ -1289,4 +1289,3 @@
   },
   "lagCompensationWindowMs": 400
 }
-School of fishes md is the changes for those events, when the fish clear event arrives we need to disable those active fishes colliders and rush them on their path like the crab does when it dies. 
