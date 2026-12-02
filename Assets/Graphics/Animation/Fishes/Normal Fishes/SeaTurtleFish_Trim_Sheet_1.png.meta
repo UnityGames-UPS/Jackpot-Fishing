@@ -1,0 +1,429 @@
+fileFormatVersion: 2
+guid: 651e82269e9f24305b6b4f075b8650c8
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6933865358036874201
+    second: SeaTurtleFish_Trim_Sheet_1_0
+  - first:
+      213: 5561025302834563329
+    second: SeaTurtleFish_Trim_Sheet_1_1
+  - first:
+      213: 2281710539578236522
+    second: SeaTurtleFish_Trim_Sheet_1_2
+  - first:
+      213: 1207299752016404716
+    second: SeaTurtleFish_Trim_Sheet_1_3
+  - first:
+      213: -5013928876224220321
+    second: SeaTurtleFish_Trim_Sheet_1_4
+  - first:
+      213: 8679070445906636394
+    second: SeaTurtleFish_Trim_Sheet_1_5
+  - first:
+      213: -174520147981474472
+    second: SeaTurtleFish_Trim_Sheet_1_6
+  - first:
+      213: 9036090893429073847
+    second: SeaTurtleFish_Trim_Sheet_1_7
+  - first:
+      213: -3161028607809590121
+    second: SeaTurtleFish_Trim_Sheet_1_8
+  - first:
+      213: 6119584438962416657
+    second: SeaTurtleFish_Trim_Sheet_1_9
+  - first:
+      213: -8257899797472351425
+    second: SeaTurtleFish_Trim_Sheet_1_10
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: SeaTurtleFish_Trim_011
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 952
+        width: 428
+        height: 476
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5420168}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3aeb48857dfab4546931770fc97ba092
+      internalID: 704389394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeaTurtleFish_Trim_012
+      rect:
+        serializedVersion: 2
+        x: 428
+        y: 952
+        width: 428
+        height: 476
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5420168}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8913046c2c2564ef0a77d15b9140ff43
+      internalID: 1594908275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeaTurtleFish_Trim_013
+      rect:
+        serializedVersion: 2
+        x: 856
+        y: 952
+        width: 428
+        height: 476
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5420168}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc215e695480840709eb483f64cd706e
+      internalID: -157203924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeaTurtleFish_Trim_014
+      rect:
+        serializedVersion: 2
+        x: 1284
+        y: 952
+        width: 428
+        height: 476
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5420168}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7d3e7999478c49d3ae8182058cda374
+      internalID: -1063345860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeaTurtleFish_Trim_015
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 476
+        width: 428
+        height: 476
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5420168}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 994869355a83e4e51a80a12a46561095
+      internalID: 1205327401
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeaTurtleFish_Trim_016
+      rect:
+        serializedVersion: 2
+        x: 428
+        y: 476
+        width: 428
+        height: 476
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5420168}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 793014d3569f941f2bae467b822c5963
+      internalID: -1145026212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeaTurtleFish_Trim_017
+      rect:
+        serializedVersion: 2
+        x: 856
+        y: 476
+        width: 428
+        height: 476
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5420168}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7bb492a2aba694b2fba4e6e71e93b6c7
+      internalID: 867423099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeaTurtleFish_Trim_018
+      rect:
+        serializedVersion: 2
+        x: 1284
+        y: 476
+        width: 428
+        height: 476
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5420168}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6027154d2b7e44ff9ab6acca7784c691
+      internalID: 1935811030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeaTurtleFish_Trim_019
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 428
+        height: 476
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5420168}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5bda53e05bd04ebea9c094c388fe62d
+      internalID: 1670686070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeaTurtleFish_Trim_020
+      rect:
+        serializedVersion: 2
+        x: 428
+        y: 0
+        width: 428
+        height: 476
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5420168}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c564e5bc8d4b458e95b8e6f8b85de6c
+      internalID: -907976734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeaTurtleFish_Trim_021
+      rect:
+        serializedVersion: 2
+        x: 856
+        y: 0
+        width: 428
+        height: 476
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5420168}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8c72f5050b3643ca9eba7fedd23886b
+      internalID: 591502937
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 36d6c28ff330e4461ae4aa1a186ffca9
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      SeaTurtleFish_Trim_011: 704389394
+      SeaTurtleFish_Trim_012: 1594908275
+      SeaTurtleFish_Trim_013: -157203924
+      SeaTurtleFish_Trim_014: -1063345860
+      SeaTurtleFish_Trim_015: 1205327401
+      SeaTurtleFish_Trim_016: -1145026212
+      SeaTurtleFish_Trim_017: 867423099
+      SeaTurtleFish_Trim_018: 1935811030
+      SeaTurtleFish_Trim_019: 1670686070
+      SeaTurtleFish_Trim_020: -907976734
+      SeaTurtleFish_Trim_021: 591502937
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

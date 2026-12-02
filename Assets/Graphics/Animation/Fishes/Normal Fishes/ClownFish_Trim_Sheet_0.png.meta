@@ -1,0 +1,767 @@
+fileFormatVersion: 2
+guid: 76ccd892b8bb046399385a7f61685374
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7257861257276905883
+    second: ClownFish_Trim_Sheet_0_0
+  - first:
+      213: 3196293896494230216
+    second: ClownFish_Trim_Sheet_0_1
+  - first:
+      213: 561118559168454939
+    second: ClownFish_Trim_Sheet_0_2
+  - first:
+      213: 6301218832808533069
+    second: ClownFish_Trim_Sheet_0_3
+  - first:
+      213: 5391906523999336889
+    second: ClownFish_Trim_Sheet_0_4
+  - first:
+      213: 4020337234391457586
+    second: ClownFish_Trim_Sheet_0_5
+  - first:
+      213: 4198126359714122207
+    second: ClownFish_Trim_Sheet_0_6
+  - first:
+      213: 6710782592523230767
+    second: ClownFish_Trim_Sheet_0_7
+  - first:
+      213: 9162991096435372187
+    second: ClownFish_Trim_Sheet_0_8
+  - first:
+      213: -7367029346061941156
+    second: ClownFish_Trim_Sheet_0_9
+  - first:
+      213: -7073321877504309496
+    second: ClownFish_Trim_Sheet_0_10
+  - first:
+      213: -6930442047649255739
+    second: ClownFish_Trim_Sheet_0_11
+  - first:
+      213: -2329664700624014754
+    second: ClownFish_Trim_Sheet_0_12
+  - first:
+      213: 4858873953427472380
+    second: ClownFish_Trim_Sheet_0_13
+  - first:
+      213: -1063215715761314535
+    second: ClownFish_Trim_Sheet_0_14
+  - first:
+      213: 218935229586545611
+    second: ClownFish_Trim_Sheet_0_15
+  - first:
+      213: -420604322428466627
+    second: ClownFish_Trim_Sheet_0_16
+  - first:
+      213: -7579893985038751426
+    second: ClownFish_Trim_Sheet_0_17
+  - first:
+      213: -6718220004874763475
+    second: ClownFish_Trim_Sheet_0_18
+  - first:
+      213: -4816232957438428522
+    second: ClownFish_Trim_Sheet_0_19
+  - first:
+      213: -1988122727809769795
+    second: ClownFish_Trim_Sheet_0_20
+  - first:
+      213: 9030300993309676273
+    second: ClownFish_Trim_Sheet_0_21
+  - first:
+      213: -6115238425072136857
+    second: ClownFish_Trim_Sheet_0_22
+  - first:
+      213: -1978471788524711166
+    second: ClownFish_Trim_Sheet_0_23
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ClownFish_Trim_000
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 680
+        width: 196
+        height: 136
+      alignment: 9
+      pivot: {x: 0.5102041, y: 0.5147059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d903d557adc241929c26a68b2c9542d
+      internalID: 2041721379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ClownFish_Trim_001
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 680
+        width: 196
+        height: 136
+      alignment: 9
+      pivot: {x: 0.5102041, y: 0.5147059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd3ab09e88bf04ac2aeca174f6495f89
+      internalID: 1252985718
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ClownFish_Trim_002
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 680
+        width: 196
+        height: 136
+      alignment: 9
+      pivot: {x: 0.5102041, y: 0.5147059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26ba40310c02d4262862e2219c3ff8c3
+      internalID: 1815947641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ClownFish_Trim_003
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 680
+        width: 196
+        height: 136
+      alignment: 9
+      pivot: {x: 0.5102041, y: 0.5147059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 177fa591e66964f57878a0f8b727c4b4
+      internalID: -1477395701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ClownFish_Trim_004
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 544
+        width: 196
+        height: 136
+      alignment: 9
+      pivot: {x: 0.5102041, y: 0.5147059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e014e6f9bcfb4aaaa5624bd1623cf0f
+      internalID: 232635522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ClownFish_Trim_005
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 544
+        width: 196
+        height: 136
+      alignment: 9
+      pivot: {x: 0.5102041, y: 0.5147059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 859c0f7663e0844aa8048591a581c6e2
+      internalID: -144647402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ClownFish_Trim_006
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 544
+        width: 196
+        height: 136
+      alignment: 9
+      pivot: {x: 0.5102041, y: 0.5147059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e8196f5d492e54385b9cadacfaab8bc7
+      internalID: -1383944596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ClownFish_Trim_007
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 544
+        width: 196
+        height: 136
+      alignment: 9
+      pivot: {x: 0.5102041, y: 0.5147059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6fcff07f45a44fe4a33c2627d9026b5
+      internalID: 278118243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ClownFish_Trim_008
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 408
+        width: 196
+        height: 136
+      alignment: 9
+      pivot: {x: 0.5102041, y: 0.5147059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 313c373d52c1d4982b41ad01d28bf784
+      internalID: 1574079125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ClownFish_Trim_009
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 408
+        width: 196
+        height: 136
+      alignment: 9
+      pivot: {x: 0.5102041, y: 0.5147059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5117f465bf3ee4dd2ae1fe89c381ee5d
+      internalID: 780236284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ClownFish_Trim_010
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 408
+        width: 196
+        height: 136
+      alignment: 9
+      pivot: {x: 0.5102041, y: 0.5147059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3376927df56154b0db1e0a80fb0de9b9
+      internalID: -611859922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ClownFish_Trim_011
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 408
+        width: 196
+        height: 136
+      alignment: 9
+      pivot: {x: 0.5102041, y: 0.5147059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f228c89e36eb94c0e88015f951511876
+      internalID: -594652509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ClownFish_Trim_012
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 272
+        width: 196
+        height: 136
+      alignment: 9
+      pivot: {x: 0.5102041, y: 0.5147059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf7f92dcca348495c8a0ea98e6952ce6
+      internalID: -542371310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ClownFish_Trim_013
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 272
+        width: 196
+        height: 136
+      alignment: 9
+      pivot: {x: 0.5102041, y: 0.5147059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0964d8deac824c0b9d41219df53f1c6
+      internalID: -1661356230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ClownFish_Trim_014
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 272
+        width: 196
+        height: 136
+      alignment: 9
+      pivot: {x: 0.5102041, y: 0.5147059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0d239cf914ea447e9210f7e0f65df1e
+      internalID: 63875497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ClownFish_Trim_015
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 272
+        width: 196
+        height: 136
+      alignment: 9
+      pivot: {x: 0.5102041, y: 0.5147059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68309981e9c4446c5b4cccb3abf30210
+      internalID: 1158979163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ClownFish_Trim_016
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 136
+        width: 196
+        height: 136
+      alignment: 9
+      pivot: {x: 0.5102041, y: 0.5147059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0667f8638943e4f01a417dd34a517bbe
+      internalID: -886292671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ClownFish_Trim_017
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 136
+        width: 196
+        height: 136
+      alignment: 9
+      pivot: {x: 0.5102041, y: 0.5147059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 49d882073874e4af8876924c6ac2522b
+      internalID: -364817391
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ClownFish_Trim_018
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 136
+        width: 196
+        height: 136
+      alignment: 9
+      pivot: {x: 0.5102041, y: 0.5147059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e7c884d433e14793a8c59d182a0ad98
+      internalID: 1278578700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ClownFish_Trim_019
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 136
+        width: 196
+        height: 136
+      alignment: 9
+      pivot: {x: 0.5102041, y: 0.5147059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea601272cae354cde88f0080f30ed076
+      internalID: -1867484749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ClownFish_Trim_020
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 196
+        height: 136
+      alignment: 9
+      pivot: {x: 0.5102041, y: 0.5147059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d5d3234d494f47e0855f7d1eb405a41
+      internalID: 751926351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ClownFish_Trim_021
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 0
+        width: 196
+        height: 136
+      alignment: 9
+      pivot: {x: 0.5102041, y: 0.5147059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 84be5f76c7d5944779004e4b201b12e3
+      internalID: -361688395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ClownFish_Trim_022
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 0
+        width: 196
+        height: 136
+      alignment: 9
+      pivot: {x: 0.5102041, y: 0.5147059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4f391729f1574f629e6fdb655555388
+      internalID: 2011586025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ClownFish_Trim_023
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 0
+        width: 196
+        height: 136
+      alignment: 9
+      pivot: {x: 0.5102041, y: 0.5147059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: adb13732059b9410da21c0e6cc2a10fc
+      internalID: -395867705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: b2eb28d39c89344f79511985ada08571
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      ClownFish_Trim_000: 2041721379
+      ClownFish_Trim_001: 1252985718
+      ClownFish_Trim_002: 1815947641
+      ClownFish_Trim_003: -1477395701
+      ClownFish_Trim_004: 232635522
+      ClownFish_Trim_005: -144647402
+      ClownFish_Trim_006: -1383944596
+      ClownFish_Trim_007: 278118243
+      ClownFish_Trim_008: 1574079125
+      ClownFish_Trim_009: 780236284
+      ClownFish_Trim_010: -611859922
+      ClownFish_Trim_011: -594652509
+      ClownFish_Trim_012: -542371310
+      ClownFish_Trim_013: -1661356230
+      ClownFish_Trim_014: 63875497
+      ClownFish_Trim_015: 1158979163
+      ClownFish_Trim_016: -886292671
+      ClownFish_Trim_017: -364817391
+      ClownFish_Trim_018: 1278578700
+      ClownFish_Trim_019: -1867484749
+      ClownFish_Trim_020: 751926351
+      ClownFish_Trim_021: -361688395
+      ClownFish_Trim_022: 2011586025
+      ClownFish_Trim_023: -395867705
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

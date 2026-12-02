@@ -1,0 +1,663 @@
+fileFormatVersion: 2
+guid: 54c31613db7db460c8be6a7849118141
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5907168833118881286
+    second: JellyFish_Trim_Sheet_0_0
+  - first:
+      213: 4306232214386601265
+    second: JellyFish_Trim_Sheet_0_1
+  - first:
+      213: 8062734692436258635
+    second: JellyFish_Trim_Sheet_0_2
+  - first:
+      213: 1670875968326489648
+    second: JellyFish_Trim_Sheet_0_3
+  - first:
+      213: -3935233334451113706
+    second: JellyFish_Trim_Sheet_0_4
+  - first:
+      213: -8339959088087802379
+    second: JellyFish_Trim_Sheet_0_5
+  - first:
+      213: -5138505292085224072
+    second: JellyFish_Trim_Sheet_0_6
+  - first:
+      213: -8352880061497126797
+    second: JellyFish_Trim_Sheet_0_7
+  - first:
+      213: -8721075181513530810
+    second: JellyFish_Trim_Sheet_0_8
+  - first:
+      213: -9147975058793769442
+    second: JellyFish_Trim_Sheet_0_9
+  - first:
+      213: 960872082339389156
+    second: JellyFish_Trim_Sheet_0_10
+  - first:
+      213: -8824102270756451144
+    second: JellyFish_Trim_Sheet_0_11
+  - first:
+      213: -4137424406764761067
+    second: JellyFish_Trim_Sheet_0_12
+  - first:
+      213: 613051404068841269
+    second: JellyFish_Trim_Sheet_0_13
+  - first:
+      213: -1461353593836248893
+    second: JellyFish_Trim_Sheet_0_14
+  - first:
+      213: 7333192219992588
+    second: JellyFish_Trim_Sheet_0_15
+  - first:
+      213: -8098111307236500990
+    second: JellyFish_Trim_Sheet_0_16
+  - first:
+      213: 5431656703458411870
+    second: JellyFish_Trim_Sheet_0_17
+  - first:
+      213: 5802899144040121354
+    second: JellyFish_Trim_Sheet_0_18
+  - first:
+      213: 67145939110390021
+    second: JellyFish_Trim_Sheet_0_19
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: JellyFish_Trim_000
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 672
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.51785713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d768c2af5ee8c4807bf1783b3b106a21
+      internalID: -953347252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JellyFish_Trim_001
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 672
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.51785713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ed774932eaa44513b9460f2a8750003
+      internalID: -623432518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JellyFish_Trim_002
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 672
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.51785713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05a960f07b143481ea093e6e893969a0
+      internalID: -1269479607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JellyFish_Trim_003
+      rect:
+        serializedVersion: 2
+        x: 624
+        y: 672
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.51785713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62c35cb38dc164dba9b373c3468a3acf
+      internalID: -1231039056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JellyFish_Trim_004
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 504
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.51785713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f44222aad9e84b368c39c3edbbf5a37
+      internalID: -1097977571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JellyFish_Trim_005
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 504
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.51785713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 90c69ae225d34446181d179b9ebc8b9c
+      internalID: 1165231067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JellyFish_Trim_006
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 504
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.51785713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6fd77648ba8a45838686ebc98efe203
+      internalID: -1238831451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JellyFish_Trim_007
+      rect:
+        serializedVersion: 2
+        x: 624
+        y: 504
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.51785713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa3b873ad475f4666ad7e68e2e788eb1
+      internalID: -2040848861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JellyFish_Trim_008
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 336
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.51785713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfb2364267b0f434eae5707977e374f7
+      internalID: 1079778344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JellyFish_Trim_009
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 336
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.51785713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12926f73e36fe450480587dc94d45984
+      internalID: -1791712610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JellyFish_Trim_010
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 336
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.51785713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01f8bd76c4bf84680bcad8128e970ae8
+      internalID: -1344381372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JellyFish_Trim_011
+      rect:
+        serializedVersion: 2
+        x: 624
+        y: 336
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.51785713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8eb95450d17c4fb6862f63d5999ce56
+      internalID: 231922472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JellyFish_Trim_012
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 168
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.51785713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c5217f9a0f354c5f811cfb0f579be7c
+      internalID: 1128074350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JellyFish_Trim_013
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 168
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.51785713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b1edeac34366748f5b25e9a2981cf08f
+      internalID: 479045787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JellyFish_Trim_014
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 168
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.51785713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b52ae617e566640a7a818aba8d128e83
+      internalID: 1310701754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JellyFish_Trim_015
+      rect:
+        serializedVersion: 2
+        x: 624
+        y: 168
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.51785713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be040fce15d4f416e8ec16731cc3b35b
+      internalID: 2004752201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JellyFish_Trim_016
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.51785713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8748af5e3896b4ba19c9a880578ae171
+      internalID: -117997053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JellyFish_Trim_017
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 0
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.51785713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be97d50cc87a447749d1e934dbc1b876
+      internalID: 1044387402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JellyFish_Trim_018
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 0
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.51785713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd76258cb6f8e421ca83160b7079c3bf
+      internalID: 23205836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JellyFish_Trim_019
+      rect:
+        serializedVersion: 2
+        x: 624
+        y: 0
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.51785713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9502a9959a58142f496a0d563f737f7b
+      internalID: 1216297723
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 26d5729ad4fe740e1805cac4a13e859d
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      JellyFish_Trim_000: -953347252
+      JellyFish_Trim_001: -623432518
+      JellyFish_Trim_002: -1269479607
+      JellyFish_Trim_003: -1231039056
+      JellyFish_Trim_004: -1097977571
+      JellyFish_Trim_005: 1165231067
+      JellyFish_Trim_006: -1238831451
+      JellyFish_Trim_007: -2040848861
+      JellyFish_Trim_008: 1079778344
+      JellyFish_Trim_009: -1791712610
+      JellyFish_Trim_010: -1344381372
+      JellyFish_Trim_011: 231922472
+      JellyFish_Trim_012: 1128074350
+      JellyFish_Trim_013: 479045787
+      JellyFish_Trim_014: 1310701754
+      JellyFish_Trim_015: 2004752201
+      JellyFish_Trim_016: -117997053
+      JellyFish_Trim_017: 1044387402
+      JellyFish_Trim_018: 23205836
+      JellyFish_Trim_019: 1216297723
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,533 @@
+fileFormatVersion: 2
+guid: df51d79d2f8f14e4383d725bf1d74e88
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1837264268800691942
+    second: LanternFish_Trim_Sheet_0_0
+  - first:
+      213: 2465395767911758349
+    second: LanternFish_Trim_Sheet_0_1
+  - first:
+      213: 5434190432196972010
+    second: LanternFish_Trim_Sheet_0_2
+  - first:
+      213: 5600429586938040426
+    second: LanternFish_Trim_Sheet_0_3
+  - first:
+      213: -8206443662436157662
+    second: LanternFish_Trim_Sheet_0_4
+  - first:
+      213: -7636257829497250806
+    second: LanternFish_Trim_Sheet_0_5
+  - first:
+      213: -6021866662430182803
+    second: LanternFish_Trim_Sheet_0_6
+  - first:
+      213: 4366936304826057466
+    second: LanternFish_Trim_Sheet_0_7
+  - first:
+      213: 2566812109260068484
+    second: LanternFish_Trim_Sheet_0_8
+  - first:
+      213: -8534229336012576167
+    second: LanternFish_Trim_Sheet_0_9
+  - first:
+      213: 8239197225982695792
+    second: LanternFish_Trim_Sheet_0_10
+  - first:
+      213: -7248793120441935708
+    second: LanternFish_Trim_Sheet_0_11
+  - first:
+      213: 1951880395935868411
+    second: LanternFish_Trim_Sheet_0_12
+  - first:
+      213: 3733954359666454015
+    second: LanternFish_Trim_Sheet_0_13
+  - first:
+      213: -4109085753609602200
+    second: LanternFish_Trim_Sheet_0_14
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: LanternFish_Trim_000
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 928
+        width: 440
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5204545, y: 0.5258621}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f5ee73dbb3984e03ab0c6f77b42b72b
+      internalID: 259246855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternFish_Trim_001
+      rect:
+        serializedVersion: 2
+        x: 440
+        y: 928
+        width: 440
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5204545, y: 0.5258621}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23805214e6bb9407d8a7f11c4c3d57e5
+      internalID: -2122777599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternFish_Trim_002
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 928
+        width: 440
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5204545, y: 0.5258621}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58ff93476c9414716aac8ae5bd93efb8
+      internalID: -1967823230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternFish_Trim_003
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 696
+        width: 440
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5204545, y: 0.5258621}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 95ec7f9060d8641ca92097576e648e36
+      internalID: -106330241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternFish_Trim_004
+      rect:
+        serializedVersion: 2
+        x: 440
+        y: 696
+        width: 440
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5204545, y: 0.5258621}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1355b7291da15454a8dbf2c28b25fab5
+      internalID: -1798393978
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternFish_Trim_005
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 696
+        width: 440
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5204545, y: 0.5258621}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db2a916caf22a4a6d9a9b7483d92fc95
+      internalID: -94528511
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternFish_Trim_006
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 464
+        width: 440
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5204545, y: 0.5258621}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6e652eb2f79d452abfc5429fa56819b
+      internalID: -1193414316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternFish_Trim_007
+      rect:
+        serializedVersion: 2
+        x: 440
+        y: 464
+        width: 440
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5204545, y: 0.5258621}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0b86be590e52464ba116f29dad16371
+      internalID: 990342562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternFish_Trim_008
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 464
+        width: 440
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5204545, y: 0.5258621}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e9dd7963da48486a994f0f8c82db395
+      internalID: -813210739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternFish_Trim_009
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 232
+        width: 440
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5204545, y: 0.5258621}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9f727a30886a4b46af48ced7ca3aae4
+      internalID: -79000906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternFish_Trim_010
+      rect:
+        serializedVersion: 2
+        x: 440
+        y: 232
+        width: 440
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5204545, y: 0.5258621}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6984842e84174319a7de50c08b941b6
+      internalID: -795929228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternFish_Trim_011
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 232
+        width: 440
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5204545, y: 0.5258621}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24f203d09f0b64b3fa2886d0e24d3be3
+      internalID: 1706081382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternFish_Trim_012
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 440
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5204545, y: 0.5258621}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03d2bd306ade0415592b2d4a4d63529f
+      internalID: 1381281179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternFish_Trim_013
+      rect:
+        serializedVersion: 2
+        x: 440
+        y: 0
+        width: 440
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5204545, y: 0.5258621}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7dcfe882847b9465bb89071c78e435bd
+      internalID: 1525630027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternFish_Trim_014
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 0
+        width: 440
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5204545, y: 0.5258621}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3bed94fcc5f404205834f2afc5100376
+      internalID: -392738146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 848148af61b9e44ada0ca6d4a1766391
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      LanternFish_Trim_000: 259246855
+      LanternFish_Trim_001: -2122777599
+      LanternFish_Trim_002: -1967823230
+      LanternFish_Trim_003: -106330241
+      LanternFish_Trim_004: -1798393978
+      LanternFish_Trim_005: -94528511
+      LanternFish_Trim_006: -1193414316
+      LanternFish_Trim_007: 990342562
+      LanternFish_Trim_008: -813210739
+      LanternFish_Trim_009: -79000906
+      LanternFish_Trim_010: -795929228
+      LanternFish_Trim_011: 1706081382
+      LanternFish_Trim_012: 1381281179
+      LanternFish_Trim_013: 1525630027
+      LanternFish_Trim_014: -392738146
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

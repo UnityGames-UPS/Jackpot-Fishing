@@ -1,0 +1,715 @@
+fileFormatVersion: 2
+guid: 4d9a31596027f4d9bafcfc48fad5d0fe
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -866088893614541781
+    second: AngelFish_Trim_Sheet_0_0
+  - first:
+      213: 257819558318443784
+    second: AngelFish_Trim_Sheet_0_1
+  - first:
+      213: 8434008857613165623
+    second: AngelFish_Trim_Sheet_0_2
+  - first:
+      213: 7557917273582298570
+    second: AngelFish_Trim_Sheet_0_3
+  - first:
+      213: 6756624946028834909
+    second: AngelFish_Trim_Sheet_0_4
+  - first:
+      213: -8084822924414635102
+    second: AngelFish_Trim_Sheet_0_5
+  - first:
+      213: -5176618836302557850
+    second: AngelFish_Trim_Sheet_0_6
+  - first:
+      213: 5855227722182837380
+    second: AngelFish_Trim_Sheet_0_7
+  - first:
+      213: -2631180140629330999
+    second: AngelFish_Trim_Sheet_0_8
+  - first:
+      213: -3091469909558941829
+    second: AngelFish_Trim_Sheet_0_9
+  - first:
+      213: 4343252924261457063
+    second: AngelFish_Trim_Sheet_0_10
+  - first:
+      213: 7712227855538320382
+    second: AngelFish_Trim_Sheet_0_11
+  - first:
+      213: 5853052810936588162
+    second: AngelFish_Trim_Sheet_0_12
+  - first:
+      213: 6403817592537836275
+    second: AngelFish_Trim_Sheet_0_13
+  - first:
+      213: 3426914229872163461
+    second: AngelFish_Trim_Sheet_0_14
+  - first:
+      213: -7842850848642130124
+    second: AngelFish_Trim_Sheet_0_15
+  - first:
+      213: 4643278108624970940
+    second: AngelFish_Trim_Sheet_0_16
+  - first:
+      213: -5628070571037908792
+    second: AngelFish_Trim_Sheet_0_17
+  - first:
+      213: 2545042758605843799
+    second: AngelFish_Trim_Sheet_0_18
+  - first:
+      213: -6072559211213715708
+    second: AngelFish_Trim_Sheet_0_19
+  - first:
+      213: -2336776441193236619
+    second: AngelFish_Trim_Sheet_0_20
+  - first:
+      213: -7896229797714865825
+    second: AngelFish_Trim_Sheet_0_21
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: AngelFish_Trim_000
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1320
+        width: 156
+        height: 132
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.49242425}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91e6278545d1948099e8506dd4c35d25
+      internalID: 678833209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AngelFish_Trim_001
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 1320
+        width: 156
+        height: 132
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.49242425}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a49fa7a1498df4eb08d880589004331f
+      internalID: -1410672305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AngelFish_Trim_002
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1188
+        width: 156
+        height: 132
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.49242425}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fcecfc71ea552471fad3b70b3eb7338e
+      internalID: -142796723
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AngelFish_Trim_003
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 1188
+        width: 156
+        height: 132
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.49242425}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c1145fe6b067c4eb49506104202a1d64
+      internalID: -1562608927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AngelFish_Trim_004
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1056
+        width: 156
+        height: 132
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.49242425}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7dd83190b833a4f13b82fd2c3fda329f
+      internalID: -485554492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AngelFish_Trim_005
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 1056
+        width: 156
+        height: 132
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.49242425}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69f42b5ed4535410d98d1af87e01cf09
+      internalID: -714520507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AngelFish_Trim_006
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 924
+        width: 156
+        height: 132
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.49242425}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b084d9f3900c49b093cce57d1028324
+      internalID: -1188662196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AngelFish_Trim_007
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 924
+        width: 156
+        height: 132
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.49242425}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 360dcede6b64a47528c86ed9e668b46b
+      internalID: -1932150627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AngelFish_Trim_008
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 792
+        width: 156
+        height: 132
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.49242425}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04c3ce9bf99204d4dba84d389c5bd4b0
+      internalID: -1340471713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AngelFish_Trim_009
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 792
+        width: 156
+        height: 132
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.49242425}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48e9954f469e94027a6eae89519e2450
+      internalID: -1690093218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AngelFish_Trim_010
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 660
+        width: 156
+        height: 132
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.49242425}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aee060a70e101492f848473bb38dcf24
+      internalID: -762064086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AngelFish_Trim_011
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 660
+        width: 156
+        height: 132
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.49242425}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39647abccbee64022864dcda3d025c2c
+      internalID: -1155323334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AngelFish_Trim_012
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 528
+        width: 156
+        height: 132
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.49242425}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7912efec193e14939aece33d5d673236
+      internalID: -34905270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AngelFish_Trim_013
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 528
+        width: 156
+        height: 132
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.49242425}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 35ed9cae348b5401c8fbe8e5136733de
+      internalID: 1631440121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AngelFish_Trim_014
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 396
+        width: 156
+        height: 132
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.49242425}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f35b6b246bb644848cc5578f02334d4
+      internalID: 1460798750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AngelFish_Trim_015
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 396
+        width: 156
+        height: 132
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.49242425}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 259b7656468384a2b9b6ded304414516
+      internalID: 2049652809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AngelFish_Trim_016
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 264
+        width: 156
+        height: 132
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.49242425}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a7902f9b42d046c1af9fb3ebe0ac22d
+      internalID: -1360548601
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AngelFish_Trim_017
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 264
+        width: 156
+        height: 132
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.49242425}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 29fb393ae70c4456d9c5877c0ce9aa7e
+      internalID: 1050261381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AngelFish_Trim_018
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 132
+        width: 156
+        height: 132
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.49242425}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3655f421c4ac24f988c8df1558e9e17c
+      internalID: 792318622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AngelFish_Trim_019
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 132
+        width: 156
+        height: 132
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.49242425}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44f5f5c0caa144a8f98aa1f99fc14547
+      internalID: -514212030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AngelFish_Trim_020
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 156
+        height: 132
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.49242425}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd9fb0167f75c4ec29f70ec2ffa52e82
+      internalID: -494980885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AngelFish_Trim_021
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 0
+        width: 156
+        height: 132
+      alignment: 9
+      pivot: {x: 0.50961536, y: 0.49242425}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d4c858dc614cb4876a7646dbd58311c5
+      internalID: -681077876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 42eb1920bd0374775ae70e2b32c08c00
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      AngelFish_Trim_000: 678833209
+      AngelFish_Trim_001: -1410672305
+      AngelFish_Trim_002: -142796723
+      AngelFish_Trim_003: -1562608927
+      AngelFish_Trim_004: -485554492
+      AngelFish_Trim_005: -714520507
+      AngelFish_Trim_006: -1188662196
+      AngelFish_Trim_007: -1932150627
+      AngelFish_Trim_008: -1340471713
+      AngelFish_Trim_009: -1690093218
+      AngelFish_Trim_010: -762064086
+      AngelFish_Trim_011: -1155323334
+      AngelFish_Trim_012: -34905270
+      AngelFish_Trim_013: 1631440121
+      AngelFish_Trim_014: 1460798750
+      AngelFish_Trim_015: 2049652809
+      AngelFish_Trim_016: -1360548601
+      AngelFish_Trim_017: 1050261381
+      AngelFish_Trim_018: 792318622
+      AngelFish_Trim_019: -514212030
+      AngelFish_Trim_020: -494980885
+      AngelFish_Trim_021: -681077876
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

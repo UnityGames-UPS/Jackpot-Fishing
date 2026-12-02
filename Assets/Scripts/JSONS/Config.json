@@ -98,7 +98,7 @@
       "hitChance": 0.44,
       "multiplier": 2,
       "spawnWeight": 45,
-      "hitboxRadius": 35
+      "hitboxRadius": 30
     },
     {
       "name": "Clownfish",
@@ -127,7 +127,7 @@
       "hitChance": 0.2933,
       "multiplier": 3,
       "spawnWeight": 40,
-      "hitboxRadius": 40
+      "hitboxRadius": 30
     },
     {
       "name": "Angelfish",
@@ -151,7 +151,7 @@
       "hitChance": 0.22,
       "multiplier": 4,
       "spawnWeight": 35,
-      "hitboxRadius": 45
+      "hitboxRadius": 35
     },
     {
       "name": "Blowfish",
@@ -179,7 +179,7 @@
       "hitChance": 0.176,
       "multiplier": 5,
       "spawnWeight": 30,
-      "hitboxRadius": 35
+      "hitboxRadius": 38
     },
     {
       "name": "Pufferfish",
@@ -203,7 +203,7 @@
       "hitChance": 0.1467,
       "multiplier": 6,
       "spawnWeight": 25,
-      "hitboxRadius": 40
+      "hitboxRadius": 35
     },
     {
       "name": "Sea Turtle",
@@ -266,7 +266,7 @@
       "hitChance": 0.2,
       "multiplier": 10,
       "spawnWeight": 20,
-      "hitboxRadius": 55
+      "hitboxRadius": 40
     },
     {
       "name": "Lobster",
@@ -291,7 +291,7 @@
       "hitChance": 0.3,
       "multiplier": 12,
       "spawnWeight": 18,
-      "hitboxRadius": 50
+      "hitboxRadius": 38
     },
     {
       "name": "Hermit Crab",
@@ -315,7 +315,7 @@
       "hitChance": 0.4,
       "multiplier": 15,
       "spawnWeight": 16,
-      "hitboxRadius": 50
+      "hitboxRadius": 40
     },
     {
       "name": "Octopus",
@@ -344,7 +344,7 @@
       "hitChance": 0.4,
       "multiplier": 20,
       "spawnWeight": 15,
-      "hitboxRadius": 50
+      "hitboxRadius": 40
     },
     {
       "name": "Lanternfish",
@@ -368,15 +368,15 @@
       "segments": [
         {
           "offset": 0,
-          "radius": 30
+          "radius": 25
         },
         {
           "offset": 70,
-          "radius": 50
+          "radius": 40
         },
         {
           "offset": 140,
-          "radius": 35
+          "radius": 30
         }
       ],
       "hitChance": 0.4,
@@ -431,15 +431,23 @@
       "segments": [
         {
           "offset": 0,
-          "radius": 55
+          "radius": 40
         },
         {
-          "offset": 110,
-          "radius": 60
-        },
-        {
-          "offset": 205,
+          "offset": 75,
           "radius": 50
+        },
+        {
+          "offset": 148,
+          "radius": 30
+        },
+        {
+          "offset": 200,
+          "radius": 25
+        },
+        {
+          "offset": 240,
+          "radius": 20
         }
       ],
       "hitChance": 0.4,
@@ -1141,8 +1149,6 @@
       "bulletSpeed": 800,
       "targetingMode": "target_lock",
       "fireIntervalMs": 600,
-      "maxBulletBounces": 0,
-      "hitChanceMultiplier": 1,
       "ineligibleFishes": [
         "flying_fish",
         "clownfish",
@@ -1153,7 +1159,9 @@
         "jellyfish",
         "hermit_crab",
         "octopus"
-      ]
+      ],
+      "maxBulletBounces": 0,
+      "hitChanceMultiplier": 1
     }
   },
   "roomLimit": 4,
@@ -1209,15 +1217,16 @@
       "anglerfish",
       "fortune_terrapin"
     ],
+    "baseTriggerRate": 0.005,
+    "wheelTriggerRate": 0.5,
     "wheelEligibleFishes": [
       "jackpot_dragon",
       "jackpot_fish"
-    ],
-    "baseTriggerRate": 0.005,
-    "wheelTriggerRate": 0.5
+    ]
   },
   "spawnInterval": 1500,
   "maxConcurrentFish": 25,
+  "formationClearWaitMs": 2000,
   "formationPhaseConfig": {
     "formations": [
       {
@@ -1280,3 +1289,4 @@
   },
   "lagCompensationWindowMs": 400
 }
+School of fishes md is the changes for those events, when the fish clear event arrives we need to disable those active fishes colliders and rush them on their path like the crab does when it dies. 

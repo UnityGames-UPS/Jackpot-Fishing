@@ -1,0 +1,533 @@
+fileFormatVersion: 2
+guid: f4694c35a30f34a3dae42b311cfa7a42
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8519871132507681470
+    second: BlueWingFish_Trim_Sheet_1_0
+  - first:
+      213: -1240087279309354787
+    second: BlueWingFish_Trim_Sheet_1_1
+  - first:
+      213: -1256948910034502393
+    second: BlueWingFish_Trim_Sheet_1_2
+  - first:
+      213: 1906055750918232525
+    second: BlueWingFish_Trim_Sheet_1_3
+  - first:
+      213: -6139591022965396459
+    second: BlueWingFish_Trim_Sheet_1_4
+  - first:
+      213: -2406133572641405894
+    second: BlueWingFish_Trim_Sheet_1_5
+  - first:
+      213: -4372541956046366752
+    second: BlueWingFish_Trim_Sheet_1_6
+  - first:
+      213: 5179218053028404011
+    second: BlueWingFish_Trim_Sheet_1_7
+  - first:
+      213: -7183003757873813174
+    second: BlueWingFish_Trim_Sheet_1_8
+  - first:
+      213: 975592298406083828
+    second: BlueWingFish_Trim_Sheet_1_9
+  - first:
+      213: 1640086913622131231
+    second: BlueWingFish_Trim_Sheet_1_10
+  - first:
+      213: 4404690652636989927
+    second: BlueWingFish_Trim_Sheet_1_11
+  - first:
+      213: -4377794572749768873
+    second: BlueWingFish_Trim_Sheet_1_12
+  - first:
+      213: -3260951998245014742
+    second: BlueWingFish_Trim_Sheet_1_13
+  - first:
+      213: 2759860228393650865
+    second: BlueWingFish_Trim_Sheet_1_14
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: BlueWingFish_Trim_015
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1284
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18cdd4e64d6e14818bb7264daa0e45e9
+      internalID: -822359245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueWingFish_Trim_016
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 1284
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f0b95c49ef35422680902132136dabb
+      internalID: -141543187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueWingFish_Trim_017
+      rect:
+        serializedVersion: 2
+        x: 976
+        y: 1284
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eddb83a0813fa414e952d4fca5f90631
+      internalID: -272785118
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueWingFish_Trim_018
+      rect:
+        serializedVersion: 2
+        x: 1464
+        y: 1284
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1987e2276a76d47a98fdde6db239d23c
+      internalID: 414718613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueWingFish_Trim_019
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 856
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 77f772872f2b044a2abb70fa12d7cbba
+      internalID: -1337461510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueWingFish_Trim_020
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 856
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23e5baff5db0f449cba807d27ab382d3
+      internalID: -2059598844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueWingFish_Trim_021
+      rect:
+        serializedVersion: 2
+        x: 976
+        y: 856
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6bdd2ffb40e8c4a40ae3a49273230baa
+      internalID: -814610147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueWingFish_Trim_022
+      rect:
+        serializedVersion: 2
+        x: 1464
+        y: 856
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 980c652e5fcb3407c9c1ce8cece6930f
+      internalID: 1426832290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueWingFish_Trim_023
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 428
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4858073afb2045baa6f254307041a66
+      internalID: -1357332038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueWingFish_Trim_024
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 428
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1a6fb2e9979d4f60b761c6ab50acad8
+      internalID: 477931688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueWingFish_Trim_025
+      rect:
+        serializedVersion: 2
+        x: 976
+        y: 428
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41290c1e66f2e4c02a69d3e36ad46089
+      internalID: 508375774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueWingFish_Trim_026
+      rect:
+        serializedVersion: 2
+        x: 1464
+        y: 428
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb93068084f6046bd8fb1df39a569014
+      internalID: 831392295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueWingFish_Trim_027
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7f657c91eb494e6cba5a9afc6369c03
+      internalID: -1698664221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueWingFish_Trim_028
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 0
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5a8f68b5adf14bfaaf76ae4a990f612
+      internalID: -357464201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueWingFish_Trim_029
+      rect:
+        serializedVersion: 2
+        x: 976
+        y: 0
+        width: 488
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5, y: 0.48831776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a6388b936e1743e1ae96dcdbf29bd84
+      internalID: -280210151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 71cccfb72d1e542f3854b3dc6b548162
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      BlueWingFish_Trim_015: -822359245
+      BlueWingFish_Trim_016: -141543187
+      BlueWingFish_Trim_017: -272785118
+      BlueWingFish_Trim_018: 414718613
+      BlueWingFish_Trim_019: -1337461510
+      BlueWingFish_Trim_020: -2059598844
+      BlueWingFish_Trim_021: -814610147
+      BlueWingFish_Trim_022: 1426832290
+      BlueWingFish_Trim_023: -1357332038
+      BlueWingFish_Trim_024: 477931688
+      BlueWingFish_Trim_025: 508375774
+      BlueWingFish_Trim_026: 831392295
+      BlueWingFish_Trim_027: -1698664221
+      BlueWingFish_Trim_028: -357464201
+      BlueWingFish_Trim_029: -280210151
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
