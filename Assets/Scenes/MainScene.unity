@@ -2072,6 +2072,7 @@ MonoBehaviour:
   UIWrapperSecondary: {fileID: 1177030584}
   CanvasScalerPrimary: {fileID: 425042028}
   CanvasScalerSecondary: {fileID: 44676259}
+  secondaryMaxWidth: 2047
   transitionDuration: 0.2
   waitForRotation: 0.2
 --- !u!1 &125294756
@@ -16883,7 +16884,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 78.34003, y: 129.12997}
+  m_AnchoredPosition: {x: 78.34009, y: 129.12997}
   m_SizeDelta: {x: 128.93, y: 77.73999}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &921002826
@@ -25586,7 +25587,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 78.34003, y: 231.79001}
+  m_AnchoredPosition: {x: 78.34009, y: 231.79001}
   m_SizeDelta: {x: 128.93, y: 112.26001}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1413783066
