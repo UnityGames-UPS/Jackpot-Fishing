@@ -51,6 +51,12 @@ public class UIManager : MonoBehaviour
   [SerializeField] private Button LeftPanelBGCloseButton;
   [Tooltip("The left menu that slides in.")]
   [SerializeField] private RectTransform Leftpanel;
+  [Tooltip("Left menu's anchored X when open.")]
+  [SerializeField] private float leftPanelOpenX = 0f;
+  [Tooltip("Left menu's anchored X when closed (hidden off-screen).")]
+  [SerializeField] private float leftPanelClosedX = -280f;
+  [Tooltip("Seconds to slide the left menu open or closed.")]
+  [SerializeField] private float leftPanelSlideDuration = 0.4f;
   [Tooltip("Opens the info / help screen.")]
   [SerializeField] private Button InfoBtn;
   [Tooltip("Turns sound on.")]
@@ -460,7 +466,7 @@ public class UIManager : MonoBehaviour
 
     // --- Initial states ---
     if (Leftpanel)
-      Leftpanel.anchoredPosition = new Vector2(-280f, Leftpanel.anchoredPosition.y);
+      Leftpanel.anchoredPosition = new Vector2(leftPanelClosedX, Leftpanel.anchoredPosition.y);
 
 
     if (TargetLockBttn)
@@ -1058,13 +1064,13 @@ public class UIManager : MonoBehaviour
     if (!isLeftPanelOpen)
     {
       CloseTopPanel();
-      Leftpanel.DOAnchorPosX(0f, 0.4f).SetEase(Ease.OutCubic);
+      Leftpanel.DOAnchorPosX(leftPanelOpenX, leftPanelSlideDuration).SetEase(Ease.OutCubic);
       isLeftPanelOpen = true;
       LeftPanelBGCloseButton.gameObject.SetActive(true);
     }
     else
     {
-      Leftpanel.DOAnchorPosX(-280f, 0.4f).SetEase(Ease.InCubic);
+      Leftpanel.DOAnchorPosX(leftPanelClosedX, leftPanelSlideDuration).SetEase(Ease.InCubic);
       isLeftPanelOpen = false;
       LeftPanelBGCloseButton.gameObject.SetActive(false);
     }

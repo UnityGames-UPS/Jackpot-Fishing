@@ -15,7 +15,7 @@ Status key: **Done**, **Partial**, **Todo**, **Blocked** (waiting on backend or 
 
 ## Done
 
-Wired in code but not yet tested against the live server.
+Compiled, wired and tested by the user (confirmed 2026-12-01). Older session-log entries that say "Not compiled yet" were written before the user's check; they're kept as history.
 
 | Feature | Notes |
 |---|---|
@@ -149,7 +149,7 @@ Decisions agreed with the backend:
 Work items:
 - **Done** See the Done table: laser SHOOT-only + `LASER_STOP`, opponent laser, opponent bullet sync, torpedo death spot
 - **Done** `ShotResultPayload` reads `bulletId`, `targetFishId`, `seatIndex`, `type`, `category`, and `balance` (falls back from `shooterBalance`). Live sample confirmed all of them. `energy` not parsed yet (see Electric cannon)
-- Fire interval: the guide's +15 ms buffer is covered by `fireIntervalMs × 1.1` at intervals ≥ 150 ms. The new config's 33 / 33 / 100 ms would give only +3 / +3 / +10 ms; revisit (e.g. `max(× 1.1, + 15 ms)`) if the server rejects shots at those rates
+- Fire interval: the guide's +15 ms buffer is covered by `fireIntervalMs × 1.1` at the current 250 / 300 / 600 ms (+25 / +30 / +60 ms). Only intervals under 150 ms would need `max(× 1.1, + 15 ms)`
 - Opponent torpedoes are not ended by `shot_result`; they explode at their fish or its death spot
 - **Todo** `LASER_STOP` goes through `SendRequest`, which expects an ack. If the server doesn't ack it, each stop logs an ack-timeout warning after 5 s; check live and drop the ack if so
 - **Todo** Floating score text at `aimTarget` (guide asks for it; nothing exists yet, own kills use star coins / rainbow win)
@@ -162,7 +162,7 @@ Work items:
 
 ### Weapons
 - **Done (code)** Normal-gun bet tiers Base / Buff / Buffed (`GunTier.cs`): bets split into thirds; gun, bullet and hit-marker sprites per tier (`TierSprites` on `SimpleGun`, `BulletView`, `HitMarker`); switch animation on every bet change while the normal gun is out. Opponents' tier comes from their `betIndex`. **Todo:** assign the tier sprites in the scene and prefabs.
-- **Todo** The backend's new config (2026-11-13) sets `fireIntervalMs` to normal 33, laser 33, torpedo 100. The client uses whatever init sends, so these take effect when the server deploys them. At ~30 shots/s (normal = FIRE + SHOOT = ~55 requests/s) this is far over the measured ~6 requests/s socket limit (question 13). Confirm the limit was raised or removed first. Earlier, at 160 / 200 / 500 (+10%), the server returned `Too many request requests` and some `Fire rate limit exceeded` with `remainingMs` 5–10
+- **Watch** `fireIntervalMs` is normal 250, laser 300, torpedo 600 in `Config.json` and the live init (the 33 / 33 / 100 from the 2026-11-13 config is gone). With the × 1.1 margin and 2 requests per shot (FIRE + SHOOT; the laser sends only SHOOT), that's ~7.3 requests/s for the normal gun, ~3 for the laser and ~3 for the torpedo. The normal gun is just over the ~6/s measured on 2026-11-03 (question 13), so if `Too many request requests` shows up while holding fire, that's the cause. If it never does, the limit was likely raised: ask the backend for the current number
 - **Done** After a `Too many request requests` socket error, `CanShoot` is false on every gun for 1.5 s, doubling per repeat up to 12 s; resets on the next ack. The error log lists the recent requests and gaps
 - **Done** Torpedo targets are server-driven: `IsValidTorpedoTarget` reads `SocketIOManager.TorpedoIneligibleFishes`, from init `gameData.weapons.torpedo.ineligibleFishes` (else root `torpedoIneligibleFishes`, else the config's 9 fish as a fallback). It drives the torpedo lock, auto fishing and the 25% fade on ineligible fish
 
@@ -170,8 +170,8 @@ Work items:
 - **Todo** `game:formation_alert` banner (`formationPhaseConfig.textAnimationDurationMs` 3000); only logged now
 - **Todo** Paytable multipliers (`UIManager.UpdatePaytableMultipliers` is paused). Fill from config `multiplier` / `multipliers` if init sends the fish list
 - **Todo** Docs: update `CLAUDE.md` again once the legacy code is removed
-- **Todo** Auto-reconnect: `Reconnection = false`, so any socket drop (mobile network switch, short outage) ends the session with the disconnect popup, whose only button quits. Reconnect with backoff, re-auth, and rely on the `game:init` re-apply (already clears fish, wheel and freeze)
-- **Todo** The editor `testToken` is committed in `MainScene.unity`. Rotate it on the dev server, and move it out of the scene (e.g. an untracked local file read in the Editor)
+- **Todo** Use the host's `nameSpace`: `ReceiveAuthToken` stores the URL and token but drops `data.nameSpace`, so builds always join `/playground-multiplayer`. Use it when it's non-empty and keep the hardcoded value as the fallback. Check what the host actually sends first: an old value like `playground` would then break the connection
+- **Todo (later)** Auto-reconnect: `Reconnection = false`, so any socket drop (mobile network switch, short outage) ends the session with the disconnect popup, whose only button quits. Reconnect with backoff, re-auth, and rely on the `game:init` re-apply (already clears fish, wheel and freeze)
 - **Todo** Split `UIManager` (~1600 lines) and `SocketIOManager` (~1750): game state (balance, bet index, freeze cooldown memory, torpedo target rule) lives in `UIManager` and is read back by `SocketIOManager`
 
 - **Todo** Auto fishing (client only, built 2026-11-30): wire the panel in the Inspector and test. Payouts come from init `gameData.fishes` (`MLFGFishInfo`: `multiplier`, or the top of `multipliers`), and the same values set the card texts. The low-odds cut-off is the Inspector int `lowOddsThreshold` (25). Opponents' auto fishing needs nothing: it is ordinary FIRE / SHOOT traffic
@@ -213,6 +213,7 @@ Work items:
 | jackpot | `jackpot_fish` (jackpot_rainbow_fish), `jackpot_dragon` (jackpot_dragon_fish) |
 
 ## Session log
+- **2026-12-01**: Read-only wiring check of `MainScene.unity` and every prefab. Empty references left: `SeatRig.nameText` on `GunRig.prefab` (player names never show), `UIManager.energyFillImage` (optional), and `UIManager.AutoAimBtn` / `AutoSelectBtn` (declared but never used in code). `LazerGun` / `TorpedoGun` refs empty in the prefab are set by the scene's overrides. Fire-interval notes corrected to the current 250 / 300 / 600 ms. Found: the host's `nameSpace` is read into `AuthTokenData` but never used (`gameNamespace` is hardcoded). Dropped the test-token Todo (editor only; builds get the token from the host). No code changes.
 - **2026-11-30 (3)**: Right-panel buttons during auto fishing (`AutoFishManager.OnGunButton`). In a laser run, Torpedo switches the run to torpedo and Target stops it. In a torpedo run, Torpedo switches the run back to laser, and Target stops it and leaves manual laser on. In a directional run, either button stops the run and turns on the clicked manual mode. The gun now switches only once, so the switch animation doesn't play twice. The Target glow stays off during a run, and taps during a laser or torpedo run only show the crosshair. Not compiled yet.
 - **2026-11-30 (2)**: Auto fishing torpedo mode now uses the torpedo's lock mode, so the lock ring shows. Each target is held for `minLockSeconds` (1.25 s) before a better-paying fish can take over, unless the target dies or leaves. The torpedo ring code moved into `Gun/LockRing.cs` with the same Inspector fields. Auto fishing now reuses the tap crosshair for the directional point, and the shot counter is always visible. Targets are now ranked by `fishViews` order (the last card is shot first) instead of the top payout, which put the treasure bowl (888) above the jackpot fish. The 25-odds fish rank below every card, by payout. Not compiled yet.
 - **2026-11-30 (2)**: `Config.json` updated from the backend (`weapons.torpedo.ineligibleFishes`; formation weights / phase back to 50/50/50/70, 55000 ms, 0.45). `Initt.json` got the torpedo lists. The torpedo-ineligible list is now read from init instead of hardcoded in `UIManager`. Not compiled yet.
