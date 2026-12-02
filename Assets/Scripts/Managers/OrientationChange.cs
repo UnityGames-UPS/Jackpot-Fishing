@@ -16,6 +16,8 @@ public class OrientationChange : MonoBehaviour
   [SerializeField] private CanvasScaler CanvasScalerPrimary;
   [Tooltip("Second canvas scaler, changed on rotate.")]
   [SerializeField] private CanvasScaler CanvasScalerSecondary;
+  [Tooltip("Widest the second UI root can stretch to on screens wider than its base width (height stays fixed).")]
+  [SerializeField] private float secondaryMaxWidth = 2047f;
   [Tooltip("Seconds for the turn animation.")]
   [SerializeField] private float transitionDuration = 0.2f;
   [Tooltip("Seconds to wait for the device to finish turning before changing the UI.")]
@@ -25,6 +27,8 @@ public class OrientationChange : MonoBehaviour
   private Tween matchTweenSecondary;
   private Tween rotationTweenPrimary;
   private Tween rotationTweenSecondary;
+  private Tween widthTweenSecondary;
+  private float secondaryBaseWidth;
   private Coroutine rotationRoutine;
   internal bool IsLandscape;
   internal int CurrentWidth;
@@ -33,6 +37,7 @@ public class OrientationChange : MonoBehaviour
   private void Awake()
   {
     Instance = this;
+    if (UIWrapperSecondary != null) secondaryBaseWidth = UIWrapperSecondary.sizeDelta.x;
   }
 
   private void Start()
@@ -73,6 +78,26 @@ public class OrientationChange : MonoBehaviour
 
     TweenMatch(CanvasScalerPrimary, width, height, ref matchTweenPrimary);
     TweenMatch(CanvasScalerSecondary, width, height, ref matchTweenSecondary);
+    TweenSecondaryWidth();
+  }
+
+  // Stretches the second wrapper into the spare width of wide screens, from its
+  // base width (1920) up to secondaryMaxWidth. The canvas scale fits the reference
+  // rect inside the screen, so the room available in canvas units is the long
+  // screen side divided by that scale.
+  private void TweenSecondaryWidth()
+  {
+    if (UIWrapperSecondary == null || CanvasScalerSecondary == null) return;
+
+    Vector2 refRes = CanvasScalerSecondary.referenceResolution;
+    float scale = Mathf.Min(CurrentWidth / refRes.x, CurrentHeight / refRes.y);
+    if (scale <= 0f) return;
+
+    float maxWidth = Mathf.Max(secondaryBaseWidth, secondaryMaxWidth);
+    float targetWidth = Mathf.Clamp(CurrentWidth / scale, secondaryBaseWidth, maxWidth);
+
+    if (widthTweenSecondary != null && widthTweenSecondary.IsActive()) widthTweenSecondary.Kill();
+    widthTweenSecondary = UIWrapperSecondary.DOSizeDelta(new Vector2(targetWidth, UIWrapperSecondary.sizeDelta.y), transitionDuration).SetEase(Ease.InOutQuad);
   }
 
   private void RotateWrapper(RectTransform wrapper, Quaternion targetRotation, ref Tween tween)
