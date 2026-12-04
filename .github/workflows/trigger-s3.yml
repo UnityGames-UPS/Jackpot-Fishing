@@ -4,13 +4,14 @@ on:
   push:
     branches:
       - dev-build
-  workflow_dispatch:    
+  workflow_dispatch:
 
 jobs:
   call-reusable:
-    uses: UnityGames-UPS/unity-build-pipeline/.github/workflows/main.yml@main
+    uses: UnityGames-UPS/unity-build-pipeline/.github/workflows/br.yml@dev
+    secrets: inherit
     with:
       s3_bucket: unity.build-dev
-      s3_folder: OT-JF
+      s3_folder: FISH-JF
       cloudfront_distribution_id: ERDVMYSDM278F
-      invalidate_paths: "/OT-JF/*"
+      invalidate_paths: "/FISH-JF/*"
