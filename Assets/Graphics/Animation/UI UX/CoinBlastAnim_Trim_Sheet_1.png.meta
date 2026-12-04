@@ -1,0 +1,390 @@
+fileFormatVersion: 2
+guid: 49f9d59e1b53f42798966ff8ef510242
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5440404526017529835
+    second: CoinBlastAnim_Trim_Sheet_1_0
+  - first:
+      213: 5595921996035426609
+    second: CoinBlastAnim_Trim_Sheet_1_1
+  - first:
+      213: -7769577628919331839
+    second: CoinBlastAnim_Trim_Sheet_1_2
+  - first:
+      213: -7893339340587479474
+    second: CoinBlastAnim_Trim_Sheet_1_3
+  - first:
+      213: 7404387733419325697
+    second: CoinBlastAnim_Trim_Sheet_1_4
+  - first:
+      213: -3992040722563759778
+    second: CoinBlastAnim_Trim_Sheet_1_5
+  - first:
+      213: 1405422618376954080
+    second: CoinBlastAnim_Trim_Sheet_1_6
+  - first:
+      213: -8690325072930082418
+    second: CoinBlastAnim_Trim_Sheet_1_7
+  - first:
+      213: 1724165172644383671
+    second: CoinBlastAnim_Trim_Sheet_1_8
+  - first:
+      213: 6485635380402205181
+    second: CoinBlastAnim_Trim_Sheet_1_9
+  - first:
+      213: -3290558332184587686
+    second: CoinBlastAnim_Trim_Sheet_1_10
+  - first:
+      213: 5589517547570388946
+    second: CoinBlastAnim_Trim_Sheet_1_11
+  - first:
+      213: -2510338052266668806
+    second: CoinBlastAnim_Trim_Sheet_1_12
+  - first:
+      213: -501992950611293149
+    second: CoinBlastAnim_Trim_Sheet_1_13
+  - first:
+      213: 8603202635104613768
+    second: CoinBlastAnim_Trim_Sheet_1_14
+  - first:
+      213: 7610728933146372657
+    second: CoinBlastAnim_Trim_Sheet_1_15
+  - first:
+      213: 4412639728661236109
+    second: CoinBlastAnim_Trim_Sheet_1_16
+  - first:
+      213: 1546713057424849008
+    second: CoinBlastAnim_Trim_Sheet_1_17
+  - first:
+      213: 7020399517410884106
+    second: CoinBlastAnim_Trim_Sheet_1_18
+  - first:
+      213: -7051285743977261929
+    second: CoinBlastAnim_Trim_Sheet_1_19
+  - first:
+      213: 8262837170849956484
+    second: CoinBlastAnim_Trim_Sheet_1_20
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: CoinBlastAnim_Trim_009
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1272
+        width: 424
+        height: 424
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d69ae1f7d68d4a7dbced2ac7f18e41a
+      internalID: 1949642905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CoinBlastAnim_Trim_010
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 1272
+        width: 424
+        height: 424
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca61b8031d27b41d0979c158924d06ba
+      internalID: 1161067884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CoinBlastAnim_Trim_011
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 848
+        width: 424
+        height: 424
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: edaa1b434cfd74fa18b193cbece7e286
+      internalID: -1556391919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CoinBlastAnim_Trim_012
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 848
+        width: 424
+        height: 424
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55eeb9be6c941462c9c6ff09d2ba6b6b
+      internalID: 168592230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CoinBlastAnim_Trim_013
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 424
+        width: 424
+        height: 424
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb6bbc4b42dda4a37b4bbce9f168dcbc
+      internalID: 1698763222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CoinBlastAnim_Trim_014
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 424
+        width: 424
+        height: 424
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04f5a3ea19a4a4efaac53bc6f826c7bf
+      internalID: -533555900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CoinBlastAnim_Trim_015
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 424
+        height: 424
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24e926727731141bfa50466bea02ac12
+      internalID: 1343756160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CoinBlastAnim_Trim_016
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 0
+        width: 424
+        height: 424
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24c85f328c8a643d980b9282a255ac0d
+      internalID: 376033581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: c1ea22e5e0b46407082d2374ea33bf1a
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      CoinBlastAnim_Trim_009: 1949642905
+      CoinBlastAnim_Trim_010: 1161067884
+      CoinBlastAnim_Trim_011: -1556391919
+      CoinBlastAnim_Trim_012: 168592230
+      CoinBlastAnim_Trim_013: 1698763222
+      CoinBlastAnim_Trim_014: -533555900
+      CoinBlastAnim_Trim_015: 1343756160
+      CoinBlastAnim_Trim_016: 376033581
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

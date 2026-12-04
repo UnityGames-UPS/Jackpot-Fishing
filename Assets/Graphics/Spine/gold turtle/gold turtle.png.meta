@@ -1,0 +1,416 @@
+fileFormatVersion: 2
+guid: cb676d68897674f86b4deae61d14ff6e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3269672329947079969
+    second: gold turtle_0
+  - first:
+      213: 6082622304219542958
+    second: gold turtle_1
+  - first:
+      213: -3038442706596083617
+    second: gold turtle_2
+  - first:
+      213: 6647838334155733604
+    second: gold turtle_3
+  - first:
+      213: 1705649579674452047
+    second: gold turtle_4
+  - first:
+      213: -1540159707343415422
+    second: gold turtle_5
+  - first:
+      213: 3810551186134898397
+    second: gold turtle_6
+  - first:
+      213: -2590668323859677111
+    second: gold turtle_7
+  - first:
+      213: 9172229639860721407
+    second: gold turtle_8
+  - first:
+      213: -3942330742776536240
+    second: gold turtle_9
+  - first:
+      213: 8669283309898601593
+    second: gold turtle_10
+  - first:
+      213: -7340080203617321443
+    second: gold turtle_11
+  - first:
+      213: 8799187628536279906
+    second: gold turtle_12
+  - first:
+      213: -9127109267741052638
+    second: gold turtle_13
+  - first:
+      213: -6667779472734513196
+    second: gold turtle_14
+  - first:
+      213: -1962775928903413661
+    second: gold turtle_15
+  - first:
+      213: 9168763143277705729
+    second: gold turtle_16
+  - first:
+      213: 40913090836922329
+    second: gold turtle_17
+  - first:
+      213: 6075883922183988114
+    second: gold turtle_18
+  - first:
+      213: 1323751628127791679
+    second: gold turtle_19
+  - first:
+      213: 1218362532678241792
+    second: gold turtle_20
+  - first:
+      213: -2830781603670768357
+    second: gold turtle_21
+  - first:
+      213: -5592629409593068264
+    second: gold turtle_22
+  - first:
+      213: 8574206773890260547
+    second: gold turtle_23
+  - first:
+      213: -249462551572211376
+    second: gold turtle_24
+  - first:
+      213: -5321469654426732152
+    second: gold turtle_25
+  - first:
+      213: -8958815178667897408
+    second: gold turtle_26
+  - first:
+      213: 6873153351993464684
+    second: gold turtle_27
+  - first:
+      213: 6545934629590129123
+    second: gold turtle_28
+  - first:
+      213: -5251554505142229436
+    second: gold turtle_29
+  - first:
+      213: 7493191468499008467
+    second: gold turtle_30
+  - first:
+      213: -2666228260290353578
+    second: gold turtle_31
+  - first:
+      213: 3453359025132296799
+    second: gold turtle_32
+  - first:
+      213: -6289198829811532056
+    second: gold turtle_33
+  - first:
+      213: 5354660274099434509
+    second: gold turtle_34
+  - first:
+      213: 5832973096758702871
+    second: gold turtle_35
+  - first:
+      213: 622017290234230715
+    second: gold turtle_36
+  - first:
+      213: 8855366774678034071
+    second: gold turtle_37
+  - first:
+      213: 2378590155094838800
+    second: gold turtle_38
+  - first:
+      213: 7820848692296796475
+    second: gold turtle_39
+  - first:
+      213: -2258879646939713934
+    second: gold turtle_40
+  - first:
+      213: 9072025271292409254
+    second: gold turtle_41
+  - first:
+      213: 2590479373352979564
+    second: gold turtle_42
+  - first:
+      213: -8781801042563390613
+    second: gold turtle_43
+  - first:
+      213: -6385391006707353779
+    second: gold turtle_44
+  - first:
+      213: 2911740920743067799
+    second: gold turtle_45
+  - first:
+      213: -3558650058825620267
+    second: gold turtle_46
+  - first:
+      213: -4841417350740779427
+    second: gold turtle_47
+  - first:
+      213: 4878048637747978770
+    second: gold turtle_48
+  - first:
+      213: -2141322810349710989
+    second: gold turtle_49
+  - first:
+      213: 2495221156680879970
+    second: gold turtle_50
+  - first:
+      213: 5034181171107693417
+    second: gold turtle_51
+  - first:
+      213: -7099780242259539537
+    second: gold turtle_52
+  - first:
+      213: -5246483512037548362
+    second: gold turtle_53
+  - first:
+      213: 4563997514589255136
+    second: gold turtle_54
+  - first:
+      213: 7017910168265339976
+    second: gold turtle_55
+  - first:
+      213: 7804342641183916314
+    second: gold turtle_56
+  - first:
+      213: 3867582627187759151
+    second: gold turtle_57
+  - first:
+      213: 2092953154841539238
+    second: gold turtle_58
+  - first:
+      213: -5653674085418505419
+    second: gold turtle_59
+  - first:
+      213: 1623552152770414010
+    second: gold turtle_60
+  - first:
+      213: 938448202072999564
+    second: gold turtle_61
+  - first:
+      213: -300100278070702711
+    second: gold turtle_62
+  - first:
+      213: -4429535639346210287
+    second: gold turtle_63
+  - first:
+      213: 8740076628229610465
+    second: gold turtle_64
+  - first:
+      213: -7938858313743804283
+    second: gold turtle_65
+  - first:
+      213: 6121571364754834017
+    second: gold turtle_66
+  - first:
+      213: -6183268406028321488
+    second: gold turtle_67
+  - first:
+      213: -3566723699828062787
+    second: gold turtle_68
+  - first:
+      213: 7999695349066156672
+    second: gold turtle_69
+  - first:
+      213: 5277175739947453378
+    second: gold turtle_70
+  - first:
+      213: 8195302060859246258
+    second: gold turtle_71
+  - first:
+      213: -4236490383867858076
+    second: gold turtle_72
+  - first:
+      213: -5935573186562453615
+    second: gold turtle_73
+  - first:
+      213: -3724151007208977621
+    second: gold turtle_74
+  - first:
+      213: -8000714509694269316
+    second: gold turtle_75
+  - first:
+      213: 1302111481118158540
+    second: gold turtle_76
+  - first:
+      213: 8295527956222195151
+    second: gold turtle_77
+  - first:
+      213: -8211632846065417049
+    second: gold turtle_78
+  - first:
+      213: -8311533754500958986
+    second: gold turtle_79
+  - first:
+      213: 6421950333308475987
+    second: gold turtle_80
+  - first:
+      213: -1162675814030766661
+    second: gold turtle_81
+  - first:
+      213: -6153545464678338890
+    second: gold turtle_82
+  - first:
+      213: -5746082849736855216
+    second: gold turtle_83
+  - first:
+      213: -5944896952778886521
+    second: gold turtle_84
+  - first:
+      213: -8737463157927892936
+    second: gold turtle_85
+  - first:
+      213: 2015285119076538288
+    second: gold turtle_86
+  - first:
+      213: -8931929734199349710
+    second: gold turtle_87
+  - first:
+      213: 2611237768019484284
+    second: gold turtle_88
+  - first:
+      213: -46681640216004576
+    second: gold turtle_89
+  - first:
+      213: 2396576738492705946
+    second: gold turtle_90
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 0
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 0
+    wrapV: 0
+    wrapW: 0
+  nPOTScale: 1
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 0
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 0
+  spriteTessellationDetail: -1
+  textureType: 0
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 1
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 1
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 1
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 1
+  spriteSheet:
+    serializedVersion: 2
+    sprites: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable: {}
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

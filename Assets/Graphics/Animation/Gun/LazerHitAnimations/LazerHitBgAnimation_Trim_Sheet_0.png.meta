@@ -1,0 +1,455 @@
+fileFormatVersion: 2
+guid: a62f42cc93fd242f88d1cac2ee364e9c
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -879659403097094161
+    second: LazerHitBgAnimation_Trim_Sheet_0_0
+  - first:
+      213: -527186689878385695
+    second: LazerHitBgAnimation_Trim_Sheet_0_1
+  - first:
+      213: 4679329411544606013
+    second: LazerHitBgAnimation_Trim_Sheet_0_2
+  - first:
+      213: -6586391978493294118
+    second: LazerHitBgAnimation_Trim_Sheet_0_3
+  - first:
+      213: 143631169710793623
+    second: LazerHitBgAnimation_Trim_Sheet_0_4
+  - first:
+      213: 1510682567242856247
+    second: LazerHitBgAnimation_Trim_Sheet_0_5
+  - first:
+      213: -213533881212001233
+    second: LazerHitBgAnimation_Trim_Sheet_0_6
+  - first:
+      213: 4215568785120300230
+    second: LazerHitBgAnimation_Trim_Sheet_0_7
+  - first:
+      213: 2297820833921486452
+    second: LazerHitBgAnimation_Trim_Sheet_0_8
+  - first:
+      213: -7376081119306783132
+    second: LazerHitBgAnimation_Trim_Sheet_0_9
+  - first:
+      213: 7346489744814378638
+    second: LazerHitBgAnimation_Trim_Sheet_0_10
+  - first:
+      213: -3111808876154686055
+    second: LazerHitBgAnimation_Trim_Sheet_0_11
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: LazerHitBgAnimation_Trim_000
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 816
+        width: 304
+        height: 272
+      alignment: 9
+      pivot: {x: 0.46710527, y: 0.49632353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d13162053f943493492b8903290a7975
+      internalID: -1291998836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LazerHitBgAnimation_Trim_001
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 816
+        width: 304
+        height: 272
+      alignment: 9
+      pivot: {x: 0.46710527, y: 0.49632353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c86e2d83cf3d34578b08da948d98c089
+      internalID: -864557024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LazerHitBgAnimation_Trim_002
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 816
+        width: 304
+        height: 272
+      alignment: 9
+      pivot: {x: 0.46710527, y: 0.49632353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e79f7288833b4c0db504456b78b73c4
+      internalID: 379196439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LazerHitBgAnimation_Trim_003
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 544
+        width: 304
+        height: 272
+      alignment: 9
+      pivot: {x: 0.46710527, y: 0.49632353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04e8bfece30b745d48982c538b3ca1f1
+      internalID: 2038544578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LazerHitBgAnimation_Trim_004
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 544
+        width: 304
+        height: 272
+      alignment: 9
+      pivot: {x: 0.46710527, y: 0.49632353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26c0a9f68edd44c43be19f954659f0ae
+      internalID: -2054424479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LazerHitBgAnimation_Trim_005
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 544
+        width: 304
+        height: 272
+      alignment: 9
+      pivot: {x: 0.46710527, y: 0.49632353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e32e0fbb15d64133932321172cdd6f0
+      internalID: -1293289791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LazerHitBgAnimation_Trim_006
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 272
+        width: 304
+        height: 272
+      alignment: 9
+      pivot: {x: 0.46710527, y: 0.49632353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e08163f88ff874fcc963860a0819dbe5
+      internalID: 1666001378
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LazerHitBgAnimation_Trim_007
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 272
+        width: 304
+        height: 272
+      alignment: 9
+      pivot: {x: 0.46710527, y: 0.49632353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1423314079af14b3c893a8f3763faad1
+      internalID: -1286168607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LazerHitBgAnimation_Trim_008
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 272
+        width: 304
+        height: 272
+      alignment: 9
+      pivot: {x: 0.46710527, y: 0.49632353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e242b268a993342b4af6dd09d60be8d1
+      internalID: 381449717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LazerHitBgAnimation_Trim_009
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 304
+        height: 272
+      alignment: 9
+      pivot: {x: 0.46710527, y: 0.49632353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 95f249792bb9447e1a489f7b479904b2
+      internalID: -772865002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LazerHitBgAnimation_Trim_010
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 0
+        width: 304
+        height: 272
+      alignment: 9
+      pivot: {x: 0.46710527, y: 0.49632353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 390049077f8af401fb5a076cba59deb9
+      internalID: 1500422040
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LazerHitBgAnimation_Trim_011
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 0
+        width: 304
+        height: 272
+      alignment: 9
+      pivot: {x: 0.46710527, y: 0.49632353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ea5577d420274132b2e622041ed66c4
+      internalID: 1951969508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: eae604f0351d948318ecaceda2a6f469
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      LazerHitBgAnimation_Trim_000: -1291998836
+      LazerHitBgAnimation_Trim_001: -864557024
+      LazerHitBgAnimation_Trim_002: 379196439
+      LazerHitBgAnimation_Trim_003: 2038544578
+      LazerHitBgAnimation_Trim_004: -2054424479
+      LazerHitBgAnimation_Trim_005: -1293289791
+      LazerHitBgAnimation_Trim_006: 1666001378
+      LazerHitBgAnimation_Trim_007: -1286168607
+      LazerHitBgAnimation_Trim_008: 381449717
+      LazerHitBgAnimation_Trim_009: -772865002
+      LazerHitBgAnimation_Trim_010: 1500422040
+      LazerHitBgAnimation_Trim_011: 1951969508
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

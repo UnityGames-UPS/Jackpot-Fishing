@@ -29,6 +29,17 @@
         "bulletSpeed": 800,
         "maxBounces": 0,
         "maxBulletBounces": 0,
+        "ineligibleFishes": [
+          "flying_fish",
+          "clownfish",
+          "angelfish",
+          "blowfish",
+          "pufferfish",
+          "sea_turtle",
+          "jellyfish",
+          "hermit_crab",
+          "octopus"
+        ],
         "minBet": 0.1,
         "maxBet": 1000
       }
@@ -418,12 +429,12 @@
       "userId": "a56d1a11-e499-42ec-9713-6716b261e6e7",
       "username": "maahul",
       "seatIndex": 0,
-      "balance": 33130.84,
+      "balance": 43884.99,
       "betIndex": 0
     }
   ],
   "player": {
-    "balance": 33130.84,
+    "balance": 43884.99,
     "username": "maahul",
     "userId": "a56d1a11-e499-42ec-9713-6716b261e6e7",
     "betIndex": 0
@@ -475,9 +486,9 @@
     }
   },
   "jackpotPools": {
-    "speed": 69.45439999999999,
-    "lucky": 214.59079999999997,
-    "jili": 1014.5908000000001
+    "speed": 50.7488,
+    "lucky": 215.68759999999997,
+    "jili": 1015.6876000000001
   },
   "jackpotTiers": {
     "jili": {

@@ -66,7 +66,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 2807300841782472311, guid: 818d17752374a45238b0ab1a1d48b820, type: 3}
+  m_Sprite: {fileID: 483338227, guid: 47daab9b1481a4138acacf63c1de0e2a, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -89,26 +89,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   textureArray:
-  - {fileID: 21300000, guid: 818d17752374a45238b0ab1a1d48b820, type: 3}
-  - {fileID: 21300000, guid: d2566b252fd364e01865fa433f976a4e, type: 3}
-  - {fileID: 21300000, guid: 99cbf8bdbe8df4c309a2d45ad4619fe7, type: 3}
-  - {fileID: 21300000, guid: bbf1e21e64ab741a4a09979f2ce1e921, type: 3}
-  - {fileID: 21300000, guid: c04003103c1ef4691b5ac79baab16b53, type: 3}
-  - {fileID: 21300000, guid: 230014066e4bb4bd8bf998a77b98a60e, type: 3}
-  - {fileID: 21300000, guid: ed843d5039a564bb18dc2f9b1ec08a68, type: 3}
-  - {fileID: 21300000, guid: 77b9c6fad76ae4396a6a743c38c38947, type: 3}
-  - {fileID: 21300000, guid: c2cb9bb63ee3848998d9353735855490, type: 3}
-  - {fileID: 21300000, guid: f7da343f1e873481c9c53d72f81e75ee, type: 3}
-  - {fileID: 21300000, guid: aa4d1496d5c0f4cd698dcaed7dde4abf, type: 3}
-  - {fileID: 21300000, guid: 5f01194a5ab744c9d99ab45adb4c70a9, type: 3}
-  - {fileID: 21300000, guid: 442e5829d7bde470c9948ea1315147a1, type: 3}
-  - {fileID: 21300000, guid: 08b4285f270424c3f86cc8b307f6b490, type: 3}
-  - {fileID: 21300000, guid: 44b970dcb8536462ca7c86d41aef78c8, type: 3}
-  - {fileID: 21300000, guid: 52f6516d635ed4f90947ec567fa69c97, type: 3}
-  - {fileID: 21300000, guid: 112b167fccec34e30b08e5fb02e29e9b, type: 3}
+  - {fileID: 86461609, guid: 47daab9b1481a4138acacf63c1de0e2a, type: 3}
+  - {fileID: -1560172784, guid: 47daab9b1481a4138acacf63c1de0e2a, type: 3}
+  - {fileID: 885479018, guid: 47daab9b1481a4138acacf63c1de0e2a, type: 3}
+  - {fileID: 1271576320, guid: 47daab9b1481a4138acacf63c1de0e2a, type: 3}
+  - {fileID: -521805352, guid: 47daab9b1481a4138acacf63c1de0e2a, type: 3}
+  - {fileID: 483338227, guid: 47daab9b1481a4138acacf63c1de0e2a, type: 3}
+  - {fileID: -54153866, guid: 47daab9b1481a4138acacf63c1de0e2a, type: 3}
+  - {fileID: 704391650, guid: 47daab9b1481a4138acacf63c1de0e2a, type: 3}
+  - {fileID: -2029988831, guid: 47daab9b1481a4138acacf63c1de0e2a, type: 3}
+  - {fileID: 1949642905, guid: 49f9d59e1b53f42798966ff8ef510242, type: 3}
+  - {fileID: 1161067884, guid: 49f9d59e1b53f42798966ff8ef510242, type: 3}
+  - {fileID: -1556391919, guid: 49f9d59e1b53f42798966ff8ef510242, type: 3}
+  - {fileID: 168592230, guid: 49f9d59e1b53f42798966ff8ef510242, type: 3}
+  - {fileID: 1698763222, guid: 49f9d59e1b53f42798966ff8ef510242, type: 3}
+  - {fileID: -533555900, guid: 49f9d59e1b53f42798966ff8ef510242, type: 3}
+  - {fileID: 1343756160, guid: 49f9d59e1b53f42798966ff8ef510242, type: 3}
+  - {fileID: 376033581, guid: 49f9d59e1b53f42798966ff8ef510242, type: 3}
   rendererDelegate: {fileID: 4801054864984273054}
   useSharedMaterial: 1
   doLoopAnimation: 0
-  AnimationSpeed: 17
+  AnimationSpeed: 16
   delayBetweenLoop: 0
   PlayOnAwake: 1

@@ -43,8 +43,8 @@ public class SocketIOManager : MonoBehaviour
   // Defaults apply until init sends a cost for that weapon.
   private static readonly float[] DefaultGunCosts = { 1f, 4f, 1f };
   internal List<float> GunCosts { get; } = new(DefaultGunCosts);
-  // Fish types the torpedo can't lock onto: weapons.torpedo.ineligibleFishes, else init's
-  // root torpedoIneligibleFishes. Defaults (Config.json) apply until init sends either.
+  // Fish types the torpedo can't lock onto: init's gameData.weapons.torpedo.ineligibleFishes.
+  // Defaults (Config.json) apply until init sends it.
   private static readonly string[] DefaultTorpedoIneligibleFishes =
   {
     "flying_fish", "clownfish", "angelfish", "blowfish", "pufferfish",
@@ -252,6 +252,7 @@ public class SocketIOManager : MonoBehaviour
     Subscribe(MLFGEvents.BalanceSync, OnBalanceSync);
     Subscribe(MLFGEvents.FishSpawned, p => RunWhenClockReady(() => OnFishSpawned(p)));
     Subscribe(MLFGEvents.FishDespawned, p => RunWhenClockReady(() => OnFishDespawned(p)));
+    Subscribe(MLFGEvents.FishClear, p => RunWhenClockReady(() => OnFishClear(p)));
     Subscribe(MLFGEvents.ShotResult, p => RunWhenClockReady(() => OnShotResult(p)));
     Subscribe(MLFGEvents.BulletFired, OnBulletFired);
     Subscribe(MLFGEvents.FormationAlert, OnFormationAlert);
@@ -523,7 +524,7 @@ public class SocketIOManager : MonoBehaviour
     seats = init.gameData?.seats;
     defaultMaxBounces = init.gameData?.maxBulletBounces ?? 3;
     ApplyWeapons(init.gameData);
-    var torpedoIneligible = Weapon(MLFGWeaponIds.Torpedo)?.ineligibleFishes ?? init.torpedoIneligibleFishes;
+    var torpedoIneligible = Weapon(MLFGWeaponIds.Torpedo)?.ineligibleFishes;
     TorpedoIneligibleFishes = torpedoIneligible != null
       ? new HashSet<string>(torpedoIneligible)
       : new HashSet<string>(DefaultTorpedoIneligibleFishes);
@@ -668,6 +669,16 @@ public class SocketIOManager : MonoBehaviour
 
     foreach (var id in despawn.fishIds)
       FishManager.Instance.RemoveFish(id, despawn.reason);
+  }
+
+  // Fish tide incoming: the listed fish are already removed server-side and rush off their paths.
+  private void OnFishClear(JObject payload)
+  {
+    var clear = payload.ToObject<FishClearPayload>();
+    if (clear == null)
+      return;
+
+    FishManager.Instance.ClearFish(clear.fishIds, clear.exitMs ?? 0, clear.reason);
   }
 
   // A shot's result can arrive twice (SHOOT ack and shot_result); only the first is played.
@@ -1468,9 +1479,9 @@ public class SocketIOManager : MonoBehaviour
     SendRequest(MLFGRequestTypes.LaserStop, payload, _ => { });
   }
 
-  // Hall switch. The server answers with JOIN_LEVEL_ACK (as the ack callback and/or its own
-  // event; unconfirmed which) and then pushes a fresh game:init. onSettled runs once: true on a
-  // successful ack, false if it can't be sent, times out or is refused.
+  // Hall switch. The server answers with the ack callback (live; a JOIN_LEVEL_ACK event is also
+  // handled) and then pushes a fresh game:init with the new room's snapshot. onSettled runs once:
+  // true on a successful ack, false if it can't be sent, times out or is refused.
   internal void SendJoinLevel(string level, Action<bool> onSettled)
   {
     pendingJoinLevel = onSettled;
@@ -1512,8 +1523,9 @@ public class SocketIOManager : MonoBehaviour
     HandleJoinLevelAck(payload, inboundJson, "event");
   }
 
-  // The ack is a full init snapshot of the new room, so it's applied like game:init. A
-  // game:init that follows it re-applies the same state, which is harmless.
+  // Live, the ack only carries the move (roomId, oldRoomId, mode, level, hall, currentHall) and the
+  // snapshot comes in the game:init that follows. Older servers put the full snapshot in the ack;
+  // if gameData is there it's still applied like game:init (the init after it re-applies it).
   private void HandleJoinLevelAck(JObject payload, string json, string source)
   {
     if (pendingJoinLevel == null)
@@ -1534,7 +1546,7 @@ public class SocketIOManager : MonoBehaviour
     if (ack.gameData != null)
       ApplyInit(ack, $"JOIN_LEVEL ack ({source})", json);
     else
-      GameLog.Warn(LogCategory.Socket, "JOIN_LEVEL ack has no gameData, waiting for game:init");
+      GameLog.Info(LogCategory.Socket, WithJson($"JOIN_LEVEL ack ({source}) has no snapshot, waiting for game:init", json));
 
     SettleJoinLevel(true);
   }

@@ -1,0 +1,6 @@
+fish_game_fx.png
+size:2004,2004
+filter:Linear,Linear
+pma:true
+spark
+bounds:2,2,2000,2000

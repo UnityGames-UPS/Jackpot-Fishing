@@ -706,15 +706,15 @@
       "segments": [
         {
           "offset": 0,
+          "radius": 50
+        },
+        {
+          "offset": 72,
           "radius": 65
         },
         {
-          "offset": 84,
-          "radius": 85
-        },
-        {
-          "offset": 201,
-          "radius": 55
+          "offset": 164,
+          "radius": 40
         }
       ],
       "hitChance": 0.4,
@@ -801,7 +801,7 @@
           "golden_manta_ray"
         ]
       },
-      "hitboxRadius": 95,
+      "hitboxRadius": 80,
       "multiplierWeights": [
         60,
         40
@@ -869,7 +869,7 @@
           "golden_manta_ray"
         ]
       },
-      "hitboxRadius": 140,
+      "hitboxRadius": 110,
       "multiplierWeights": [
         60,
         40
@@ -902,15 +902,15 @@
       "segments": [
         {
           "offset": 0,
-          "radius": 155
+          "radius": 100
         },
         {
           "offset": 153,
-          "radius": 145
+          "radius": 120
         },
         {
           "offset": 314,
-          "radius": 135
+          "radius": 100
         }
       ],
       "hitChance": 0.4,
@@ -951,15 +951,15 @@
       "segments": [
         {
           "offset": 0,
-          "radius": 107
+          "radius": 80
         },
         {
-          "offset": 166,
-          "radius": 142
+          "offset": 175,
+          "radius": 140
         },
         {
           "offset": 355,
-          "radius": 91
+          "radius": 80
         }
       ],
       "hitChance": 0.4,
@@ -1044,7 +1044,7 @@
       ],
       "rewardLabel": "Jackpot Fish Win",
       "spawnWeight": 8,
-      "hitboxRadius": 65,
+      "hitboxRadius": 80,
       "criticalLabel": "Jackpot Fish Mega Win",
       "multiplierWeights": [
         50,
@@ -1075,31 +1075,31 @@
       "segments": [
         {
           "offset": 0,
-          "radius": 115
+          "radius": 90
         },
         {
-          "offset": 195,
-          "radius": 115
+          "offset": 163,
+          "radius": 90
         },
         {
-          "offset": 379,
-          "radius": 115
+          "offset": 326,
+          "radius": 90
         },
         {
-          "offset": 566,
-          "radius": 115
+          "offset": 490,
+          "radius": 90
         },
         {
-          "offset": 768,
-          "radius": 115
+          "offset": 652,
+          "radius": 90
         },
         {
-          "offset": 973,
-          "radius": 115
+          "offset": 807 ,
+          "radius": 90
         },
         {
-          "offset": 1165,
-          "radius": 115
+          "offset": 967,
+          "radius": 90
         }
       ],
       "hitChance": 0.4,

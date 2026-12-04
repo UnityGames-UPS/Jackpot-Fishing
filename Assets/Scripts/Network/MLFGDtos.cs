@@ -19,6 +19,8 @@ internal static class MLFGEvents
   internal const string BalanceSync = "balance:sync";
   internal const string FishSpawned = "game:fish_spawned";
   internal const string FishDespawned = "game:fish_despawned";
+  // Fish tide: every listed fish is already gone server-side; no fish_despawned follows (School_Of_Fishes.md).
+  internal const string FishClear = "game:fish_clear";
   internal const string ShotResult = "game:shot_result";
   internal const string BulletFired = "game:bullet_fired";
   internal const string FormationAlert = "game:formation_alert";
@@ -125,7 +127,7 @@ public class SplinePathParams
   public List<float> cumulativeLengths;
 }
 
-// One hit circle of a multi-circle fish (jackpot_dragon). offset = server px behind the
+// One hit circle of a multi-circle fish (any type with segments in Config.json). offset = server px behind the
 // head, measured along the path; radius in server px. The server tests point-in-circle.
 [Serializable]
 public class HitSegment
@@ -149,7 +151,7 @@ public class SpawnedFish
   public double spawnTime; // server ms; can be fractional
   public double lifespan;
   public float hitboxRadius;
-  public List<HitSegment> segments; // only on multi-circle fish (jackpot_dragon); segments[0] is the head
+  public List<HitSegment> segments; // only on multi-circle fish; segments[0] is the head
   public float? multiplier; // absent on fish that roll from a multiplier pool
   public float? hitChance;
   public List<MotionKeyframe> motionKeyframes;
@@ -381,8 +383,6 @@ public class MLFGInitData
   // Live init (InitJson.json) sends the tiers and eligible fish at the root, not as jackpotConfig.
   public Dictionary<string, MLFGJackpotTier> jackpotTiers;
   public List<string> jackpotEligibleFishes;
-  // Same list as gameData.weapons.torpedo.ineligibleFishes, also sent at the root.
-  public List<string> torpedoIneligibleFishes;
   public MLFGJackpotConfig jackpotConfig; // not sent by the live init; kept in case it moves here
 
   internal MLFGJackpotConfig JackpotConfig =>
@@ -495,6 +495,15 @@ public class LaserStoppedPayload
   public string targetFishId;
 }
 
+// game:fish_clear (School_Of_Fishes.md). reason is "formation_clear"; exitMs defaults to 2000.
+[Serializable]
+public class FishClearPayload
+{
+  public List<string> fishIds;
+  public string reason;
+  public double? exitMs;
+}
+
 [Serializable]
 public class FormationAlertPayload
 {
@@ -599,8 +608,9 @@ public class JoinLevelPayload
   public string level; // an MLFGHallIds value
 }
 
-// JOIN_LEVEL ack payload: the new room's full init snapshot plus the move's details.
-// level, hall and currentHall all carry the same hall id.
+// JOIN_LEVEL ack payload: the move's details (live: roomId, oldRoomId, mode, level, hall,
+// currentHall; level, hall and currentHall carry the same hall id). The new room's snapshot comes
+// in the game:init that follows; older servers also put it here, hence the MLFGInitData base.
 [Serializable]
 public class JoinLevelAckPayload : MLFGInitData
 {

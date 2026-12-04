@@ -1,0 +1,6 @@
+gun_halo.png
+size:504,504
+filter:Linear,Linear
+pma:true
+gun_halo
+bounds:2,2,500,500

@@ -225,7 +225,7 @@ public class BulletView : MonoBehaviour
       if (!fish.IsHittable(now))
         continue;
 
-      if (fish.ContainsServerPoint(position, now)) // every hit circle, incl. dragon segments
+      if (fish.ContainsServerPoint(position, now)) // every hit circle, incl. trailing segments
         return fish;
     }
     return null;

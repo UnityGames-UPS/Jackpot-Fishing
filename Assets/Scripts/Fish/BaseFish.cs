@@ -46,7 +46,7 @@ internal partial class BaseFish : MonoBehaviour
   [SerializeField] protected ImageAnimation imageAnimation;
   [Tooltip("This fish's RectTransform.")]
   [SerializeField] private RectTransform rect;
-  [Tooltip("Hit circles; the dragon needs one per segment. Missing ones are added at spawn.")]
+  [Tooltip("Hit circles, one per server segment. Missing ones are added at spawn.")]
   [SerializeField] private List<CircleCollider2D> hitColliders = new List<CircleCollider2D>();
   [FormerlySerializedAs("torpedoViewportPadding")]
   [Tooltip("Extra space around the screen edge for counting the fish as on screen (part of the screen, tiny number).")]
@@ -108,7 +108,7 @@ internal partial class BaseFish : MonoBehaviour
   private bool facingRight;
   private bool hasPose;
 
-  // Hitboxes come from the spawn (hitboxRadius, or segments for the dragon). One
+  // Hitboxes come from the spawn (hitboxRadius, or segments on multi-circle fish). One
   // CircleCollider2D per circle, used for pointer picking and target lock; bullets test
   // the same circles in server space via GetHitCircles.
   private const float DefaultHitboxRadius = 40f; // mock client's fallback
@@ -386,7 +386,7 @@ internal partial class BaseFish : MonoBehaviour
   {
     hitColliders.RemoveAll(c => c == null);
 
-    // Only fish with more circles than the prefab holds (the dragon) add any, once per instance.
+    // Only fish with more circles than the prefab holds (segmented fish) add any, once per instance.
     int needed = segments?.Length ?? 0;
     while (hitColliders.Count < needed)
     {
@@ -463,9 +463,11 @@ internal partial class BaseFish : MonoBehaviour
     BindLifecycle(fishImage.DOFade(0f, leaveFadeDuration), Release);
   }
 
-  // Runs the rest of the server path from where the fish was stopped, speedMultiplier times its
-  // average path speed, then releases it. Not hittable or pickable meanwhile (State Leaving).
-  internal void DashToPathEnd(float speedMultiplier)
+  // Runs the rest of the server path from where the fish is (stopped, swimming or already
+  // dashing), speedMultiplier times its average path speed, then releases it. maxSeconds > 0
+  // speeds it up further if needed so it reaches the path end within that time. Not hittable or
+  // pickable meanwhile (State Leaving).
+  internal void DashToPathEnd(float speedMultiplier, float maxSeconds = 0f)
   {
     if (State == FishState.Pooled || !IsServerDriven)
     {
@@ -473,12 +475,17 @@ internal partial class BaseFish : MonoBehaviour
       return;
     }
 
+    double start = Math.Max(0.0, dashProgress ?? frozenProgress ?? Path.ProgressAt(ServerClock.NowMs));
+    double lifespanMs = Path.Lifespan > 0 ? Path.Lifespan : DefaultDashLifespanMs;
+    double rate = Mathf.Max(0.01f, speedMultiplier) * 1000.0 / lifespanMs;
+    if (maxSeconds > 0f)
+      rate = Math.Max(rate, (1.0 - start) / maxSeconds);
+
     State = FishState.Leaving;
     exitStartedAt = Time.unscaledTime;
     SetPickable(false);
-    double lifespanMs = Path.Lifespan > 0 ? Path.Lifespan : DefaultDashLifespanMs;
-    dashRate = Mathf.Max(0.01f, speedMultiplier) * 1000.0 / lifespanMs;
-    dashProgress = Math.Max(0.0, frozenProgress ?? Path.ProgressAt(ServerClock.NowMs));
+    dashRate = rate;
+    dashProgress = start;
     movementFrozen = false;
   }
 

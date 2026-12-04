@@ -1,0 +1,957 @@
+fileFormatVersion: 2
+guid: 5ede1451bb6ff4e8c94e9e201660bbbb
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3270897917022848295
+    second: FrameAnimation_Trim_Sheet_0_0
+  - first:
+      213: -2096693747617257271
+    second: FrameAnimation_Trim_Sheet_0_1
+  - first:
+      213: 8639025198764553676
+    second: FrameAnimation_Trim_Sheet_0_2
+  - first:
+      213: -8336249801226290174
+    second: FrameAnimation_Trim_Sheet_0_3
+  - first:
+      213: 3396608935960102004
+    second: FrameAnimation_Trim_Sheet_0_4
+  - first:
+      213: 4842918166204833341
+    second: FrameAnimation_Trim_Sheet_0_5
+  - first:
+      213: -9048277244348778130
+    second: FrameAnimation_Trim_Sheet_0_6
+  - first:
+      213: -8171103491782427007
+    second: FrameAnimation_Trim_Sheet_0_7
+  - first:
+      213: -2876767630833224074
+    second: FrameAnimation_Trim_Sheet_0_8
+  - first:
+      213: -1525630535752993506
+    second: FrameAnimation_Trim_Sheet_0_9
+  - first:
+      213: -1085343190479933325
+    second: FrameAnimation_Trim_Sheet_0_10
+  - first:
+      213: -8937383955236888218
+    second: FrameAnimation_Trim_Sheet_0_11
+  - first:
+      213: 5439778737343704284
+    second: FrameAnimation_Trim_Sheet_0_12
+  - first:
+      213: -1556223675460611115
+    second: FrameAnimation_Trim_Sheet_0_13
+  - first:
+      213: 6149781881703662852
+    second: FrameAnimation_Trim_Sheet_0_14
+  - first:
+      213: -6890863467494122152
+    second: FrameAnimation_Trim_Sheet_0_15
+  - first:
+      213: 115888250498006634
+    second: FrameAnimation_Trim_Sheet_0_16
+  - first:
+      213: 3110124260292593201
+    second: FrameAnimation_Trim_Sheet_0_17
+  - first:
+      213: 3333617943775501683
+    second: FrameAnimation_Trim_Sheet_0_18
+  - first:
+      213: -5750092853253415477
+    second: FrameAnimation_Trim_Sheet_0_19
+  - first:
+      213: -954348103571779661
+    second: FrameAnimation_Trim_Sheet_0_20
+  - first:
+      213: 3345919802332414771
+    second: FrameAnimation_Trim_Sheet_0_21
+  - first:
+      213: -2408825538928143003
+    second: FrameAnimation_Trim_Sheet_0_22
+  - first:
+      213: 2470391860548537619
+    second: FrameAnimation_Trim_Sheet_0_23
+  - first:
+      213: -8822534963438047365
+    second: FrameAnimation_Trim_Sheet_0_24
+  - first:
+      213: 8436720799954442529
+    second: FrameAnimation_Trim_Sheet_0_25
+  - first:
+      213: 5624115925382977991
+    second: FrameAnimation_Trim_Sheet_0_26
+  - first:
+      213: -6482193698382942364
+    second: FrameAnimation_Trim_Sheet_0_27
+  - first:
+      213: 7854323291744784209
+    second: FrameAnimation_Trim_Sheet_0_28
+  - first:
+      213: 3053108212906169693
+    second: FrameAnimation_Trim_Sheet_0_29
+  - first:
+      213: 1639914998310743303
+    second: FrameAnimation_Trim_Sheet_0_30
+  - first:
+      213: -4353548395734101391
+    second: FrameAnimation_Trim_Sheet_0_31
+  - first:
+      213: -3972184537978797936
+    second: FrameAnimation_Trim_Sheet_0_32
+  - first:
+      213: 8592034368986104938
+    second: FrameAnimation_Trim_Sheet_0_33
+  - first:
+      213: 1571158657073481809
+    second: FrameAnimation_Trim_Sheet_0_34
+  - first:
+      213: 4370785606408020127
+    second: FrameAnimation_Trim_Sheet_0_35
+  - first:
+      213: 3393868985872744174
+    second: FrameAnimation_Trim_Sheet_0_36
+  - first:
+      213: 2639588931541380150
+    second: FrameAnimation_Trim_Sheet_0_37
+  - first:
+      213: 4683387116091393639
+    second: FrameAnimation_Trim_Sheet_0_38
+  - first:
+      213: -5482563595457883642
+    second: FrameAnimation_Trim_Sheet_0_39
+  - first:
+      213: 536323215651374092
+    second: FrameAnimation_Trim_Sheet_0_40
+  - first:
+      213: -2666877746672820452
+    second: FrameAnimation_Trim_Sheet_0_41
+  - first:
+      213: 6322571889916092950
+    second: FrameAnimation_Trim_Sheet_0_42
+  - first:
+      213: -5047602325270812421
+    second: FrameAnimation_Trim_Sheet_0_43
+  - first:
+      213: 7798478233835225470
+    second: FrameAnimation_Trim_Sheet_0_44
+  - first:
+      213: -3852330609981509266
+    second: FrameAnimation_Trim_Sheet_0_45
+  - first:
+      213: -7590710388366276297
+    second: FrameAnimation_Trim_Sheet_0_46
+  - first:
+      213: 1340376323325932388
+    second: FrameAnimation_Trim_Sheet_0_47
+  - first:
+      213: 4280079468169181610
+    second: FrameAnimation_Trim_Sheet_0_48
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_000
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1140
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e8d23cca3aae4f57a6205a693097fe4
+      internalID: 1753291012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_001
+      rect:
+        serializedVersion: 2
+        x: 228
+        y: 1140
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f2dc72b8b40d495ea4af19c04ec9087
+      internalID: -1985375498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_002
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 1140
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 20f815d7e32084c48968e39df438286f
+      internalID: -951960173
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_003
+      rect:
+        serializedVersion: 2
+        x: 684
+        y: 1140
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f542a6ec6c044e8d8eed60af72a5be8
+      internalID: 332153115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_004
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 1140
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3609adba069744d35857c9dda27a9bc8
+      internalID: -1579079028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_005
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 912
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a996ce0294d740838d50396e70ee193
+      internalID: 1373515790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_006
+      rect:
+        serializedVersion: 2
+        x: 228
+        y: 912
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 73ebd3da058014733b32400b9c1830e1
+      internalID: 2102816693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_007
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 912
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff33cabaafc6c4119989fd512304f199
+      internalID: 2072336334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_008
+      rect:
+        serializedVersion: 2
+        x: 684
+        y: 912
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fbdf1693a927e4209a56217d5a481635
+      internalID: 904199977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_009
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 912
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1606490e2d30248fabf2cc22a5b365a8
+      internalID: 246819119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_010
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 684
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93d795316d07944538ad63ba10194cb1
+      internalID: 1096508933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_011
+      rect:
+        serializedVersion: 2
+        x: 228
+        y: 684
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f573b0ae874f842c19d5e73f463560c9
+      internalID: -1829136830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_012
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 684
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b18b79a87c61d4cc9b8ffa954344b03a
+      internalID: 540152889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_013
+      rect:
+        serializedVersion: 2
+        x: 684
+        y: 684
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b1730d9390d924a3ca75a092a1697719
+      internalID: 1624583632
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_014
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 684
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 281b4ac3dd4224a14af2f3f55bd2454e
+      internalID: 204041862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_015
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 456
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: caa54162147e042c49196e0b7406384e
+      internalID: 2097707950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_016
+      rect:
+        serializedVersion: 2
+        x: 228
+        y: 456
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad997b0576bd3490281bfbbf51436b13
+      internalID: 1105734850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_017
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 456
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2cacbbcb2b0ae4e34b96914f64513724
+      internalID: 35518858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_018
+      rect:
+        serializedVersion: 2
+        x: 684
+        y: 456
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e3151655aae949e29058de488dc4628
+      internalID: 1851040946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_019
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 456
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8051b2c83f0524bf2ad4dbb9f65871fe
+      internalID: -395409098
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_020
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 228
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dae165885fd674d379a7d47f28d4adcb
+      internalID: 1498376285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_021
+      rect:
+        serializedVersion: 2
+        x: 228
+        y: 228
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d448d0f0e1594a478afa705c6e1ad6d
+      internalID: 1059985630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_022
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 228
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f434af1d6a95649e18e2d8cb64c0d670
+      internalID: 1827930662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_023
+      rect:
+        serializedVersion: 2
+        x: 684
+        y: 228
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dfce827bc2b1a4e2faeae94f81be8985
+      internalID: -360387234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_024
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 228
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d98000ba519be4c2eb152847dc0ed86b
+      internalID: -231785449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_025
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 716bdaf25b08c4cefbf07825a5922bc4
+      internalID: -2079820481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_026
+      rect:
+        serializedVersion: 2
+        x: 228
+        y: 0
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f8bf39d855094a15b7277d672552962
+      internalID: 1202689218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_027
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 0
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93a4d622e7acb47d98e1a0dbb547cb21
+      internalID: 2145580037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrameAnimation_Trim_028
+      rect:
+        serializedVersion: 2
+        x: 684
+        y: 0
+        width: 228
+        height: 228
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49561402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd0d39e09a7024077acf579b2c694c8d
+      internalID: 541477705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 8686ab8eb22344b33b9c7acd905636df
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      FrameAnimation_Trim_000: 1753291012
+      FrameAnimation_Trim_001: -1985375498
+      FrameAnimation_Trim_002: -951960173
+      FrameAnimation_Trim_003: 332153115
+      FrameAnimation_Trim_004: -1579079028
+      FrameAnimation_Trim_005: 1373515790
+      FrameAnimation_Trim_006: 2102816693
+      FrameAnimation_Trim_007: 2072336334
+      FrameAnimation_Trim_008: 904199977
+      FrameAnimation_Trim_009: 246819119
+      FrameAnimation_Trim_010: 1096508933
+      FrameAnimation_Trim_011: -1829136830
+      FrameAnimation_Trim_012: 540152889
+      FrameAnimation_Trim_013: 1624583632
+      FrameAnimation_Trim_014: 204041862
+      FrameAnimation_Trim_015: 2097707950
+      FrameAnimation_Trim_016: 1105734850
+      FrameAnimation_Trim_017: 35518858
+      FrameAnimation_Trim_018: 1851040946
+      FrameAnimation_Trim_019: -395409098
+      FrameAnimation_Trim_020: 1498376285
+      FrameAnimation_Trim_021: 1059985630
+      FrameAnimation_Trim_022: 1827930662
+      FrameAnimation_Trim_023: -360387234
+      FrameAnimation_Trim_024: -231785449
+      FrameAnimation_Trim_025: -2079820481
+      FrameAnimation_Trim_026: 1202689218
+      FrameAnimation_Trim_027: 2145580037
+      FrameAnimation_Trim_028: 541477705
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

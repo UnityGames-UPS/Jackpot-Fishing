@@ -1,0 +1,363 @@
+fileFormatVersion: 2
+guid: f066166c5c7f849a5a4b8580fc8ee2f2
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2005451213970496978
+    second: ThunderSharkFish_Trim_Sheet_0_0
+  - first:
+      213: 8102325661646975360
+    second: ThunderSharkFish_Trim_Sheet_0_1
+  - first:
+      213: 4629805307735617227
+    second: ThunderSharkFish_Trim_Sheet_0_2
+  - first:
+      213: -1818059530706695962
+    second: ThunderSharkFish_Trim_Sheet_0_3
+  - first:
+      213: -8991709832443566576
+    second: ThunderSharkFish_Trim_Sheet_0_4
+  - first:
+      213: 6527956496816229442
+    second: ThunderSharkFish_Trim_Sheet_0_5
+  - first:
+      213: 5372150458986491706
+    second: ThunderSharkFish_Trim_Sheet_0_6
+  - first:
+      213: -3248902344135593786
+    second: ThunderSharkFish_Trim_Sheet_0_7
+  - first:
+      213: 1604872645324600971
+    second: ThunderSharkFish_Trim_Sheet_0_8
+  - first:
+      213: 3727195203475684158
+    second: ThunderSharkFish_Trim_Sheet_0_9
+  - first:
+      213: 1717190527266239899
+    second: ThunderSharkFish_Trim_Sheet_0_10
+  - first:
+      213: -4277033647483272691
+    second: ThunderSharkFish_Trim_Sheet_0_11
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ThunderSharkFish_Trim_000
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 804
+        width: 480
+        height: 268
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5671642}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be3db0dfa1aca46f693083cabba4a306
+      internalID: -518811264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderSharkFish_Trim_001
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 804
+        width: 480
+        height: 268
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5671642}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: caaf925445e9541b2b94ec882c4c8ca2
+      internalID: -417938960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderSharkFish_Trim_002
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 536
+        width: 480
+        height: 268
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5671642}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 608766c83ea004a729e5938d5c5be859
+      internalID: 1897972058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderSharkFish_Trim_003
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 536
+        width: 480
+        height: 268
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5671642}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 690f35e21cb474619ba8b80c0ec12368
+      internalID: 878196226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderSharkFish_Trim_004
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 268
+        width: 480
+        height: 268
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5671642}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01356a7c982a64b47a09b685915546f4
+      internalID: -587991261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderSharkFish_Trim_005
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 268
+        width: 480
+        height: 268
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5671642}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7d8949ab01624d019b2dd5d342af3bd
+      internalID: 1791462721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderSharkFish_Trim_006
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 480
+        height: 268
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5671642}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb1bb6bc0cfe74661983c2f04dba8d84
+      internalID: -566949522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderSharkFish_Trim_007
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 0
+        width: 480
+        height: 268
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5671642}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92de60453a760485997bd0c4bddd75f7
+      internalID: 1962218656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 50698bc843f674d83848584e46b5eb99
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      ThunderSharkFish_Trim_000: -518811264
+      ThunderSharkFish_Trim_001: -417938960
+      ThunderSharkFish_Trim_002: 1897972058
+      ThunderSharkFish_Trim_003: 878196226
+      ThunderSharkFish_Trim_004: -587991261
+      ThunderSharkFish_Trim_005: 1791462721
+      ThunderSharkFish_Trim_006: -566949522
+      ThunderSharkFish_Trim_007: 1962218656
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

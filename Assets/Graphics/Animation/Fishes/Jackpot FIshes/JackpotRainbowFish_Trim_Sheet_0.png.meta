@@ -1,0 +1,571 @@
+fileFormatVersion: 2
+guid: c95d4cc6d48c849498799c11c5c8233d
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 432266288264627276
+    second: JackpotRainbowFish_Trim_Sheet_0_0
+  - first:
+      213: -6687900574855219435
+    second: JackpotRainbowFish_Trim_Sheet_0_1
+  - first:
+      213: -6369182000835909470
+    second: JackpotRainbowFish_Trim_Sheet_0_2
+  - first:
+      213: 3262514174815964783
+    second: JackpotRainbowFish_Trim_Sheet_0_3
+  - first:
+      213: -5022842590370459754
+    second: JackpotRainbowFish_Trim_Sheet_0_4
+  - first:
+      213: -161634354037442689
+    second: JackpotRainbowFish_Trim_Sheet_0_5
+  - first:
+      213: 7585571674377581595
+    second: JackpotRainbowFish_Trim_Sheet_0_6
+  - first:
+      213: -8740219733460727224
+    second: JackpotRainbowFish_Trim_Sheet_0_7
+  - first:
+      213: 33994836117918832
+    second: JackpotRainbowFish_Trim_Sheet_0_8
+  - first:
+      213: 5349398448843808058
+    second: JackpotRainbowFish_Trim_Sheet_0_9
+  - first:
+      213: -6584788138068083686
+    second: JackpotRainbowFish_Trim_Sheet_0_10
+  - first:
+      213: -5182124461173399385
+    second: JackpotRainbowFish_Trim_Sheet_0_11
+  - first:
+      213: 7357613519973480503
+    second: JackpotRainbowFish_Trim_Sheet_0_12
+  - first:
+      213: -2078776335250692712
+    second: JackpotRainbowFish_Trim_Sheet_0_13
+  - first:
+      213: 2328993258991414253
+    second: JackpotRainbowFish_Trim_Sheet_0_14
+  - first:
+      213: 8119633812779104483
+    second: JackpotRainbowFish_Trim_Sheet_0_15
+  - first:
+      213: 1590619166671218321
+    second: JackpotRainbowFish_Trim_Sheet_0_16
+  - first:
+      213: -4623452584989004501
+    second: JackpotRainbowFish_Trim_Sheet_0_17
+  - first:
+      213: -6772798569669357259
+    second: JackpotRainbowFish_Trim_Sheet_0_18
+  - first:
+      213: -4868879435627310172
+    second: JackpotRainbowFish_Trim_Sheet_0_19
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: JackpotRainbowFish_Trim_000
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 828
+        width: 292
+        height: 276
+      alignment: 9
+      pivot: {x: 0.52397263, y: 0.4746377}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d64d5e166e4b54e8e94bd19cb9f7a5c2
+      internalID: -1347995134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JackpotRainbowFish_Trim_001
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 828
+        width: 292
+        height: 276
+      alignment: 9
+      pivot: {x: 0.52397263, y: 0.4746377}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0108787f5fbf45fdb750d3dd9cf1b6a
+      internalID: 1666081877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JackpotRainbowFish_Trim_002
+      rect:
+        serializedVersion: 2
+        x: 584
+        y: 828
+        width: 292
+        height: 276
+      alignment: 9
+      pivot: {x: 0.52397263, y: 0.4746377}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d69da7f8adab840adaf0aeddacdde93a
+      internalID: -434290920
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JackpotRainbowFish_Trim_003
+      rect:
+        serializedVersion: 2
+        x: 876
+        y: 828
+        width: 292
+        height: 276
+      alignment: 9
+      pivot: {x: 0.52397263, y: 0.4746377}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89687979c8016497aa5e3842b2226480
+      internalID: -923486307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JackpotRainbowFish_Trim_004
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 552
+        width: 292
+        height: 276
+      alignment: 9
+      pivot: {x: 0.52397263, y: 0.4746377}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2fa7e5a72c6d34731b302b2e01ce8ad9
+      internalID: -1049267179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JackpotRainbowFish_Trim_005
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 552
+        width: 292
+        height: 276
+      alignment: 9
+      pivot: {x: 0.52397263, y: 0.4746377}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f77f19ff17cb9485c8bab488de2e335b
+      internalID: 1193890803
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JackpotRainbowFish_Trim_006
+      rect:
+        serializedVersion: 2
+        x: 584
+        y: 552
+        width: 292
+        height: 276
+      alignment: 9
+      pivot: {x: 0.52397263, y: 0.4746377}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c264ae272e3754352a6e86e6d9d5d292
+      internalID: -965331703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JackpotRainbowFish_Trim_007
+      rect:
+        serializedVersion: 2
+        x: 876
+        y: 552
+        width: 292
+        height: 276
+      alignment: 9
+      pivot: {x: 0.52397263, y: 0.4746377}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f72a1291670f49b4a0fa9830a37adb0
+      internalID: 2135971698
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JackpotRainbowFish_Trim_008
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 276
+        width: 292
+        height: 276
+      alignment: 9
+      pivot: {x: 0.52397263, y: 0.4746377}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8720c798ad2e460eb3b05a24bb9e3ba
+      internalID: -847140250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JackpotRainbowFish_Trim_009
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 276
+        width: 292
+        height: 276
+      alignment: 9
+      pivot: {x: 0.52397263, y: 0.4746377}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d01272b6c7127432ab86c958b8abf9e2
+      internalID: -711979420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JackpotRainbowFish_Trim_010
+      rect:
+        serializedVersion: 2
+        x: 584
+        y: 276
+        width: 292
+        height: 276
+      alignment: 9
+      pivot: {x: 0.52397263, y: 0.4746377}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e55a6b7534e3b46719a70ad5d3dbed02
+      internalID: 1736470445
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JackpotRainbowFish_Trim_011
+      rect:
+        serializedVersion: 2
+        x: 876
+        y: 276
+        width: 292
+        height: 276
+      alignment: 9
+      pivot: {x: 0.52397263, y: 0.4746377}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5807ecf308244435a56871792af76d7
+      internalID: -194134372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JackpotRainbowFish_Trim_012
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 292
+        height: 276
+      alignment: 9
+      pivot: {x: 0.52397263, y: 0.4746377}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62c6d2c9adbb5403eabdb85dd2e65fd0
+      internalID: 679749551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JackpotRainbowFish_Trim_013
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 0
+        width: 292
+        height: 276
+      alignment: 9
+      pivot: {x: 0.52397263, y: 0.4746377}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c0477fc4a4fcf49529a17fc5600dffe5
+      internalID: -418723878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JackpotRainbowFish_Trim_014
+      rect:
+        serializedVersion: 2
+        x: 584
+        y: 0
+        width: 292
+        height: 276
+      alignment: 9
+      pivot: {x: 0.52397263, y: 0.4746377}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d07238e8e0236440aaf5b3c53c175d6f
+      internalID: -688080930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JackpotRainbowFish_Trim_015
+      rect:
+        serializedVersion: 2
+        x: 876
+        y: 0
+        width: 292
+        height: 276
+      alignment: 9
+      pivot: {x: 0.52397263, y: 0.4746377}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ada2116a5099247098463c00f60c43c6
+      internalID: 546413781
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 153e32e2a185d4e678e00580f830f94e
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      JackpotRainbowFish_Trim_000: -1347995134
+      JackpotRainbowFish_Trim_001: 1666081877
+      JackpotRainbowFish_Trim_002: -434290920
+      JackpotRainbowFish_Trim_003: -923486307
+      JackpotRainbowFish_Trim_004: -1049267179
+      JackpotRainbowFish_Trim_005: 1193890803
+      JackpotRainbowFish_Trim_006: -965331703
+      JackpotRainbowFish_Trim_007: 2135971698
+      JackpotRainbowFish_Trim_008: -847140250
+      JackpotRainbowFish_Trim_009: -711979420
+      JackpotRainbowFish_Trim_010: 1736470445
+      JackpotRainbowFish_Trim_011: -194134372
+      JackpotRainbowFish_Trim_012: 679749551
+      JackpotRainbowFish_Trim_013: -418723878
+      JackpotRainbowFish_Trim_014: -688080930
+      JackpotRainbowFish_Trim_015: 546413781
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

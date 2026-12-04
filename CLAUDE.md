@@ -37,7 +37,7 @@ This is a Unity project with no CLI build scripts, linter or test suite. Builds 
 
 Editor-only testing paths:
 - In the Editor, `SocketIOManager` connects to `TestSocketURI` with the `testToken` serialized field. In a WebGL build it requests the URL and token from the host page instead (see below).
-- `FishManager` mocks (`#if UNITY_EDITOR`, no backend needed): **M** spawns `fishesData[mockFishIndex]` on a mock server path (hitboxes from `mockConfig`, normally `Config.json`), **K** kills a random fish, **F** toggles our own 10 s freeze, **Shift+F** while frozen is an opponent's extension, **E** plays an energy-boost discharge on up to 5 fish.
+- `FishManager` mocks (`#if UNITY_EDITOR`, no backend needed): **M** spawns `fishesData[mockFishIndex]` on a mock server path (hitboxes from `mockConfig`, normally `Config.json`), **K** kills a random fish, **F** toggles our own 10 s freeze, **Shift+F** while frozen is an opponent's extension, **E** plays an energy-boost discharge on up to 5 fish, **C** runs a fish-tide `game:fish_clear` on every fish.
 - `BaseFish` draws its hit circles as Scene-view gizmos (green alive, red doomed, yellow leaving).
 - Logging goes through `GameLog` (`Socket`, `Payload`, `Clock`, `Fish`, `Bullet`, `Balance`, `UI`, `Lifecycle`, `Legacy`), toggled on the `LogSettings` component. Use `GameLog`, not `Debug.Log`. Every socket-driven log appends the raw JSON it came from (`SocketIOManager.WithInboundJson`); long payloads are cut in the Console, so read them in `Editor.log`. Info logs are off in release builds, because WebGL forwards every log to the host.
 

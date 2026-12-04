@@ -8,7 +8,7 @@ internal class FishManager : MonoBehaviour
 {
   internal static FishManager Instance;
 
-  [Header("Editor Mock (M spawns, K kills, F toggles a room freeze, Shift+F extends it)")]
+  [Header("Editor Mock (M spawns, K kills, F toggles a room freeze, Shift+F extends it, C clears for a fish tide)")]
   [Tooltip("Editor only: turn on the M / K / F test keys.")]
   [SerializeField] private bool enableMockSpawning = true;
   [Tooltip("Editor only: which entry in Fish Visual Definitions M spawns.")]
@@ -104,6 +104,13 @@ internal class FishManager : MonoBehaviour
   private bool starCoinTargetMissingLogged;
   internal Transform AnimParent => animParent;
 
+  [Header("Fish Clear (fish tide)")]
+  [Tooltip("Cleared fish swim off at least this many times their normal speed (faster if needed to leave in time).")]
+  [SerializeField, Min(1f)] private float fishClearSpeedMultiplier = 4f;
+  [Tooltip("Cleared fish play their frames this many times faster while rushing off.")]
+  [SerializeField, Min(0.1f)] private float fishClearAnimSpeedMultiplier = 2f;
+  private const float DefaultFishClearSeconds = 2f; // exitMs when the server leaves it out
+
   [Header("Playfield")]
   [Tooltip("Fixed 1920x1080 rect (Parent1) that server coordinates map onto.")]
   [SerializeField] private RectTransform playfieldRect;
@@ -160,6 +167,9 @@ internal class FishManager : MonoBehaviour
 
     if (Input.GetKeyDown(KeyCode.E))
       MockEnergyBoost();
+
+    if (Input.GetKeyDown(KeyCode.C))
+      ClearFish(activeFishes.ConvertAll(f => f.Id), 2000, "mock");
   }
 #endif
 
@@ -334,6 +344,52 @@ internal class FishManager : MonoBehaviour
 
     GameLog.Info(LogCategory.Fish, $"Despawn {fishId} ({fish.data?.variant}): no shot_result in {KilledDespawnGrace:F1}s, killing");
     fish.Kill();
+  }
+
+  // game:fish_clear (fish tide). The server already removed these fish and sends no
+  // fish_despawned for them. Each one stops being hittable or pickable right away (State
+  // Leaving, so locks and lasers drop it like any fish that swims off) and rushes along the rest
+  // of its path like the escaping torpedo crab, reaching the end within exitMs. Fish already
+  // dying, or held by an effect (PendingVisualDeath), finish what they're doing.
+  // fishIds null = every fish on screen (the spec always sends the list).
+  internal void ClearFish(List<string> fishIds, double exitMs, string reason)
+  {
+    float exitSeconds = exitMs > 0 ? (float)(exitMs / 1000.0) : DefaultFishClearSeconds;
+    IEnumerable<BaseFish> targets = fishIds != null ? ResolveFish(fishIds) : activeFishes.ToArray();
+
+    int rushed = 0, skipped = 0, dropped = 0;
+    foreach (var fish in targets)
+    {
+      if (fish == null || fish.State == FishState.Pooled || fish.State == FishState.Dying || fish.PendingVisualDeath)
+      {
+        skipped++;
+        continue;
+      }
+
+      // Not on its path yet (still queued off-screen): nothing to animate.
+      if (!fish.IsServerDriven || fish.Path.ProgressAt(ServerClock.NowMs) <= 0.0)
+      {
+        fish.Release();
+        dropped++;
+        continue;
+      }
+
+      fish.SetAnimationSpeedMultiplier(fishClearAnimSpeedMultiplier);
+      fish.DashToPathEnd(fishClearSpeedMultiplier, exitSeconds);
+      rushed++;
+    }
+
+    int missing = fishIds != null ? fishIds.Count - rushed - skipped - dropped : 0;
+    GameLog.Info(LogCategory.Fish, WithEventJson(
+      $"Fish clear ({reason ?? "no reason"}, {exitSeconds:F1}s): {rushed} rushed off, {dropped} dropped, " +
+      $"{skipped} left to finish, {missing} not on screen{(fishIds == null ? " (no fishIds: cleared all)" : "")}"));
+  }
+
+  private IEnumerable<BaseFish> ResolveFish(List<string> fishIds)
+  {
+    foreach (var id in fishIds)
+      if (TryGetFish(id, out var fish))
+        yield return fish;
   }
 
   // Own-shot KILL payout. Works whether the fish is alive, mid-death, or already released.

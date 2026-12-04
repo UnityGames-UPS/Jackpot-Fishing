@@ -1,0 +1,455 @@
+fileFormatVersion: 2
+guid: a40627409f9bc47219b9b9ba5d5ccc71
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8495553683261931335
+    second: Thunder_Animation_Trim_Sheet_1_0
+  - first:
+      213: 4448537654699784339
+    second: Thunder_Animation_Trim_Sheet_1_1
+  - first:
+      213: 7608174594910774965
+    second: Thunder_Animation_Trim_Sheet_1_2
+  - first:
+      213: 5994883108580337869
+    second: Thunder_Animation_Trim_Sheet_1_3
+  - first:
+      213: 8992558604376683595
+    second: Thunder_Animation_Trim_Sheet_1_4
+  - first:
+      213: 1203254683536331231
+    second: Thunder_Animation_Trim_Sheet_1_5
+  - first:
+      213: -660732041996388545
+    second: Thunder_Animation_Trim_Sheet_1_6
+  - first:
+      213: -4565588322011059502
+    second: Thunder_Animation_Trim_Sheet_1_7
+  - first:
+      213: -2313918402109235278
+    second: Thunder_Animation_Trim_Sheet_1_8
+  - first:
+      213: 9019318346805585969
+    second: Thunder_Animation_Trim_Sheet_1_9
+  - first:
+      213: 5610128885342669280
+    second: Thunder_Animation_Trim_Sheet_1_10
+  - first:
+      213: -4196355927660733554
+    second: Thunder_Animation_Trim_Sheet_1_11
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Thunder_Animation_Trim_012
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1672
+        width: 1176
+        height: 152
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5131579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ebdfa8e421b143ff906a4ed8cc8a83d
+      internalID: 2090139569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Thunder_Animation_Trim_013
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1520
+        width: 1176
+        height: 152
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5131579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dbcddf9dc7adc4048bb8e2e7f27a34b8
+      internalID: -168369686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Thunder_Animation_Trim_014
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1368
+        width: 1176
+        height: 152
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5131579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c8186c50d3c6470e872e4d9c46401d7
+      internalID: 465921351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Thunder_Animation_Trim_015
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1216
+        width: 1176
+        height: 152
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5131579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ee692e61756a42abb1807f3a81b28dd
+      internalID: 907381678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Thunder_Animation_Trim_016
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1064
+        width: 1176
+        height: 152
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5131579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: efab6394c57ff40e69c85e4481724a17
+      internalID: 1908274828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Thunder_Animation_Trim_017
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 912
+        width: 1176
+        height: 152
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5131579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b99fc5045e1841fd9cdb6240b338d5c
+      internalID: -1519741488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Thunder_Animation_Trim_018
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 760
+        width: 1176
+        height: 152
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5131579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: abed5173c46024e1c9c860cc914d5760
+      internalID: -731273109
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Thunder_Animation_Trim_019
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 608
+        width: 1176
+        height: 152
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5131579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e23cc72a13d6459691c81b8fbdc0f6f
+      internalID: -268087629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Thunder_Animation_Trim_020
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 456
+        width: 1176
+        height: 152
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5131579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c353016e4f4e451a9b40c8f98f36798
+      internalID: 1066305226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Thunder_Animation_Trim_021
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 304
+        width: 1176
+        height: 152
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5131579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83138c2f71ff5471cacb3e45eb28c438
+      internalID: 731406045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Thunder_Animation_Trim_022
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 152
+        width: 1176
+        height: 152
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5131579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cfe67462004074f05b949b12aeb0a174
+      internalID: -1687615041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Thunder_Animation_Trim_023
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1176
+        height: 152
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5131579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 124c06222a2df414a9d35f7b46eb33ea
+      internalID: 1197006689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 0ce51048917254097befeaf648bc4b83
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Thunder_Animation_Trim_012: 2090139569
+      Thunder_Animation_Trim_013: -168369686
+      Thunder_Animation_Trim_014: 465921351
+      Thunder_Animation_Trim_015: 907381678
+      Thunder_Animation_Trim_016: 1908274828
+      Thunder_Animation_Trim_017: -1519741488
+      Thunder_Animation_Trim_018: -731273109
+      Thunder_Animation_Trim_019: -268087629
+      Thunder_Animation_Trim_020: 1066305226
+      Thunder_Animation_Trim_021: 731406045
+      Thunder_Animation_Trim_022: -1687615041
+      Thunder_Animation_Trim_023: 1197006689
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

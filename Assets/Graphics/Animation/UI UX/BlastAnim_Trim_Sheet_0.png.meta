@@ -1,0 +1,705 @@
+fileFormatVersion: 2
+guid: 4d9bc673a835349f1bcd38ee78372e0c
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1764207081159677582
+    second: BlastAnim_Trim_Sheet_0_0
+  - first:
+      213: 8882417497449445997
+    second: BlastAnim_Trim_Sheet_0_1
+  - first:
+      213: 5946366382790671711
+    second: BlastAnim_Trim_Sheet_0_2
+  - first:
+      213: -5620693849389603959
+    second: BlastAnim_Trim_Sheet_0_3
+  - first:
+      213: 2360392429807957304
+    second: BlastAnim_Trim_Sheet_0_4
+  - first:
+      213: -75341037139962276
+    second: BlastAnim_Trim_Sheet_0_5
+  - first:
+      213: -1474777309789240398
+    second: BlastAnim_Trim_Sheet_0_6
+  - first:
+      213: -214073803353105225
+    second: BlastAnim_Trim_Sheet_0_7
+  - first:
+      213: -5599282458392778009
+    second: BlastAnim_Trim_Sheet_0_8
+  - first:
+      213: 7815354013116863697
+    second: BlastAnim_Trim_Sheet_0_9
+  - first:
+      213: -8685118999517172167
+    second: BlastAnim_Trim_Sheet_0_10
+  - first:
+      213: 5055158289092787934
+    second: BlastAnim_Trim_Sheet_0_11
+  - first:
+      213: 2250823174133556475
+    second: BlastAnim_Trim_Sheet_0_12
+  - first:
+      213: 6053319737082517235
+    second: BlastAnim_Trim_Sheet_0_13
+  - first:
+      213: 6206507158504045910
+    second: BlastAnim_Trim_Sheet_0_14
+  - first:
+      213: -4783771039154764935
+    second: BlastAnim_Trim_Sheet_0_15
+  - first:
+      213: -7206056962739677038
+    second: BlastAnim_Trim_Sheet_0_16
+  - first:
+      213: 2816109582819028290
+    second: BlastAnim_Trim_Sheet_0_17
+  - first:
+      213: -1065819036982727581
+    second: BlastAnim_Trim_Sheet_0_18
+  - first:
+      213: -7234710827839997079
+    second: BlastAnim_Trim_Sheet_0_19
+  - first:
+      213: -8109069538936265670
+    second: BlastAnim_Trim_Sheet_0_20
+  - first:
+      213: 1066451247364966816
+    second: BlastAnim_Trim_Sheet_0_21
+  - first:
+      213: 2592992681014411075
+    second: BlastAnim_Trim_Sheet_0_22
+  - first:
+      213: 441609252939460803
+    second: BlastAnim_Trim_Sheet_0_23
+  - first:
+      213: 7885763938471134323
+    second: BlastAnim_Trim_Sheet_0_24
+  - first:
+      213: 3819422882446769891
+    second: BlastAnim_Trim_Sheet_0_25
+  - first:
+      213: -6546314150499054758
+    second: BlastAnim_Trim_Sheet_0_26
+  - first:
+      213: -4303824696490103026
+    second: BlastAnim_Trim_Sheet_0_27
+  - first:
+      213: 464372806800782828
+    second: BlastAnim_Trim_Sheet_0_28
+  - first:
+      213: -5560029121824405968
+    second: BlastAnim_Trim_Sheet_0_29
+  - first:
+      213: 6044779413873335300
+    second: BlastAnim_Trim_Sheet_0_30
+  - first:
+      213: 3035638302152124048
+    second: BlastAnim_Trim_Sheet_0_31
+  - first:
+      213: 2218694790023231682
+    second: BlastAnim_Trim_Sheet_0_32
+  - first:
+      213: 2235098747341669181
+    second: BlastAnim_Trim_Sheet_0_33
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: BlastAnim_Trim_000
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1072
+        width: 268
+        height: 268
+      alignment: 9
+      pivot: {x: 0.50373137, y: 0.51119405}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4904aaa72f3ac49f8b85a1b32d3358c8
+      internalID: 1303948124
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlastAnim_Trim_001
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 1072
+        width: 268
+        height: 268
+      alignment: 9
+      pivot: {x: 0.50373137, y: 0.51119405}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd92f5c3f0a1e4f5093ccdacd21937a0
+      internalID: 679772411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlastAnim_Trim_002
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 1072
+        width: 268
+        height: 268
+      alignment: 9
+      pivot: {x: 0.50373137, y: 0.51119405}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4dfad99baa92d48f0816bbe0b8260512
+      internalID: -1616191083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlastAnim_Trim_003
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 1072
+        width: 268
+        height: 268
+      alignment: 9
+      pivot: {x: 0.50373137, y: 0.51119405}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6042e33943bc34e5ca716258ef684171
+      internalID: 1550309368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlastAnim_Trim_004
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 804
+        width: 268
+        height: 268
+      alignment: 9
+      pivot: {x: 0.50373137, y: 0.51119405}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6f2506da58244467aa04bc926524f00
+      internalID: 1352173948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlastAnim_Trim_005
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 804
+        width: 268
+        height: 268
+      alignment: 9
+      pivot: {x: 0.50373137, y: 0.51119405}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2949f2e05a7a1446b959dbfd6e20728b
+      internalID: -1172780962
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlastAnim_Trim_006
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 804
+        width: 268
+        height: 268
+      alignment: 9
+      pivot: {x: 0.50373137, y: 0.51119405}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5abee83c13ccf4803a43558f23b9cacb
+      internalID: -1441502171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlastAnim_Trim_007
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 804
+        width: 268
+        height: 268
+      alignment: 9
+      pivot: {x: 0.50373137, y: 0.51119405}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 178a32125c3db4a02ba611bdb5d4fcc2
+      internalID: -1033246087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlastAnim_Trim_008
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 536
+        width: 268
+        height: 268
+      alignment: 9
+      pivot: {x: 0.50373137, y: 0.51119405}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1e9eb81f043047b9a0f642269362cbd
+      internalID: 205369341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlastAnim_Trim_009
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 536
+        width: 268
+        height: 268
+      alignment: 9
+      pivot: {x: 0.50373137, y: 0.51119405}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5836c410888a4f54982404e2c33cda8
+      internalID: -107557212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlastAnim_Trim_010
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 536
+        width: 268
+        height: 268
+      alignment: 9
+      pivot: {x: 0.50373137, y: 0.51119405}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e5b3171b32f34aaa843bb5535ddb7e0
+      internalID: 2003506603
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlastAnim_Trim_011
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 536
+        width: 268
+        height: 268
+      alignment: 9
+      pivot: {x: 0.50373137, y: 0.51119405}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67c1a8cc49a8446579b09eee70b1de70
+      internalID: -1063326218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlastAnim_Trim_012
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 268
+        width: 268
+        height: 268
+      alignment: 9
+      pivot: {x: 0.50373137, y: 0.51119405}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5ec414a6496d45048ce785ff2c65ef0
+      internalID: -614226910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlastAnim_Trim_013
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 268
+        width: 268
+        height: 268
+      alignment: 9
+      pivot: {x: 0.50373137, y: 0.51119405}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8807a5faade644c9cb01540b6c63e0ed
+      internalID: -1563726216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlastAnim_Trim_014
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 268
+        width: 268
+        height: 268
+      alignment: 9
+      pivot: {x: 0.50373137, y: 0.51119405}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 796fae18583b24077a63123152772748
+      internalID: -1516177896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlastAnim_Trim_015
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 268
+        width: 268
+        height: 268
+      alignment: 9
+      pivot: {x: 0.50373137, y: 0.51119405}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9d415b1b3d314d008a6ab5aed8979db
+      internalID: 1898344335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlastAnim_Trim_016
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 268
+        height: 268
+      alignment: 9
+      pivot: {x: 0.50373137, y: 0.51119405}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf765f4ceda1a474384c0588255d46ee
+      internalID: -580838972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlastAnim_Trim_017
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 0
+        width: 268
+        height: 268
+      alignment: 9
+      pivot: {x: 0.50373137, y: 0.51119405}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ea98c26753c941889fabf2b1a9aee46
+      internalID: 2031207483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlastAnim_Trim_018
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 0
+        width: 268
+        height: 268
+      alignment: 9
+      pivot: {x: 0.50373137, y: 0.51119405}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8ce019c710b184ebdb20bdd9f91d52ef
+      internalID: 779433879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlastAnim_Trim_019
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 0
+        width: 268
+        height: 268
+      alignment: 9
+      pivot: {x: 0.50373137, y: 0.51119405}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b14a8ddaa61a24636a4cf6292dbce57f
+      internalID: -1710659463
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 764db64ca757840a7baef422b544d07b
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      BlastAnim_Trim_000: 1303948124
+      BlastAnim_Trim_001: 679772411
+      BlastAnim_Trim_002: -1616191083
+      BlastAnim_Trim_003: 1550309368
+      BlastAnim_Trim_004: 1352173948
+      BlastAnim_Trim_005: -1172780962
+      BlastAnim_Trim_006: -1441502171
+      BlastAnim_Trim_007: -1033246087
+      BlastAnim_Trim_008: 205369341
+      BlastAnim_Trim_009: -107557212
+      BlastAnim_Trim_010: 2003506603
+      BlastAnim_Trim_011: -1063326218
+      BlastAnim_Trim_012: -614226910
+      BlastAnim_Trim_013: -1563726216
+      BlastAnim_Trim_014: -1516177896
+      BlastAnim_Trim_015: 1898344335
+      BlastAnim_Trim_016: -580838972
+      BlastAnim_Trim_017: 2031207483
+      BlastAnim_Trim_018: 779433879
+      BlastAnim_Trim_019: -1710659463
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

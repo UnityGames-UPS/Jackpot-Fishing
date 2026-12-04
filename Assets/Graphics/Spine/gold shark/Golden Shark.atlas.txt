@@ -1,0 +1,37 @@
+Golden Shark.png
+size:1985,1157
+filter:Linear,Linear
+pma:true
+Layer 8
+bounds:979,3,83,117
+body
+bounds:2,238,917,1062
+rotate:90
+body_shine_00000
+bounds:1066,93,917,1062
+eye
+bounds:1159,18,73,77
+rotate:90
+eyelid
+bounds:808,113,123,169
+rotate:90
+finn1
+bounds:284,48,188,260
+rotate:90
+finn1_shine_00000
+bounds:546,48,188,260
+rotate:90
+finn2
+bounds:979,122,114,85
+rotate:90
+finn3
+bounds:2,45,280,191
+finn4
+bounds:1238,34,57,58
+rotate:90
+finn5
+bounds:1064,9,93,82
+offsets:1,0,94,82
+mouth
+bounds:808,2,109,159
+rotate:90

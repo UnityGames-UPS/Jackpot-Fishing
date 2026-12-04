@@ -1,0 +1,1739 @@
+fileFormatVersion: 2
+guid: f18d0616652a841beb2862237e1bffb7
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1462875812883206271
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_0
+  - first:
+      213: -1915229454633593830
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_1
+  - first:
+      213: -7276033060601518351
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_2
+  - first:
+      213: -2169582030118549854
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_3
+  - first:
+      213: -6607079793264921603
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_4
+  - first:
+      213: -4315733217000853873
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_5
+  - first:
+      213: -3144104099103347394
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_6
+  - first:
+      213: -4103322868083615462
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_7
+  - first:
+      213: 2057721415266711351
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_8
+  - first:
+      213: -2591277668873752314
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_9
+  - first:
+      213: 6336969642173332039
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_10
+  - first:
+      213: -8299137573086396978
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_11
+  - first:
+      213: -8806553700521433152
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_12
+  - first:
+      213: -3321643077977149128
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_13
+  - first:
+      213: -9067000187926647827
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_14
+  - first:
+      213: 6963240091038857888
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_15
+  - first:
+      213: 5892322838662729400
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_16
+  - first:
+      213: -131502947467389599
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_17
+  - first:
+      213: 6838133547241235466
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_18
+  - first:
+      213: -3008470879820060690
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_19
+  - first:
+      213: 1345607431488788865
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_20
+  - first:
+      213: 5064963424260165415
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_21
+  - first:
+      213: -4557459362675981580
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_22
+  - first:
+      213: 7006156849634632076
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_23
+  - first:
+      213: -6786534492858218132
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_24
+  - first:
+      213: 9208119977504242227
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_25
+  - first:
+      213: -5241168327172625937
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_26
+  - first:
+      213: -6196115593861671560
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_27
+  - first:
+      213: -6899456532169312326
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_28
+  - first:
+      213: 3231041080763113665
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_29
+  - first:
+      213: -3494551307559762928
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_30
+  - first:
+      213: 4136437273467438252
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_31
+  - first:
+      213: 2771839449816279776
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_32
+  - first:
+      213: 8187474036357873309
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_33
+  - first:
+      213: -6607730508289975781
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_34
+  - first:
+      213: 1923730549876773017
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_35
+  - first:
+      213: -5460492988938016026
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_36
+  - first:
+      213: -3906791750880388610
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_37
+  - first:
+      213: -5450718346906330001
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_38
+  - first:
+      213: 1088368504982090789
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_39
+  - first:
+      213: -8618442526826327726
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_40
+  - first:
+      213: -5208925936461895185
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_41
+  - first:
+      213: -9186354197085572568
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_42
+  - first:
+      213: -4006537932302573069
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_43
+  - first:
+      213: 7275157074241715575
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_44
+  - first:
+      213: -7414335113282874378
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_45
+  - first:
+      213: 7748010183168220253
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_46
+  - first:
+      213: -3027820219854688949
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_47
+  - first:
+      213: 1508839430281240825
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_48
+  - first:
+      213: 9099437570488612173
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_49
+  - first:
+      213: 6225345218892563230
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_50
+  - first:
+      213: -1314364028242344108
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_51
+  - first:
+      213: 3588984417595450407
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_52
+  - first:
+      213: 318732867904363272
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_53
+  - first:
+      213: -2894624957944856045
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_54
+  - first:
+      213: 1763423837735721391
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_55
+  - first:
+      213: -1024625226287886102
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_56
+  - first:
+      213: 8323523539762580521
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_57
+  - first:
+      213: -2630299556456527382
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_58
+  - first:
+      213: 9001545870905831378
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_59
+  - first:
+      213: 1303198389717668465
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_60
+  - first:
+      213: -7984307619947908275
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_61
+  - first:
+      213: 8691328856643231428
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_62
+  - first:
+      213: -9207259865564873937
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_63
+  - first:
+      213: -602914174279981316
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_64
+  - first:
+      213: -7903903384773000617
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_65
+  - first:
+      213: 3747033295326877424
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_66
+  - first:
+      213: 5570379716329415803
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_67
+  - first:
+      213: 2840109036001140020
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_68
+  - first:
+      213: -2080981673886682285
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_69
+  - first:
+      213: 4799243151143271710
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_70
+  - first:
+      213: -6717137971175236892
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_71
+  - first:
+      213: -5961848495504370629
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_72
+  - first:
+      213: 5584314623211189587
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_73
+  - first:
+      213: -5130802697728578256
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_74
+  - first:
+      213: -8845933451138598367
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_75
+  - first:
+      213: -3613923276481069121
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_76
+  - first:
+      213: -2903912306604167662
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_77
+  - first:
+      213: -696328520274517591
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_78
+  - first:
+      213: -8724027832158029247
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_79
+  - first:
+      213: -6439765824136543318
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_80
+  - first:
+      213: 7430189055137882171
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_81
+  - first:
+      213: 6615100818540923873
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_82
+  - first:
+      213: -3965562918855321799
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_83
+  - first:
+      213: -6700139892554236484
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_84
+  - first:
+      213: -3387943538505481484
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_85
+  - first:
+      213: 8934447635052384684
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_86
+  - first:
+      213: -4604630987327057130
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_87
+  - first:
+      213: -3619325599405901086
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_88
+  - first:
+      213: -4124808890508524791
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_89
+  - first:
+      213: 7571005907644164250
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_90
+  - first:
+      213: -3564824139587941344
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_91
+  - first:
+      213: 2892016504177038283
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_92
+  - first:
+      213: 2315535958695713666
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_93
+  - first:
+      213: -4983543759396036274
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_94
+  - first:
+      213: -5724233262194714193
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_95
+  - first:
+      213: -8998730255487680660
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_96
+  - first:
+      213: -5154394555805724482
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_97
+  - first:
+      213: 6228380252354016553
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_98
+  - first:
+      213: 7465996262567520935
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_99
+  - first:
+      213: 5736314445591278191
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_100
+  - first:
+      213: 3511534322855927092
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_101
+  - first:
+      213: -8784733532789672085
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_102
+  - first:
+      213: 4239953082180348644
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_103
+  - first:
+      213: -7584202573087920869
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_104
+  - first:
+      213: -4469506636236676179
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_105
+  - first:
+      213: 3513492595188215102
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_106
+  - first:
+      213: 8680858074643312170
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_107
+  - first:
+      213: 8425282674318752796
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_108
+  - first:
+      213: -7832155059196133407
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_109
+  - first:
+      213: -4319805085902060182
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_110
+  - first:
+      213: 8828613140873068882
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_111
+  - first:
+      213: -5474144537158914945
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_112
+  - first:
+      213: 8656222556373524233
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_113
+  - first:
+      213: 7970872822158259648
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_114
+  - first:
+      213: 3531939945918105827
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_115
+  - first:
+      213: 338798264645848684
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_116
+  - first:
+      213: 3282835822450893788
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_117
+  - first:
+      213: -5986865013939968724
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_118
+  - first:
+      213: -2290571879896724770
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_119
+  - first:
+      213: 7776967259607735904
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_120
+  - first:
+      213: 4418113005008750154
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_121
+  - first:
+      213: -3723809550684551994
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_122
+  - first:
+      213: 6974276626002728891
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_123
+  - first:
+      213: 4785330009303176230
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_124
+  - first:
+      213: -2725514766113985587
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_125
+  - first:
+      213: 4453678488413608281
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_126
+  - first:
+      213: 2056305024159223806
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_127
+  - first:
+      213: -6085355644481703104
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_128
+  - first:
+      213: 8107108860888976555
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_129
+  - first:
+      213: -6297001648144353420
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_130
+  - first:
+      213: -774179783009972206
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_131
+  - first:
+      213: 4501169902478286034
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_132
+  - first:
+      213: -3654174235300986158
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_133
+  - first:
+      213: 4870206657663032760
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_134
+  - first:
+      213: -3175976319069232777
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_135
+  - first:
+      213: -5402367056897332591
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_136
+  - first:
+      213: -6761198989005858693
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_137
+  - first:
+      213: -8685126860469008088
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_138
+  - first:
+      213: 8848696569039677919
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_139
+  - first:
+      213: 4295839427430056864
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_140
+  - first:
+      213: 654760310977275587
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_141
+  - first:
+      213: -4421283599544161918
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_142
+  - first:
+      213: 4646416882503696091
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_143
+  - first:
+      213: -8313545330315712830
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_144
+  - first:
+      213: -1040530225719786535
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_145
+  - first:
+      213: 2113477545064646920
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_146
+  - first:
+      213: 599529635824586821
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_147
+  - first:
+      213: -728031413361985621
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_148
+  - first:
+      213: 4393364718667836092
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_149
+  - first:
+      213: -8667482823179372473
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_150
+  - first:
+      213: 179232833033813328
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_151
+  - first:
+      213: -2195816528630198274
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_152
+  - first:
+      213: -764307743270548767
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_153
+  - first:
+      213: -2254802562814242357
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_154
+  - first:
+      213: -4189091785233019202
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_155
+  - first:
+      213: 3910611713915378632
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_156
+  - first:
+      213: 2861925158145289667
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_157
+  - first:
+      213: -6688788182451702665
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_158
+  - first:
+      213: -1882331206175115603
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_159
+  - first:
+      213: 3241178219185628361
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_160
+  - first:
+      213: -2966666481885624807
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_161
+  - first:
+      213: 5031519014663150377
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_162
+  - first:
+      213: 1731558488423003775
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_163
+  - first:
+      213: 2827342503697739740
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_164
+  - first:
+      213: -8475533976340296154
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_165
+  - first:
+      213: 720911166506743441
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_166
+  - first:
+      213: -1655442180023272775
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_167
+  - first:
+      213: -4839028390630067318
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_168
+  - first:
+      213: -3183692558059341205
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_169
+  - first:
+      213: 1557953543062536466
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_170
+  - first:
+      213: -1389014646710330739
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_171
+  - first:
+      213: 3149723180091328291
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_172
+  - first:
+      213: 487881100089111542
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_173
+  - first:
+      213: -761520373098460243
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_174
+  - first:
+      213: 2466058669760053670
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_175
+  - first:
+      213: 5868032445315863055
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_176
+  - first:
+      213: -1998733584076676610
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_177
+  - first:
+      213: -2177630663558273633
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_178
+  - first:
+      213: 8140102071006048431
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_179
+  - first:
+      213: 2610820426519962062
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_180
+  - first:
+      213: 8682314350010378622
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_181
+  - first:
+      213: 7717363508764187983
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_182
+  - first:
+      213: -3406135929211168837
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_183
+  - first:
+      213: -2563878955408857697
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_184
+  - first:
+      213: -4228916477293125705
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_185
+  - first:
+      213: 2826600384223538412
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_186
+  - first:
+      213: 4016058469219184570
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_187
+  - first:
+      213: 4550446864369036026
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_188
+  - first:
+      213: -3601357965402258753
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_189
+  - first:
+      213: 6475627762806527198
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_190
+  - first:
+      213: -4472108962241345592
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_191
+  - first:
+      213: -5569331451781441672
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_192
+  - first:
+      213: -3577001610273459100
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_193
+  - first:
+      213: 6266137632449996854
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_194
+  - first:
+      213: 1445101627276313226
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_195
+  - first:
+      213: -1552800559827860040
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_196
+  - first:
+      213: 2894708814236111711
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_197
+  - first:
+      213: 8358935850559124956
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_198
+  - first:
+      213: 6187425138875514456
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_199
+  - first:
+      213: 5111750017992633058
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_200
+  - first:
+      213: -7041573761250941814
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_201
+  - first:
+      213: -7848090435936470815
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_202
+  - first:
+      213: -2718105400016269977
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_203
+  - first:
+      213: -3136137559367993887
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_204
+  - first:
+      213: 3515922367328850629
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_205
+  - first:
+      213: -4431919721226382415
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_206
+  - first:
+      213: 2043680214877259103
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_207
+  - first:
+      213: -175507674563681112
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_208
+  - first:
+      213: 7324696014121904545
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_209
+  - first:
+      213: -5052315808603951927
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_210
+  - first:
+      213: 7444860635520601496
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_211
+  - first:
+      213: -4722234693410950785
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_212
+  - first:
+      213: -5535732072029293957
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_213
+  - first:
+      213: -741094984921730422
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_214
+  - first:
+      213: -6008558358189249653
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_215
+  - first:
+      213: 8420547584576327880
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_216
+  - first:
+      213: -1667838773567101124
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_217
+  - first:
+      213: -1002583593724968894
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_218
+  - first:
+      213: 7014585040377768540
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_219
+  - first:
+      213: 4864689785749146311
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_220
+  - first:
+      213: -2151148747310136945
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_221
+  - first:
+      213: -5739852393390544830
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_222
+  - first:
+      213: 2823731472208429655
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_223
+  - first:
+      213: -7694222271991290698
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_224
+  - first:
+      213: -8268801377904455467
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_225
+  - first:
+      213: 8287040614552464706
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_226
+  - first:
+      213: 2515827175232068534
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_227
+  - first:
+      213: 7768363288801534122
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_228
+  - first:
+      213: 6528955613799630217
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_229
+  - first:
+      213: -292615122057480135
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_230
+  - first:
+      213: -9219709598479328981
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_231
+  - first:
+      213: -7928188861368123173
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_232
+  - first:
+      213: -9223028281674002879
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_233
+  - first:
+      213: -7495405594653525244
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_234
+  - first:
+      213: -1255596939554423120
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_235
+  - first:
+      213: 12787994446596557
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_236
+  - first:
+      213: 4383719436640892371
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_237
+  - first:
+      213: 4476193950252970129
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_238
+  - first:
+      213: -2170409838524248124
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_239
+  - first:
+      213: 2740919694234086770
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_240
+  - first:
+      213: 8247904287637626101
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_241
+  - first:
+      213: -5733726598245475578
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_242
+  - first:
+      213: 3684827513007512478
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_243
+  - first:
+      213: 5816444128292714180
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_244
+  - first:
+      213: 5909041660121035830
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_245
+  - first:
+      213: 4338102144628839228
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_246
+  - first:
+      213: -1060906861023946342
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_247
+  - first:
+      213: -993155784909052248
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_248
+  - first:
+      213: 6368713950759128359
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_249
+  - first:
+      213: -7683441808948562430
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_250
+  - first:
+      213: 1776517863948229976
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_251
+  - first:
+      213: -7377099705194071419
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_252
+  - first:
+      213: -7240599434469474308
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_253
+  - first:
+      213: 5877434384971097607
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_254
+  - first:
+      213: -2852460933889955564
+    second: ImmortalOctoBubbledAnim_Trim_Sheet_0_255
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_000
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1408
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a4d3e7441c184e61ae1101ef130a69c
+      internalID: 1306764662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_001
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 1408
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2cf7f05c902b2478fa98b72c8386ebac
+      internalID: 1797052544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_002
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 1408
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08aea02e73e154263b7734a0fd080caf
+      internalID: 208179399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_003
+      rect:
+        serializedVersion: 2
+        x: 1140
+        y: 1408
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2725d2bb85a574c8b99687dc63f5a0af
+      internalID: 1255594891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_004
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1232
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ba4e1428f8b74ad6a3999f090373c82
+      internalID: 587596021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_005
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 1232
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97fd4843025354baba24ae241cb99689
+      internalID: -782780893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_006
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 1232
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b2ef081110154b91b609b64431c3f2a
+      internalID: 642186914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_007
+      rect:
+        serializedVersion: 2
+        x: 1140
+        y: 1232
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b99a1c4bb8a0c4a4fa577a2da856766b
+      internalID: -671945115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_008
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1056
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 579401d6b671b41adac5b3b082700e65
+      internalID: 850740059
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_009
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 1056
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b184c64fbfa2a44e7bfc077fa7f076d0
+      internalID: 824078845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_010
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 1056
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b5283bf6108b460985f3dee38f97e88
+      internalID: -1225159507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_011
+      rect:
+        serializedVersion: 2
+        x: 1140
+        y: 1056
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e2334ba6a7784f3aa2baed2e3cef1b0
+      internalID: 1270353258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_012
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 880
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: edb5e6f4c58a740b5a22f75ef2b0df46
+      internalID: -1676144860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_013
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 880
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7d788fcab5eb4032ab8aa26f3657b2a
+      internalID: 1204484861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_014
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 880
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c202e966ae5947639751c4048901f9a
+      internalID: 1023867720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_015
+      rect:
+        serializedVersion: 2
+        x: 1140
+        y: 880
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37338bbdccc8d4b2cbb938eded7f4b45
+      internalID: -1129368103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_016
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 704
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d85f63bd3f5b4a03a86d68680ddb4eb
+      internalID: 1724512311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_017
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 704
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e8a91482bb43d4eb9884c806cebe8cf8
+      internalID: -1815531956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_018
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 704
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c753c583cac454e3a98bb4104b1f49d4
+      internalID: 809971206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_019
+      rect:
+        serializedVersion: 2
+        x: 1140
+        y: 704
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 194e0b22cbe234fd59492de1fa6b21e1
+      internalID: 28752439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_020
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 528
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e5af29728a974075806d372a63efa85
+      internalID: 650951818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_021
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 528
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a4849ca3f6be4ec0b5c87ca7e4ff8c1
+      internalID: 1888850713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_022
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 528
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65b649fb6531140569dc027bed8674f8
+      internalID: 111174456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_023
+      rect:
+        serializedVersion: 2
+        x: 1140
+        y: 528
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f439e2cd191f4a0585cff076f87484d
+      internalID: 627919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_024
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 352
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d11007962e01e4c02b1b7041a4565736
+      internalID: -1053750973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_025
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 352
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57d7c134b8c3f452bb4bf237d6f14400
+      internalID: -85627496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_026
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 352
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78c9c640b95bc4a1f8d9c25dd46e1bef
+      internalID: 1765011662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_027
+      rect:
+        serializedVersion: 2
+        x: 1140
+        y: 352
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3402a5b3b429a40f6a36cea684392432
+      internalID: -1169763558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_028
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 176
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e23d250d25804729aba0be731a8aefc
+      internalID: -1625456685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_029
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 176
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dbe028ecf373b4899b311430910a40f0
+      internalID: 120670194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_030
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 176
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65ad1c0b25e4d46b78c7142cf1a38edf
+      internalID: -1199332672
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_031
+      rect:
+        serializedVersion: 2
+        x: 1140
+        y: 176
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d14651b6bd2b425e855c475b09e5d64
+      internalID: 761318271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_032
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 137da856355b24d9fb01bdde838958b9
+      internalID: -278237459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_033
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 0
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21b35e14535d544c1b21ca7a88d3702a
+      internalID: -199544718
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_034
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 0
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf3fdac7879ea4359abfe481f8ff758a
+      internalID: 449209638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ImmortalOctoBubbledAnim_Trim_035
+      rect:
+        serializedVersion: 2
+        x: 1140
+        y: 0
+        width: 380
+        height: 176
+      alignment: 9
+      pivot: {x: 0.49078947, y: 0.52272725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 964e42d76543e4174bf084ddfc9c340b
+      internalID: -564065224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 291fb91d700b24550a8fb8adc129b70a
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      ImmortalOctoBubbledAnim_Trim_000: 1306764662
+      ImmortalOctoBubbledAnim_Trim_001: 1797052544
+      ImmortalOctoBubbledAnim_Trim_002: 208179399
+      ImmortalOctoBubbledAnim_Trim_003: 1255594891
+      ImmortalOctoBubbledAnim_Trim_004: 587596021
+      ImmortalOctoBubbledAnim_Trim_005: -782780893
+      ImmortalOctoBubbledAnim_Trim_006: 642186914
+      ImmortalOctoBubbledAnim_Trim_007: -671945115
+      ImmortalOctoBubbledAnim_Trim_008: 850740059
+      ImmortalOctoBubbledAnim_Trim_009: 824078845
+      ImmortalOctoBubbledAnim_Trim_010: -1225159507
+      ImmortalOctoBubbledAnim_Trim_011: 1270353258
+      ImmortalOctoBubbledAnim_Trim_012: -1676144860
+      ImmortalOctoBubbledAnim_Trim_013: 1204484861
+      ImmortalOctoBubbledAnim_Trim_014: 1023867720
+      ImmortalOctoBubbledAnim_Trim_015: -1129368103
+      ImmortalOctoBubbledAnim_Trim_016: 1724512311
+      ImmortalOctoBubbledAnim_Trim_017: -1815531956
+      ImmortalOctoBubbledAnim_Trim_018: 809971206
+      ImmortalOctoBubbledAnim_Trim_019: 28752439
+      ImmortalOctoBubbledAnim_Trim_020: 650951818
+      ImmortalOctoBubbledAnim_Trim_021: 1888850713
+      ImmortalOctoBubbledAnim_Trim_022: 111174456
+      ImmortalOctoBubbledAnim_Trim_023: 627919
+      ImmortalOctoBubbledAnim_Trim_024: -1053750973
+      ImmortalOctoBubbledAnim_Trim_025: -85627496
+      ImmortalOctoBubbledAnim_Trim_026: 1765011662
+      ImmortalOctoBubbledAnim_Trim_027: -1169763558
+      ImmortalOctoBubbledAnim_Trim_028: -1625456685
+      ImmortalOctoBubbledAnim_Trim_029: 120670194
+      ImmortalOctoBubbledAnim_Trim_030: -1199332672
+      ImmortalOctoBubbledAnim_Trim_031: 761318271
+      ImmortalOctoBubbledAnim_Trim_032: -278237459
+      ImmortalOctoBubbledAnim_Trim_033: -199544718
+      ImmortalOctoBubbledAnim_Trim_034: 449209638
+      ImmortalOctoBubbledAnim_Trim_035: -564065224
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

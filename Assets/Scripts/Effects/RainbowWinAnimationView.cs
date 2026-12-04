@@ -1,13 +1,14 @@
 using System.Collections;
 using DG.Tweening;
+using Spine.Unity;
 using TMPro;
 using UnityEngine;
 
 internal class RainbowWinAnimationView : MonoBehaviour
 {
-  [Header("Image Animations")]
-  [Tooltip("The spinning rainbow circle.")]
-  [SerializeField] private ImageAnimation rainbowCircleAnimation;
+  [Header("Animations")]
+  [Tooltip("The spinning rainbow circle (Spine). Plays its Starting Animation from the start on every win.")]
+  [SerializeField] private SkeletonGraphic rainbowCircleSpine;
   [Tooltip("The blast behind the circle.")]
   [SerializeField] private ImageAnimation blastAnimation;
   [Tooltip("The fish shown in the middle.")]
@@ -86,8 +87,7 @@ internal class RainbowWinAnimationView : MonoBehaviour
       fishAnimation.StartAnimation();
     }
 
-    if (rainbowCircleAnimation != null)
-      rainbowCircleAnimation.StartAnimation();
+    PlayRainbowSpine();
 
     if (blastAnimation != null)
     {
@@ -100,7 +100,7 @@ internal class RainbowWinAnimationView : MonoBehaviour
       HandleBlastComplete();
     }
 
-    rainbowTween = ScaleUp(rainbowCircleAnimation, rainbowInitScale);
+    rainbowTween = ScaleUp(rainbowCircleSpine, rainbowInitScale);
     blastTween = ScaleUp(blastAnimation, blastInitScale);
     fishTween = ScaleUp(fishAnimation, fishInitScale);
 
@@ -188,8 +188,8 @@ internal class RainbowWinAnimationView : MonoBehaviour
     if (scalesCached)
       return;
 
-    if (rainbowCircleAnimation != null)
-      rainbowInitScale = rainbowCircleAnimation.transform.localScale;
+    if (rainbowCircleSpine != null)
+      rainbowInitScale = rainbowCircleSpine.transform.localScale;
     if (blastAnimation != null)
       blastInitScale = blastAnimation.transform.localScale;
     if (fishAnimation != null)
@@ -202,7 +202,7 @@ internal class RainbowWinAnimationView : MonoBehaviour
 
   private void ResetVisuals()
   {
-    SetScale(rainbowCircleAnimation, Vector3.zero);
+    SetScale(rainbowCircleSpine, Vector3.zero);
     SetScale(blastAnimation, Vector3.zero);
     SetScale(fishAnimation, Vector3.zero);
 
@@ -228,8 +228,29 @@ internal class RainbowWinAnimationView : MonoBehaviour
       blastAnimation.StopAnimation();
     }
 
-    rainbowCircleAnimation?.StopAnimation();
+    if (rainbowCircleSpine != null && rainbowCircleSpine.AnimationState != null)
+      rainbowCircleSpine.AnimationState.ClearTracks();
     fishAnimation?.StopAnimation();
+  }
+
+  // Restarts the circle's Starting Animation (set on the SkeletonGraphic) from its first frame.
+  private void PlayRainbowSpine()
+  {
+    if (rainbowCircleSpine == null)
+      return;
+
+    if (!rainbowCircleSpine.IsValid)
+      rainbowCircleSpine.Initialize(false);
+    if (!rainbowCircleSpine.IsValid || rainbowCircleSpine.AnimationState == null)
+      return;
+
+    string animationName = rainbowCircleSpine.startingAnimation;
+    if (string.IsNullOrEmpty(animationName))
+      return;
+
+    rainbowCircleSpine.freeze = false;
+    rainbowCircleSpine.Skeleton.SetToSetupPose();
+    rainbowCircleSpine.AnimationState.SetAnimation(0, animationName, rainbowCircleSpine.startingLoop);
   }
 
   private void CleanupTweens()
