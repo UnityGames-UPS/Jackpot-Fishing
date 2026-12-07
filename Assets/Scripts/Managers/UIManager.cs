@@ -731,15 +731,6 @@ public class UIManager : MonoBehaviour
     socket.SendEnergyBoost(BetCounter, _ => OnEnergyChanged());
   }
 
-  // Fallback while the claim ack's balance is unconfirmed: the next server balance overwrites it.
-  internal void AddProvisionalWin(double win)
-  {
-    if (win <= 0)
-      return;
-    serverBalance += win;
-    UpdateBalance((float)serverBalance);
-  }
-
   // Our ENERGY_BOOST result or an opponent's game:energy_boost_triggered. Shows the panel for
   // energyBoostPanelDuration and kills the caught fish left to right across it. A discharge
   // arriving while the panel is up restarts the timer and joins the queue.

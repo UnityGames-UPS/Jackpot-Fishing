@@ -137,8 +137,21 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 10000
     fishType: 0
+    spine:
+      enabled: 0
+      skeletonData: {fileID: 0}
+      swimAnimation: 
+      skin: 
+      scale: 1
+      offset: {x: 0, y: 0}
+      rotation: 0
+      flipX: 0
+      timeScale: 1
+      randomStartTime: 1
+      cueTime: -1
   fishImage: {fileID: 3094875922638566168}
   imageAnimation: {fileID: 1897645829412585457}
+  spineGraphic: {fileID: 0}
   rect: {fileID: 5969843410720048466}
   hitColliders: []
   viewportPadding: 0.0005
@@ -296,7 +309,7 @@ MonoBehaviour:
   - {fileID: -564065224, guid: f18d0616652a841beb2862237e1bffb7, type: 3}
   rendererDelegate: {fileID: 2515285284556669810}
   useSharedMaterial: 1
-  doLoopAnimation: 1
+  doLoopAnimation: 0
   AnimationSpeed: 27
   delayBetweenLoop: 0
   PlayOnAwake: 1

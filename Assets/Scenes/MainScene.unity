@@ -2346,8 +2346,7 @@ MonoBehaviour:
   UIWrapperSecondary: {fileID: 1177030584}
   CanvasScalerPrimary: {fileID: 425042028}
   CanvasScalerSecondary: {fileID: 44676259}
-  wrapperMaxWidth: 2047
-  transitionDuration: 0.2
+  transitionDuration: 0.1
   waitForRotation: 0
 --- !u!1 &125294756
 GameObject:
@@ -9355,7 +9354,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 31a19414c41e5ae4aae2af33fee712f6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_ShowMaskGraphic: 1
+  m_ShowMaskGraphic: 0
 --- !u!222 &469943438
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -12919,7 +12918,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   enableMockSpawning: 0
-  mockFishIndex: 24
+  mockFishIndex: 22
   mockConfig: {fileID: 4900000, guid: 983a5ed27297d4e04aa1838f0f38513b, type: 3}
   fishesData:
   - variant: flying_fish
@@ -13895,7 +13894,7 @@ MonoBehaviour:
       flipX: 0
       timeScale: 1
       randomStartTime: 1
-      cueTime: 1
+      cueTime: 1.2
   - variant: golden_shark
     fishId: golden_shark
     animationFrames: []
@@ -19615,7 +19614,7 @@ MonoBehaviour:
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 0
+  m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []

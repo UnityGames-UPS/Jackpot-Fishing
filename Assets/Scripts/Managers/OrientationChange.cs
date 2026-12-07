@@ -2,7 +2,6 @@ using UnityEngine;
 using UnityEngine.UI;
 using DG.Tweening;
 using System.Collections;
-using UnityEngine.Serialization;
 
 // The host calls SendMessage('OC', 'SwitchDisplay', "<w>,<h>") on resize/rotation.
 // The GameObject must stay named "OC".
@@ -17,9 +16,6 @@ public class OrientationChange : MonoBehaviour
   [SerializeField] private CanvasScaler CanvasScalerPrimary;
   [Tooltip("Second canvas scaler, changed on rotate.")]
   [SerializeField] private CanvasScaler CanvasScalerSecondary;
-  [Tooltip("Widest both UI roots can stretch to on screens wider than their base width (height stays fixed).")]
-  [FormerlySerializedAs("secondaryMaxWidth")]
-  [SerializeField] private float wrapperMaxWidth = 2047f;
   [Tooltip("Seconds for the turn animation.")]
   [SerializeField] private float transitionDuration = 0.2f;
   [Tooltip("Seconds to wait for the device to finish turning before changing the UI.")]
@@ -29,10 +25,6 @@ public class OrientationChange : MonoBehaviour
   private Tween matchTweenSecondary;
   private Tween rotationTweenPrimary;
   private Tween rotationTweenSecondary;
-  private Tween widthTweenPrimary;
-  private Tween widthTweenSecondary;
-  private float primaryBaseWidth;
-  private float secondaryBaseWidth;
   private Coroutine rotationRoutine;
   internal bool IsLandscape;
   internal int CurrentWidth;
@@ -41,8 +33,6 @@ public class OrientationChange : MonoBehaviour
   private void Awake()
   {
     Instance = this;
-    if (UIWrapperPrimary != null) primaryBaseWidth = UIWrapperPrimary.sizeDelta.x;
-    if (UIWrapperSecondary != null) secondaryBaseWidth = UIWrapperSecondary.sizeDelta.x;
   }
 
   private void Start()
@@ -83,28 +73,6 @@ public class OrientationChange : MonoBehaviour
 
     TweenMatch(CanvasScalerPrimary, width, height, ref matchTweenPrimary);
     TweenMatch(CanvasScalerSecondary, width, height, ref matchTweenSecondary);
-    TweenWrapperWidth(UIWrapperPrimary, CanvasScalerPrimary, primaryBaseWidth, ref widthTweenPrimary);
-    TweenWrapperWidth(UIWrapperSecondary, CanvasScalerSecondary, secondaryBaseWidth, ref widthTweenSecondary);
-  }
-
-  // Stretches a wrapper into the spare width of wide screens, from its base width
-  // (1920) up to wrapperMaxWidth. The canvas scale fits the reference rect inside
-  // the screen, so the room available in canvas units is the long screen side
-  // divided by that scale. The primary wrapper is the playfield (Parent1): its pivot
-  // is centred, so widening it doesn't move server coordinates (see Playfield).
-  private void TweenWrapperWidth(RectTransform wrapper, CanvasScaler scaler, float baseWidth, ref Tween tween)
-  {
-    if (wrapper == null || scaler == null) return;
-
-    Vector2 refRes = scaler.referenceResolution;
-    float scale = Mathf.Min(CurrentWidth / refRes.x, CurrentHeight / refRes.y);
-    if (scale <= 0f) return;
-
-    float maxWidth = Mathf.Max(baseWidth, wrapperMaxWidth);
-    float targetWidth = Mathf.Clamp(CurrentWidth / scale, baseWidth, maxWidth);
-
-    if (tween != null && tween.IsActive()) tween.Kill();
-    tween = wrapper.DOSizeDelta(new Vector2(targetWidth, wrapper.sizeDelta.y), transitionDuration).SetEase(Ease.InOutQuad);
   }
 
   private void RotateWrapper(RectTransform wrapper, Quaternion targetRotation, ref Tween tween)

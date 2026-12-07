@@ -1071,7 +1071,7 @@ public class SocketIOManager : MonoBehaviour
         return;
       }
 
-      // TODO: confirm the live ack shape; this log is the capture.
+      // Live ack (2026-12-07): payload has kills, totalWinAmount, balance (= activatorBalance) and energy.
       GameLog.Info(LogCategory.Socket, WithJson($"ENERGY_BOOST {requestId} accepted", json));
       var result = (ack["payload"] as JObject ?? ack).ToObject<EnergyBoostResult>();
       if (result?.kills != null)
@@ -1101,10 +1101,7 @@ public class SocketIOManager : MonoBehaviour
     if (result.balance.HasValue)
       UIManager.Instance.ApplyServerBalance(result.balance.Value);
     else
-    {
-      GameLog.Warn(LogCategory.Balance, $"ENERGY_BOOST {source} has no balance, adding totalWinAmount {result.totalWinAmount ?? 0:N2} locally");
-      UIManager.Instance.AddProvisionalWin(result.totalWinAmount ?? 0);
-    }
+      GameLog.Warn(LogCategory.Balance, $"ENERGY_BOOST {source} has no balance (totalWinAmount {result.totalWinAmount ?? 0:N2}); keeping the last server balance until the next one arrives");
     RunWhenClockReady(() => UIManager.Instance.PlayEnergyBoost(result.kills, true));
   }
 
