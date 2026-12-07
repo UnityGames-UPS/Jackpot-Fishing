@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using DG.Tweening;
 using Spine.Unity;
 using TMPro;
@@ -13,6 +14,10 @@ internal class RainbowWinAnimationView : MonoBehaviour
   [SerializeField] private ImageAnimation blastAnimation;
   [Tooltip("The fish shown in the middle.")]
   [SerializeField] private ImageAnimation fishAnimation;
+  [Tooltip("Shows Spine fish in the middle instead (Layout Scale Mode: None). Its size is the box the fish is fitted into.")]
+  [SerializeField] private SkeletonGraphic fishSpine;
+  [Tooltip("How much of that box a Spine fish fills (1 = touches the edges).")]
+  [SerializeField, Range(0.1f, 1.5f)] private float fishSpineFill = 1f;
 
   [Header("Win Text")]
   [Tooltip("Text that shows how much was won.")]
@@ -36,13 +41,26 @@ internal class RainbowWinAnimationView : MonoBehaviour
   [Tooltip("How much faster the middle fish animates than normal.")]
   [SerializeField] private float fishSpeedMultiplier = 2f;
 
+  [Header("Placement")]
+  [Tooltip("How far apart two popups' centers must be, as a share of the popup's size. Below 1 they may overlap (0.5 = up to half covered); 1 = edges just touch.")]
+  [SerializeField, Range(0.2f, 1.5f)] private float spacing = 0.5f;
+  [Tooltip("Random spots tried to find one clear of the other popups. If none is clear, the most open one is used.")]
+  [SerializeField, Min(1)] private int placementTries = 16;
+
+  // Popups on screen now, so a new one can keep clear of them.
+  private static readonly List<RainbowWinAnimationView> showing = new List<RainbowWinAnimationView>();
+  private static readonly Vector3[] cornerBuffer = new Vector3[4];
+
   private Vector3 rainbowInitScale;
   private Vector3 blastInitScale;
   private Vector3 fishInitScale;
+  private Vector3 fishSpineInitScale;
+  private float[] spineBoundsBuffer = new float[8];
   private Vector3 textInitScale;
   private Tween rainbowTween;
   private Tween blastTween;
   private Tween fishTween;
+  private Tween fishSpineTween;
   private Tween textTween;
   private Tween pulseTween;
   private Coroutine ttlRoutine;
@@ -57,12 +75,14 @@ internal class RainbowWinAnimationView : MonoBehaviour
 
   private void OnDisable()
   {
+    showing.Remove(this);
     CleanupTweens();
     StopAnimations();
     StopTtlRoutine();
   }
 
-  internal void Play(BaseFish fish, FishData fishData, float winAmount)
+  // area: where the popup may appear (the local seat rig's winPopupArea). Null = the pool's parent rect.
+  internal void Play(BaseFish fish, FishData fishData, float winAmount, RectTransform area)
   {
     if (fish == null || fishData == null || winAmount <= 0)
       return;
@@ -74,13 +94,16 @@ internal class RainbowWinAnimationView : MonoBehaviour
     CacheScales();
     ResetVisuals();
 
-    Vector3 spawnPos = ResolveSpawnPosition(fish);
-    transform.position = spawnPos;
+    showing.Remove(this);
+    transform.position = ResolveSpawnPosition(fish, area);
+    showing.Add(this);
 
     if (winAmountLabel != null)
       winAmountLabel.text = winAmount.ToString("0.##");
 
-    if (fishAnimation != null && fishData.animationFrames != null && fishData.animationFrames.Length > 0)
+    // Spine fish show their skeleton; the rest (or a Spine fish that can't load) show their frames.
+    bool showSpine = PlayFishSpine(fishData);
+    if (!showSpine && fishAnimation != null && fishData.animationFrames != null && fishData.animationFrames.Length > 0)
     {
       float speed = Mathf.Max(0.01f, fishData.animationSpeed * Mathf.Max(0.01f, fishSpeedMultiplier));
       fishAnimation.SetAnimationData(fishData.animationFrames, speed, fishData.loop);
@@ -102,31 +125,93 @@ internal class RainbowWinAnimationView : MonoBehaviour
 
     rainbowTween = ScaleUp(rainbowCircleSpine, rainbowInitScale);
     blastTween = ScaleUp(blastAnimation, blastInitScale);
-    fishTween = ScaleUp(fishAnimation, fishInitScale);
+    if (showSpine)
+      fishSpineTween = ScaleUp(fishSpine, fishSpineInitScale);
+    else
+      fishTween = ScaleUp(fishAnimation, fishInitScale);
 
     if (ttl > 0f)
       ttlRoutine = StartCoroutine(TtlReturnRoutine(ttl));
   }
 
-  private Vector3 ResolveSpawnPosition(BaseFish fish)
+  // A random spot inside the area that keeps the whole popup in it, as far as possible from the
+  // popups already showing: tries several spots, takes the first clear one, else the most open.
+  private Vector3 ResolveSpawnPosition(BaseFish fish, RectTransform area)
   {
-    RectTransform spawnArea = transform.parent as RectTransform;
-    if (spawnArea == null)
+    float z = fish.ColliderMidPoint.z;
+    if (area == null)
+      area = transform.parent as RectTransform;
+    if (area == null)
       return fish.ColliderMidPoint;
 
-    Vector3[] corners = new Vector3[4];
-    spawnArea.GetWorldCorners(corners);
-    float minX = corners[0].x;
-    float maxX = corners[2].x;
-    float minY = corners[0].y;
-    float maxY = corners[2].y;
-    float x = Random.Range(minX, maxX);
-    float y = Random.Range(minY, maxY);
-    return new Vector3(x, y, fish.ColliderMidPoint.z);
+    // Popup size in world units, then in the area's own units (the area may be scaled or turned).
+    Vector2 popupWorld = WorldSize((RectTransform)transform);
+    Vector2 areaWorld = WorldSize(area);
+    Rect rect = area.rect;
+    Vector2 worldToArea = new Vector2(
+      areaWorld.x > 0f ? rect.width / areaWorld.x : 0f,
+      areaWorld.y > 0f ? rect.height / areaWorld.y : 0f);
+    // The area may be turned 180° (top seat) but not 90°, so width stays width.
+    Vector2 half = Vector2.Scale(popupWorld * 0.5f, worldToArea);
+    float halfX = Mathf.Min(half.x, rect.width * 0.5f);
+    float halfY = Mathf.Min(half.y, rect.height * 0.5f);
+
+    float minGap = Mathf.Max(popupWorld.x, popupWorld.y) * spacing;
+    float minGapSqr = minGap * minGap;
+
+    Vector3 best = area.TransformPoint(rect.center);
+    float bestGapSqr = -1f;
+    for (int i = 0; i < placementTries; i++)
+    {
+      Vector2 local = new Vector2(
+        Random.Range(rect.xMin + halfX, rect.xMax - halfX),
+        Random.Range(rect.yMin + halfY, rect.yMax - halfY));
+      Vector3 candidate = area.TransformPoint(local);
+      float gapSqr = NearestShowingSqr(candidate);
+      if (gapSqr > bestGapSqr)
+      {
+        best = candidate;
+        bestGapSqr = gapSqr;
+      }
+      if (gapSqr >= minGapSqr)
+        break;
+    }
+
+    if (bestGapSqr >= 0f && bestGapSqr < minGapSqr)
+      GameLog.Info(LogCategory.UI, $"Win popup: no clear spot among {showing.Count} showing, using the most open one");
+    return new Vector3(best.x, best.y, z);
+  }
+
+  // Squared distance (2D) from point to the nearest popup on screen. Infinity when there is none.
+  private static float NearestShowingSqr(Vector3 point)
+  {
+    float nearest = float.PositiveInfinity;
+    for (int i = showing.Count - 1; i >= 0; i--)
+    {
+      var other = showing[i];
+      if (other == null || !other.isActiveAndEnabled)
+      {
+        showing.RemoveAt(i);
+        continue;
+      }
+      Vector2 d = (Vector2)(other.transform.position - point);
+      nearest = Mathf.Min(nearest, d.sqrMagnitude);
+    }
+    return nearest;
+  }
+
+  // Width and height of a rect in world units (unaffected by a 180° turn).
+  private static Vector2 WorldSize(RectTransform rt)
+  {
+    rt.GetWorldCorners(cornerBuffer);
+    return new Vector2(
+      Mathf.Abs(cornerBuffer[2].x - cornerBuffer[0].x),
+      Mathf.Abs(cornerBuffer[2].y - cornerBuffer[0].y));
   }
 
   internal void ReturnToPool()
   {
+    showing.Remove(this);
     CleanupTweens();
     StopAnimations();
     StopTtlRoutine();
@@ -194,6 +279,8 @@ internal class RainbowWinAnimationView : MonoBehaviour
       blastInitScale = blastAnimation.transform.localScale;
     if (fishAnimation != null)
       fishInitScale = fishAnimation.transform.localScale;
+    if (fishSpine != null)
+      fishSpineInitScale = fishSpine.transform.localScale;
     if (winAmountLabel != null)
       textInitScale = winAmountLabel.transform.localScale;
 
@@ -205,6 +292,7 @@ internal class RainbowWinAnimationView : MonoBehaviour
     SetScale(rainbowCircleSpine, Vector3.zero);
     SetScale(blastAnimation, Vector3.zero);
     SetScale(fishAnimation, Vector3.zero);
+    SetScale(fishSpine, Vector3.zero);
 
     if (winAmountLabel != null)
     {
@@ -231,6 +319,73 @@ internal class RainbowWinAnimationView : MonoBehaviour
     if (rainbowCircleSpine != null && rainbowCircleSpine.AnimationState != null)
       rainbowCircleSpine.AnimationState.ClearTracks();
     fishAnimation?.StopAnimation();
+    if (fishSpine != null && fishSpine.IsValid)
+      fishSpine.AnimationState.ClearTracks();
+  }
+
+  // Plays the fish's Spine swim loop, fitted into fishSpine's rect (the skeletons differ a lot in
+  // size, so the in-game scale isn't used). False when the fish isn't Spine or can't be shown.
+  private bool PlayFishSpine(FishData fishData)
+  {
+    FishSpineSettings settings = fishData.spine;
+    if (fishSpine == null || settings == null || !settings.enabled ||
+        settings.skeletonData == null || string.IsNullOrEmpty(settings.swimAnimation))
+      return false;
+
+    Spine.SkeletonData skeletonData = settings.skeletonData.GetSkeletonData(true);
+    Spine.Animation swim = skeletonData?.FindAnimation(settings.swimAnimation);
+    if (swim == null)
+      return false;
+
+    if (fishSpine.skeletonDataAsset != settings.skeletonData || !fishSpine.IsValid)
+    {
+      fishSpine.skeletonDataAsset = settings.skeletonData;
+      fishSpine.Initialize(true);
+    }
+    if (!fishSpine.IsValid)
+      return false;
+
+    Spine.Skeleton skeleton = fishSpine.Skeleton;
+    skeleton.SetSkin(string.IsNullOrEmpty(settings.skin) ? null : skeletonData.FindSkin(settings.skin));
+    skeleton.ScaleX = settings.flipX ? -1f : 1f; // face the same way as in the game
+    skeleton.ScaleY = 1f;
+    skeleton.X = 0f;
+    skeleton.Y = 0f;
+    skeleton.SetToSetupPose();
+
+    Spine.AnimationState state = fishSpine.AnimationState;
+    state.ClearTracks();
+    state.SetAnimation(0, swim, true);
+    fishSpine.timeScale = Mathf.Max(0.01f, settings.timeScale * Mathf.Max(0.01f, fishSpeedMultiplier));
+    fishSpine.freeze = false;
+    fishSpine.Update(0f); // first swim frame, so the bounds below match what's drawn
+
+    FitFishSpine(skeleton);
+    fishSpine.Update(0f); // re-pose at the fitted scale and position
+    return true;
+  }
+
+  // Scales the skeleton (not the transform, which the pop-in tween owns) to fit fishSpine's rect,
+  // keeping its proportions, and centers it there.
+  private void FitFishSpine(Spine.Skeleton skeleton)
+  {
+    skeleton.GetBounds(out float x, out float y, out float width, out float height, ref spineBoundsBuffer);
+    if (width <= 0f || height <= 0f)
+      return;
+
+    RectTransform box = fishSpine.rectTransform;
+    float pixelsPerUnit = fishSpine.canvas != null ? fishSpine.canvas.referencePixelsPerUnit : 100f; // mesh scale with Layout Scale Mode None
+    Vector2 boxSize = box.rect.size / pixelsPerUnit;
+    float fit = Mathf.Min(boxSize.x / width, boxSize.y / height) * fishSpineFill;
+
+    // Bounds were measured at scale +-1 with the skeleton at the origin.
+    float centerX = x + width * 0.5f;
+    float centerY = y + height * 0.5f;
+    skeleton.ScaleX *= fit;
+    skeleton.ScaleY *= fit;
+    Vector2 boxCenter = box.rect.center / pixelsPerUnit;
+    skeleton.X = boxCenter.x - centerX * fit;
+    skeleton.Y = boxCenter.y - centerY * fit;
   }
 
   // Restarts the circle's Starting Animation (set on the SkeletonGraphic) from its first frame.
@@ -258,11 +413,13 @@ internal class RainbowWinAnimationView : MonoBehaviour
     rainbowTween?.Kill();
     blastTween?.Kill();
     fishTween?.Kill();
+    fishSpineTween?.Kill();
     textTween?.Kill();
     pulseTween?.Kill();
     rainbowTween = null;
     blastTween = null;
     fishTween = null;
+    fishSpineTween = null;
     textTween = null;
     pulseTween = null;
   }

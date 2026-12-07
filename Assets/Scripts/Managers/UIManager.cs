@@ -949,7 +949,9 @@ public class UIManager : MonoBehaviour
     if (anim == null)
       return;
 
-    anim.Play(fish, fishData, winAmount);
+    // TODO(art): pick a popup variant per reward label (e.g. Super Win, Critical Hit Jackpot) once that art exists.
+    RectTransform area = GunManager.Instance?.LocalRig?.winPopupArea;
+    anim.Play(fish, fishData, winAmount, area);
   }
 
   void OnClickGunSwitch(int index) //0: target lock 1: torpedo

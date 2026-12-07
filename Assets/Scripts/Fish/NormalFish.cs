@@ -13,7 +13,7 @@ internal class NormalFish : BaseFish
       .AppendInterval(0.1f)
       .Append(transform.DOLocalMoveY(currentY + jumpHeight, 0.15f).SetEase(Ease.OutQuad))
       .Append(transform.DOLocalMoveY(currentY, 0.15f).SetEase(Ease.InQuad))
-      .Append(fishImage.DOFade(0f, 0.15f));
+      .Append(fishGraphic.DOFade(0f, 0.15f));
 
     BindLifecycle(dieSeq, onComplete);
   }

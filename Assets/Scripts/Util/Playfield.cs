@@ -1,8 +1,9 @@
 using UnityEngine;
 
 // Maps between server space (1920x1080 px, origin top-left, y down) and the scene.
-// The playfield RectTransform (Parent1) is a fixed 1920x1080 rect with a centered pivot,
-// so one server pixel == one local unit. Its rotation (portrait) and canvas scaling are
+// The playfield RectTransform (Parent1) has a centered pivot, so one server pixel == one
+// local unit around its centre. Its width can stretch past 1920 on wide screens
+// (OrientationChange.wrapperMaxWidth); that only adds margin and doesn't move this mapping. Its rotation (portrait) and canvas scaling are
 // handled by TransformPoint, so nothing else needs to know about them.
 internal static class Playfield
 {

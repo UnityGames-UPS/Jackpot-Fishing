@@ -1105,7 +1105,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_UiScaleMode: 1
-  m_ReferencePixelsPerUnit: 868.6
+  m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 1920, y: 1080}
   m_ScreenMatchMode: 0
@@ -2181,9 +2181,9 @@ MonoBehaviour:
   UIWrapperSecondary: {fileID: 1177030584}
   CanvasScalerPrimary: {fileID: 425042028}
   CanvasScalerSecondary: {fileID: 44676259}
-  secondaryMaxWidth: 2047
+  wrapperMaxWidth: 2047
   transitionDuration: 0.2
-  waitForRotation: 0.2
+  waitForRotation: 0
 --- !u!1 &125294756
 GameObject:
   m_ObjectHideFlags: 0
@@ -8162,7 +8162,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_UiScaleMode: 1
-  m_ReferencePixelsPerUnit: 868.6
+  m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 1920, y: 1080}
   m_ScreenMatchMode: 0
@@ -12357,8 +12357,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: de6ed34ec82de4b6dad074f2164d38ed, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  enableMockSpawning: 1
-  mockFishIndex: 25
+  enableMockSpawning: 0
+  mockFishIndex: 24
   mockConfig: {fileID: 4900000, guid: 983a5ed27297d4e04aa1838f0f38513b, type: 3}
   fishesData:
   - variant: flying_fish
@@ -12389,6 +12389,18 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 10000
     fishType: 0
+    spine:
+      enabled: 0
+      skeletonData: {fileID: 0}
+      swimAnimation: 
+      skin: 
+      scale: 1
+      offset: {x: 0, y: 0}
+      rotation: 0
+      flipX: 0
+      timeScale: 1
+      randomStartTime: 1
+      cueTime: -1
   - variant: clownfish
     fishId: clownfish
     animationFrames:
@@ -12423,6 +12435,18 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 10000
     fishType: 0
+    spine:
+      enabled: 0
+      skeletonData: {fileID: 0}
+      swimAnimation: 
+      skin: 
+      scale: 1
+      offset: {x: 0, y: 0}
+      rotation: 0
+      flipX: 0
+      timeScale: 1
+      randomStartTime: 1
+      cueTime: -1
   - variant: angelfish
     fishId: angelfish
     animationFrames:
@@ -12455,6 +12479,18 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 10000
     fishType: 0
+    spine:
+      enabled: 0
+      skeletonData: {fileID: 0}
+      swimAnimation: 
+      skin: 
+      scale: 1
+      offset: {x: 0, y: 0}
+      rotation: 0
+      flipX: 0
+      timeScale: 1
+      randomStartTime: 1
+      cueTime: -1
   - variant: blowfish
     fishId: blowfish
     animationFrames:
@@ -12483,6 +12519,18 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 10000
     fishType: 0
+    spine:
+      enabled: 0
+      skeletonData: {fileID: 0}
+      swimAnimation: 
+      skin: 
+      scale: 1
+      offset: {x: 0, y: 0}
+      rotation: 0
+      flipX: 0
+      timeScale: 1
+      randomStartTime: 1
+      cueTime: -1
   - variant: pufferfish
     fishId: pufferfish
     animationFrames:
@@ -12511,6 +12559,18 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 10000
     fishType: 0
+    spine:
+      enabled: 0
+      skeletonData: {fileID: 0}
+      swimAnimation: 
+      skin: 
+      scale: 1
+      offset: {x: 0, y: 0}
+      rotation: 0
+      flipX: 0
+      timeScale: 1
+      randomStartTime: 1
+      cueTime: -1
   - variant: sea_turtle
     fishId: sea_turtle
     animationFrames:
@@ -12543,6 +12603,18 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 10000
     fishType: 0
+    spine:
+      enabled: 0
+      skeletonData: {fileID: 0}
+      swimAnimation: 
+      skin: 
+      scale: 1
+      offset: {x: 0, y: 0}
+      rotation: 0
+      flipX: 0
+      timeScale: 1
+      randomStartTime: 1
+      cueTime: -1
   - variant: jellyfish
     fishId: jellyfish
     animationFrames:
@@ -12573,6 +12645,18 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 10000
     fishType: 0
+    spine:
+      enabled: 0
+      skeletonData: {fileID: 0}
+      swimAnimation: 
+      skin: 
+      scale: 1
+      offset: {x: 0, y: 0}
+      rotation: 0
+      flipX: 0
+      timeScale: 1
+      randomStartTime: 1
+      cueTime: -1
   - variant: lobster
     fishId: lobster
     animationFrames:
@@ -12601,6 +12685,18 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 10000
     fishType: 0
+    spine:
+      enabled: 0
+      skeletonData: {fileID: 0}
+      swimAnimation: 
+      skin: 
+      scale: 1
+      offset: {x: 0, y: 0}
+      rotation: 0
+      flipX: 0
+      timeScale: 1
+      randomStartTime: 1
+      cueTime: -1
   - variant: hermit_crab
     fishId: hermit_crab
     animationFrames:
@@ -12629,6 +12725,18 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 10000
     fishType: 0
+    spine:
+      enabled: 0
+      skeletonData: {fileID: 0}
+      swimAnimation: 
+      skin: 
+      scale: 1
+      offset: {x: 0, y: 0}
+      rotation: 0
+      flipX: 0
+      timeScale: 1
+      randomStartTime: 1
+      cueTime: -1
   - variant: octopus
     fishId: octopus
     animationFrames:
@@ -12657,6 +12765,18 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 10000
     fishType: 0
+    spine:
+      enabled: 0
+      skeletonData: {fileID: 0}
+      swimAnimation: 
+      skin: 
+      scale: 1
+      offset: {x: 0, y: 0}
+      rotation: 0
+      flipX: 0
+      timeScale: 1
+      randomStartTime: 1
+      cueTime: -1
   - variant: lanternfish
     fishId: lanternfish
     animationFrames:
@@ -12682,6 +12802,18 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 10000
     fishType: 0
+    spine:
+      enabled: 0
+      skeletonData: {fileID: 0}
+      swimAnimation: 
+      skin: 
+      scale: 1
+      offset: {x: 0, y: 0}
+      rotation: 0
+      flipX: 0
+      timeScale: 1
+      randomStartTime: 1
+      cueTime: -1
   - variant: manta_ray
     fishId: manta_ray
     animationFrames:
@@ -12722,6 +12854,18 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 10000
     fishType: 0
+    spine:
+      enabled: 0
+      skeletonData: {fileID: 0}
+      swimAnimation: 
+      skin: 
+      scale: 1
+      offset: {x: 0, y: 0}
+      rotation: 0
+      flipX: 0
+      timeScale: 1
+      randomStartTime: 1
+      cueTime: -1
   - variant: hammerhead_shark
     fishId: hammerhead_shark
     animationFrames:
@@ -12748,6 +12892,18 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 10000
     fishType: 0
+    spine:
+      enabled: 0
+      skeletonData: {fileID: 0}
+      swimAnimation: 
+      skin: 
+      scale: 1
+      offset: {x: 0, y: 0}
+      rotation: 0
+      flipX: 0
+      timeScale: 1
+      randomStartTime: 1
+      cueTime: -1
   - variant: golden_clownfish
     fishId: golden_clownfish
     animationFrames:
@@ -12781,6 +12937,18 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 10000
     fishType: 1
+    spine:
+      enabled: 0
+      skeletonData: {fileID: 0}
+      swimAnimation: 
+      skin: 
+      scale: 1
+      offset: {x: 0, y: 0}
+      rotation: 0
+      flipX: 0
+      timeScale: 1
+      randomStartTime: 1
+      cueTime: -1
   - variant: golden_angelfish
     fishId: golden_angelfish
     animationFrames:
@@ -12807,6 +12975,18 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 10000
     fishType: 1
+    spine:
+      enabled: 0
+      skeletonData: {fileID: 0}
+      swimAnimation: 
+      skin: 
+      scale: 1
+      offset: {x: 0, y: 0}
+      rotation: 0
+      flipX: 0
+      timeScale: 1
+      randomStartTime: 1
+      cueTime: -1
   - variant: golden_manta_ray
     fishId: golden_manta_ray
     animationFrames:
@@ -12847,6 +13027,18 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 10000
     fishType: 1
+    spine:
+      enabled: 0
+      skeletonData: {fileID: 0}
+      swimAnimation: 
+      skin: 
+      scale: 1
+      offset: {x: 0, y: 0}
+      rotation: 0
+      flipX: 0
+      timeScale: 1
+      randomStartTime: 1
+      cueTime: -1
   - variant: armored_fish
     fishId: armored_fish
     animationFrames:
@@ -12883,6 +13075,18 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 10000
     fishType: 2
+    spine:
+      enabled: 0
+      skeletonData: {fileID: 0}
+      swimAnimation: 
+      skin: 
+      scale: 1
+      offset: {x: 0, y: 0}
+      rotation: 0
+      flipX: 0
+      timeScale: 1
+      randomStartTime: 1
+      cueTime: -1
   - variant: anglerfish
     fishId: anglerfish
     animationFrames:
@@ -12913,6 +13117,18 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 10000
     fishType: 2
+    spine:
+      enabled: 0
+      skeletonData: {fileID: 0}
+      swimAnimation: 
+      skin: 
+      scale: 1
+      offset: {x: 0, y: 0}
+      rotation: 0
+      flipX: 0
+      timeScale: 1
+      randomStartTime: 1
+      cueTime: -1
   - variant: fortune_terrapin
     fishId: fortune_terrapin
     animationFrames:
@@ -12944,6 +13160,18 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 10000
     fishType: 2
+    spine:
+      enabled: 0
+      skeletonData: {fileID: 0}
+      swimAnimation: 
+      skin: 
+      scale: 1
+      offset: {x: 0, y: 0}
+      rotation: 0
+      flipX: 0
+      timeScale: 1
+      randomStartTime: 1
+      cueTime: -1
   - variant: thunder_shark
     fishId: thunder_shark
     animationFrames:
@@ -12962,6 +13190,18 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 10000
     fishType: 3
+    spine:
+      enabled: 0
+      skeletonData: {fileID: 0}
+      swimAnimation: 
+      skin: 
+      scale: 1
+      offset: {x: 0, y: 0}
+      rotation: 0
+      flipX: 0
+      timeScale: 1
+      randomStartTime: 1
+      cueTime: -1
   - variant: sea_anemone
     fishId: sea_anemone
     animationFrames:
@@ -13001,6 +13241,18 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 10000
     fishType: 3
+    spine:
+      enabled: 0
+      skeletonData: {fileID: 0}
+      swimAnimation: 
+      skin: 
+      scale: 1
+      offset: {x: 0, y: 0}
+      rotation: 0
+      flipX: 0
+      timeScale: 1
+      randomStartTime: 1
+      cueTime: -1
   - variant: torpedo_crab
     fishId: torpedo_crab
     animationFrames:
@@ -13025,6 +13277,18 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 10000
     fishType: 3
+    spine:
+      enabled: 0
+      skeletonData: {fileID: 0}
+      swimAnimation: 
+      skin: 
+      scale: 1
+      offset: {x: 0, y: 0}
+      rotation: 0
+      flipX: 0
+      timeScale: 1
+      randomStartTime: 1
+      cueTime: -1
   - variant: king_squid
     fishId: king_squid
     animationFrames:
@@ -13059,17 +13323,21 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 15000
     fishType: 4
+    spine:
+      enabled: 1
+      skeletonData: {fileID: 11400000, guid: 8e35f1b26bdf94b8b90ec206646b2188, type: 2}
+      swimAnimation: squid
+      skin: 
+      scale: 0.45
+      offset: {x: 208, y: 0}
+      rotation: 0
+      flipX: 0
+      timeScale: 1
+      randomStartTime: 1
+      cueTime: 1
   - variant: golden_shark
     fishId: golden_shark
-    animationFrames:
-    - {fileID: -622235931, guid: 674246dc68cb64ab584781486e8a1959, type: 3}
-    - {fileID: 1456878189, guid: 674246dc68cb64ab584781486e8a1959, type: 3}
-    - {fileID: 479039732, guid: 674246dc68cb64ab584781486e8a1959, type: 3}
-    - {fileID: -1444396035, guid: 674246dc68cb64ab584781486e8a1959, type: 3}
-    - {fileID: -956233806, guid: 674246dc68cb64ab584781486e8a1959, type: 3}
-    - {fileID: 964289173, guid: 674246dc68cb64ab584781486e8a1959, type: 3}
-    - {fileID: -2084266118, guid: 674246dc68cb64ab584781486e8a1959, type: 3}
-    - {fileID: -1551416865, guid: 674246dc68cb64ab584781486e8a1959, type: 3}
+    animationFrames: []
     animationSpeed: 2.8
     loop: 1
     spriteSize: {x: 704, y: 704}
@@ -13077,6 +13345,18 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 10000
     fishType: 4
+    spine:
+      enabled: 1
+      skeletonData: {fileID: 11400000, guid: 6478c3c0e69784d269ac30e832e50c6c, type: 2}
+      swimAnimation: golden_shark
+      skin: 
+      scale: 0.47
+      offset: {x: 205, y: 0}
+      rotation: 0
+      flipX: 0
+      timeScale: 0.5
+      randomStartTime: 1
+      cueTime: -1
   - variant: treasure_bowl
     fishId: treasure_bowl
     animationFrames:
@@ -13123,6 +13403,18 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 20000
     fishType: 4
+    spine:
+      enabled: 1
+      skeletonData: {fileID: 11400000, guid: 2aafb335a630b43329d3243f6e402d7c, type: 2}
+      swimAnimation: turtle
+      skin: 
+      scale: 0.35
+      offset: {x: 32, y: -32}
+      rotation: 0
+      flipX: 0
+      timeScale: 1
+      randomStartTime: 1
+      cueTime: -1
   - variant: jackpot_dragon
     fishId: jackpot_dragon
     animationFrames:
@@ -13156,6 +13448,18 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 10000
     fishType: 6
+    spine:
+      enabled: 0
+      skeletonData: {fileID: 0}
+      swimAnimation: 
+      skin: 
+      scale: 1
+      offset: {x: 0, y: 0}
+      rotation: 0
+      flipX: 0
+      timeScale: 1
+      randomStartTime: 1
+      cueTime: -1
   - variant: jackpot_fish
     fishId: jackpot_fish
     animationFrames:
@@ -13182,6 +13486,19 @@ MonoBehaviour:
     coinBlastScaleMult: 1.8
     duration: 10000
     fishType: 5
+    spine:
+      enabled: 0
+      skeletonData: {fileID: 0}
+      swimAnimation: 
+      skin: 
+      scale: 1
+      offset: {x: 0, y: 0}
+      rotation: 0
+      flipX: 0
+      timeScale: 1
+      randomStartTime: 1
+      cueTime: -1
+  spineFishMaterial: {fileID: 2100000, guid: b66cf7a186d13054989b33a5c90044e4, type: 2}
   normalFishPool: {fileID: 231023209}
   goldenFishPool: {fileID: 204897145}
   specialFishPool: {fileID: 1406830002}
@@ -13267,7 +13584,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 702116650}
-  - component: {fileID: 702116652}
   m_Layer: 5
   m_Name: FishContainer
   m_TagString: Untagged
@@ -13302,14 +13618,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &702116652
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 702116649}
-  m_CullTransparentMesh: 1
 --- !u!1 &703607625
 GameObject:
   m_ObjectHideFlags: 0
@@ -19192,6 +19500,41 @@ RectTransform:
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 70}
   m_SizeDelta: {x: 1208, y: 636}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &1051910286
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1051910287}
+  m_Layer: 5
+  m_Name: WinPopupArea
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1051910287
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1051910286}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2060023601}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 368.33}
+  m_SizeDelta: {x: 455.3, y: 152.88}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1058677451
 GameObject:
@@ -25791,7 +26134,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 2.27
+  m_PixelsPerUnitMultiplier: 0.19
 --- !u!222 &1413783068
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -40657,6 +41000,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: +Btn
       objectReference: {fileID: 0}
+    - target: {fileID: 3803451406342857312, guid: 13aa23802326444c4a286b48067baf97, type: 3}
+      propertyPath: winPopupArea
+      value: 
+      objectReference: {fileID: 1051910287}
     - target: {fileID: 3916761095018786740, guid: 13aa23802326444c4a286b48067baf97, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -40859,6 +41206,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1975528039265517098, guid: 13aa23802326444c4a286b48067baf97, type: 3}
       insertIndex: 5
       addedObject: {fileID: 99975499}
+    - targetCorrespondingSourceObject: {fileID: 1975528039265517098, guid: 13aa23802326444c4a286b48067baf97, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1051910287}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 13aa23802326444c4a286b48067baf97, type: 3}
 --- !u!1001 &4602542074988616517

@@ -275,12 +275,6 @@ public class TorpedoBulletView : MonoBehaviour
         StartCoroutine(target.DamageAnimation(fishDamageColor));
       }
 
-      if (sameFish && target.KillOnTorpedoArrival)
-      {
-        target.KillOnTorpedoArrival = false;
-        target.OnKillingTorpedoArrived();
-      }
-
       Explode(lastKnownTargetPos);
       Finish();
       return;

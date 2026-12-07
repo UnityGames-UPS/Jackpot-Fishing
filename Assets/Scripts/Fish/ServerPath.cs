@@ -43,6 +43,9 @@ internal sealed class ServerPath
   // Room unfreeze: the fish resumes from where the freeze held it.
   internal void ShiftSpawnTime(double ms) => SpawnTime += ms;
 
+  // Held in place by the current room freeze (same rule as RoomFreeze.FishTime).
+  internal bool IsHeldByFreeze => RoomFreeze.IsFrozen && SpawnTime < RoomFreeze.HoldMs;
+
   // 0..1 along the path; < 0 before spawn and > 1 after the end (extrapolated, like the server).
   // Held at the freeze start while the room is frozen (RoomFreeze).
   internal double ProgressAt(double nowMs)

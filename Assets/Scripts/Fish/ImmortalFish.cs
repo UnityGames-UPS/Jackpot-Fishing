@@ -29,24 +29,31 @@ internal class ImmortalFish : BaseFish
     StartSquidPulse();
   }
 
+  // Spine fish with a cueTime get their bubbles from the swim loop (OnSpineCue); the sprite-frame
+  // king squid keeps the old fixed timer.
   private void StartSquidPulse()
   {
-    if (data.variant == "king_squid")
+    if (data.variant == "king_squid" && !HasSpineCue)
       speedPulseRoutine = StartCoroutine(OctopusSpeedPulse());
   }
 
-private IEnumerator OctopusSpeedPulse()
-{
-  while (true)
+  private IEnumerator OctopusSpeedPulse()
   {
-    // The glide/push speed changes drove Curvy movement; only the bubble spread remains.
-    yield return new WaitForSecondsRealtime(1.5f);
-    PlayBubbleSpread();
+    while (true)
+    {
+      yield return new WaitForSecondsRealtime(1.5f);
+      if (!IsRoomFrozen)
+        PlayBubbleSpread();
+    }
   }
-}
+
+  protected override void OnSpineCue() => PlayBubbleSpread();
 
   private void PlayBubbleSpread()
   {
+    if (bubbleSpreadAnim == null)
+      return;
+
     bubbleSpreadAnim.OnAnimationComplete = null;
     bubbleSpreadAnim.OnAnimationComplete = () =>
     {

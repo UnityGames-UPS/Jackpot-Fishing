@@ -758,7 +758,7 @@ public class SocketIOManager : MonoBehaviour
     else if (result.outcome == MLFGShotOutcome.Reward || (result.outcome == MLFGShotOutcome.Kill && result.isDespawned == false))
     {
       if (ownShot)
-        FishManager.Instance.PlayRewardPayout(result.fishId, payout, result.isCriticalHit == true);
+        FishManager.Instance.PlayRewardPayout(result.fishId, payout);
       // TODO: show result.rewardLabel in a win banner (UI pending).
     }
     else if (result.outcome == MLFGShotOutcome.Kill)
@@ -779,7 +779,7 @@ public class SocketIOManager : MonoBehaviour
         {
           // Immortal fish caught in an effect: paid, never removed.
           if (ownShot)
-            FishManager.Instance.PlayRewardPayout(hit.fishId, (float)(hit.payout ?? 0), false);
+            FishManager.Instance.PlayRewardPayout(hit.fishId, (float)(hit.payout ?? 0));
         }
         else if (hit.outcome == MLFGShotOutcome.Kill)
         {

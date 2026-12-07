@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Serialization;
 using DG.Tweening;
+using Spine.Unity;
 
 // A server hit circle in server px (point-in-circle, same test as the backend).
 internal struct HitCircle
@@ -30,8 +31,8 @@ internal enum FishState
 //   A watchdog in Update releases fish whose death animation never reported back.
 //
 // Server-driven fish (ML-FG) position themselves every frame from ServerClock.NowMs and their
-// ServerPath. Old-backend torpedo bookkeeping lives in BaseFish.Legacy.cs.
-internal partial class BaseFish : MonoBehaviour
+// ServerPath.
+internal class BaseFish : MonoBehaviour
 {
   private const double HeadingLookAhead = 0.01; // matches the reference client's heading sample
 
@@ -44,6 +45,8 @@ internal partial class BaseFish : MonoBehaviour
   [SerializeField] protected Image fishImage;
   [Tooltip("Plays the fish's frames.")]
   [SerializeField] protected ImageAnimation imageAnimation;
+  [Tooltip("Optional: draws Spine fish. Empty = made the first time this fish shows Spine art.")]
+  [SerializeField] private SkeletonGraphic spineGraphic;
   [Tooltip("This fish's RectTransform.")]
   [SerializeField] private RectTransform rect;
   [Tooltip("Hit circles, one per server segment. Missing ones are added at spawn.")]
@@ -76,6 +79,17 @@ internal partial class BaseFish : MonoBehaviour
 
   internal RectTransform Rect => rect;
 
+  // An effect (or a kill waiting on its shot result) has claimed this fish: KillFish / RemoveFish
+  // ignore it so a late despawn can't cut the effect short.
+  internal bool PendingVisualDeath;
+  // Torpedoes still flying at this fish.
+  internal int ActiveTorpedoCount { get; private set; }
+  private readonly List<Action> onNextTorpedoImpact = new List<Action>();
+
+  // Shorthands for State checks.
+  internal bool isDespawning => State != FishState.Alive;
+  internal bool finalized => State == FishState.Pooled;
+
   // Center of the hit circles as last placed (the pivot for single-circle fish). Uses the
   // colliders, not the path, so it stays put once the fish is frozen by a kill.
   internal Vector3 ColliderMidPoint
@@ -107,6 +121,21 @@ internal partial class BaseFish : MonoBehaviour
   private float exitStartedAt;
   private bool facingRight;
   private bool hasPose;
+
+  // Spine fish draw with spineGraphic instead of fishImage/imageAnimation (FishData.spine).
+  private bool spineActive;
+  private float spineSpeedMultiplier = 1f;
+  private float spineCueLastTime; // swim-loop time last frame, to catch the frame it passes data.spine.cueTime
+  private static readonly HashSet<string> spineWarnedVariants = new HashSet<string>();
+
+  // The graphic that shows the fish right now: fades, hit tints and alpha go through it.
+  protected Graphic fishGraphic => spineActive ? (Graphic)spineGraphic : fishImage;
+
+  // True when the Spine swim loop times this fish's effect (data.spine.cueTime): OnSpineCue fires.
+  protected bool HasSpineCue => spineActive && data.spine.cueTime >= 0f;
+
+  // Held in place by a room freeze. Its swim animation keeps playing, but effects (bubbles) stop.
+  protected bool IsRoomFrozen => IsServerDriven && Path.IsHeldByFreeze;
 
   // Hitboxes come from the spawn (hitboxRadius, or segments on multi-circle fish). One
   // CircleCollider2D per circle, used for pointer picking and target lock; bullets test
@@ -197,20 +226,29 @@ internal partial class BaseFish : MonoBehaviour
     hasPose = false;
     IsVisibleInViewport = false;
     PrepareColliders();
-    ResetLegacyState();
+    ResetDeathState();
     SetupVisuals();
   }
 
   private void SetupVisuals()
   {
     imageAnimation.StopAnimation();
-    imageAnimation.SetAnimationData(data.animationFrames, data.animationSpeed, data.loop);
-    imageAnimation.StartAnimation();
     baseAnimationSpeed = data.animationSpeed;
 
     // The pivot moves the art relative to the path point; the hit circles stay on it.
+    // Spine fish keep the rect too: effects read its size.
     rect.pivot = data.pivot;
     rect.sizeDelta = data.spriteSize;
+
+    spineActive = TrySetupSpine();
+    fishImage.enabled = !spineActive;
+    if (!spineActive)
+    {
+      if (spineGraphic != null)
+        spineGraphic.gameObject.SetActive(false);
+      imageAnimation.SetAnimationData(data.animationFrames, data.animationSpeed, data.loop);
+      imageAnimation.StartAnimation();
+    }
 
     if (UIManager.Instance.activeGun == UIManager.GunType.Torpedo && !UIManager.Instance.IsValidTorpedoTarget(this))
     {
@@ -218,9 +256,113 @@ internal partial class BaseFish : MonoBehaviour
     }
     else
     {
-      fishImage.color = new Color(1, 1, 1, 0);
-      fishImage.DOFade(1f, 0.2f).SetUpdate(true);
+      fishGraphic.color = new Color(1, 1, 1, 0);
+      fishGraphic.DOFade(1f, 0.2f).SetUpdate(true);
     }
+  }
+
+  // --------------------------------------------------------
+  // SPINE
+  // --------------------------------------------------------
+
+  // Shows data.spine's skeleton playing its swim loop. False (sprite frames are used) when Spine
+  // is off for this fish or its settings are incomplete.
+  private bool TrySetupSpine()
+  {
+    FishSpineSettings settings = data.spine;
+    if (settings == null || !settings.enabled)
+      return false;
+
+    if (settings.skeletonData == null || string.IsNullOrEmpty(settings.swimAnimation))
+    {
+      WarnSpineOnce("Skeleton Data or Swim Animation is empty");
+      return false;
+    }
+
+    Spine.SkeletonData skeletonData = settings.skeletonData.GetSkeletonData(true);
+    Spine.Animation swim = skeletonData?.FindAnimation(settings.swimAnimation);
+    if (swim == null)
+    {
+      WarnSpineOnce($"swim animation '{settings.swimAnimation}' not found");
+      return false;
+    }
+
+    EnsureSpineGraphic(settings.skeletonData);
+    spineGraphic.gameObject.SetActive(true);
+    // One pool holds several kinds (e.g. king squid and golden shark), so swap skeletons as needed.
+    if (spineGraphic.skeletonDataAsset != settings.skeletonData || !spineGraphic.IsValid)
+    {
+      spineGraphic.skeletonDataAsset = settings.skeletonData;
+      spineGraphic.Initialize(true);
+    }
+
+    Spine.Skeleton skeleton = spineGraphic.Skeleton;
+    Spine.Skin skin = string.IsNullOrEmpty(settings.skin) ? null : skeletonData.FindSkin(settings.skin);
+    if (skin == null && !string.IsNullOrEmpty(settings.skin))
+      WarnSpineOnce($"skin '{settings.skin}' not found, using the default");
+    skeleton.SetSkin(skin);
+    skeleton.SetSlotsToSetupPose();
+
+    Spine.AnimationState state = spineGraphic.AnimationState;
+    state.ClearTracks();
+    skeleton.SetToSetupPose();
+    Spine.TrackEntry entry = state.SetAnimation(0, swim, true);
+    if (settings.randomStartTime && swim.Duration > 0f)
+      entry.TrackTime = UnityEngine.Random.Range(0f, swim.Duration);
+
+    spineSpeedMultiplier = 1f;
+    spineGraphic.timeScale = settings.timeScale;
+    spineGraphic.color = Color.white;
+    ApplySpineLayout();
+    spineGraphic.Update(0f); // pose it before the first draw
+    spineCueLastTime = entry.AnimationTime;
+    return true;
+  }
+
+  // Made once per fish instance, the first time it shows Spine art (fish are pooled and reused).
+  private void EnsureSpineGraphic(SkeletonDataAsset skeletonData)
+  {
+    if (spineGraphic != null)
+      return;
+
+    Material material = FishManager.Instance != null ? FishManager.Instance.SpineFishMaterial : null;
+    spineGraphic = SkeletonGraphic.NewSkeletonGraphicGameObject(skeletonData, transform, material);
+    spineGraphic.name = "Spine";
+    spineGraphic.gameObject.layer = gameObject.layer;
+    spineGraphic.transform.SetAsFirstSibling(); // child VFX (bubbles etc.) stay on top
+    spineGraphic.raycastTarget = false;          // picking uses the hit circles
+    spineGraphic.UnscaledTime = true;
+  }
+
+  // Places the skeleton relative to the fish's center point (the path point, where the hit circles
+  // are). The fish's facing flip and path rotation apply on top.
+  private void ApplySpineLayout()
+  {
+    FishSpineSettings settings = data.spine;
+    Transform t = spineGraphic.transform;
+    t.localPosition = new Vector3(settings.offset.x, settings.offset.y, 0f);
+    t.localRotation = Quaternion.Euler(0f, 0f, settings.rotation);
+    t.localScale = new Vector3(settings.flipX ? -settings.scale : settings.scale, settings.scale, 1f);
+  }
+
+  private void WarnSpineOnce(string problem)
+  {
+    if (spineWarnedVariants.Add(data.variant ?? ""))
+      GameLog.Warn(LogCategory.Fish, $"Spine fish '{data.variant}': {problem}; showing its sprite frames instead");
+  }
+
+  private void ResetSpine()
+  {
+    spineActive = false;
+    spineSpeedMultiplier = 1f;
+    if (spineGraphic == null)
+      return;
+
+    spineGraphic.DOKill();
+    spineGraphic.color = Color.white;
+    if (spineGraphic.IsValid)
+      spineGraphic.AnimationState.ClearTracks();
+    spineGraphic.gameObject.SetActive(false);
   }
 
   // --------------------------------------------------------
@@ -243,11 +385,46 @@ internal partial class BaseFish : MonoBehaviour
       return;
     }
 
+#if UNITY_EDITOR
+    // Live tuning: data.spine is the template's settings, so Inspector edits in Play mode show at once.
+    if (spineActive && data?.spine != null)
+    {
+      ApplySpineLayout();
+      spineGraphic.timeScale = data.spine.timeScale * spineSpeedMultiplier;
+    }
+#endif
+
+    if (HasSpineCue && (State == FishState.Alive || State == FishState.Leaving))
+      UpdateSpineCue();
+
     UpdateViewportVisibility();
     OnCustomUpdate();
   }
 
   protected virtual void OnCustomUpdate() { }
+
+  // Calls OnSpineCue once per swim loop, on the frame the loop passes data.spine.cueTime. It reads
+  // the skeleton's own clock, so it stays in step with timeScale, speed boosts and the random start.
+  // Skipped (not saved for later) while the room freeze holds the fish.
+  private void UpdateSpineCue()
+  {
+    Spine.TrackEntry entry = spineGraphic.AnimationState.GetCurrent(0);
+    if (entry == null)
+      return;
+
+    float now = entry.AnimationTime; // wraps back to 0 each loop
+    float last = spineCueLastTime;
+    spineCueLastTime = now;
+    float cue = data.spine.cueTime;
+    bool passed = now >= last
+      ? last < cue && cue <= now   // same loop
+      : last < cue || cue <= now;  // wrapped into the next loop
+    if (passed && !IsRoomFrozen)
+      OnSpineCue();
+  }
+
+  // The swim loop reached data.spine.cueTime (Spine fish with a cue only).
+  protected virtual void OnSpineCue() { }
 
   private void UpdateServerMovement()
   {
@@ -446,7 +623,7 @@ internal partial class BaseFish : MonoBehaviour
     exitStartedAt = Time.unscaledTime;
     movementFrozen = true;
     SetPickable(false);
-    fishImage.DOKill();
+    fishGraphic.DOKill();
     FishManager.Instance?.MoveToAnimParent(this);
     PlayDeath(Release);
   }
@@ -459,8 +636,37 @@ internal partial class BaseFish : MonoBehaviour
     State = FishState.Leaving;
     exitStartedAt = Time.unscaledTime;
     SetPickable(false);
-    fishImage.DOKill();
-    BindLifecycle(fishImage.DOFade(0f, leaveFadeDuration), Release);
+    fishGraphic.DOKill();
+    BindLifecycle(fishGraphic.DOFade(0f, leaveFadeDuration), Release);
+  }
+
+  // Fade out and release, skipping the death animation.
+  internal void ForceDespawn()
+  {
+    if (State != FishState.Alive)
+      return;
+
+    State = FishState.Leaving;
+    exitStartedAt = Time.unscaledTime;
+    movementFrozen = true;
+    SetPickable(false);
+    fishGraphic.DOKill();
+    FishManager.Instance?.MoveToAnimParent(this);
+    BindLifecycle(fishGraphic.DOFade(0f, deathFadeDuration), Release);
+  }
+
+  internal void MarkPendingDeath()
+  {
+    PendingVisualDeath = true;
+  }
+
+  // Holds the fish where it is (no longer pickable) while an effect plays on it.
+  internal void StopPathMovement()
+  {
+    SetPickable(false);
+    if (!movementFrozen && IsServerDriven)
+      frozenProgress = Path.ProgressAt(ServerClock.NowMs);
+    movementFrozen = true;
   }
 
   // Runs the rest of the server path from where the fish is (stopped, swimming or already
@@ -493,7 +699,7 @@ internal partial class BaseFish : MonoBehaviour
   // so calling it twice is harmless; never calling it is caught by the watchdog).
   protected virtual void PlayDeath(Action onComplete)
   {
-    BindLifecycle(fishImage.DOFade(0f, deathFadeDuration), onComplete);
+    BindLifecycle(fishGraphic.DOFade(0f, deathFadeDuration), onComplete);
   }
 
   protected void BindLifecycle(Tween tween, Action onComplete)
@@ -524,8 +730,46 @@ internal partial class BaseFish : MonoBehaviour
   protected virtual void OnReleased() { }
 
   // --------------------------------------------------------
+  // TORPEDO BOOKKEEPING
+  // --------------------------------------------------------
+
+  internal virtual void OnTorpedoImpact()
+  {
+    if (onNextTorpedoImpact.Count == 0)
+      return;
+
+    var callbacks = onNextTorpedoImpact.ToArray();
+    onNextTorpedoImpact.Clear();
+    for (int i = 0; i < callbacks.Length; i++)
+      callbacks[i]?.Invoke();
+  }
+
+  internal void RegisterIncomingTorpedo()
+  {
+    ActiveTorpedoCount++;
+  }
+
+  internal void UnregisterIncomingTorpedo()
+  {
+    if (ActiveTorpedoCount > 0)
+      ActiveTorpedoCount--;
+  }
+
+  // Laser hit VFX on this fish. TODO(art): no impact effect yet; LazerGun already calls these.
+  internal void PlayLaserImpact() { }
+  internal void StopLaserImpact() { }
+
+  // --------------------------------------------------------
   // RESET (POOL SAFE)
   // --------------------------------------------------------
+
+  private void ResetDeathState()
+  {
+    PendingVisualDeath = false;
+    deathCause = DeathCause.None;
+    ActiveTorpedoCount = 0;
+    onNextTorpedoImpact.Clear();
+  }
 
   internal virtual void ResetFish()
   {
@@ -541,12 +785,14 @@ internal partial class BaseFish : MonoBehaviour
     {
       fishImage.DOKill();
       fishImage.color = Color.white;
+      fishImage.enabled = true;
     }
+    ResetSpine();
 
     if (imageAnimation != null && baseAnimationSpeed > 0f)
       imageAnimation.SetAnimationSpeed(baseAnimationSpeed);
 
-    ResetLegacyState();
+    ResetDeathState();
     frozenProgress = null;
     dashProgress = null;
     dashRate = 0;
@@ -589,9 +835,10 @@ internal partial class BaseFish : MonoBehaviour
 
   internal virtual IEnumerator DamageAnimation(Color damageColor)
   {
-    if (fishImage == null)
+    Graphic graphic = fishGraphic;
+    if (graphic == null)
     {
-      GameLog.Error(LogCategory.Fish, "fishImage not found for " + data?.variant);
+      GameLog.Error(LogCategory.Fish, "fish graphic not found for " + data?.variant);
       yield break;
     }
 
@@ -601,25 +848,34 @@ internal partial class BaseFish : MonoBehaviour
     if (State != FishState.Alive)
       yield break;
 
+    graphic = fishGraphic; // the wait may have spanned a pool reuse (sprite <-> Spine)
     damageTween?.Kill();
     damageTween = DOTween.Sequence()
-      .Append(fishImage.DOColor(damageColor, 0.06f).SetEase(Ease.OutQuad))
+      .Append(graphic.DOColor(damageColor, 0.06f).SetEase(Ease.OutQuad))
       .AppendInterval(0.08f)
-      .Append(fishImage.DOColor(Color.white, 0.08f).SetEase(Ease.OutQuad));
+      .Append(graphic.DOColor(Color.white, 0.08f).SetEase(Ease.OutQuad));
   }
 
   internal void SetAlpha(float alpha)
   {
-    if (fishImage == null)
+    Graphic graphic = fishGraphic;
+    if (graphic == null)
       return;
 
-    Color c = fishImage.color;
+    Color c = graphic.color;
     c.a = alpha;
-    fishImage.color = c;
+    graphic.color = c;
   }
 
   internal void SetAnimationSpeedMultiplier(float multiplier)
   {
+    if (spineActive)
+    {
+      spineSpeedMultiplier = Mathf.Max(0.01f, multiplier);
+      spineGraphic.timeScale = data.spine.timeScale * spineSpeedMultiplier;
+      return;
+    }
+
     if (imageAnimation == null)
       return;
 
@@ -699,4 +955,56 @@ internal partial class BaseFish : MonoBehaviour
 
   // World-space aim point for torpedo/laser visuals (same point the SHOOT reports).
   internal Vector3 GetAimPoint() => Playfield.ServerToWorld(AimServerPointAt(ServerClock.NowMs));
+
+  // --------------------------------------------------------
+  // OLD BACKEND (used only by LegacyHitResultHandler, which nothing calls; kept so it compiles)
+  // --------------------------------------------------------
+
+  internal enum DeathCause
+  {
+    None,
+    Torpedo,
+    Bullet,
+    Lazer,
+    ServerCleanup
+  }
+
+  internal DeathCause deathCause = DeathCause.None;
+
+  // Old name for the release callback. Assigning replaces any callbacks already registered.
+  internal Action OnFishDespawned
+  {
+    get => released;
+    set => released = value;
+  }
+
+  // Old-backend spawn: visuals only, no path, so the fish doesn't move. ML-JF spawns use
+  // InitializeFromServer.
+  internal virtual void Initialize(FishData data)
+  {
+    Path = null;
+    SetSegments(0f, null); // default circle so the fish stays pickable
+    BeginLife(data);
+  }
+
+  internal void Die()
+  {
+    PendingVisualDeath = false;
+    Kill();
+  }
+
+  // Runs onReady now, or at the next torpedo impact if torpedoes are still flying at this fish.
+  internal void WaitForLastTorpedo(Action onReady, float timeout)
+  {
+    if (onReady == null)
+      return;
+
+    if (ActiveTorpedoCount <= 0)
+    {
+      onReady.Invoke();
+      return;
+    }
+
+    onNextTorpedoImpact.Add(onReady);
+  }
 }

@@ -29,6 +29,7 @@ public class GunManager : MonoBehaviour
 
   private Coroutine bulletFiringRoutine;
   private SeatRig localRig;
+  internal SeatRig LocalRig => localRig;
 
   void Awake()
   {

@@ -31,6 +31,10 @@ public class SeatRig : MonoBehaviour
   [Tooltip("Shows the player's name.")]
   [SerializeField] private TMP_Text nameText;
 
+  [Header("Win Popups")]
+  [Tooltip("Area where the local player's big-win popups appear, at random spots kept apart. Only the local seat uses it.")]
+  [SerializeField] internal RectTransform winPopupArea;
+
   internal int SeatIndex { get; private set; } = -1;
   internal string OccupantId { get; private set; }
   internal bool IsLocal { get; private set; }

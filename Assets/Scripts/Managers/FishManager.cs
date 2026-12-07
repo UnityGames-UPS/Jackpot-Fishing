@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Newtonsoft.Json;
+using Spine.Unity;
 
 internal class FishManager : MonoBehaviour
 {
@@ -20,6 +21,26 @@ internal class FishManager : MonoBehaviour
   [Header("Fish Visual Definitions")]
   [Tooltip("Art and settings for each fish kind. Variant must match the server's fish type.")]
   [SerializeField] private List<FishData> fishesData;
+
+  [Header("Spine")]
+  [Tooltip("UI material for Spine fish: SkeletonGraphicDefault (Spine/Runtime/spine-unity/Materials/UI-PMATexture).")]
+  [SerializeField] private Material spineFishMaterial;
+  private bool spineMaterialMissingLogged;
+
+  // The UI material for Spine fish. Warns once if it isn't assigned (the atlases are PMA, so the
+  // default UI material would draw dark edges).
+  internal Material SpineFishMaterial
+  {
+    get
+    {
+      if (spineFishMaterial == null && !spineMaterialMissingLogged)
+      {
+        GameLog.Warn(LogCategory.Fish, "FishManager: Spine Fish Material not assigned; Spine fish use the default UI material");
+        spineMaterialMissingLogged = true;
+      }
+      return spineFishMaterial;
+    }
+  }
 
   [Header("Fish pools")]
   [Tooltip("Pool for normal fish.")]
@@ -112,7 +133,7 @@ internal class FishManager : MonoBehaviour
   private const float DefaultFishClearSeconds = 2f; // exitMs when the server leaves it out
 
   [Header("Playfield")]
-  [Tooltip("Fixed 1920x1080 rect (Parent1) that server coordinates map onto.")]
+  [Tooltip("Playfield rect (Parent1, centred pivot) that server coordinates map onto.")]
   [SerializeField] private RectTransform playfieldRect;
 
   [Tooltip("Debug view: the fish alive right now. Do not edit.")]
@@ -281,7 +302,7 @@ internal class FishManager : MonoBehaviour
         if (hit.outcome == MLFGShotOutcome.Reward || (hit.outcome == MLFGShotOutcome.Kill && hit.isDespawned == false))
         {
           if (own)
-            PlayRewardPayout(hit.fishId, (float)(hit.payout ?? 0), false);
+            PlayRewardPayout(hit.fishId, (float)(hit.payout ?? 0));
         }
         else if (hit.outcome == MLFGShotOutcome.Kill)
         {
@@ -407,8 +428,9 @@ internal class FishManager : MonoBehaviour
       PlayStarCoinsAtPosition(removed.data, removed.position);
   }
 
-  // Own-shot REWARD: the fish stays alive. Coins on every paid hit, the big win only on a critical.
-  internal void PlayRewardPayout(string fishId, float payout, bool isCritical)
+  // Own-shot REWARD: the fish stays alive. Coins and the big win on every paid hit
+  // (the big win skips normal fish and zero payouts).
+  internal void PlayRewardPayout(string fishId, float payout)
   {
     if (!TryGetFish(fishId, out var fish))
       return;
@@ -416,8 +438,7 @@ internal class FishManager : MonoBehaviour
     PlayStarCoinsAtPosition(fish.data, fish.ColliderMidPoint);
     if (fish is ImmortalFish immortal)
       immortal.TriggerWinAnimSpeedBoost();
-    if (isCritical)
-      UIManager.Instance?.PlayRainbowWinAnimation(fish, fish.data, payout);
+    UIManager.Instance?.PlayRainbowWinAnimation(fish, fish.data, payout);
   }
 
   // One fish caught by an electric cannon discharge (ours or an opponent's). Coins only for ours.
@@ -434,7 +455,7 @@ internal class FishManager : MonoBehaviour
     {
       // Immortal or special fish: paid, never removed.
       if (own)
-        PlayRewardPayout(kill.fishId, payout, false);
+        PlayRewardPayout(kill.fishId, payout);
       return;
     }
 
@@ -626,6 +647,7 @@ internal class FishManager : MonoBehaviour
       loop = template.loop,
       spriteSize = template.spriteSize,
       pivot = template.pivot,
+      spine = template.spine, // shared on purpose: Play-mode edits to the template reach live fish
       coinBlastScaleMult = template.coinBlastScaleMult,
       fishType = template.fishType,
       fishId = fishId,
@@ -1084,7 +1106,7 @@ public class FishData
   public float animationSpeed = 5f;
   [Tooltip("On = keep looping the swim frames.")]
   public bool loop = true;
-  [Tooltip("Size of the fish image (pixels).")]
+  [Tooltip("Size of the fish image (pixels). Spine fish: set it to roughly the art's size, effects use it.")]
   public Vector2 spriteSize;
   // Normalized RectTransform pivot. The path point (and the server hit circle) sits on it, so
   // shift it to center the art on the hitbox. Hitboxes themselves come from the server.
@@ -1096,6 +1118,41 @@ public class FishData
   public int duration = 10000;
   [Tooltip("Which group the fish is in. Picks the pool and behavior.")]
   public FishType fishType = FishType.Normal;
+  [Tooltip("Show a Spine animation instead of the swim frames.")]
+  public FishSpineSettings spine = new FishSpineSettings();
+}
+
+// Spine art for a fish. The skeleton is drawn by a SkeletonGraphic child of the fish, placed
+// relative to the path point (where the hit circles are), so move it with offset, never the hitbox.
+// In the Editor, changes here during Play mode apply to live fish right away (copy them back after).
+[Serializable]
+public class FishSpineSettings
+{
+  [Tooltip("On = show the Spine skeleton instead of the swim frames.")]
+  public bool enabled;
+  [Tooltip("The fish's Spine skeleton (the _SkeletonData asset).")]
+  public SkeletonDataAsset skeletonData;
+  [Tooltip("Looping swim animation.")]
+  [SpineAnimation(dataField: "skeletonData")]
+  public string swimAnimation;
+  // TODO(art): add a deathAnimation here and play it in BaseFish.PlayDeath once the rigs have one.
+  [Tooltip("Skin to show. Empty = default.")]
+  [SpineSkin(dataField: "skeletonData", defaultAsEmptyString: true)]
+  public string skin;
+  [Tooltip("Size of the skeleton (1 = its exported size).")]
+  public float scale = 1f;
+  [Tooltip("Moves the art from the fish's center point (pixels): +x toward the tail, +y up. Use it to line the art up with the hitbox.")]
+  public Vector2 offset;
+  [Tooltip("Turns the art (degrees), if it was drawn tilted.")]
+  public float rotation;
+  [Tooltip("On if the art faces right. Fish face left by default.")]
+  public bool flipX;
+  [Tooltip("Animation speed (1 = normal).")]
+  public float timeScale = 1f;
+  [Tooltip("On = each fish starts at a random point in its swim loop, so a group doesn't move in step.")]
+  public bool randomStartTime = true;
+  [Tooltip("Seconds into the swim loop when the fish plays its effect, e.g. the king squid's bubbles (1 = when its head squeezes). Below 0 = no effect.")]
+  public float cueTime = -1f;
 }
 
 public enum FishType
