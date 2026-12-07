@@ -13851,31 +13851,7 @@ MonoBehaviour:
       cueTime: -1
   - variant: king_squid
     fishId: king_squid
-    animationFrames:
-    - {fileID: 1066152313, guid: 2d25fc9f118664a3296628d6a465b8e7, type: 3}
-    - {fileID: -2006075508, guid: 2d25fc9f118664a3296628d6a465b8e7, type: 3}
-    - {fileID: 1915818304, guid: 2d25fc9f118664a3296628d6a465b8e7, type: 3}
-    - {fileID: -1186395957, guid: 2d25fc9f118664a3296628d6a465b8e7, type: 3}
-    - {fileID: -1149139976, guid: 2d25fc9f118664a3296628d6a465b8e7, type: 3}
-    - {fileID: -354750212, guid: 2d25fc9f118664a3296628d6a465b8e7, type: 3}
-    - {fileID: -446029061, guid: d3db01fd6bb214ee2948c366ba86407c, type: 3}
-    - {fileID: -39382077, guid: d3db01fd6bb214ee2948c366ba86407c, type: 3}
-    - {fileID: -1354050441, guid: d3db01fd6bb214ee2948c366ba86407c, type: 3}
-    - {fileID: -951083482, guid: d3db01fd6bb214ee2948c366ba86407c, type: 3}
-    - {fileID: 301873942, guid: d3db01fd6bb214ee2948c366ba86407c, type: 3}
-    - {fileID: 1519287633, guid: d3db01fd6bb214ee2948c366ba86407c, type: 3}
-    - {fileID: 882717478, guid: 877a8a68e852d4f50aeaf1e8dcb566b8, type: 3}
-    - {fileID: -2093672168, guid: 877a8a68e852d4f50aeaf1e8dcb566b8, type: 3}
-    - {fileID: 2012145707, guid: 877a8a68e852d4f50aeaf1e8dcb566b8, type: 3}
-    - {fileID: 1952763069, guid: 877a8a68e852d4f50aeaf1e8dcb566b8, type: 3}
-    - {fileID: -2054760790, guid: 877a8a68e852d4f50aeaf1e8dcb566b8, type: 3}
-    - {fileID: -1264243062, guid: 877a8a68e852d4f50aeaf1e8dcb566b8, type: 3}
-    - {fileID: -582790750, guid: 4389d5ea4adc74b93803c2a8ca39814e, type: 3}
-    - {fileID: 402034200, guid: 4389d5ea4adc74b93803c2a8ca39814e, type: 3}
-    - {fileID: -1493154417, guid: 4389d5ea4adc74b93803c2a8ca39814e, type: 3}
-    - {fileID: -860019643, guid: 4389d5ea4adc74b93803c2a8ca39814e, type: 3}
-    - {fileID: -2082288509, guid: 4389d5ea4adc74b93803c2a8ca39814e, type: 3}
-    - {fileID: 305317, guid: 4389d5ea4adc74b93803c2a8ca39814e, type: 3}
+    animationFrames: []
     animationSpeed: 13
     loop: 1
     spriteSize: {x: 580.8, y: 422.4}
@@ -13919,43 +13895,7 @@ MonoBehaviour:
       cueTime: -1
   - variant: treasure_bowl
     fishId: treasure_bowl
-    animationFrames:
-    - {fileID: 1764910974, guid: 990f6f1e10d704249a1b4090fc0ac807, type: 3}
-    - {fileID: -242996565, guid: 990f6f1e10d704249a1b4090fc0ac807, type: 3}
-    - {fileID: -1905557454, guid: 990f6f1e10d704249a1b4090fc0ac807, type: 3}
-    - {fileID: -691755306, guid: 990f6f1e10d704249a1b4090fc0ac807, type: 3}
-    - {fileID: 1389434035, guid: 990f6f1e10d704249a1b4090fc0ac807, type: 3}
-    - {fileID: 291608337, guid: 990f6f1e10d704249a1b4090fc0ac807, type: 3}
-    - {fileID: 972063709, guid: f94074eed0acb4e5f8bb0aaacaabf399, type: 3}
-    - {fileID: 2103805421, guid: f94074eed0acb4e5f8bb0aaacaabf399, type: 3}
-    - {fileID: 1143126330, guid: f94074eed0acb4e5f8bb0aaacaabf399, type: 3}
-    - {fileID: -1653913207, guid: f94074eed0acb4e5f8bb0aaacaabf399, type: 3}
-    - {fileID: 1275008319, guid: f94074eed0acb4e5f8bb0aaacaabf399, type: 3}
-    - {fileID: -329983719, guid: f94074eed0acb4e5f8bb0aaacaabf399, type: 3}
-    - {fileID: 163978347, guid: 0b6a578655d8d4c7fae44d900e17bf09, type: 3}
-    - {fileID: -590027180, guid: 0b6a578655d8d4c7fae44d900e17bf09, type: 3}
-    - {fileID: -2144956211, guid: 0b6a578655d8d4c7fae44d900e17bf09, type: 3}
-    - {fileID: 1279051688, guid: 0b6a578655d8d4c7fae44d900e17bf09, type: 3}
-    - {fileID: -280729370, guid: 0b6a578655d8d4c7fae44d900e17bf09, type: 3}
-    - {fileID: -1474485882, guid: 0b6a578655d8d4c7fae44d900e17bf09, type: 3}
-    - {fileID: 497129692, guid: 0aab625a847e24aadb9954429ee3d925, type: 3}
-    - {fileID: 1312021731, guid: 0aab625a847e24aadb9954429ee3d925, type: 3}
-    - {fileID: -652826675, guid: 0aab625a847e24aadb9954429ee3d925, type: 3}
-    - {fileID: -161757007, guid: 0aab625a847e24aadb9954429ee3d925, type: 3}
-    - {fileID: -1139347479, guid: 0aab625a847e24aadb9954429ee3d925, type: 3}
-    - {fileID: 1106786394, guid: 0aab625a847e24aadb9954429ee3d925, type: 3}
-    - {fileID: -1476042287, guid: 897b850b538fd450cab75627c477db28, type: 3}
-    - {fileID: -446499564, guid: 897b850b538fd450cab75627c477db28, type: 3}
-    - {fileID: -556479595, guid: 897b850b538fd450cab75627c477db28, type: 3}
-    - {fileID: 1169675450, guid: 897b850b538fd450cab75627c477db28, type: 3}
-    - {fileID: -1005682880, guid: 897b850b538fd450cab75627c477db28, type: 3}
-    - {fileID: -621450760, guid: 897b850b538fd450cab75627c477db28, type: 3}
-    - {fileID: 36143301, guid: 5db341c1b722b448ba7a9a58b5ef4806, type: 3}
-    - {fileID: 1673738506, guid: 5db341c1b722b448ba7a9a58b5ef4806, type: 3}
-    - {fileID: -591543360, guid: 5db341c1b722b448ba7a9a58b5ef4806, type: 3}
-    - {fileID: -1472402452, guid: 5db341c1b722b448ba7a9a58b5ef4806, type: 3}
-    - {fileID: 1583870381, guid: 5db341c1b722b448ba7a9a58b5ef4806, type: 3}
-    - {fileID: -917120715, guid: 5db341c1b722b448ba7a9a58b5ef4806, type: 3}
+    animationFrames: []
     animationSpeed: 27
     loop: 1
     spriteSize: {x: 810, y: 495}
