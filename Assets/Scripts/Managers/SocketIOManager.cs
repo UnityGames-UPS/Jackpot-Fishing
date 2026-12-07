@@ -546,6 +546,7 @@ public class SocketIOManager : MonoBehaviour
 
     UIManager.Instance.ResetBalance(init.player?.balance ?? 0);
     UIManager.Instance.HandeGameInit();
+    UIManager.Instance.ApplyPaytable(init.gameData, init.halls);
     AutoFishManager.Instance?.ApplyFishPayouts(init.gameData?.fishes);
     UIManager.Instance.OnEnergyChanged();
     var jackpotConfig = init.JackpotConfig;

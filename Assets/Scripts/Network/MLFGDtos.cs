@@ -195,6 +195,10 @@ public class MLFGFishInfo
   public string category;
   public float? multiplier;
   public List<float> multipliers;
+  public string rewardLabel;
+  public string criticalLabel; // e.g. "Super Win (5x)", "Critical Hit Jackpot"
+  // multipliers >= this are the critical (super win / jackpot) rolls; the rest are base rolls.
+  public float? criticalThresholdMultiplier;
 
   public float MinMultiplier => Range(true);
   public float MaxMultiplier => Range(false);

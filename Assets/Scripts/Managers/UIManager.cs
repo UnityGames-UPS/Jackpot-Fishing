@@ -7,7 +7,7 @@ using DG.Tweening;
 using TMPro;
 using System.Linq;
 
-public class UIManager : MonoBehaviour
+public partial class UIManager : MonoBehaviour
 {
   public enum GunType
   {
@@ -272,32 +272,6 @@ public class UIManager : MonoBehaviour
   [Tooltip("The info pages, in order.")]
   [SerializeField] private List<GameObject> InfoPages;
 
-  [Header("Paytable Panel")]
-  [Tooltip("Previous paytable page.")]
-  [SerializeField] private Button INavPrev;
-  [Tooltip("Next paytable page.")]
-  [SerializeField] private Button INavNext;
-  [Tooltip("Shows the paytable page number.")]
-  [SerializeField] private TMP_Text IpageCount;
-  [Tooltip("The paytable pages, in order.")]
-  [SerializeField] private List<GameObject> PaytablePages;
-  [Tooltip("Payout text for each normal fish.")]
-  [SerializeField] private List<TMP_Text> NormalFishesMultTexts;
-  [Tooltip("Payout text for each golden fish.")]
-  [SerializeField] private List<TMP_Text> GoldenFishMultTexts;
-  [Tooltip("Payout and win text for each special fish.")]
-  [SerializeField] private List<TMP_Text> SpecialFishesMultTexts;
-  [Tooltip("Payout text only, for each special fish (second page).")]
-  [SerializeField] private List<TMP_Text> SpecialFishesMultTexts2;
-  [Tooltip("Payout text for each effect fish.")]
-  [SerializeField] private List<TMP_Text> EffectFishsesMultTexts;
-  [Tooltip("Payout text for each immortal fish.")]
-  [SerializeField] private List<TMP_Text> ImmortalFishesMultTexts;
-  [Tooltip("Payout text for the jackpot fish.")]
-  [SerializeField] private TMP_Text JackpotFishesMultText;
-  [Tooltip("Payout text for the jackpot dragon.")]
-  [SerializeField] private TMP_Text JackpotDragonMultText;
-
   [Header("Close Panel Btn")]
   [Tooltip("Closes the rooster popup.")]
   [SerializeField] private Button CloseRooster;
@@ -309,7 +283,6 @@ public class UIManager : MonoBehaviour
   [SerializeField] private AudioController audioController;
 
   private int infoPageIndex = 0;
-  private int paytablePageIndex = 0;
   private float slideDistance = 1080f;
   private Dictionary<Button, (GameObject highlight, GameObject panel)> helpMap;
   private bool isLeftPanelOpen = false;
@@ -565,9 +538,6 @@ public class UIManager : MonoBehaviour
     OnBetChanged(0);
     if (freezeCostText && SocketIOManager.Instance != null)
       freezeCostText.text = SocketIOManager.Instance.FreezeCost.ToString("0.##");
-    // Paused: old-backend paytable multipliers. ML-FG init doesn't send them yet.
-    // if (SocketIOManager.Instance?.initFishes != null)
-    //   UpdatePaytableMultipliers(SocketIOManager.Instance.initFishes);
   }
 
   // Bets don't loop: + stops at the last bet and - at the first.
@@ -1233,6 +1203,7 @@ public class UIManager : MonoBehaviour
     jackpotConfig = config;
     RefreshJackpotLocks();
     RefreshJackpotInfoTexts();
+    RefreshJackpotRulesText();
     if (pools != null)
       SetJackpotPools(pools, false);
   }
@@ -1550,33 +1521,6 @@ public class UIManager : MonoBehaviour
     }
   }
 
-  // ---------------- PAYTABLE PANEL ----------------
-  void ShowPaytablePage()
-  {
-    for (int i = 0; i < PaytablePages.Count; i++)
-      PaytablePages[i].SetActive(i == paytablePageIndex);
-
-    if (IpageCount)
-      IpageCount.text = $"{paytablePageIndex + 1} / {PaytablePages.Count}";
-  }
-
-  void NextPaytablePage()
-  {
-    if (paytablePageIndex < PaytablePages.Count - 1)
-    {
-      paytablePageIndex++;
-      ShowPaytablePage();
-    }
-  }
-
-  void PrevPaytablePage()
-  {
-    if (paytablePageIndex > 0)
-    {
-      paytablePageIndex--;
-      ShowPaytablePage();
-    }
-  }
   internal void UpdateTorpedoFishVisuals()
   {
     bool torpedoActive = activeGun == GunType.Torpedo;
@@ -1608,96 +1552,5 @@ public class UIManager : MonoBehaviour
     // Server-driven: weapons.torpedo.ineligibleFishes from init.
     var ineligible = SocketIOManager.Instance != null ? SocketIOManager.Instance.TorpedoIneligibleFishes : null;
     return ineligible == null || !ineligible.Contains(fish.data.variant);
-  }
-
-
-  void UpdatePaytableMultipliers(List<InitFishGroup> initFishGroup)
-  {
-    if (initFishGroup == null || initFishGroup.Count <= 0)
-    {
-      GameLog.Error(LogCategory.Legacy, "Multipliers data is null");
-      return;
-    }
-
-    var multiplier = initFishGroup[0].multipliers;
-
-    int normalIndex = 0;
-    foreach (var text in NormalFishesMultTexts)
-    {
-      text.text = multiplier.normal[normalIndex].ToString("N0") + " X";
-      normalIndex++;
-    }
-
-    multiplier = initFishGroup[1].multipliers;
-
-    int goldenIndex = 0;
-    foreach (var text in GoldenFishMultTexts)
-    {
-      text.text = multiplier.golden[goldenIndex].ToString("N0") + " X";
-      goldenIndex++;
-    }
-
-    multiplier = initFishGroup[2].multipliers;
-
-    int specialIndex = 0;
-    foreach (var text in SpecialFishesMultTexts)
-    {
-      text.text = multiplier.special[specialIndex][0].ToString("N0") + "-" +
-                  multiplier.special[specialIndex][1].ToString("N0") + " X\n" +
-                  multiplier.specialWin[specialIndex][0].ToString("N0") + "-" +
-                  multiplier.specialWin[specialIndex][1].ToString("N0") + " X";
-      specialIndex++;
-    }
-
-    int special2Index = 0;
-    foreach (var text in SpecialFishesMultTexts2)
-    {
-      text.text = multiplier.special[special2Index][0].ToString("N0") + "-" +
-                  multiplier.special[special2Index][1].ToString("N0") + " X";
-      special2Index++;
-    }
-
-    multiplier = initFishGroup[3].multipliers;
-
-    int effectIndex = 0;
-    foreach (var text in EffectFishsesMultTexts)
-    {
-      text.text = multiplier.effect[effectIndex][0].ToString("N0") + ", " + 
-                  multiplier.effect[effectIndex][1].ToString("N0") + " X";
-      effectIndex++;
-    }
-
-    multiplier = initFishGroup[4].multipliers;
-
-    int immortalIndex = 0;
-    foreach (var text in ImmortalFishesMultTexts)
-    {
-      if (immortalIndex != 2)
-      {
-        text.text = multiplier.immortal_ocean_king[immortalIndex][0].ToString("N0") + ", " +
-                    multiplier.immortal_ocean_king[immortalIndex][1].ToString("N0") + ", " +
-                    multiplier.immortal_ocean_king[immortalIndex][2].ToString("N0") + " X";
-      }
-      else
-      {
-        text.text = multiplier.immortal_ocean_king[immortalIndex][0].ToString("N0") + "x / " +
-                    multiplier.immortal_ocean_king[immortalIndex][1].ToString("N0") + "x, " +
-                    multiplier.immortal_ocean_king[immortalIndex][2].ToString("N0") + "x";
-      }
-      immortalIndex++;
-    }
-
-    multiplier = initFishGroup[5].multipliers;
-
-    JackpotFishesMultText.text = multiplier.jackpot_fish[0][0].ToString("N0") + "x, " +
-                                 multiplier.jackpot_fish[0][1].ToString("N0") + "x, " +
-                                 multiplier.jackpot_fish[0][2].ToString("N0") + "x, Jackpots";
-
-    multiplier = initFishGroup[6].multipliers;
-
-    JackpotDragonMultText.text = multiplier.jackpot_dragon[0][0].ToString("N0") + "x, " +
-                                  multiplier.jackpot_dragon[0][1].ToString("N0") + "x, " +
-                                  multiplier.jackpot_dragon[0][2].ToString("N0") + "x, Jackpots";
-
   }
 }

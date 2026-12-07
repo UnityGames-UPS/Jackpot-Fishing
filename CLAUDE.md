@@ -47,7 +47,7 @@ Editor-only testing paths:
 Everything lives in `MainScene.unity`. Managers are MonoBehaviours with `internal static X Instance` set in `Awake`, and they call each other directly through those singletons:
 - `SocketIOManager`: connection, clock sync and heartbeat, every inbound event and outbound request, and the orchestration of shot results. Most backend porting work happens here.
 - `FishManager`: per-type fish pools, `FishData` templates keyed by `variant`, active fish by id, kill / despawn / effect-kill / reward payouts, room freeze begin and end, coin and star-coin effects, editor mocks.
-- `UIManager`: balance display and the client-side fire gate (`CanAffordShot`), bet index (`BetCounter`) and bet buttons, gun selection (target lock / torpedo toggles), freeze button and cooldown, energy boost button and discharge, jackpot bar and placeholder wheel, popups (low balance, reconnect, disconnect, quit), left menu, help / paytable pages.
+- `UIManager`: balance display and the client-side fire gate (`CanAffordShot`), bet index (`BetCounter`) and bet buttons, gun selection (target lock / torpedo toggles), freeze button and cooldown, energy boost button and discharge, jackpot bar and placeholder wheel, popups (low balance, reconnect, disconnect, quit), left menu, help / paytable pages (payouts and rule numbers filled from init in the `UIManager.Paytable.cs` partial).
 - `GunManager`: seat rigs (`SeatRig`, cloned from `seatRigTemplate`, one per server seat), the local rig's `Guns` and `currentGun`, aiming and the fire loop, opponent joins / leaves / shots.
 - `HallSwitcherManager`: hall panel, confirm popup and loading cover around `JOIN_LEVEL`.
 - `InputManagerView`: pointer events → aim and fire, and the tap / drag rules for picking and locking fish.
@@ -65,7 +65,7 @@ Plain static state: `ServerClock` (server time from `time_sync` samples), `RoomF
 - **Heartbeat:** `time_sync` every 2 s doubles as the ping (`time_sync_ack` or `pong` counts as the pong). 3 missed (~6 s) → reconnect popup, 15 (~30 s) → disconnect popup. There's no automatic reconnect. Losing focus (JS visibility bridge only, not `OnApplicationFocus`) closes the socket after 60 s.
 - After the server's `Too many request requests` error, every gun pauses (1.5 s, doubling to 12 s) until a request is acked again.
 
-**Legacy (old backend):** `Network/Legacy/` (`LegacyHitResultHandler`, `LegacyDtos`), the "old backend" section at the end of `BaseFish.cs`, `FishManager.ToFishData` / `SpawnFishFromBackend`, `SocketIOManager.SendHitEvent` (a logged no-op) and `UIManager.UpdatePaytableMultipliers`. Nothing calls the handler. It's kept as the reference for animations not ported yet (treasure bowl bucket, immortal wins, dragon death rewards).
+**Legacy (old backend):** `Network/Legacy/` (`LegacyHitResultHandler`, `LegacyDtos`), the "old backend" section at the end of `BaseFish.cs`, `FishManager.ToFishData` / `SpawnFishFromBackend` and `SocketIOManager.SendHitEvent` (a logged no-op). Nothing calls the handler. It's kept as the reference for animations not ported yet (treasure bowl bucket, immortal wins, dragon death rewards).
 
 ### WebGL ↔ host bridge
 `CustomJsLib.jslib` ↔ `JSFunctCalls`:
