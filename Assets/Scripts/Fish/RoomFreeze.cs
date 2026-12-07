@@ -1,9 +1,11 @@
 using System;
 
 // Room-wide fish freeze (ML-JF FREEZE, rolling: see MD/Frozenfeature.md). Only fish paths stop:
-// while frozen, fish that spawned before HoldMs sample their path at HoldMs. ServerClock.NowMs
+// while frozen, held fish sample their path at HoldMs (ServerPath.IsHeldByFreeze). The server
+// stops its whole fish simulation, so that's every fish we have, including ones queued to spawn
+// later (a staggered formation wave): they stay unspawned until the unfreeze. ServerClock.NowMs
 // keeps running for bullets, SHOOT clientTs and everything else. On unfreeze FishManager shifts
-// those fishes' spawnTime by the time they were held so they resume from the same spot.
+// the held fishes' spawnTime by the time they were held so they resume from the same spot.
 // Any player can extend a running freeze: the server keeps startTime and moves endTime later.
 // Not to be confused with BaseFish.movementFrozen, which holds a single fish during its death.
 internal static class RoomFreeze
@@ -22,11 +24,6 @@ internal static class RoomFreeze
   private static double endedServerStartMs;
   private static double endedEndMs;
   private static double endedHeldUntilMs;
-
-  // The time a fish spawned at spawnTime samples its path at. Fish that spawn during a freeze
-  // (not expected) ignore it, or they'd be held before their own spawn and never show.
-  internal static double FishTime(double nowMs, double spawnTime) =>
-    IsFrozen && spawnTime < HoldMs ? Math.Min(nowMs, HoldMs) : nowMs;
 
   // Already applied (the FREEZE ack and game:room_frozen repeat the same freeze).
   internal static bool Covers(double serverStartMs, double endMs) =>
@@ -55,6 +52,14 @@ internal static class RoomFreeze
     endedEndMs = EndMs;
     endedHeldUntilMs = heldUntilMs;
     ClearActive();
+  }
+
+  // The whole frozen span (endTime - startTime, extensions included) of the current freeze, or of
+  // the one we just ended locally: what the fish were shifted by in all.
+  internal static bool TryGetSpanMs(out double spanMs)
+  {
+    spanMs = IsFrozen ? EndMs - ServerStartMs : endedEndMs - endedServerStartMs;
+    return IsFrozen || endedServerStartMs > 0;
   }
 
   // An extension of the freeze we just ended locally. resumeHoldMs is where the fish were held,

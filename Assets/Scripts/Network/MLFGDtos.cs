@@ -291,6 +291,9 @@ public class MLFGActiveFreeze
   public double endTime;
   public string activatorUserId;
   public double? remainingMs; // init only
+
+  // endTime, or startTime + durationMs when the server leaves endTime out.
+  internal double EndMs => endTime > startTime ? endTime : startTime + durationMs;
 }
 
 // game:room_frozen, sent for a new freeze (actionType INITIAL) and for every extension

@@ -9,7 +9,7 @@ internal class FishManager : MonoBehaviour
 {
   internal static FishManager Instance;
 
-  [Header("Editor Mock (M spawns, K kills, F toggles a room freeze, Shift+F extends it, C clears for a fish tide)")]
+  [Header("Editor Mock (M spawns, K kills, F toggles a room freeze, Shift+F extends it, C clears for a fish tide and starts a formation phase)")]
   [Tooltip("Editor only: turn on the M / K / F test keys.")]
   [SerializeField] private bool enableMockSpawning = true;
   [Tooltip("Editor only: which entry in Fish Visual Definitions M spawns.")]
@@ -189,8 +189,13 @@ internal class FishManager : MonoBehaviour
     if (Input.GetKeyDown(KeyCode.E))
       MockEnergyBoost();
 
+    // A fish tide: the clear, then (at once, not 2 s later) the formation alert, so M spawns
+    // during an F freeze count as formation fish.
     if (Input.GetKeyDown(KeyCode.C))
+    {
       ClearFish(activeFishes.ConvertAll(f => f.Id), 2000, "mock");
+      OnFormationAlert("mock");
+    }
   }
 #endif
 
@@ -198,7 +203,9 @@ internal class FishManager : MonoBehaviour
   // SERVER-DRIVEN FISH (ML-FG)
   // --------------------------------------------------------
 
-  internal BaseFish SpawnFromServer(SpawnedFish dto)
+  // live = a game:fish_spawned (or mock) spawn; false for a game:init snapshot, whose fish are
+  // the server's state, so a freeze holds them even when they're queued past its start.
+  internal BaseFish SpawnFromServer(SpawnedFish dto, bool live)
   {
     if (dto == null || string.IsNullOrEmpty(dto.id))
       return null;
@@ -220,10 +227,13 @@ internal class FishManager : MonoBehaviour
       return null;
     }
 
-    // Not expected; such a fish ignores the freeze (RoomFreeze.FishTime) and still spawns.
-    if (RoomFreeze.IsFrozen && path.SpawnTime >= RoomFreeze.HoldMs)
-      GameLog.Warn(LogCategory.Fish, WithFishJson(
-        $"Fish {dto.id} ({dto.type}) spawned during a room freeze (spawnTime {path.SpawnTime:F0} >= freeze start {RoomFreeze.HoldMs:F0}); it won't be frozen", dto));
+    // Spawned during the freeze: not expected, since the server stops its fish simulation. It's
+    // moving on the server, so the freeze doesn't hold it (or it would wait until the unfreeze).
+    if (live && RoomFreeze.IsFrozen && path.SpawnTime >= RoomFreeze.HoldMs)
+    {
+      path.ExemptFromCurrentFreeze();
+      WarnSpawnDuringFreeze(dto, path);
+    }
 
     // Already swam off (stale event or late join).
     if (path.ProgressAt(ServerClock.NowMs) >= 1.0)
@@ -401,6 +411,10 @@ internal class FishManager : MonoBehaviour
     }
 
     int missing = fishIds != null ? fishIds.Count - rushed - skipped - dropped : 0;
+    if (RoomFreeze.IsFrozen)
+      GameLog.Warn(LogCategory.Fish, WithEventJson(
+        $"{FormationFreezeTag} Fish tide clear ({reason ?? "no reason"}) during a room freeze ({RoomFreeze.EndMs - ServerClock.NowMs:F0} ms left): " +
+        $"{rushed} frozen fish rush off. The server should hold formations while frozen; any fish it spawns now won't be held"));
     GameLog.Info(LogCategory.Fish, WithEventJson(
       $"Fish clear ({reason ?? "no reason"}, {exitSeconds:F1}s): {rushed} rushed off, {dropped} dropped, " +
       $"{skipped} left to finish, {missing} not on screen{(fishIds == null ? " (no fishIds: cleared all)" : "")}"));
@@ -479,7 +493,7 @@ internal class FishManager : MonoBehaviour
     if (freeze == null || freeze.startTime <= 0)
       return;
 
-    double end = freeze.endTime > freeze.startTime ? freeze.endTime : freeze.startTime + freeze.durationMs;
+    double end = freeze.EndMs;
 
     // Our personal cooldown, even when the room part below is a repeat.
     if (own)
@@ -510,6 +524,7 @@ internal class FishManager : MonoBehaviour
       GameLog.Warn(LogCategory.Fish, WithEventJson(
         $"Late freeze extension ({source}) by {freeze.activatorUserId} after our local end: frozen again until {end:F0}, " +
         $"fish moved {ServerClock.NowMs - resumeHoldMs:F0} ms in between{remaining}"));
+      ReportFormationFreeze(true, source);
     }
     else
     {
@@ -517,6 +532,7 @@ internal class FishManager : MonoBehaviour
       GameLog.Info(LogCategory.Fish, WithEventJson(
         $"Room frozen ({source}) by {freeze.activatorUserId}: {RoomFreeze.ServerStartMs:F0} -> {RoomFreeze.EndMs:F0} ({RoomFreeze.HeldSpanMs:F0} ms), " +
         $"now {ServerClock.NowMs:F0}, {activeFishes.Count} fish{remaining}"));
+      ReportFormationFreeze(true, source);
     }
 
     UIManager.Instance?.OnRoomFrozen();
@@ -540,13 +556,19 @@ internal class FishManager : MonoBehaviour
       return;
     }
 
+    // The server shifts every spawnTime by totalFrozenMs (= endTime - startTime, extensions
+    // included), so the shift is always the whole span, even when room_unfrozen lands a little
+    // before EndMs. Only the mock can end early, by the time actually held.
     double hold = RoomFreeze.HoldMs;
-    double shift = atMs > 0 ? Math.Min(RoomFreeze.HeldSpanMs, Math.Max(0, atMs - hold)) : RoomFreeze.HeldSpanMs;
+    double shift = source == MockSource && atMs > 0
+      ? Math.Min(RoomFreeze.HeldSpanMs, Math.Max(0, atMs - hold))
+      : RoomFreeze.HeldSpanMs;
     int shifted = 0;
     foreach (var fish in activeFishes)
     {
-      // Fish that spawned during the freeze were never held, so they don't move on.
-      if (fish.Path != null && fish.Path.SpawnTime < hold)
+      // Queued fish (not spawned yet) move on too, so a staggered wave keeps its spacing.
+      // Fish spawned during the freeze were never held, so they don't.
+      if (fish.Path != null && fish.Path.IsHeldByFreeze)
       {
         fish.Path.ShiftSpawnTime(shift);
         shifted++;
@@ -558,6 +580,7 @@ internal class FishManager : MonoBehaviour
       RoomFreeze.ForgetEnded();
     GameLog.Info(LogCategory.Fish, WithEventJson(
       $"Room unfrozen ({source}): shifted {shifted}/{activeFishes.Count} fish by {shift:F0} ms, now {ServerClock.NowMs:F0}"));
+    ReportFormationFreeze(false, source);
     UIManager.Instance?.OnRoomFreezeEnded(false);
   }
 
@@ -565,7 +588,113 @@ internal class FishManager : MonoBehaviour
   internal void ResetRoomFreeze()
   {
     RoomFreeze.Clear();
+    formationSpawnsDuringFreeze = 0;
+    formationSpawnTypesDuringFreeze = null;
     UIManager.Instance?.OnRoomFreezeEnded(true);
+  }
+
+  // --------------------------------------------------------
+  // FREEZE DURING A FORMATION (diagnostics only)
+  // --------------------------------------------------------
+  // The server stops its fish simulation during a freeze, formations included. Formation fish we
+  // already have but that are queued to spawn later are held unspawned until the unfreeze
+  // (ServerPath.IsHeldByFreeze); that's logged here. If the server still spawns or starts a
+  // formation while frozen (it shouldn't), those fish swim while the rest are held: we don't drop
+  // them (the server owns them and they stay hittable for everyone), we warn. Every line starts
+  // with FormationFreezeTag so the case is easy to find in Editor.log or the host's log.
+  // Spawned fish carry no formation tag and init doesn't send formationPhaseConfig, so "in a
+  // formation" means "within FormationPhaseMs of the last game:formation_alert".
+  private const string FormationFreezeTag = "[Freeze in formation]";
+  private const double FormationPhaseMs = 55000; // Config.json formationPhaseConfig.phaseDurationMs
+  private double formationAlertAtMs = -1;
+  private int formationSpawnsDuringFreeze;
+  private string formationSpawnTypesDuringFreeze;
+
+  private bool InFormation(out double sinceAlertMs)
+  {
+    sinceAlertMs = formationAlertAtMs >= 0 ? ServerClock.NowMs - formationAlertAtMs : -1;
+    return sinceAlertMs >= 0 && sinceAlertMs < FormationPhaseMs;
+  }
+
+  // game:formation_alert: the formation's fish follow right after it.
+  internal void OnFormationAlert(string message)
+  {
+    formationAlertAtMs = ServerClock.NowMs;
+    if (RoomFreeze.IsFrozen)
+      GameLog.Warn(LogCategory.Fish, WithEventJson(
+        $"{FormationFreezeTag} Formation alert \"{message}\" during a room freeze ({RoomFreeze.EndMs - ServerClock.NowMs:F0} ms left): " +
+        "the server should hold formations while frozen; any fish it spawns now won't be held"));
+  }
+
+  // A live spawn during the freeze (spawnTime at or after its start), not held. In a formation that's
+  // one fish of a wave (up to 20), so only the first is a warning; the rest are counted and summed up
+  // at unfreeze.
+  private void WarnSpawnDuringFreeze(SpawnedFish dto, ServerPath path)
+  {
+    string timing = $"spawnTime {path.SpawnTime:F0} >= freeze start {RoomFreeze.HoldMs:F0}, freeze ends {RoomFreeze.EndMs:F0}";
+    if (!InFormation(out double sinceAlertMs))
+    {
+      GameLog.Warn(LogCategory.Fish, WithFishJson($"Fish {dto.id} ({dto.type}) spawned during a room freeze ({timing}); the server should have held it. It won't be frozen", dto));
+      return;
+    }
+
+    formationSpawnsDuringFreeze++;
+    if (formationSpawnTypesDuringFreeze == null)
+      formationSpawnTypesDuringFreeze = dto.type;
+    else if (!formationSpawnTypesDuringFreeze.Contains(dto.type))
+      formationSpawnTypesDuringFreeze += ", " + dto.type;
+
+    string summary = $"{FormationFreezeTag} Formation fish {dto.id} ({dto.type}, {dto.pathType}) spawned during a room freeze, " +
+      $"{sinceAlertMs:F0} ms after the formation alert ({timing}). Server didn't pause the formation; this fish swims while the rest are frozen";
+    if (formationSpawnsDuringFreeze == 1)
+      GameLog.Warn(LogCategory.Fish, WithFishJson(summary + ". Further formation spawns in this freeze are counted and summed up at unfreeze", dto));
+    else
+      GameLog.Info(LogCategory.Fish, WithFishJson(summary, dto));
+  }
+
+  // On every freeze start (which queued fish it holds) and every end (the summary of live spawns).
+  private void ReportFormationFreeze(bool starting, string source)
+  {
+    if (starting)
+    {
+      formationSpawnsDuringFreeze = 0;
+      formationSpawnTypesDuringFreeze = null;
+      bool inFormation = InFormation(out double sinceAlertMs);
+
+      // Already received but queued past the freeze start (a staggered wave, spawnDelayMs): held
+      // unspawned until the unfreeze, then they come in with the same spacing.
+      int queued = 0;
+      string queuedTypes = null;
+      foreach (var fish in activeFishes)
+      {
+        if (fish.Path == null || !fish.Path.IsHeldByFreeze || !fish.Path.IsBeforeSpawn(ServerClock.NowMs))
+          continue;
+        queued++;
+        string type = fish.data?.variant;
+        if (queuedTypes == null)
+          queuedTypes = type;
+        else if (type != null && !queuedTypes.Contains(type))
+          queuedTypes += ", " + type;
+      }
+      string queuedNote = queued > 0
+        ? $"holding {queued} queued fish ({queuedTypes}) unspawned until the unfreeze"
+        : "no queued fish to hold";
+
+      if (inFormation)
+        GameLog.Warn(LogCategory.Fish, WithEventJson(
+          $"{FormationFreezeTag} Room frozen ({source}) by {RoomFreeze.ActivatorUserId} {sinceAlertMs:F0} ms into a formation " +
+          $"(phase ~{FormationPhaseMs:F0} ms): {queuedNote}. The server should hold the rest of the formation too"));
+      else if (queued > 0)
+        GameLog.Info(LogCategory.Fish, WithEventJson($"Room frozen ({source}): {queuedNote}"));
+      return;
+    }
+
+    if (formationSpawnsDuringFreeze > 0)
+      GameLog.Warn(LogCategory.Fish, WithEventJson(
+        $"{FormationFreezeTag} Freeze ended ({source}): {formationSpawnsDuringFreeze} formation fish ({formationSpawnTypesDuringFreeze}) " +
+        "spawned during it (the server didn't hold the formation) and were never frozen"));
+    formationSpawnsDuringFreeze = 0;
+    formationSpawnTypesDuringFreeze = null;
   }
 
   // Releases every fish immediately (re-init after a reconnect).
@@ -715,7 +844,7 @@ internal class FishManager : MonoBehaviour
       };
     }
 
-    SpawnFromServer(dto);
+    SpawnFromServer(dto, true);
   }
 
   [Serializable]

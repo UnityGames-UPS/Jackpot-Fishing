@@ -83,12 +83,20 @@ public class UIManager : MonoBehaviour
   [Tooltip("One entry per jackpot tier on the top bar. Tier id: speed, lucky or jili.")]
   [SerializeField] private JackpotTierView[] jackpotTiers =
   {
-    new() { tierId = MLFGJackpotTierIds.Speed, fallbackMinBet = 0.2f },
-    new() { tierId = MLFGJackpotTierIds.Lucky, fallbackMinBet = 0.8f },
-    new() { tierId = MLFGJackpotTierIds.Jili, fallbackMinBet = 5f },
+    new() { tierId = MLFGJackpotTierIds.Speed, fallbackMinBet = 0.2f, fallbackMultipliedBet = 0.6f, fallbackMultipliedFactor = 2f },
+    new() { tierId = MLFGJackpotTierIds.Lucky, fallbackMinBet = 0.8f, fallbackMultipliedBet = 2f, fallbackMultipliedFactor = 2f },
+    new()
+    {
+      tierId = MLFGJackpotTierIds.Jili, fallbackMinBet = 5f, fallbackMultipliedBet = 10f, fallbackMultipliedFactor = 2f,
+      fallbackReMultipliedBet = 80f, fallbackReMultipliedFactor = 4f
+    },
   };
   [Tooltip("Seconds a pool amount takes to roll to a new value.")]
   [SerializeField] private float jackpotPoolRollDuration = 0.6f;
+  [Tooltip("Color of the bet number in the info box rows (\"Bet 0.6 Double\").")]
+  [SerializeField] private Color jackpotBetValueColor = new(1f, 0.882f, 0.302f); // #FFE14D
+  [Tooltip("Size of the bet number in the info box rows, in % of the row's font size. 100 = same size.")]
+  [SerializeField] private float jackpotBetValueSizePercent = 120f;
   private MLFGJackpotConfig jackpotConfig; // from init; null until the server sends it
   private double[] jackpotPoolShown;
   private Tween[] jackpotPoolTweens;
@@ -108,6 +116,24 @@ public class UIManager : MonoBehaviour
     public RectTransform infoBox;
     [Tooltip("anchoredPosition.y of the info box when the top panel is open.")]
     public float infoOpenY;
+    [Tooltip("Fades the info box in while opening and out while closing. Optional: found on the info box if empty.")]
+    public CanvasGroup infoCanvasGroup;
+
+    [Header("Info box rows")]
+    [Tooltip("Row \"Bet X Unlock\" (X = minBet).")]
+    public TMP_Text unlockText;
+    [Tooltip("Row \"Bet X Double\" (X = multipliedBet). Hidden if the tier has none.")]
+    public TMP_Text multipliedText;
+    [Tooltip("Row \"Bet X Quadruple\" (X = reMultipliedBet). Hidden if the tier has none (JILI only today).")]
+    public TMP_Text reMultipliedText;
+    [Tooltip("multipliedBet when init doesn't send jackpotTiers. 0 = no row.")]
+    public float fallbackMultipliedBet;
+    [Tooltip("multipliedFactor when init doesn't send jackpotTiers (2 = Double).")]
+    public float fallbackMultipliedFactor;
+    [Tooltip("reMultipliedBet when init doesn't send jackpotTiers. 0 = no row.")]
+    public float fallbackReMultipliedBet;
+    [Tooltip("reMultipliedFactor when init doesn't send jackpotTiers (4 = Quadruple).")]
+    public float fallbackReMultipliedFactor;
   }
 
   [Header("Jackpot Wheel (art pending)")]
@@ -307,8 +333,21 @@ public class UIManager : MonoBehaviour
     {
       tierInfoClosedY = new float[jackpotTiers.Length];
       for (int i = 0; i < jackpotTiers.Length; i++)
-        tierInfoClosedY[i] = jackpotTiers[i]?.infoBox ? jackpotTiers[i].infoBox.anchoredPosition.y : 0f;
+      {
+        var tier = jackpotTiers[i];
+        tierInfoClosedY[i] = tier?.infoBox ? tier.infoBox.anchoredPosition.y : 0f;
+        if (tier?.infoBox == null)
+          continue;
+        if (tier.infoCanvasGroup == null)
+          tier.infoCanvasGroup = tier.infoBox.GetComponent<CanvasGroup>();
+        if (tier.infoCanvasGroup != null)
+        {
+          tier.infoCanvasGroup.alpha = 0f;
+          tier.infoCanvasGroup.blocksRaycasts = false;
+        }
+      }
     }
+    RefreshJackpotInfoTexts(); // Inspector fallbacks until init sends the tiers
     if (jsFunctCalls != null)
       jsFunctCalls.RegisterVisibilityListener(gameObject.name);
   }
@@ -1150,8 +1189,8 @@ public class UIManager : MonoBehaviour
 
   internal void CloseTopPanel() => SetTopPanelOpen(false);
 
-  // Each tier's info box slides to its own open Y (JILI's differs). A new tap replaces the running
-  // slide, so fast taps never stack tweens.
+  // Each tier's info box slides to its own open Y (JILI's differs) and fades with its CanvasGroup.
+  // A new tap replaces the running slide and fade, so fast taps never stack tweens.
   private void SetTopPanelOpen(bool open)
   {
     if (jackpotTiers == null || tierInfoClosedY == null || open == isTopPanelOpen)
@@ -1168,6 +1207,14 @@ public class UIManager : MonoBehaviour
       slide.Join(open
         ? box.DOAnchorPosY(jackpotTiers[i].infoOpenY, topPanelOpenDuration).SetEase(Ease.OutCubic)
         : box.DOAnchorPosY(tierInfoClosedY[i], topPanelCloseDuration).SetEase(Ease.InCubic));
+
+      var fade = jackpotTiers[i].infoCanvasGroup;
+      if (fade == null)
+        continue;
+      fade.blocksRaycasts = open;
+      slide.Join(open
+        ? fade.DOFade(1f, topPanelOpenDuration).SetEase(Ease.OutCubic)
+        : fade.DOFade(0f, topPanelCloseDuration).SetEase(Ease.InCubic));
     }
     topPanelTween = slide;
 
@@ -1194,9 +1241,15 @@ public class UIManager : MonoBehaviour
   {
     jackpotConfig = config;
     RefreshJackpotLocks();
+    RefreshJackpotInfoTexts();
     if (pools != null)
       SetJackpotPools(pools, false);
   }
+
+  // The tier's config from init, or null (then the Inspector fallbacks apply).
+  private MLFGJackpotTier TierConfig(JackpotTierView tier) =>
+    jackpotConfig?.tiers != null && !string.IsNullOrEmpty(tier.tierId) &&
+    jackpotConfig.tiers.TryGetValue(tier.tierId, out var config) ? config : null;
 
   // A tier is unlocked at bet >= its minBet (config from init, else the Inspector fallback).
   private void RefreshJackpotLocks()
@@ -1208,13 +1261,58 @@ public class UIManager : MonoBehaviour
     {
       if (tier == null || tier.lockedOverlay == null)
         continue;
-      double minBet = tier.fallbackMinBet;
-      if (jackpotConfig?.tiers != null && !string.IsNullOrEmpty(tier.tierId) &&
-          jackpotConfig.tiers.TryGetValue(tier.tierId, out var config) && config?.minBet != null)
-        minBet = config.minBet.Value;
+      double minBet = TierConfig(tier)?.minBet ?? tier.fallbackMinBet;
       bool unlocked = enabled && currentBet >= minBet - 0.0001;
       tier.lockedOverlay.SetActive(!unlocked);
     }
+  }
+
+  // Info box rows: "Bet 5 Unlock", "Bet 10 Double", "Bet 80 Quadruple". Values from init's tiers,
+  // else the Inspector fallbacks. A row with no bet / factor is hidden.
+  private void RefreshJackpotInfoTexts()
+  {
+    if (jackpotTiers == null)
+      return;
+    foreach (var tier in jackpotTiers)
+    {
+      if (tier == null)
+        continue;
+      var config = TierConfig(tier);
+      SetJackpotInfoRow(tier.unlockText, config?.minBet ?? tier.fallbackMinBet, "Unlock");
+      SetJackpotInfoRow(tier.multipliedText, config?.multipliedBet ?? (config != null ? 0 : tier.fallbackMultipliedBet),
+        FactorLabel(config?.multipliedFactor ?? tier.fallbackMultipliedFactor));
+      SetJackpotInfoRow(tier.reMultipliedText, config?.reMultipliedBet ?? (config != null ? 0 : tier.fallbackReMultipliedBet),
+        FactorLabel(config?.reMultipliedFactor ?? tier.fallbackReMultipliedFactor));
+    }
+  }
+
+  private void SetJackpotInfoRow(TMP_Text row, double bet, string label)
+  {
+    if (row == null)
+      return;
+    bool show = bet > 0 && !string.IsNullOrEmpty(label);
+    row.gameObject.SetActive(show);
+    if (!show)
+      return;
+    string color = ColorUtility.ToHtmlStringRGBA(jackpotBetValueColor);
+    string size = jackpotBetValueSizePercent.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+    row.text = $"Bet <color=#{color}><size={size}%>{bet:0.##}</size></color> {label}";
+  }
+
+  private static string FactorLabel(double factor)
+  {
+    if (factor <= 0)
+      return null;
+    if (Math.Abs(factor - Math.Round(factor)) > 0.0001)
+      return $"x{factor:0.##}";
+    return (int)Math.Round(factor) switch
+    {
+      2 => "Double",
+      3 => "Triple",
+      4 => "Quadruple",
+      5 => "Quintuple",
+      int n => $"x{n}"
+    };
   }
 
   // Init snaps the amounts; game:jackpot_pools_update rolls them. Tiers missing from pools keep their text.

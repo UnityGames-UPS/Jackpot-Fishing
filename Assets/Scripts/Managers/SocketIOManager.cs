@@ -255,7 +255,8 @@ public class SocketIOManager : MonoBehaviour
     Subscribe(MLFGEvents.FishClear, p => RunWhenClockReady(() => OnFishClear(p)));
     Subscribe(MLFGEvents.ShotResult, p => RunWhenClockReady(() => OnShotResult(p)));
     Subscribe(MLFGEvents.BulletFired, OnBulletFired);
-    Subscribe(MLFGEvents.FormationAlert, OnFormationAlert);
+    // Queued like the spawns that follow it, so the formation phase starts before its first fish.
+    Subscribe(MLFGEvents.FormationAlert, p => RunWhenClockReady(() => OnFormationAlert(p)));
     Subscribe(MLFGEvents.PlayerJoined, OnPlayerJoined);
     Subscribe(MLFGEvents.PlayerLeft, OnPlayerLeft);
     Subscribe(MLFGEvents.LaserStopped, OnLaserStopped);
@@ -559,7 +560,8 @@ public class SocketIOManager : MonoBehaviour
     RunWhenClockReady(() =>
     {
       FishManager.Instance.ClearAllFish();
-      // Before the fish spawn, so they come in frozen (their spawnTimes are assumed unshifted).
+      // Before the fish spawn, so they come in frozen. During a freeze the server keeps init's
+      // spawnTimes unshifted (anchored to startTime) and shifts them only on unfreeze, like ours.
       FishManager.Instance.ResetRoomFreeze();
       // Init has no userCooldownExpiresAt, and after an extension activatorUserId is the last
       // extender, so our cooldown in this room comes from what we remembered this session.
@@ -572,7 +574,7 @@ public class SocketIOManager : MonoBehaviour
       if (activeFish != null)
       {
         foreach (var fish in activeFish)
-          FishManager.Instance.SpawnFromServer(fish);
+          FishManager.Instance.SpawnFromServer(fish, false);
       }
     });
 
@@ -653,11 +655,11 @@ public class SocketIOManager : MonoBehaviour
     if (fish is JArray list)
     {
       foreach (var entry in list)
-        FishManager.Instance.SpawnFromServer(entry.ToObject<SpawnedFish>());
+        FishManager.Instance.SpawnFromServer(entry.ToObject<SpawnedFish>(), true);
     }
     else if (fish is JObject single)
     {
-      FishManager.Instance.SpawnFromServer(single.ToObject<SpawnedFish>());
+      FishManager.Instance.SpawnFromServer(single.ToObject<SpawnedFish>(), true);
     }
   }
 
@@ -850,9 +852,16 @@ public class SocketIOManager : MonoBehaviour
   private void OnRoomUnfrozen(JObject payload)
   {
     var unfrozen = payload.ToObject<RoomUnfrozenPayload>();
-    if (unfrozen?.totalFrozenMs != null && RoomFreeze.IsFrozen)
-      GameLog.Info(LogCategory.Fish, WithJson(
-        $"room_unfrozen: server totalFrozenMs {unfrozen.totalFrozenMs:F0}, ours {RoomFreeze.EndMs - RoomFreeze.ServerStartMs:F0}", inboundJson));
+    // The server shifts every fish by totalFrozenMs; we shift by endTime - startTime (often already,
+    // at the local endTime fallback). They should match, or fish and hitboxes drift apart.
+    if (unfrozen?.totalFrozenMs != null && RoomFreeze.TryGetSpanMs(out double ourSpanMs))
+    {
+      string summary = $"room_unfrozen: server totalFrozenMs {unfrozen.totalFrozenMs:F0}, ours {ourSpanMs:F0}";
+      if (Math.Abs(unfrozen.totalFrozenMs.Value - ourSpanMs) > 1)
+        GameLog.Warn(LogCategory.Fish, WithJson(summary + $"; fish are {unfrozen.totalFrozenMs.Value - ourSpanMs:F0} ms off the server", inboundJson));
+      else
+        GameLog.Info(LogCategory.Fish, WithJson(summary, inboundJson));
+    }
     FishManager.Instance?.EndRoomFreeze(unfrozen?.unfrozenAt ?? 0, "room_unfrozen", true);
   }
 
@@ -1301,6 +1310,7 @@ public class SocketIOManager : MonoBehaviour
   {
     var alert = payload.ToObject<FormationAlertPayload>();
     GameLog.Info(LogCategory.Fish, WithJson("Formation alert: " + alert?.message, inboundJson));
+    FishManager.Instance?.OnFormationAlert(alert?.message);
     // TODO: tide warning banner (art pending).
   }
 

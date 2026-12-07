@@ -38,19 +38,29 @@ internal sealed class ServerPath
 
   internal bool IsValid => points.Length >= 2;
 
-  internal bool IsBeforeSpawn(double nowMs) => nowMs < SpawnTime;
+  // Freeze-aware: a queued fish held by a freeze stays before its spawn (unhittable) until the unfreeze.
+  internal bool IsBeforeSpawn(double nowMs) => FishTime(nowMs) < SpawnTime;
 
   // Room unfreeze: the fish resumes from where the freeze held it.
   internal void ShiftSpawnTime(double ms) => SpawnTime += ms;
 
-  // Held in place by the current room freeze (same rule as RoomFreeze.FishTime).
-  internal bool IsHeldByFreeze => RoomFreeze.IsFrozen && SpawnTime < RoomFreeze.HoldMs;
+  // The server startTime of the freeze this fish was spawned during (a live spawn while frozen,
+  // not expected). The server is still moving such a fish, so that freeze doesn't hold it.
+  private double exemptFreezeStartMs;
+  internal void ExemptFromCurrentFreeze() => exemptFreezeStartMs = RoomFreeze.ServerStartMs;
+
+  // Held in place by the current room freeze: every fish, queued ones included, except one
+  // spawned during this freeze. Same freeze across a late extension (same ServerStartMs).
+  internal bool IsHeldByFreeze => RoomFreeze.IsFrozen && exemptFreezeStartMs != RoomFreeze.ServerStartMs;
+
+  // The time the fish samples its path at.
+  private double FishTime(double nowMs) => IsHeldByFreeze ? Math.Min(nowMs, RoomFreeze.HoldMs) : nowMs;
 
   // 0..1 along the path; < 0 before spawn and > 1 after the end (extrapolated, like the server).
   // Held at the freeze start while the room is frozen (RoomFreeze).
   internal double ProgressAt(double nowMs)
   {
-    double elapsed = RoomFreeze.FishTime(nowMs, SpawnTime) - SpawnTime;
+    double elapsed = FishTime(nowMs) - SpawnTime;
 
     if (keyframes.Length > 1)
       return totalLength > 0 ? GetDistanceFromKeyframes(elapsed) / totalLength : 0;
