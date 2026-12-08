@@ -237,6 +237,7 @@ public class GunManager : MonoBehaviour
     Guns = rig.guns;
     currentGun = rig.defaultGun;
     UIManager.Instance.BindGunPanel(rig);
+    UIManager.Instance.ShowSeatMarker(rig);
     // The bet was reset before the seats were set up, so the new rig picks up its tier here.
     rig.NormalGun?.SetTier(GunTiers.ForBet(UIManager.Instance.BetCounter));
   }

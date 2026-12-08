@@ -1,0 +1,8 @@
+bg.png
+size:2344,2231
+filter:Linear,Linear
+pma:true
+bg_
+bounds:2,1149,2340,1080
+light_screen
+bounds:2,2,1935,1145

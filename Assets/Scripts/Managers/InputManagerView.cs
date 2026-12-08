@@ -68,6 +68,9 @@ public class InputManagerView : MonoBehaviour,
 
   public void OnPointerDown(PointerEventData eventData)
   {
+    // Any playfield press means the player has found their cannon.
+    UIManager.Instance?.HideSeatMarker();
+
     if (HandleAutoFishing(eventData))
       return;
 

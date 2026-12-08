@@ -1,3 +1,5 @@
+using DG.Tweening;
+using Spine.Unity;
 using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
@@ -35,6 +37,18 @@ public class SeatRig : MonoBehaviour
   [Tooltip("Area where the local player's big-win popups appear, at random spots kept apart. Only the local seat uses it.")]
   [SerializeField] internal RectTransform winPopupArea;
 
+  [Header("Your Seat Marker")]
+  [Tooltip("Looping halo around the cannon (plays its Starting Animation). Off by default; only the local rig shows it.")]
+  [SerializeField] private SkeletonGraphic seatHalo;
+  [Tooltip("Arrow pointing at the cannon. Off by default; bobs up and down while shown.")]
+  [SerializeField] private RectTransform seatArrow;
+  [Tooltip("'Your Location' label. Off by default; stays still and upright.")]
+  [SerializeField] private GameObject seatLocationText;
+  [Tooltip("How far the arrow bobs (local units).")]
+  [SerializeField] private float arrowBobDistance = 20f;
+  [Tooltip("Seconds for one bob up (or down).")]
+  [SerializeField] private float arrowBobDuration = 0.5f;
+
   internal int SeatIndex { get; private set; } = -1;
   internal string OccupantId { get; private set; }
   internal bool IsLocal { get; private set; }
@@ -44,6 +58,9 @@ public class SeatRig : MonoBehaviour
   // Seats sit on the screen edge, but the rig's pivot is its center. Keep the gap to the edge
   // the rig was laid out with in the scene, measured once before the first placement.
   private float? edgeInset;
+
+  private float? arrowBaseY;
+  private Tween arrowTween;
 
   private BaseGun visibleGun;
   private int betIndex = -1;
@@ -65,6 +82,18 @@ public class SeatRig : MonoBehaviour
   }
 
   internal bool ShowingSimpleGun => visibleGun != null && visibleGun == NormalGun;
+
+  private void Awake()
+  {
+    // The marker sits over the playfield: it must never take a press.
+    if (seatHalo) seatHalo.raycastTarget = false;
+    if (seatArrow)
+      foreach (var graphic in seatArrow.GetComponentsInChildren<Graphic>(true))
+        graphic.raycastTarget = false;
+    if (seatLocationText)
+      foreach (var graphic in seatLocationText.GetComponentsInChildren<Graphic>(true))
+        graphic.raycastTarget = false;
+  }
 
   internal void PlaceAt(int seatIndex, Vector2 serverSeat)
   {
@@ -95,11 +124,13 @@ public class SeatRig : MonoBehaviour
   {
     IsLocal = false;
     OccupantId = userId;
+    HideSeatMarker();
     Show(username, false);
   }
 
   internal void Clear()
   {
+    HideSeatMarker();
     IsLocal = false;
     OccupantId = null;
     gameObject.SetActive(false);
@@ -151,6 +182,63 @@ public class SeatRig : MonoBehaviour
       gun.transform.parent.gameObject.SetActive(visible);
     else
       gun.gameObject.SetActive(visible);
+  }
+
+  // "This is your cannon" marker, shown on join until the player's first press / right-panel click.
+  internal void ShowSeatMarker()
+  {
+    if (seatHalo)
+    {
+      seatHalo.gameObject.SetActive(true);
+      if (!seatHalo.IsValid)
+        seatHalo.Initialize(false);
+      string animationName = seatHalo.startingAnimation;
+      if (seatHalo.IsValid && seatHalo.AnimationState != null && !string.IsNullOrEmpty(animationName))
+      {
+        seatHalo.freeze = false;
+        seatHalo.Skeleton.SetToSetupPose();
+        seatHalo.AnimationState.SetAnimation(0, animationName, true);
+      }
+    }
+
+    if (seatArrow)
+    {
+      arrowBaseY ??= seatArrow.anchoredPosition.y;
+      arrowTween?.Kill();
+      SetArrowY(arrowBaseY.Value);
+      seatArrow.gameObject.SetActive(true);
+      arrowTween = seatArrow.DOAnchorPosY(arrowBaseY.Value + arrowBobDistance, arrowBobDuration)
+        .SetEase(Ease.InOutSine)
+        .SetLoops(-1, LoopType.Yoyo)
+        .SetLink(seatArrow.gameObject);
+    }
+
+    if (seatLocationText)
+    {
+      seatLocationText.SetActive(true);
+      // Top seats are turned 180°; keep the label readable.
+      seatLocationText.transform.rotation = Quaternion.identity;
+    }
+  }
+
+  internal void HideSeatMarker()
+  {
+    arrowTween?.Kill();
+    arrowTween = null;
+    if (seatArrow)
+    {
+      if (arrowBaseY.HasValue)
+        SetArrowY(arrowBaseY.Value);
+      seatArrow.gameObject.SetActive(false);
+    }
+    if (seatHalo) seatHalo.gameObject.SetActive(false);
+    if (seatLocationText) seatLocationText.SetActive(false);
+  }
+
+  private void SetArrowY(float y)
+  {
+    Vector2 pos = seatArrow.anchoredPosition;
+    seatArrow.anchoredPosition = new Vector2(pos.x, y);
   }
 
   // Opponent balance from their shots (ours comes from UIManager).

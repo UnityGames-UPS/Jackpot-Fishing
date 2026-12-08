@@ -169,5 +169,5 @@ MonoBehaviour:
   bulletSprites:
     baseSprite: {fileID: 21300000, guid: 11dc8f30a63ce40f6a26b50ad4ec939b, type: 3}
     buffSprite: {fileID: 21300000, guid: 11dc8f30a63ce40f6a26b50ad4ec939b, type: 3}
-    buffedSprite: {fileID: 21300000, guid: 11dc8f30a63ce40f6a26b50ad4ec939b, type: 3}
+    buffedSprite: {fileID: 21300000, guid: fc557a728a1a94b35a2bf11d3984e2cd, type: 3}
   fishDamageColor: {r: 1, g: 0.29803923, b: 0.29803923, a: 1}
