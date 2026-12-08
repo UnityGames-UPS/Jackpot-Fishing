@@ -66,17 +66,37 @@ internal class ImmortalBucketAnimView : MonoBehaviour
     Cleanup();
   }
 
-  internal void Play(Vector3 worldPosition, System.Action onComplete)
+  // The fish the bucket jumps out of. It follows the fish's back until the fish stops being
+  // that fish (pooled and reused) or starts leaving / dying, then stays where it was.
+  private ImmortalFish followFish;
+  private string followFishId;
+
+  internal void Play(ImmortalFish fish, System.Action onComplete)
   {
     Cleanup();
     onReturned = onComplete;
 
-    transform.position = worldPosition;
+    followFish = fish;
+    followFishId = fish != null ? fish.Id : null;
+    if (fish != null)
+      transform.position = fish.BucketOriginWorld;
     ResetBuckets();
 
     StartBucketAnimations();
     StartBucketMovement();
 
+  }
+
+  private void LateUpdate()
+  {
+    if (followFish == null)
+      return;
+    if (followFish.Id != followFishId || followFish.isDespawning)
+    {
+      followFish = null;
+      return;
+    }
+    transform.position = followFish.BucketOriginWorld;
   }
 
   internal void ReturnToPool()
@@ -203,6 +223,9 @@ internal class ImmortalBucketAnimView : MonoBehaviour
 
   private void Cleanup()
   {
+    followFish = null;
+    followFishId = null;
+
     if (returnRoutine != null)
     {
       StopCoroutine(returnRoutine);

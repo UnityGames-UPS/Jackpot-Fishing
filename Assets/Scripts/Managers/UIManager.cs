@@ -331,6 +331,9 @@ public partial class UIManager : MonoBehaviour
     bool focused = value == "1";
     GameLog.Info(LogCategory.Lifecycle, "Focus changed: " + (focused ? "focused" : "blurred"));
     audioController?.SetMuteAll(focused ? !isSound : true);
+    // A press held while the page loses focus may never get its release.
+    if (!focused)
+      InputManagerView.Instance?.CancelPointer();
     SocketIOManager.Instance?.HandleFocusChange(focused);
   }
 
@@ -1007,6 +1010,9 @@ public partial class UIManager : MonoBehaviour
     else
       GunManager.Instance.SwitchGun<SimpleGun>();
   }
+
+  // A new local rig (init) starts on its normal gun: put it back on the panel's gun.
+  internal void ReapplyGunMode() => SetGunMode(isTargetLock, isTorpedoGun);
 
   private void ClearCurrentGunLock()
   {

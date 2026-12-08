@@ -16,6 +16,9 @@ public class OrientationChange : MonoBehaviour
   [SerializeField] private CanvasScaler CanvasScalerPrimary;
   [Tooltip("Second canvas scaler, changed on rotate.")]
   [SerializeField] private CanvasScaler CanvasScalerSecondary;
+  [Header("Playfield Width")]
+  [Tooltip("Server map width in px, used until init sends mapBounds. The fish area (UI Wrapper Primary) is exactly this wide, and both canvases fit width x 1080 on screen: narrower screens (16:9) get black bars instead of a cropped map.")]
+  [SerializeField] private float playfieldWidth = 2340f;
   [Tooltip("Seconds for the turn animation.")]
   [SerializeField] private float transitionDuration = 0.2f;
   [Tooltip("Seconds to wait for the device to finish turning before changing the UI.")]
@@ -33,6 +36,39 @@ public class OrientationChange : MonoBehaviour
   private void Awake()
   {
     Instance = this;
+    SetPlayfieldWidth(playfieldWidth);
+  }
+
+  // The fish area must be exactly the server's width, or every fish, bullet and seat is placed
+  // off by half the difference. Init's mapBounds calls this again with the server's value.
+  // Both canvases fit the whole map (width x height) on screen, so every player sees all of it
+  // and every bullet bounce: a narrower screen gets black bars (camera background) instead.
+  internal void SetPlayfieldWidth(float width)
+  {
+    if (width <= 0f)
+      return;
+
+    playfieldWidth = width;
+    Playfield.SetWidth(width);
+    // The UI is the same size, so edge-anchored buttons sit at the map's edges on every screen.
+    SetWidth(UIWrapperPrimary, width);
+    SetWidth(UIWrapperSecondary, width);
+    SetReferenceWidth(CanvasScalerPrimary, width);
+    SetReferenceWidth(CanvasScalerSecondary, width);
+    if (CurrentWidth > 0)
+      ApplyMatch(IsLandscape ? CurrentWidth : CurrentHeight, IsLandscape ? CurrentHeight : CurrentWidth);
+  }
+
+  private static void SetWidth(RectTransform wrapper, float width)
+  {
+    if (wrapper != null)
+      wrapper.sizeDelta = new Vector2(width, wrapper.sizeDelta.y);
+  }
+
+  private static void SetReferenceWidth(CanvasScaler scaler, float width)
+  {
+    if (scaler != null)
+      scaler.referenceResolution = new Vector2(width, scaler.referenceResolution.y);
   }
 
   private void Start()

@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Normal bullet, simulated in server space exactly like the backend's reference client:
-// constant speed, bounces off the 1920x1080 edges (each axis hit counts as one bounce),
+// constant speed, bounces off the playfield edges (Playfield.Width x 1080) (each axis hit counts as one bounce),
 // point-in-circle hit test against each fish's server hit circles (hitboxRadius, or segments).
 //
 // Every bullet resolves exactly once and sends exactly one SHOOT, which settles the shot

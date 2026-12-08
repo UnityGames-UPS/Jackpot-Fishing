@@ -12,6 +12,10 @@ The client was first written against an **old backend** and is being ported to t
 
 Backend sources, in `Assets/Scripts/`. When they disagree, the config wins, but treat whatever the user provides as authoritative:
 - `JSONS/Config.json`: the server's live config (fish, hitboxes, weapons, halls, jackpots). `JSONS/InitJson.json` is a live `game:init`; the other JSONs are captured samples.
+
+**Config changes:** the user owns the backend (dev CRM) config and updates it themselves. When you change `Config.json`, just tell them which values to copy over; don't ask whether they can or warn that it's needed.
+
+**Test `hitChance` values (since 2026-12-09):** `Config.json` uses 0.3333 (about 3 hits) on `thunder_shark`, `torpedo_crab`, `sea_anemone` and `treasure_bowl` for testing. Real dev values to restore: `thunder_shark` 0.01, `torpedo_crab` 0.00889, `sea_anemone` 0.008, `treasure_bowl` 0.00186. The backend dev knows and may revert them server-side.
 - `MD/`: `JackpotFishing_IntegrationGuide.md` (core protocol), `moreFeat.md` (fish payloads), `NewNewNewJFMD.md` (halls, jackpots, unified fish contract), `Bchanges.md` (electric cannon, jackpot wheel), `Frozenfeature.md` (rolling freeze), `Refund.md` (refunds).
 - `PHP/FishMock.php`: the backend's reference client.
 
@@ -39,7 +43,7 @@ Editor-only testing paths:
 - In the Editor, `SocketIOManager` connects to `TestSocketURI` with the `testToken` serialized field. In a WebGL build it requests the URL and token from the host page instead (see below).
 - `FishManager` mocks (`#if UNITY_EDITOR`, no backend needed): **M** spawns `fishesData[mockFishIndex]` on a mock server path (hitboxes from `mockConfig`, normally `Config.json`), **K** kills a random fish, **F** toggles our own 10 s freeze, **Shift+F** while frozen is an opponent's extension, **E** plays an energy-boost discharge on up to 5 fish, **C** runs a fish-tide `game:fish_clear` on every fish.
 - `BaseFish` draws its hit circles as Scene-view gizmos (green alive, red doomed, yellow leaving).
-- Logging goes through `GameLog` (`Socket`, `Payload`, `Clock`, `Fish`, `Bullet`, `Balance`, `UI`, `Lifecycle`, `Legacy`), toggled on the `LogSettings` component. Use `GameLog`, not `Debug.Log`. Every socket-driven log appends the raw JSON it came from (`SocketIOManager.WithInboundJson`); long payloads are cut in the Console, so read them in `Editor.log`. Info logs are off in release builds, because WebGL forwards every log to the host.
+- Logging goes through `GameLog` (`Socket`, `Payload`, `Clock`, `Fish`, `Bullet`, `Balance`, `UI`, `Lifecycle`, `Legacy`), toggled on the `LogSettings` component. Use `GameLog`, not `Debug.Log`. Every socket-driven log appends the raw JSON it came from (`SocketIOManager.WithInboundJson`); long payloads are cut in the Console, so read them in `Editor.log`. Info logs are off in release builds.
 
 ## Architecture
 
@@ -53,7 +57,14 @@ Everything lives in `MainScene.unity`. Managers are MonoBehaviours with `interna
 - `InputManagerView`: pointer events → aim and fire, and the tap / drag rules for picking and locking fish.
 - `JSFunctCalls`: C# side of the JS bridge. `OrientationChange`: portrait / landscape layout. `AudioController`: mute. `LogSettings`: log toggles.
 
-Plain static state: `ServerClock` (server time from `time_sync` samples), `RoomFreeze` (the frozen fish clock), `Playfield` (server space 1920×1080, origin top-left, y down; one server px = one local unit on the playfield rect).
+Plain static state: `ServerClock` (server time from `time_sync` samples), `RoomFreeze` (the frozen fish clock), `Playfield` (server space `Playfield.Width`×1080, origin top-left, y down; one server px = one local unit on the playfield rect).
+
+### Map width and screen sizes
+- The server map is **2340 × 1080** (config `mapBounds`). `Playfield.Width` comes from `OrientationChange.playfieldWidth` (2340), overridden by init `gameData.mapBounds.width`. Client and server width must match, or fish, bullets and seats are offset by half the difference.
+- `OrientationChange.SetPlayfieldWidth` sizes both wrappers (Parent1 = playfield rect `UIWrapperPrimary`, with a Mask; Parent2 = UI `UIWrapperSecondary`) to the map width and sets both `CanvasScaler.referenceResolution` to it, so don't set those in the Inspector. The match tween fits the whole map on screen: every player sees all of it, and every bullet bounce (bullets bounce at the map edge on the server). Screens narrower than 19.5:9 (16:9, tablets) get black bars from the camera background instead of a cropped map.
+- Tried 2047, and a 1920 map with a wider decorative background, on 2026-12-08/09. Both were dropped: with a map wider than the visible area, 16:9 players saw bullets bounce off screen.
+- The background (`BG (1)`, a Spine `SkeletonGraphic` with Multiple Canvas Renderers, so its `Renderer0..n` children are the actual graphics) is 2340 wide, the same as the map.
+- Taps aim anywhere (`GunManager.UpdateAim` doesn't require the tap to be inside the play area). `GunManager.bgRect` falls back to the playfield rect when unassigned.
 
 ### Network flow (ML-JF)
 `SocketIOManager` + `Network/MLFGDtos.cs` (event names in `MLFGEvents`, request types in `MLFGRequestTypes`, DTOs, all Newtonsoft JSON). Best.SocketIO over WebSocket on namespace `/playground-multiplayer` (hardcoded `gameNamespace`; the host's `nameSpace` is ignored), auth `{ token }`, `Reconnection = false`.
@@ -73,7 +84,6 @@ Plain static state: `ServerClock` (server time from `time_sync` samples), `RoomF
 - Other messages to the host: `OnEnter` (after init), `OnExit`, `error`, `session_expired`. They go to the RN WebView, or to `window.parent.dispatchReactUnityEvent` when the game runs in an iframe.
 - `RegisterVisibilityChangeListener` suspends Web Audio and calls `UIManager.OnFocusChanged('1'|'0')` on visibility / blur / focus.
 - The host calls `SendMessage('OC', 'SwitchDisplay', "<w>,<h>")` on resize / rotation. **The `OrientationChange` GameObject must stay named `OC`.**
-- In WebGL builds, every Unity log is forwarded to RN through `SendLogToReactNative`.
 
 ### Fish
 `BaseFish` handles server-path movement (`ServerPath`, sampled at `RoomFreeze.FishTime`), sprite-frame animation, hit circles, viewport checks, death and release. Subclasses map one-to-one to `FishType`: `NormalFish`, `GoldenFish`, `SpecialFish`, `EffectFish`, `ImmortalFish`, `JackpotFish` and `JackpotDragon`. `FishData` entries (sprites, `spriteSize`, `pivot`) are serialized in `FishManager.fishesData` and matched by `variant`, which must equal the server's fish `type` (e.g. `king_squid`). Code that branches on a fish uses these names too.

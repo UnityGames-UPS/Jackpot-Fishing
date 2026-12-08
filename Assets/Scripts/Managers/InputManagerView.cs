@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 public class InputManagerView : MonoBehaviour,
@@ -6,7 +7,6 @@ public class InputManagerView : MonoBehaviour,
     IPointerUpHandler
 {
   public static InputManagerView Instance;
-  private BaseFish currentPointerFish;
   private Vector2 lastPointerScreenPos;
   private bool pointerHeld;
   [Tooltip("The aim crosshair.")]
@@ -19,15 +19,27 @@ public class InputManagerView : MonoBehaviour,
   [SerializeField] private float tapMaxDuration = 0.25f;
   [Tooltip("How far the pointer must move to count as a deliberate move, as a fraction of the screen's short side (so it's the same physical feel on desktop and on high-DPI phones). Below it: still a tap, and the no-lock torpedo won't retarget.")]
   [SerializeField] private float moveThreshold = 0.03f;
+  [Tooltip("Touch only: a finger that just misses a fish still picks the nearest one within this distance, as a fraction of the screen's short side. 0 = exact picking, like the mouse.")]
+  [SerializeField] private float touchPickSlack = 0.035f;
+
+  // Only one pointer drives the guns. Other fingers (a second touch, a palm) are ignored until it
+  // lifts, and so are emulated mouse events that some mobile browsers send right after a touch.
+  private const int NoPointer = int.MinValue;
+  private const float GhostMouseWindow = 0.5f; // seconds after a touch ends in which mouse events are ignored
+  private int activePointerId = NoPointer;
+  private float lastTouchEndTime = -10f;
 
   // Fish under the pointer when it was pressed, for the tap rule.
   private BaseFish pressFish;
   private string pressFishId; // fish are pooled: the object may become another fish during the press
   private float pressTime;
   private Vector2 pressScreenPos;
+  private bool pressIsTouch;
   // No-lock torpedo: where the pointer last settled. Only a move this far from it may retarget,
   // so finger jitter, or a fish swimming under a still finger, never switches the target.
   private Vector2 moveAnchor;
+
+  private static readonly List<HitCircle> circleScratch = new List<HitCircle>(8);
 
   private float MoveThresholdPx => moveThreshold * Mathf.Min(Screen.width, Screen.height);
 
@@ -36,6 +48,61 @@ public class InputManagerView : MonoBehaviour,
     Instance = this;
     if (crosshairRect != null && crosshairCanvas == null)
       crosshairCanvas = crosshairRect.GetComponentInParent<Canvas>();
+  }
+
+  // The browser can lose a touch's end (notification, edge swipe, focus change), and then
+  // OnPointerUp never comes: the gun would keep firing and every later press would be ignored.
+  // A pointer that is no longer down ends the press here, without changing any lock.
+  void Update()
+  {
+    if (activePointerId == NoPointer || IsPointerStillDown(activePointerId))
+      return;
+
+    GameLog.Info(LogCategory.UI, $"Pointer {activePointerId} lost its release; ending the press");
+    CancelPointer();
+  }
+
+  private static bool IsPointerStillDown(int pointerId)
+  {
+    if (pointerId < 0) // mouse: -1 left, -2 right, -3 middle
+    {
+      int button = -1 - pointerId;
+      return Input.GetMouseButton(button) || Input.GetMouseButtonUp(button);
+    }
+
+    // A touch is still listed on the frame it ends, so its OnPointerUp gets a chance first.
+    for (int i = 0; i < Input.touchCount; i++)
+    {
+      if (Input.GetTouch(i).fingerId == pointerId)
+        return true;
+    }
+    return false;
+  }
+
+  // Takes the press if no other pointer owns the input. The mouse is left button only.
+  private bool TryClaimPointer(PointerEventData eventData)
+  {
+    if (activePointerId != NoPointer)
+      return false;
+
+    bool isMouse = eventData.pointerId < 0;
+    if (isMouse && eventData.button != PointerEventData.InputButton.Left)
+      return false;
+    if (isMouse && Time.unscaledTime - lastTouchEndTime < GhostMouseWindow)
+      return false;
+
+    activePointerId = eventData.pointerId;
+    return true;
+  }
+
+  private bool IsActivePointer(PointerEventData eventData) =>
+    activePointerId != NoPointer && eventData.pointerId == activePointerId;
+
+  private void ReleasePointer()
+  {
+    if (activePointerId >= 0)
+      lastTouchEndTime = Time.unscaledTime;
+    activePointerId = NoPointer;
   }
 
   // Laser (always lock mode) or torpedo with target lock on: the lock changes only on release.
@@ -68,6 +135,9 @@ public class InputManagerView : MonoBehaviour,
 
   public void OnPointerDown(PointerEventData eventData)
   {
+    if (!TryClaimPointer(eventData))
+      return;
+
     // Any playfield press means the player has found their cannon.
     UIManager.Instance?.HideSeatMarker();
 
@@ -77,15 +147,14 @@ public class InputManagerView : MonoBehaviour,
     pointerHeld = true;
     UpdatePointer(eventData.position);
 
-    BaseFish hitFish = RaycastFish(lastPointerScreenPos);
-    currentPointerFish = hitFish;
+    BaseGun gun = GunManager.Instance.currentGun;
+    pressIsTouch = eventData.pointerId >= 0;
+    BaseFish hitFish = PickFish(gun, lastPointerScreenPos, pressIsTouch);
     pressFish = hitFish;
     pressFishId = hitFish != null ? hitFish.Id : null;
     pressTime = Time.unscaledTime;
     pressScreenPos = lastPointerScreenPos;
     moveAnchor = lastPointerScreenPos;
-
-    BaseGun gun = GunManager.Instance.currentGun;
 
     // Lock mode: a press keeps any current lock firing; nothing changes until release.
     if (IsLockMode(gun))
@@ -105,6 +174,9 @@ public class InputManagerView : MonoBehaviour,
 
   public void OnDrag(PointerEventData eventData)
   {
+    if (!IsActivePointer(eventData))
+      return;
+
     if (HandleAutoFishing(eventData))
       return;
 
@@ -125,8 +197,7 @@ public class InputManagerView : MonoBehaviour,
       return;
     moveAnchor = lastPointerScreenPos;
 
-    BaseFish hitFish = RaycastFish(lastPointerScreenPos);
-    currentPointerFish = hitFish;
+    BaseFish hitFish = PickFish(gun, lastPointerScreenPos, pressIsTouch);
     if (hitFish != null && hitFish != torpedoGun.GetLockedFish())
       torpedoGun.UpdateUnlockedFire(hitFish);
   }
@@ -134,8 +205,26 @@ public class InputManagerView : MonoBehaviour,
 
   public void OnPointerUp(PointerEventData eventData)
   {
+    if (!IsActivePointer(eventData))
+      return;
+
+    EndPress(AdjustScreenPos(eventData.position));
+  }
+
+  // Ends the press as if released, but leaves any lock as it is. Also used when the page loses
+  // focus, since the release may never arrive then.
+  internal void CancelPointer()
+  {
+    if (activePointerId == NoPointer)
+      return;
+    EndPress(null);
+  }
+
+  // releaseScreenPos null = cancelled: no tap or lock decision is made.
+  private void EndPress(Vector2? releaseScreenPos)
+  {
+    ReleasePointer();
     pointerHeld = false;
-    currentPointerFish = null;
 
     // A directional run keeps the crosshair on its aim point after release.
     var auto = AutoFishManager.Instance;
@@ -153,11 +242,14 @@ public class InputManagerView : MonoBehaviour,
 
     if (IsLockMode(gun))
     {
-      BaseFish releaseFish = PickReleaseFish(AdjustScreenPos(eventData.position));
-      if (gun is LazerGun lazerGun)
-        lazerGun.HandleRelease(releaseFish);
-      else if (gun is TorpedoGun lockedTorpedo)
-        lockedTorpedo.HandleRelease(releaseFish);
+      if (releaseScreenPos.HasValue)
+      {
+        BaseFish releaseFish = PickReleaseFish(gun, releaseScreenPos.Value);
+        if (gun is LazerGun lazerGun)
+          lazerGun.HandleRelease(releaseFish);
+        else if (gun is TorpedoGun lockedTorpedo)
+          lockedTorpedo.HandleRelease(releaseFish);
+      }
       ClearPress();
       return;
     }
@@ -176,7 +268,7 @@ public class InputManagerView : MonoBehaviour,
 
   // A quick tap locks the fish pressed on, even if it swam out from under the pointer during
   // the tap. A hold or drag locks the fish under the release point.
-  private BaseFish PickReleaseFish(Vector2 releaseScreenPos)
+  private BaseFish PickReleaseFish(BaseGun gun, Vector2 releaseScreenPos)
   {
     float threshold = MoveThresholdPx;
     bool isTap = Time.unscaledTime - pressTime <= tapMaxDuration &&
@@ -185,13 +277,75 @@ public class InputManagerView : MonoBehaviour,
     if (isTap && pressFish != null && pressFish.Id == pressFishId && pressFish.State == FishState.Alive)
       return pressFish;
 
-    return RaycastFish(releaseScreenPos);
+    return PickFish(gun, releaseScreenPos, pressIsTouch);
   }
 
   private void ClearPress()
   {
     pressFish = null;
     pressFishId = null;
+  }
+
+  // The fish under the pointer. Only the torpedo and the laser pick fish. A touch that just
+  // misses falls back to the nearest fish this gun can shoot, within touchPickSlack.
+  private BaseFish PickFish(BaseGun gun, Vector2 screenPos, bool isTouch)
+  {
+    if (gun is not TorpedoGun && gun is not LazerGun)
+      return null;
+
+    BaseFish fish = RaycastFish(screenPos);
+    if (fish != null || !isTouch || touchPickSlack <= 0f)
+      return fish;
+
+    return NearestShootableFish(gun, screenPos, touchPickSlack * Mathf.Min(Screen.width, Screen.height));
+  }
+
+  // Nearest fish (by the edge of its closest hit circle, in server px) within radiusPx screen
+  // pixels of screenPos that this gun can shoot.
+  private static BaseFish NearestShootableFish(BaseGun gun, Vector2 screenPos, float radiusPx)
+  {
+    Camera cam = Camera.main;
+    if (cam == null || !Playfield.IsReady || FishManager.Instance == null)
+      return null;
+
+    Vector2 point = ScreenToServer(cam, screenPos);
+    float radius = (ScreenToServer(cam, screenPos + Vector2.right * radiusPx) - point).magnitude;
+    double now = ServerClock.NowMs;
+
+    BaseFish best = null;
+    float bestGap = radius;
+    var fishes = FishManager.Instance.GetActiveFishes();
+    for (int i = 0; i < fishes.Count; i++)
+    {
+      BaseFish fish = fishes[i];
+      if (!CanGunTarget(gun, fish))
+        continue;
+
+      int count = fish.GetHitCircles(now, circleScratch);
+      for (int c = 0; c < count; c++)
+      {
+        float gap = Vector2.Distance(circleScratch[c].center, point) - circleScratch[c].radius;
+        if (gap <= bestGap)
+        {
+          bestGap = gap;
+          best = fish;
+        }
+      }
+    }
+    return best;
+  }
+
+  private static bool CanGunTarget(BaseGun gun, BaseFish fish) => gun switch
+  {
+    TorpedoGun torpedo => torpedo.IsFishValidForShot(fish) && UIManager.Instance.IsValidTorpedoTarget(fish),
+    LazerGun laser => laser.IsFishValidForBeam(fish),
+    _ => false
+  };
+
+  private static Vector2 ScreenToServer(Camera cam, Vector2 screenPos)
+  {
+    float z = Mathf.Abs(cam.transform.position.z);
+    return Playfield.WorldToServer(cam.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, z)));
   }
 
   private BaseFish RaycastFish(Vector2 screenPos)
@@ -223,11 +377,6 @@ public class InputManagerView : MonoBehaviour,
     }
 
     return null;
-  }
-
-  internal BaseFish GetCurrentPointerFish()
-  {
-    return pointerHeld ? currentPointerFish : null;
   }
 
   private void UpdatePointer(Vector2 screenPos)

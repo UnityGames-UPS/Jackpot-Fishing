@@ -523,6 +523,14 @@ public class SocketIOManager : MonoBehaviour
     UserId = init.player?.userId;
     SeatIndex = init.seatIndex;
     seats = init.gameData?.seats;
+    // Before the seats and fish are placed: they map through the playfield width.
+    var mapBounds = init.gameData?.mapBounds;
+    if (mapBounds != null && mapBounds.width > 0f)
+    {
+      OrientationChange.Instance?.SetPlayfieldWidth(mapBounds.width);
+      if (mapBounds.height > 0f && !Mathf.Approximately(mapBounds.height, Playfield.Height))
+        GameLog.Warn(LogCategory.Socket, $"mapBounds height {mapBounds.height} differs from the client's {Playfield.Height}; only the width is applied");
+    }
     defaultMaxBounces = init.gameData?.maxBulletBounces ?? 3;
     ApplyWeapons(init.gameData);
     var torpedoIneligible = Weapon(MLFGWeaponIds.Torpedo)?.ineligibleFishes;
@@ -580,16 +588,16 @@ public class SocketIOManager : MonoBehaviour
     });
 
     GameLog.Info(LogCategory.Socket, WithJson(
-      $"{source}: hall {init.currentHall}, room {RoomId}, seat {SeatIndex}, user {UserId}, players {init.players?.Count ?? 0}, weapon '{NormalWeaponId}', " +
+      $"{source}: hall {init.currentHall}, room {RoomId}, seat {SeatIndex}, map {Playfield.Width}x{Playfield.Height}{(mapBounds != null ? "" : " (no mapBounds)")}, user {UserId}, players {init.players?.Count ?? 0}, weapon '{NormalWeaponId}', " +
       $"torpedo ineligible [{string.Join(", ", TorpedoIneligibleFishes)}], freeze cost {FreezeCost} active {(activeFreeze != null ? "yes" : "no")}, jackpot config {(jackpotConfig != null ? "yes" : "no")} pools {(init.jackpotPools != null ? "yes" : "no")}, maxBounces {BouncesFor(NormalWeaponId)}, bulletSpeed {BulletSpeedFor(NormalWeaponId)?.ToString() ?? "default"}, " +
       $"fire intervals (with margin) normal {FireIntervalFor(NormalWeaponId, 0f) * 1000f:F0} / torpedo {FireIntervalFor(MLFGWeaponIds.Torpedo, 0f) * 1000f:F0} / laser {FireIntervalFor(MLFGWeaponIds.Laser, 0f) * 1000f:F0} ms, balance {init.player?.balance}, activeFish {activeFish?.Count ?? 0}",
       json));
 
     IsInitialized = true;
     isLoaded = true;
-    blocker.SetActive(false);
     HallSwitcherManager.Instance?.OnInit(init.currentHall, init.halls, init.gameData?.levels);
 
+    blocker.SetActive(false);
 #if UNITY_WEBGL && !UNITY_EDITOR
     JSManager.SendCustomMessage("OnEnter");
 #endif

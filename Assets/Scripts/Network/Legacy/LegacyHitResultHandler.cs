@@ -153,22 +153,8 @@ internal class LegacyHitResultHandler
         .GetActiveFishes()
         .FirstOrDefault(x => x.data != null && x.data.fishId == hitResult.hitFish.id);
 
-      if (turtleFish is ImmortalFish immortalFish && !immortalFish.BucketAnimPlaying)
-      {
-        var pool = ImmortalBucketAnimPool.Instance;
-        if (pool != null)
-        {
-          var bucketAnim = pool.GetFromPool();
-          if (bucketAnim != null)
-          {
-            immortalFish.SetBucketAnimPlaying(true);
-            bucketAnim.Play(
-              turtleFish.ColliderMidPoint,
-              () => immortalFish.SetBucketAnimPlaying(false)
-            );
-          }
-        }
-      }
+      if (turtleFish is ImmortalFish immortalFish)
+        immortalFish.PlayTreasureBucket();
     }
 
     if (hitResult.fishKilled != null)

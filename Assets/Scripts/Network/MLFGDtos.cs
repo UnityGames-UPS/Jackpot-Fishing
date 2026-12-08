@@ -5,7 +5,7 @@ using UnityEngine;
 
 // Wire contract for the ML-FG (server-authoritative fish game) backend.
 // Source of truth: the backend's reference client (Scripts/PHP/FishMock.php).
-// All coordinates are server pixels: 1920x1080, origin top-left, y pointing down.
+// All coordinates are server pixels: Playfield.Width (mapBounds, 1920 or 2047) x 1080, origin top-left, y pointing down.
 
 internal static class MLFGEvents
 {
@@ -178,11 +178,19 @@ public class MLFGGameData
   public int maxBulletBounces = 3; // fallback until each weapon carries its own
   public int spawnInterval;
   public int maxConcurrentFish;
+  public MLFGMapBounds mapBounds; // server map size; dev config 2026-12-08 sends 2047 x 1080
   public List<float> bets;
   public List<string> levels; // hall ids, in display order
   public MLFGCapabilities capabilities;
   public MLFGJackpotConfig jackpotConfig; // unconfirmed whether init sends it here, at the root, or at all
   public List<MLFGFishInfo> fishes; // the paytable: every fish type with its payout
+}
+
+[Serializable]
+public class MLFGMapBounds
+{
+  public float width;
+  public float height;
 }
 
 // gameData.fishes[]: { type, name, category, multiplier } for fixed payouts, or { multipliers: [..] }

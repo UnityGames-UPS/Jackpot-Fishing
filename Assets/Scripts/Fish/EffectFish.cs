@@ -186,6 +186,11 @@ internal class EffectFish : BaseFish
   // Set per kill by PlayServerKillEffect. Defaults suit the legacy callers (own kill, no extras).
   private bool effectIsOwn = true;                                  // coins and win only for our kills
   private readonly List<BaseFish> damagedFishes = new List<BaseFish>(); // MISS_GATE splash fish
+  // Fish this effect kills, with their ids (fish are pooled). If the effect ends early (this fish
+  // released mid-routine), the ones it never finished are faded out on reset, instead of staying
+  // frozen and unshootable for good.
+  private readonly List<(BaseFish fish, string id)> effectVictims = new List<(BaseFish, string)>();
+  private const float BlueBlastMaxSeconds = 3f; // the blast's completion callback is the only other way out
 
   internal static bool IsEffectVariant(string variant) =>
     variant == RockCrabVariant || variant == BlueFishVariant || variant == BubbleCrabVariant;
@@ -199,6 +204,11 @@ internal class EffectFish : BaseFish
       return;
 
     effectIsOwn = own;
+    effectVictims.Clear();
+    if (killed != null)
+      foreach (var fish in killed)
+        if (fish != null)
+          effectVictims.Add((fish, fish.Id));
     damagedFishes.Clear();
     if (damaged != null)
       damagedFishes.AddRange(damaged);
@@ -247,6 +257,7 @@ internal class EffectFish : BaseFish
 
   internal override void ResetFish()
   {
+    FinishStrandedVictims();
     bubbleCrabDeathActive = false;
     bubbleCrabAwaitingTorpedoImpact = false;
     bubbleCrabTorpedoImpactReceived = false;
@@ -299,6 +310,20 @@ internal class EffectFish : BaseFish
     effectIsOwn = true;
     damagedFishes.Clear();
     base.ResetFish();
+  }
+
+  private void FinishStrandedVictims()
+  {
+    foreach (var (fish, id) in effectVictims)
+    {
+      if (fish == null || fish.Id != id || fish.State != FishState.Alive || !fish.PendingVisualDeath)
+        continue;
+
+      GameLog.Warn(LogCategory.Fish, $"Effect {Id} ({data?.variant}) ended early; fading out its victim {id} ({fish.data?.variant})");
+      fish.PendingVisualDeath = false;
+      fish.ForceDespawn();
+    }
+    effectVictims.Clear();
   }
 
   private void UpdateRockCrabTorpedoVisual(bool setActive)
@@ -923,7 +948,7 @@ internal class EffectFish : BaseFish
 
     foreach (var fish in affectedFishes)
     {
-      if (fish == null || fish == this)
+      if (fish == null || fish == this || fish.State != FishState.Alive)
         continue;
 
       fish.MarkPendingDeath();
@@ -1152,7 +1177,12 @@ internal class EffectFish : BaseFish
     effect.OnAnimationComplete += handleComplete;
     effect.StartAnimation();
 
-    yield return new WaitUntil(() => finished);
+    // Bounded: if the blast never reports completion (disabled mid-play, no frames), the effect
+    // would wait here forever and its victims would never be finished.
+    float giveUpAt = Time.time + BlueBlastMaxSeconds;
+    yield return new WaitUntil(() => finished || Time.time > giveUpAt);
+    if (!finished)
+      GameLog.Warn(LogCategory.Fish, $"Effect {Id} ({data?.variant}): blue blast never completed, going on");
 
     effect.OnAnimationComplete -= handleComplete;
     ReturnBlueBlastEffect(effect, pooled);

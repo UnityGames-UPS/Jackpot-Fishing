@@ -7,7 +7,7 @@ public class GunManager : MonoBehaviour
   private const float SeatMatchTolerance = 2f; // server px, when matching a shot origin to a seat
 
   internal static GunManager Instance;
-  [Tooltip("The play area. Taps outside it do not aim or fire.")]
+  [Tooltip("The play area. Taps outside it do not aim or fire. Empty = the playfield (Parent1).")]
   [SerializeField] private RectTransform bgRect;
   [Tooltip("Camera used to turn taps into world positions.")]
   [SerializeField] private Camera worldCamera;
@@ -56,29 +56,50 @@ public class GunManager : MonoBehaviour
     }
   }
 
+  // Unassigned (e.g. the background it pointed at was replaced): the playfield rect, which is
+  // the same area. Without one, no tap could aim and the normal gun would only fire straight.
+  private RectTransform AimRect
+  {
+    get
+    {
+      if (bgRect == null && Playfield.IsReady)
+      {
+        GameLog.Warn(LogCategory.UI, "GunManager: Bg Rect is not assigned; aiming on the playfield rect instead");
+        bgRect = Playfield.Rect;
+      }
+      return bgRect;
+    }
+  }
+
+  // Any tap aims, also on the decorative background beside the play area on wide screens: the
+  // gun turns toward it and the bullet bounces at the play area's edge. Only the direction matters,
+  // so the point is taken on the play area's plane even outside its rect.
   internal void UpdateAim(Vector3 screenPos)
   {
-    if (currentGun == null)
+    RectTransform aimRect = AimRect;
+    if (currentGun == null || aimRect == null)
       return;
-    if (!RectTransformUtility.RectangleContainsScreenPoint(bgRect, screenPos, worldCamera))
+    if (!RectTransformUtility.ScreenPointToWorldPointInRectangle(
+          aimRect, screenPos, worldCamera, out Vector3 worldPos))
       return;
-
-    RectTransformUtility.ScreenPointToWorldPointInRectangle(
-        bgRect, screenPos, worldCamera, out Vector3 worldPos);
 
     worldPos.z = 0;
     currentGun.UpdateAim(worldPos);
   }
 
-  // A screen point on the play area, in server px. False outside the play area.
+  // A screen point in server px, clamped onto the play area (a tap on the side background maps
+  // to the nearest edge point). False only if it can't be mapped at all.
   internal bool TryScreenToServer(Vector3 screenPos, out Vector2 server)
   {
     server = default;
-    if (!Playfield.IsReady || !RectTransformUtility.RectangleContainsScreenPoint(bgRect, screenPos, worldCamera))
+    RectTransform aimRect = AimRect;
+    if (!Playfield.IsReady || aimRect == null)
       return false;
-    if (!RectTransformUtility.ScreenPointToWorldPointInRectangle(bgRect, screenPos, worldCamera, out Vector3 worldPos))
+    if (!RectTransformUtility.ScreenPointToWorldPointInRectangle(aimRect, screenPos, worldCamera, out Vector3 worldPos))
       return false;
     server = Playfield.WorldToServer(worldPos);
+    server.x = Mathf.Clamp(server.x, 0f, Playfield.Width);
+    server.y = Mathf.Clamp(server.y, 0f, Playfield.Height);
     return true;
   }
 
@@ -238,6 +259,9 @@ public class GunManager : MonoBehaviour
     currentGun = rig.defaultGun;
     UIManager.Instance.BindGunPanel(rig);
     UIManager.Instance.ShowSeatMarker(rig);
+    // The rig starts on its normal gun; switch to whatever the panel shows (Torpedo / Target can be
+    // toggled before init, and stay on across a re-init or hall switch).
+    UIManager.Instance.ReapplyGunMode();
     // The bet was reset before the seats were set up, so the new rig picks up its tier here.
     rig.NormalGun?.SetTier(GunTiers.ForBet(UIManager.Instance.BetCounter));
   }

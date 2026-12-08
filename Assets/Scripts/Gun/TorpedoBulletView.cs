@@ -282,7 +282,10 @@ public class TorpedoBulletView : MonoBehaviour
 
     Vector3 dir = toTarget.normalized;
 
-    transform.position += dir * phase2Speed * Time.deltaTime;
+    // Never step past the target: a full speed * dt step can be wider than the hit window (at
+    // 30 fps it is), and then the torpedo flips back and forth across the fish every frame,
+    // spinning in place until maxLifetime. Landing exactly on the target counts as a hit next frame.
+    transform.position = Vector3.MoveTowards(transform.position, lastKnownTargetPos, phase2Speed * Time.deltaTime);
 
     Quaternion rot = Quaternion.LookRotation(Vector3.forward, dir);
     transform.rotation = Quaternion.RotateTowards(

@@ -74,7 +74,7 @@ internal class BaseFish : MonoBehaviour
   internal ServerPath Path { get; private set; }
   internal bool IsServerDriven => Path != null;
   internal float HitboxRadius { get; private set; } // head radius, server px
-  // A hit circle overlaps the 1920x1080 playfield (server space, same as the server and bullets).
+  // A hit circle overlaps the playfield (Playfield.Width x 1080) (server space, same as the server and bullets).
   internal bool IsVisibleInViewport { get; private set; }
 
   internal RectTransform Rect => rect;
@@ -82,6 +82,11 @@ internal class BaseFish : MonoBehaviour
   // An effect (or a kill waiting on its shot result) has claimed this fish: KillFish / RemoveFish
   // ignore it so a late despawn can't cut the effect short.
   internal bool PendingVisualDeath;
+  // An effect should finish its fish in well under this. Past it, the effect was cut short
+  // (released early, or its routine threw) and the fish would sit there forever, frozen and
+  // unshootable, since every despawn ignores it. The watchdog fades it out instead.
+  private const float MaxPendingDeathSeconds = 15f;
+  private float pendingDeathSince;
   // Torpedoes still flying at this fish.
   internal int ActiveTorpedoCount { get; private set; }
   private readonly List<Action> onNextTorpedoImpact = new List<Action>();
@@ -106,6 +111,10 @@ internal class BaseFish : MonoBehaviour
   }
 
   protected Tween damageTween;
+  // Resting alpha (0.25 when the torpedo can't lock this fish). The spawn fade-in and the hit
+  // flash end on it, so neither undims a dimmed fish.
+  private float restAlpha = 1f;
+  private Tween fadeInTween;
   protected bool movementFrozen;
 
   // Path dash (torpedo crab escape): a local progress that runs ahead of the server clock.
@@ -250,15 +259,10 @@ internal class BaseFish : MonoBehaviour
       imageAnimation.StartAnimation();
     }
 
-    if (UIManager.Instance.activeGun == UIManager.GunType.Torpedo && !UIManager.Instance.IsValidTorpedoTarget(this))
-    {
-      SetAlpha(0.25f);
-    }
-    else
-    {
-      fishGraphic.color = new Color(1, 1, 1, 0);
-      fishGraphic.DOFade(1f, 0.2f).SetUpdate(true);
-    }
+    restAlpha = UIManager.Instance.activeGun == UIManager.GunType.Torpedo && !UIManager.Instance.IsValidTorpedoTarget(this)
+      ? 0.25f : 1f;
+    fishGraphic.color = new Color(1, 1, 1, 0);
+    fadeInTween = fishGraphic.DOFade(restAlpha, 0.2f).SetUpdate(true);
   }
 
   // --------------------------------------------------------
@@ -382,6 +386,16 @@ internal class BaseFish : MonoBehaviour
     {
       GameLog.Warn(LogCategory.Fish, $"Exit watchdog released fish | variant={data?.variant} | id={Id} | state={State}");
       Release();
+      return;
+    }
+
+    // Time.time, not unscaled: a hidden browser tab doesn't advance it, so effects paused in
+    // the background aren't cut short when the tab comes back.
+    if (PendingVisualDeath && State == FishState.Alive && Time.time - pendingDeathSince > MaxPendingDeathSeconds)
+    {
+      GameLog.Warn(LogCategory.Fish, $"Effect watchdog: {Id} ({data?.variant}) held by an effect for over {MaxPendingDeathSeconds:F0}s, fading it out");
+      PendingVisualDeath = false;
+      ForceDespawn();
       return;
     }
 
@@ -657,6 +671,8 @@ internal class BaseFish : MonoBehaviour
 
   internal void MarkPendingDeath()
   {
+    if (!PendingVisualDeath)
+      pendingDeathSince = Time.time;
     PendingVisualDeath = true;
   }
 
@@ -780,6 +796,9 @@ internal class BaseFish : MonoBehaviour
     lifecycleTween?.Kill();
     lifecycleTween = null;
     damageTween?.Kill();
+    fadeInTween?.Kill();
+    fadeInTween = null;
+    restAlpha = 1f;
     DOTween.Kill(transform);
     if (fishImage != null)
     {
@@ -851,20 +870,35 @@ internal class BaseFish : MonoBehaviour
     graphic = fishGraphic; // the wait may have spanned a pool reuse (sprite <-> Spine)
     damageTween?.Kill();
     damageTween = DOTween.Sequence()
-      .Append(graphic.DOColor(damageColor, 0.06f).SetEase(Ease.OutQuad))
+      .Append(graphic.DOColor(WithAlpha(damageColor, restAlpha), 0.06f).SetEase(Ease.OutQuad))
       .AppendInterval(0.08f)
-      .Append(graphic.DOColor(Color.white, 0.08f).SetEase(Ease.OutQuad));
+      .Append(graphic.DOColor(WithAlpha(Color.white, restAlpha), 0.08f).SetEase(Ease.OutQuad));
   }
 
+  // Sets the resting alpha. Stops a running spawn fade-in or hit flash, which would otherwise end
+  // on their old alpha and override this.
   internal void SetAlpha(float alpha)
   {
+    restAlpha = alpha;
     Graphic graphic = fishGraphic;
     if (graphic == null)
       return;
 
-    Color c = graphic.color;
+    bool flashing = damageTween != null && damageTween.IsActive();
+    fadeInTween?.Kill();
+    fadeInTween = null;
+    damageTween?.Kill();
+    damageTween = null;
+
+    Color c = flashing ? Color.white : graphic.color;
     c.a = alpha;
     graphic.color = c;
+  }
+
+  private static Color WithAlpha(Color c, float alpha)
+  {
+    c.a = alpha;
+    return c;
   }
 
   internal void SetAnimationSpeedMultiplier(float multiplier)
@@ -883,7 +917,7 @@ internal class BaseFish : MonoBehaviour
     imageAnimation.SetAnimationSpeed(speed * Mathf.Max(0.01f, multiplier));
   }
 
-  // Targetable (torpedo/laser lock) when a hit circle's center is inside the 1920x1080
+  // Targetable (torpedo/laser lock) when a hit circle's center is inside the Playfield.Width x 1080
   // playfield, tested in server px like the server and bullets, independent of the camera.
   // viewportPadding is a fraction of the playfield. Skips the first two frames so a freshly
   // pooled fish isn't reported at its pre-spawn position.

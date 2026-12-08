@@ -11,11 +11,45 @@ internal class ImmortalFish : BaseFish
   [SerializeField] private float winAnimSpeedMultiplier = 3f;
   [Tooltip("Seconds the fast animation lasts.")]
   [SerializeField] private float winAnimSpeedDuration = 1.2f;
+  [Header("Treasure Bowl Bucket")]
+  [Tooltip("Treasure bowl only: where the win bucket jumps out, relative to the fish's pivot. " +
+    "Fish-local, so it follows the fish's turn and flip: +Y is the fish's back, +X is toward the tail.")]
+  [SerializeField] private Vector2 bucketOrigin = new Vector2(0f, 40f);
+
+  private const string TreasureBowlVariant = "treasure_bowl";
+
   internal bool BucketAnimPlaying { get; private set; }
+
+  // World position of the bucket origin, on the fish's back.
+  internal Vector3 BucketOriginWorld => transform.TransformPoint(bucketOrigin);
 
   internal void SetBucketAnimPlaying(bool isPlaying)
   {
     BucketAnimPlaying = isPlaying;
+  }
+
+  // Treasure bowl win: the bucket jumps out of the turtle's back. One at a time per fish.
+  internal void PlayTreasureBucket()
+  {
+    if (data == null || data.variant != TreasureBowlVariant || BucketAnimPlaying)
+      return;
+
+    var pool = ImmortalBucketAnimPool.Instance;
+    var bucketAnim = pool != null ? pool.GetFromPool() : null;
+    if (bucketAnim == null)
+    {
+      GameLog.Warn(LogCategory.Fish, $"Treasure bowl {Id}: no bucket animation in the pool");
+      return;
+    }
+
+    // The fish is pooled: only clear the flag if it is still the same fish when the bucket ends.
+    string fishId = Id;
+    BucketAnimPlaying = true;
+    bucketAnim.Play(this, () =>
+    {
+      if (Id == fishId)
+        BucketAnimPlaying = false;
+    });
   }
   internal override void Initialize(FishData data)
   {
@@ -100,4 +134,13 @@ internal class ImmortalFish : BaseFish
     }
     SetAnimationSpeedMultiplier(1f);
   }
+
+#if UNITY_EDITOR
+  // Select the fish in the Scene view to see where the treasure bowl bucket starts.
+  private void OnDrawGizmosSelected()
+  {
+    Gizmos.color = Color.magenta;
+    Gizmos.DrawWireSphere(BucketOriginWorld, 12f * transform.lossyScale.y);
+  }
+#endif
 }

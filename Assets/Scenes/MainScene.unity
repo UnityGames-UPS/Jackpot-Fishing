@@ -1494,7 +1494,7 @@ MonoBehaviour:
   m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 1920, y: 1080}
+  m_ReferenceResolution: {x: 2340, y: 1080}
   m_ScreenMatchMode: 0
   m_MatchWidthOrHeight: 0.5
   m_PhysicalUnit: 3
@@ -1514,7 +1514,7 @@ Canvas:
   m_RenderMode: 1
   m_Camera: {fileID: 519420031}
   m_PlaneDistance: 100
-  m_PixelPerfect: 1
+  m_PixelPerfect: 0
   m_ReceivesEvents: 1
   m_OverrideSorting: 0
   m_OverridePixelPerfect: 0
@@ -2163,7 +2163,7 @@ MonoBehaviour:
   blocker: {fileID: 1574267015}
   JSManager: {fileID: 65143892}
   TestSocketURI: https://devrealtime.dingdinghouse.com/
-  testToken: 5525e5c89919497790378ec1b20979ad
+  testToken: 92ad1cbaa03f43bf88a33d3070d063e1
   requestAckTimeout: 5
   clockSyncWait: 2
   bets: []
@@ -2524,6 +2524,7 @@ MonoBehaviour:
   UIWrapperSecondary: {fileID: 1177030584}
   CanvasScalerPrimary: {fileID: 425042028}
   CanvasScalerSecondary: {fileID: 44676259}
+  playfieldWidth: 2340
   transitionDuration: 0.1
   waitForRotation: 0
 --- !u!1 &125294756
@@ -4866,7 +4867,7 @@ MonoBehaviour:
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
+  m_Maskable: 0
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -10342,7 +10343,7 @@ MonoBehaviour:
   m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 1920, y: 1080}
+  m_ReferenceResolution: {x: 2340, y: 1080}
   m_ScreenMatchMode: 0
   m_MatchWidthOrHeight: 0.5
   m_PhysicalUnit: 3
@@ -10362,7 +10363,7 @@ Canvas:
   m_RenderMode: 1
   m_Camera: {fileID: 519420031}
   m_PlaneDistance: 100
-  m_PixelPerfect: 1
+  m_PixelPerfect: 0
   m_ReceivesEvents: 1
   m_OverrideSorting: 0
   m_OverridePixelPerfect: 0
@@ -11681,7 +11682,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1920, y: 1080}
+  m_SizeDelta: {x: 2340, y: 1080}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &469943436
 MonoBehaviour:
@@ -14733,6 +14734,7 @@ MonoBehaviour:
   crosshairCanvas: {fileID: 425042029}
   tapMaxDuration: 0.25
   moveThreshold: 0.03
+  touchPickSlack: 0.035
 --- !u!114 &627429108
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -26098,7 +26100,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eb8c24654ead64d278b2e2de82f1c2e5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bgRect: {fileID: 0}
+  bgRect: {fileID: 627429105}
   worldCamera: {fileID: 519420031}
   seatRigTemplate: {fileID: 2060023602}
   seatRigParent: {fileID: 1959532511}
@@ -26515,7 +26517,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1920, y: 1080}
+  m_SizeDelta: {x: 2340, y: 1080}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1177030585
 MonoBehaviour:

@@ -1,17 +1,28 @@
 using UnityEngine;
 
-// Maps between server space (1920x1080 px, origin top-left, y down) and the scene.
-// The playfield RectTransform (Parent1) is a fixed 1920x1080 rect with a centered pivot,
-// so one server pixel == one local unit. Its rotation (portrait) and canvas scaling are
-// handled by TransformPoint, so nothing else needs to know about them.
+// Maps between server space (Width x 1080 px, origin top-left, y down) and the scene.
+// The playfield RectTransform (Parent1) is a Width x 1080 rect with a centered pivot, so one
+// server pixel == one local unit. Its rotation (portrait) and canvas scaling are handled by
+// TransformPoint, so nothing else needs to know about them.
+// Width is the server's map width: OrientationChange sets it (its serialized playfieldWidth,
+// then init's gameData.mapBounds.width when sent). The canvas still fits 1920 x 1080 on screen,
+// so on a 16:9 screen the outer edges of a wider playfield are cropped.
 internal static class Playfield
 {
-  internal const float Width = 1920f;
+  internal const float DefaultWidth = 1920f;
+  internal static float Width { get; private set; } = DefaultWidth;
   internal const float Height = 1080f;
+
+  internal static void SetWidth(float width)
+  {
+    if (width > 0f)
+      Width = width;
+  }
 
   private static RectTransform space;
 
   internal static bool IsReady => space != null;
+  internal static RectTransform Rect => space;
 
   internal static void Init(RectTransform playfieldRect)
   {

@@ -316,7 +316,12 @@ internal class FishManager : MonoBehaviour
         }
         else if (hit.outcome == MLFGShotOutcome.Kill)
         {
-          killed.Add(fish);
+          // Already held by another effect: that one finishes it. Two effects moving the same
+          // fish fight over it, and the first to end would despawn it under the other.
+          if (fish.PendingVisualDeath)
+            GameLog.Warn(LogCategory.Fish, $"Effect kill {effectFish.Id}: splash victim {fish.Id} ({fish.data?.variant}) is already in another effect, skipped");
+          else
+            killed.Add(fish);
         }
         else if (hit.outcome == MLFGShotOutcome.MissGate)
         {
@@ -451,7 +456,12 @@ internal class FishManager : MonoBehaviour
 
     PlayStarCoinsAtPosition(fish.data, fish.ColliderMidPoint);
     if (fish is ImmortalFish immortal)
+    {
       immortal.TriggerWinAnimSpeedBoost();
+      // Treasure bowl: the bucket jumps out of its back (no-op for the other immortal fish).
+      if (payout > 0f)
+        immortal.PlayTreasureBucket();
+    }
     UIManager.Instance?.PlayRainbowWinAnimation(fish, fish.data, payout);
   }
 

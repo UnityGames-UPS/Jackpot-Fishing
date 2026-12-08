@@ -24,6 +24,12 @@ public class TorpedoGun : BaseGun
   [SerializeField] private float muzzleFadeInterval = 0.05f;
 
   private bool isFiring;
+  // No-lock torpedo: one tap = one torpedo. A press that hasn't fired yet (e.g. tapped during the
+  // cooldown) still owes its torpedo after the finger lifts; firing it ends the press.
+  private bool pressShotOwed;
+  private bool stopAfterOwedShot;
+  private float owedShotDeadline;
+  private const float OwedShotGrace = 0.3f; // seconds past the cooldown an owed shot may still go out
 
   // 🔑 Variant-level lock (gameplay)
   private string lockedVariant;
@@ -72,6 +78,7 @@ public class TorpedoGun : BaseGun
 
     if (hitFish != currentTarget)
       ClearLock(); // re-tapping the locked fish keeps its ring animation going
+    ClearOwedShot();
     lockedVariant = hitFish.data.variant;
     currentTarget = hitFish;
     lastLockedPosition = hitFish.ColliderMidPoint;
@@ -96,14 +103,32 @@ public class TorpedoGun : BaseGun
     hasLastLockedPosition = true;
     ClearTorpedoLockVisual();
 
+    pressShotOwed = true;
+    stopAfterOwedShot = false;
     StartFiring();
   }
 
   internal bool IsFiring => isFiring;
 
+  // Pointer released. A press that hasn't fired yet still sends its one torpedo, as soon as the
+  // cooldown allows (or gives up shortly after, if it can't: no balance, rate-limit pause).
   internal void StopFiring()
   {
+    if (isFiring && pressShotOwed && lockedVariant == null && IsFishValidForShot(currentTarget))
+    {
+      stopAfterOwedShot = true;
+      owedShotDeadline = Mathf.Max(Time.time, nextAllowedFireTime) + OwedShotGrace;
+      return;
+    }
+
     isFiring = false;
+    ClearOwedShot();
+  }
+
+  private void ClearOwedShot()
+  {
+    pressShotOwed = false;
+    stopAfterOwedShot = false;
   }
 
   internal void DisableTargetLock()
@@ -119,6 +144,14 @@ public class TorpedoGun : BaseGun
 
     if (!isFiring)
       return;
+
+    if (stopAfterOwedShot && Time.time > owedShotDeadline)
+    {
+      GameLog.Info(LogCategory.Bullet, "Torpedo: tapped shot could not go out in time, dropped");
+      isFiring = false;
+      ClearOwedShot();
+      return;
+    }
 
     // The gun turns only while shooting, and tracks the target between shots.
     if (IsFishValidForShot(currentTarget))
@@ -196,6 +229,12 @@ public class TorpedoGun : BaseGun
 
     // The server rejects a FIRE sooner than fireIntervalMs.
     nextAllowedFireTime = Time.time + socket.FireIntervalFor(MLFGWeaponIds.Torpedo, minFireCooldown);
+    pressShotOwed = false;
+    if (stopAfterOwedShot)
+    {
+      stopAfterOwedShot = false;
+      isFiring = false;
+    }
     AutoFishManager.Instance?.OnLocalShot();
   }
 
@@ -348,6 +387,7 @@ public class TorpedoGun : BaseGun
   private void StopAndClear()
   {
     isFiring = false;
+    ClearOwedShot();
     currentTarget = null;
     lockedVariant = null;
     hasLastLockedPosition = false;

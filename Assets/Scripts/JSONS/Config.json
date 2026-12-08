@@ -95,7 +95,7 @@
           "min": 120
         }
       },
-      "hitChance": 0.44,
+      "hitChance": 0.4,
       "multiplier": 2,
       "spawnWeight": 45,
       "hitboxRadius": 30
@@ -124,7 +124,7 @@
           "min": 60
         }
       },
-      "hitChance": 0.2933,
+      "hitChance": 0.26667,
       "multiplier": 3,
       "spawnWeight": 40,
       "hitboxRadius": 30
@@ -148,7 +148,7 @@
           "min": 90
         }
       },
-      "hitChance": 0.22,
+      "hitChance": 0.2,
       "multiplier": 4,
       "spawnWeight": 35,
       "hitboxRadius": 35
@@ -176,7 +176,7 @@
           "min": 70
         }
       },
-      "hitChance": 0.176,
+      "hitChance": 0.16,
       "multiplier": 5,
       "spawnWeight": 30,
       "hitboxRadius": 38
@@ -200,7 +200,7 @@
           "min": 80
         }
       },
-      "hitChance": 0.1467,
+      "hitChance": 0.13333,
       "multiplier": 6,
       "spawnWeight": 25,
       "hitboxRadius": 35
@@ -234,7 +234,7 @@
           "dipSpeedFactor": 0.3
         }
       },
-      "hitChance": 0.11,
+      "hitChance": 0.1,
       "multiplier": 8,
       "spawnWeight": 22,
       "hitboxRadius": 55
@@ -263,7 +263,7 @@
           "min": 90
         }
       },
-      "hitChance": 0.2,
+      "hitChance": 0.08,
       "multiplier": 10,
       "spawnWeight": 20,
       "hitboxRadius": 40
@@ -288,7 +288,7 @@
           "min": 70
         }
       },
-      "hitChance": 0.3,
+      "hitChance": 0.06667,
       "multiplier": 12,
       "spawnWeight": 18,
       "hitboxRadius": 38
@@ -312,7 +312,7 @@
           "min": 60
         }
       },
-      "hitChance": 0.4,
+      "hitChance": 0.05333,
       "multiplier": 15,
       "spawnWeight": 16,
       "hitboxRadius": 40
@@ -341,7 +341,7 @@
           "min": 80
         }
       },
-      "hitChance": 0.4,
+      "hitChance": 0.04,
       "multiplier": 20,
       "spawnWeight": 15,
       "hitboxRadius": 40
@@ -379,7 +379,7 @@
           "radius": 30
         }
       ],
-      "hitChance": 0.4,
+      "hitChance": 0.032,
       "multiplier": 25,
       "spawnWeight": 14,
       "hitboxRadius": 30
@@ -403,7 +403,7 @@
           "min": 70
         }
       },
-      "hitChance": 0.4,
+      "hitChance": 0.02667,
       "multiplier": 30,
       "spawnWeight": 12,
       "hitboxRadius": 70
@@ -450,7 +450,7 @@
           "radius": 20
         }
       ],
-      "hitChance": 0.4,
+      "hitChance": 0.02286,
       "multiplier": 35,
       "spawnWeight": 10,
       "hitboxRadius": 55
@@ -474,7 +474,7 @@
           "min": 80
         }
       },
-      "hitChance": 0.4,
+      "hitChance": 0.016,
       "multiplier": 50,
       "spawnWeight": 8,
       "hitboxRadius": 40
@@ -517,7 +517,7 @@
           "radius": 25
         }
       ],
-      "hitChance": 0.4,
+      "hitChance": 0.01455,
       "multiplier": 55,
       "spawnWeight": 7,
       "hitboxRadius": 40
@@ -541,7 +541,7 @@
           "min": 70
         }
       },
-      "hitChance": 0.4,
+      "hitChance": 0.01333,
       "multiplier": 60,
       "spawnWeight": 6,
       "hitboxRadius": 70
@@ -566,7 +566,7 @@
           "min": 80
         }
       },
-      "hitChance": 0.4,
+      "hitChance": 0.01067,
       "multipliers": [
         20,
         25,
@@ -608,7 +608,7 @@
           "min": 70
         }
       },
-      "hitChance": 0.4,
+      "hitChance": 0.00762,
       "multipliers": [
         30,
         35,
@@ -660,7 +660,7 @@
           "dipSpeedFactor": 0.25
         }
       },
-      "hitChance": 0.4,
+      "hitChance": 0.00593,
       "multipliers": [
         40,
         45,
@@ -717,7 +717,7 @@
           "radius": 40
         }
       ],
-      "hitChance": 0.4,
+      "hitChance": 0.3333,
       "effectType": "chain_lightning",
       "multipliers": [
         70,
@@ -772,7 +772,7 @@
           "min": 70
         }
       },
-      "hitChance": 0.4,
+      "hitChance": 0.3333,
       "effectType": "torpedo_blast",
       "multipliers": [
         80,
@@ -840,7 +840,7 @@
           "min": 80
         }
       },
-      "hitChance": 0.4,
+      "hitChance": 0.3333,
       "effectType": "whirlpool",
       "multipliers": [
         90,
@@ -913,14 +913,14 @@
           "radius": 100
         }
       ],
-      "hitChance": 0.4,
+      "hitChance": 0.00667,
       "multipliers": [
         60,
         120,
         180
       ],
       "rewardLabel": "King Squid Rewards",
-      "spawnWeight": 8,
+      "spawnWeight": 6,
       "hitboxRadius": 155,
       "despawnOnKill": false,
       "multiplierWeights": [
@@ -962,14 +962,14 @@
           "radius": 80
         }
       ],
-      "hitChance": 0.4,
+      "hitChance": 0.005,
       "multipliers": [
         80,
         160,
         240
       ],
       "rewardLabel": "Golden Shark Rewards",
-      "spawnWeight": 8,
+      "spawnWeight": 5,
       "hitboxRadius": 107,
       "despawnOnKill": false,
       "multiplierWeights": [
@@ -997,7 +997,7 @@
           "min": 45
         }
       },
-      "hitChance": 0.4,
+      "hitChance": 0.3333,
       "multipliers": [
         3,
         168,
@@ -1005,7 +1005,7 @@
         888
       ],
       "rewardLabel": "Small Prize (3x)",
-      "spawnWeight": 10,
+      "spawnWeight": 6,
       "hitboxRadius": 190,
       "criticalLabel": "Critical Hit Jackpot",
       "despawnOnKill": false,
@@ -1036,14 +1036,14 @@
           "min": 90
         }
       },
-      "hitChance": 0.65,
+      "hitChance": 0.00745,
       "multipliers": [
         66,
         88,
         168
       ],
       "rewardLabel": "Jackpot Fish Win",
-      "spawnWeight": 8,
+      "spawnWeight": 5,
       "hitboxRadius": 80,
       "criticalLabel": "Jackpot Fish Mega Win",
       "multiplierWeights": [
@@ -1094,7 +1094,7 @@
           "radius": 90
         },
         {
-          "offset": 807 ,
+          "offset": 807,
           "radius": 90
         },
         {
@@ -1102,14 +1102,14 @@
           "radius": 90
         }
       ],
-      "hitChance": 0.4,
+      "hitChance": 0.00333,
       "multipliers": [
         160,
         240,
         320
       ],
       "rewardLabel": "Jackpot Dragon Win",
-      "spawnWeight": 2,
+      "spawnWeight": 4,
       "hitboxRadius": 115,
       "criticalLabel": "Jackpot Dragon Mega Win",
       "multiplierWeights": [
@@ -1163,6 +1163,10 @@
       "maxBulletBounces": 0,
       "hitChanceMultiplier": 1
     }
+  },
+  "mapBounds": {
+    "width": 2340,
+    "height": 1080
   },
   "roomLimit": 4,
   "energyBoost": {
@@ -1225,7 +1229,7 @@
     ]
   },
   "spawnInterval": 1500,
-  "maxConcurrentFish": 25,
+  "maxConcurrentFish": 15,
   "formationClearWaitMs": 2000,
   "formationPhaseConfig": {
     "formations": [
@@ -1284,7 +1288,7 @@
       "min": 40000
     },
     "phaseDurationMs": 55000,
-    "triggerProbability": 0.45,
+    "triggerProbability": 0.9,
     "textAnimationDurationMs": 3000
   },
   "lagCompensationWindowMs": 400
