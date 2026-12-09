@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 internal class EffectFish : BaseFish
@@ -11,10 +12,12 @@ internal class EffectFish : BaseFish
   [Header("Effect Fish Shared")]
   [Tooltip("Moves the blue blast effect from the fish center.")]
   [SerializeField] private Vector3 blueBlastLocalOffset = Vector3.zero;
+  // Was effectScaleMultiplier, which also sized the coin blast; the old blueBlastScaleMultiplier (1) is folded in.
   [Tooltip("Size of the blue blast effect.")]
-  [SerializeField] private float blueBlastScaleMultiplier = 1f;
-  [Tooltip("Size of this fish's death effects and coin blast.")]
-  [SerializeField] private float effectScaleMultiplier = 1f;
+  [FormerlySerializedAs("effectScaleMultiplier")]
+  [SerializeField] private float blueBlastScale = 1.6f;
+  [Tooltip("Size of the coin blast on this fish and on every fish its effect kills.")]
+  [SerializeField] private float coinBlastScale = 0.6f;
   [Tooltip("Max seconds to wait for torpedoes still flying at this fish.")]
   [SerializeField] private float effectFishTorpedoWaitTimeout = 2f;
   [Tooltip("Flash color on fish that were hit by the effect but did not die.")]
@@ -868,11 +871,11 @@ internal class EffectFish : BaseFish
 
     var blast = OrangeBlastEffectPool.Instance.GetFromPool();
     blast.transform.SetPositionAndRotation(pos, Quaternion.identity);
-    blast.StartAnimation();
-    blast.OnAnimationComplete = () =>
+    blast.PlayOnce(() =>
     {
-      OrangeBlastEffectPool.Instance.ReturnToPool(blast);
-    };
+      if (OrangeBlastEffectPool.Instance != null)
+        OrangeBlastEffectPool.Instance.ReturnToPool(blast);
+    });
   }
 
   // The crab doesn't die: it races off along the rest of its server path, animation sped up.
@@ -1163,7 +1166,7 @@ internal class EffectFish : BaseFish
 
     effect.transform.SetParent(transform, false);
     effect.transform.localPosition = blueBlastLocalOffset;
-    effect.transform.localScale = Vector3.one * (blueBlastScaleMultiplier * effectScaleMultiplier);
+    effect.transform.localScale = Vector3.one * blueBlastScale;
     blueFishTransientEffects.Add(new PooledEffect
     {
       anim = effect,
@@ -1565,7 +1568,7 @@ internal class EffectFish : BaseFish
 
     Vector3 pos = fish.ColliderMidPoint;
     coinAnimation.transform.SetPositionAndRotation(pos, Quaternion.identity);
-    coinAnimation.transform.localScale = Vector3.one * effectScaleMultiplier;
+    coinAnimation.transform.localScale = Vector3.one * coinBlastScale;
     TryPlayPendingWin();
   }
 

@@ -42,6 +42,10 @@ public class HallSwitcherManager : MonoBehaviour
   [Header("Loading")]
   [Tooltip("Black full-screen panel above all UI, shown while switching halls.")]
   [SerializeField] private GameObject loadingPanel;
+  [Tooltip("Loading image inside the panel; spins clockwise while the panel shows.")]
+  [SerializeField] private RectTransform loadingImage;
+  [Tooltip("Spin speed of the loading image, in degrees per second. Positive spins clockwise, negative anticlockwise, 0 stops it.")]
+  [SerializeField] private float loadingSpinSpeed = 360f;
 
   [Header("Timing (seconds)")]
   [Tooltip("Seconds before the open hall list closes by itself.")]
@@ -77,6 +81,7 @@ public class HallSwitcherManager : MonoBehaviour
   private bool switchInitReceived;
   private Tween switchMinTween;
   private Tween switchTimeoutTween;
+  private Tween loadingSpinTween;
 
   private void Awake()
   {
@@ -119,7 +124,7 @@ public class HallSwitcherManager : MonoBehaviour
 
     SnapClosed();
     if (confirmPopup) confirmPopup.SetActive(false);
-    if (loadingPanel) loadingPanel.SetActive(false);
+    SetLoadingVisible(false);
   }
 
   private void OnDestroy()
@@ -129,6 +134,7 @@ public class HallSwitcherManager : MonoBehaviour
     autoCloseTween?.Kill();
     switchMinTween?.Kill();
     switchTimeoutTween?.Kill();
+    loadingSpinTween?.Kill();
   }
 
   // --------------------------------------------------------
@@ -361,8 +367,7 @@ public class HallSwitcherManager : MonoBehaviour
     switchInitReceived = false;
 
     GunManager.Instance?.SetBulletFiring(false);
-    if (loadingPanel)
-      loadingPanel.SetActive(true);
+    SetLoadingVisible(true);
 
     switchMinTween?.Kill();
     switchMinTween = DOVirtual.DelayedCall(minLoadingDuration, () =>
@@ -407,8 +412,31 @@ public class HallSwitcherManager : MonoBehaviour
     if (ok) GameLog.Info(LogCategory.Socket, message);
     else GameLog.Error(LogCategory.Socket, message);
 
-    if (loadingPanel)
-      loadingPanel.SetActive(false);
+    SetLoadingVisible(false);
     Open();
+  }
+
+  // Shows or hides the loading panel and starts or stops the loading image spin.
+  private void SetLoadingVisible(bool visible)
+  {
+    if (loadingPanel)
+      loadingPanel.SetActive(visible);
+
+    loadingSpinTween?.Kill();
+    loadingSpinTween = null;
+    if (!loadingImage)
+      return;
+
+    loadingImage.localEulerAngles = Vector3.zero;
+    if (!visible || Mathf.Approximately(loadingSpinSpeed, 0f))
+      return;
+
+    // Negative Z is clockwise on screen, so a positive speed turns by -360. One full turn per loop, linear, forever.
+    float turn = loadingSpinSpeed > 0f ? -360f : 360f;
+    loadingSpinTween = loadingImage
+      .DOLocalRotate(new Vector3(0f, 0f, turn), 360f / Mathf.Abs(loadingSpinSpeed), RotateMode.FastBeyond360)
+      .SetRelative()
+      .SetEase(Ease.Linear)
+      .SetLoops(-1, LoopType.Restart);
   }
 }

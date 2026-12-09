@@ -141,8 +141,8 @@ public class GunManager : MonoBehaviour
 
     SeatRig.SetGunVisible(currentGun, false);
 
-    if (localRig != null && localRig.gunSwitchAnimation)
-      localRig.gunSwitchAnimation.StartAnimation();
+    if (localRig != null)
+      localRig.PlayGunSwitch();
     currentGun = newGun;
 
     SeatRig.SetGunVisible(currentGun, true);
@@ -400,7 +400,7 @@ public class GunManager : MonoBehaviour
       return;
 
     localRig.NormalGun?.SetTier(GunTiers.ForBet(betIndex));
-    if (currentGun is SimpleGun && localRig.gunSwitchAnimation)
-      localRig.gunSwitchAnimation.RestartAnimation();
+    if (currentGun is SimpleGun)
+      localRig.PlayGunSwitch();
   }
 }

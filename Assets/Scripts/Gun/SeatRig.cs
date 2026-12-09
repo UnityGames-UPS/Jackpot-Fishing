@@ -15,8 +15,8 @@ public class SeatRig : MonoBehaviour
   [SerializeField] internal BaseGun[] guns;
   [Tooltip("The gun shown first (the normal gun).")]
   [SerializeField] internal BaseGun defaultGun;
-  [Tooltip("Plays when switching back to the normal gun.")]
-  [SerializeField] internal ImageAnimation gunSwitchAnimation;
+  [Tooltip("Spine effect played on a gun switch or bet change. Plays its Starting Animation once; hidden while idle.")]
+  [SerializeField] private SkeletonGraphic gunSwitchSpine;
 
   [Header("Gun Panel")]
   [Tooltip("Bet/balance panel. Shown on every occupied rig; it fills the gap between the cannon and the screen edge.")]
@@ -64,6 +64,7 @@ public class SeatRig : MonoBehaviour
 
   private BaseGun visibleGun;
   private int betIndex = -1;
+  private Spine.TrackEntry gunSwitchEntry;
   private SimpleGun cachedSimpleGun;
   private bool simpleGunCached;
 
@@ -93,6 +94,54 @@ public class SeatRig : MonoBehaviour
     if (seatLocationText)
       foreach (var graphic in seatLocationText.GetComponentsInChildren<Graphic>(true))
         graphic.raycastTarget = false;
+    if (gunSwitchSpine)
+    {
+      gunSwitchSpine.raycastTarget = false;
+      gunSwitchSpine.gameObject.SetActive(false); // idle: hidden, so its setup pose never shows over the gun
+    }
+  }
+
+  // Plays the gun switch effect from the start (restarts it if it's already playing), then hides it.
+  internal void PlayGunSwitch()
+  {
+    if (!gunSwitchSpine)
+      return;
+
+    StopGunSwitch();
+    gunSwitchSpine.gameObject.SetActive(true);
+    if (!gunSwitchSpine.IsValid)
+      gunSwitchSpine.Initialize(false);
+    string animationName = gunSwitchSpine.startingAnimation;
+    if (!gunSwitchSpine.IsValid || gunSwitchSpine.AnimationState == null || string.IsNullOrEmpty(animationName))
+    {
+      GameLog.Warn(LogCategory.UI, "SeatRig: gun switch Spine has no skeleton or Starting Animation");
+      gunSwitchSpine.gameObject.SetActive(false);
+      return;
+    }
+
+    gunSwitchSpine.freeze = false;
+    gunSwitchSpine.Skeleton.SetToSetupPose();
+    gunSwitchEntry = gunSwitchSpine.AnimationState.SetAnimation(0, animationName, false);
+    gunSwitchEntry.Complete += OnGunSwitchComplete;
+    gunSwitchSpine.Update(0f); // first frame now, so the setup pose doesn't flash
+  }
+
+  private void OnGunSwitchComplete(Spine.TrackEntry _)
+  {
+    StopGunSwitch();
+    if (gunSwitchSpine)
+      gunSwitchSpine.gameObject.SetActive(false);
+  }
+
+  private void StopGunSwitch()
+  {
+    if (gunSwitchEntry != null)
+    {
+      gunSwitchEntry.Complete -= OnGunSwitchComplete;
+      gunSwitchEntry = null;
+    }
+    if (gunSwitchSpine && gunSwitchSpine.AnimationState != null)
+      gunSwitchSpine.AnimationState.ClearTracks();
   }
 
   internal void PlaceAt(int seatIndex, Vector2 serverSeat)
@@ -271,8 +320,8 @@ public class SeatRig : MonoBehaviour
   // (The local rig's guns are switched by GunManager, so it checks currentGun instead.)
   private void PlayBetChangeTransition()
   {
-    if (ShowingSimpleGun && gunSwitchAnimation)
-      gunSwitchAnimation.RestartAnimation();
+    if (ShowingSimpleGun)
+      PlayGunSwitch();
   }
 
   // Opponent shots are visual only. The rig switches instantly (no switch animation) to the gun

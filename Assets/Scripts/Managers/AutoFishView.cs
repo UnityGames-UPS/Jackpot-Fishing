@@ -3,8 +3,9 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// One fish card in the auto fishing panel. Goes on the AutoFishView prefab; set variant per
-// instance. Its payout comes from init (gameData.fishes).
+// One fish card in the auto fishing panel (scene objects under AutoShootPanel/FishViews; the
+// fish art is a plain Image or a SkeletonGraphic). Set variant per card. Its payout comes from
+// init (gameData.fishes).
 internal class AutoFishView : MonoBehaviour
 {
   [Header("Fish")]

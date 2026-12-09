@@ -10,8 +10,8 @@ GameObject:
   m_Component:
   - component: {fileID: 6227052734704301441}
   - component: {fileID: 8199654941471597511}
-  - component: {fileID: 4801054864984273054}
-  - component: {fileID: 5141788302540648655}
+  - component: {fileID: -6377081110992767288}
+  - component: {fileID: -1757012668278800336}
   m_Layer: 5
   m_Name: CoinBlastAnimation
   m_TagString: Untagged
@@ -29,7 +29,7 @@ RectTransform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -46,7 +46,7 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4427220850732600037}
   m_CullTransparentMesh: 1
---- !u!114 &4801054864984273054
+--- !u!114 &-6377081110992767288
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -55,10 +55,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 4427220850732600037}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Script: {fileID: 11500000, guid: d85b887af7e6c3f45a2e2d2920d641bc, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: 
-  m_Material: {fileID: 0}
+  m_EditorClassIdentifier: spine-unity::Spine.Unity.SkeletonGraphic
+  m_Material: {fileID: 2100000, guid: b66cf7a186d13054989b33a5c90044e4, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -66,17 +66,51 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 483338227, guid: 47daab9b1481a4138acacf63c1de0e2a, type: 3}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
---- !u!114 &5141788302540648655
+  skeletonDataAsset: {fileID: 11400000, guid: 27b517583f8714c2cbcda559a35c6ebf, type: 2}
+  additiveMaterial: {fileID: 0}
+  multiplyMaterial: {fileID: 0}
+  screenMaterial: {fileID: 0}
+  forceAdditiveMaterial: 0
+  m_SkeletonColor: {r: 1, g: 1, b: 1, a: 1}
+  initialSkinName: 
+  initialFlipX: 0
+  initialFlipY: 0
+  startingAnimation: 
+  startingLoop: 0
+  timeScale: 1
+  freeze: 0
+  layoutScaleMode: 0
+  referenceSize: {x: 1, y: 1}
+  pivotOffset: {x: 0, y: 0}
+  referenceScale: 1
+  layoutScale: 1
+  rectTransformSize: {x: 0, y: 0}
+  editReferenceRect: 0
+  updateWhenInvisible: 3
+  allowMultipleCanvasRenderers: 0
+  canvasRenderers: []
+  separatorSlotNames: []
+  enableSeparatorSlots: 0
+  separatorParts: []
+  updateSeparatorPartLocation: 1
+  updateSeparatorPartScale: 0
+  disableMeshAssignmentOnOverride: 1
+  physicsPositionInheritanceFactor: {x: 1, y: 1}
+  physicsRotationInheritanceFactor: 1
+  physicsMovementRelativeTo: {fileID: 0}
+  meshGenerator:
+    settings:
+      useClipping: 1
+      zSpacing: 0
+      tintBlack: 0
+      canvasGroupCompatible: 0
+      pmaVertexColors: 1
+      addNormals: 0
+      calculateTangents: 0
+      immutableTriangles: 0
+  updateTiming: 1
+  unscaledTime: 0
+--- !u!114 &-1757012668278800336
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -85,30 +119,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 4427220850732600037}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4df924dfe59f94e2cb1e3ce9c145b279, type: 3}
+  m_Script: {fileID: 11500000, guid: 654aaf1e02f8d4ca6b4e32848e89c377, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: 
-  textureArray:
-  - {fileID: 86461609, guid: 47daab9b1481a4138acacf63c1de0e2a, type: 3}
-  - {fileID: -1560172784, guid: 47daab9b1481a4138acacf63c1de0e2a, type: 3}
-  - {fileID: 885479018, guid: 47daab9b1481a4138acacf63c1de0e2a, type: 3}
-  - {fileID: 1271576320, guid: 47daab9b1481a4138acacf63c1de0e2a, type: 3}
-  - {fileID: -521805352, guid: 47daab9b1481a4138acacf63c1de0e2a, type: 3}
-  - {fileID: 483338227, guid: 47daab9b1481a4138acacf63c1de0e2a, type: 3}
-  - {fileID: -54153866, guid: 47daab9b1481a4138acacf63c1de0e2a, type: 3}
-  - {fileID: 704391650, guid: 47daab9b1481a4138acacf63c1de0e2a, type: 3}
-  - {fileID: -2029988831, guid: 47daab9b1481a4138acacf63c1de0e2a, type: 3}
-  - {fileID: 1949642905, guid: 49f9d59e1b53f42798966ff8ef510242, type: 3}
-  - {fileID: 1161067884, guid: 49f9d59e1b53f42798966ff8ef510242, type: 3}
-  - {fileID: -1556391919, guid: 49f9d59e1b53f42798966ff8ef510242, type: 3}
-  - {fileID: 168592230, guid: 49f9d59e1b53f42798966ff8ef510242, type: 3}
-  - {fileID: 1698763222, guid: 49f9d59e1b53f42798966ff8ef510242, type: 3}
-  - {fileID: -533555900, guid: 49f9d59e1b53f42798966ff8ef510242, type: 3}
-  - {fileID: 1343756160, guid: 49f9d59e1b53f42798966ff8ef510242, type: 3}
-  - {fileID: 376033581, guid: 49f9d59e1b53f42798966ff8ef510242, type: 3}
-  rendererDelegate: {fileID: 4801054864984273054}
-  useSharedMaterial: 1
-  doLoopAnimation: 0
-  AnimationSpeed: 16
-  delayBetweenLoop: 0
-  PlayOnAwake: 1
+  m_EditorClassIdentifier: Assembly-CSharp::CoinBlastView
+  skeleton: {fileID: -6377081110992767288}
+  animationName: coin_blast
+  timeScale: 1

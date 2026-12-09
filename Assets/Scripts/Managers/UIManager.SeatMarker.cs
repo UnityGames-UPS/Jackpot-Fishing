@@ -3,8 +3,8 @@ using UnityEngine.UI;
 
 // "Your seat" marker: on every join the local rig shows a looping halo, a bobbing arrow and a
 // "Your Location" label (SeatRig.ShowSeatMarker). The first playfield press (InputManagerView) or a
-// click on one of the dismiss buttons (the right panel) hides it. The left panel, jackpot and hall
-// switcher buttons leave it up.
+// click on one of the dismiss buttons (the right panel, plus the local rig's bet +/- added in
+// BindGunPanel) hides it. The left panel, jackpot and hall switcher buttons leave it up.
 public partial class UIManager
 {
   [Header("Your Seat Marker")]

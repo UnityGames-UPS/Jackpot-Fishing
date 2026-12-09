@@ -6,6 +6,7 @@ using UnityEngine.UI;
 using DG.Tweening;
 using TMPro;
 using System.Linq;
+using Spine.Unity;
 
 public partial class UIManager : MonoBehaviour
 {
@@ -195,10 +196,14 @@ public partial class UIManager : MonoBehaviour
   [SerializeField] private Image energyFillImage;
   [Tooltip("Sends ENERGY_BOOST at the current bet. Interactable only while the server says isReady.")]
   [SerializeField] private Button energyBoostButton;
-  [Tooltip("Placeholder for the electric discharge (art pending): full-screen overlay above the fish, off by default.")]
-  [SerializeField] private GameObject energyBoostPanel;
-  [Tooltip("Seconds the energy boost effect stays on screen.")]
-  [SerializeField] private float energyBoostPanelDuration = 1f;
+  [Tooltip("Full-screen electric blast Spine (electric blast/electric_ball_SkeletonData), above the fish. Off by default.")]
+  [SerializeField] private SkeletonGraphic energyBoostSpine;
+  [Tooltip("Spine animation played once per discharge. Empty = the graphic's Starting Animation.")]
+  [SerializeField] private string energyBoostAnimation = "animation";
+  [Tooltip("Spine playback speed (1 = normal). The effect lasts animation length / speed.")]
+  [SerializeField] private float energyBoostTimeScale = 1f;
+  [Tooltip("Seconds the effect stays on screen if the Spine animation can't be read.")]
+  [SerializeField] private float energyBoostFallbackDuration = 1f;
   private Coroutine energyBoostRoutine;
   private readonly List<(EnergyBoostKill kill, bool own, float at)> energyBoostQueue = new();
   private const float AutoBoostRetrySeconds = 3f;
@@ -352,7 +357,11 @@ public partial class UIManager : MonoBehaviour
       energyBoostButton.onClick.RemoveAllListeners();
       energyBoostButton.onClick.AddListener(OnClickEnergyBoost);
     }
-    if (energyBoostPanel) energyBoostPanel.SetActive(false);
+    if (energyBoostSpine)
+    {
+      energyBoostSpine.raycastTarget = false;
+      energyBoostSpine.gameObject.SetActive(false);
+    }
     OnEnergyChanged();
 
     if (LowBalanceCloseBtn)
@@ -518,16 +527,20 @@ public partial class UIManager : MonoBehaviour
     if (rig.betText) TotalBetText = rig.betText;
     if (rig.balanceText) BalanceText = rig.balanceText;
 
+    // The local rig's bet buttons also dismiss the seat marker (like seatMarkerDismissButtons).
+    // Bound here because the rig is only known at runtime and can change on every init.
     if (PlusBetButton)
     {
       PlusBetButton.onClick.RemoveAllListeners();
       PlusBetButton.onClick.AddListener(() => ChangeBet(true));
+      PlusBetButton.onClick.AddListener(HideSeatMarker);
     }
 
     if (MinusBetButton)
     {
       MinusBetButton.onClick.RemoveAllListeners();
       MinusBetButton.onClick.AddListener(() => ChangeBet(false));
+      MinusBetButton.onClick.AddListener(HideSeatMarker);
     }
 
     SetBetText();
@@ -704,13 +717,13 @@ public partial class UIManager : MonoBehaviour
     socket.SendEnergyBoost(BetCounter, _ => OnEnergyChanged());
   }
 
-  // Our ENERGY_BOOST result or an opponent's game:energy_boost_triggered. Shows the panel for
-  // energyBoostPanelDuration and kills the caught fish left to right across it. A discharge
-  // arriving while the panel is up restarts the timer and joins the queue.
+  // Our ENERGY_BOOST result or an opponent's game:energy_boost_triggered. Plays the full-screen
+  // electric blast once and kills the caught fish left to right across it. A discharge arriving
+  // while it's playing restarts the animation and joins the queue.
   internal void PlayEnergyBoost(List<EnergyBoostKill> kills, bool own)
   {
-    // TODO (art pending): replace the placeholder panel with the electric discharge effect and sound.
-    float duration = Mathf.Max(0.01f, energyBoostPanelDuration);
+    // TODO(art): electric discharge sound.
+    float duration = StartEnergyBoostSpine();
     float now = Time.unscaledTime;
     if (kills != null)
     {
@@ -733,9 +746,56 @@ public partial class UIManager : MonoBehaviour
     OnEnergyChanged();
   }
 
+  // Shows the blast and plays it from the start. Returns how long it lasts on screen.
+  private float StartEnergyBoostSpine()
+  {
+    float fallback = Mathf.Max(0.01f, energyBoostFallbackDuration);
+    if (energyBoostSpine == null)
+      return fallback;
+
+    energyBoostSpine.gameObject.SetActive(true);
+    if (!energyBoostSpine.IsValid)
+      energyBoostSpine.Initialize(false);
+    if (!energyBoostSpine.IsValid || energyBoostSpine.AnimationState == null)
+    {
+      GameLog.Warn(LogCategory.UI, "Energy boost Spine isn't valid (SkeletonDataAsset missing?)");
+      return fallback;
+    }
+
+    string animationName = string.IsNullOrEmpty(energyBoostAnimation)
+      ? energyBoostSpine.startingAnimation
+      : energyBoostAnimation;
+    var animation = string.IsNullOrEmpty(animationName)
+      ? null
+      : energyBoostSpine.Skeleton.Data.FindAnimation(animationName);
+    if (animation == null)
+    {
+      GameLog.Warn(LogCategory.UI, $"Energy boost Spine has no animation '{animationName}'");
+      return fallback;
+    }
+
+    float speed = Mathf.Max(0.01f, energyBoostTimeScale);
+    energyBoostSpine.freeze = false;
+    energyBoostSpine.timeScale = speed;
+    energyBoostSpine.AnimationState.ClearTracks();
+    energyBoostSpine.Skeleton.SetToSetupPose();
+    energyBoostSpine.AnimationState.SetAnimation(0, animation, false);
+    // Draw the first frame now so the setup pose doesn't flash for one frame.
+    energyBoostSpine.Update(0f);
+    return Mathf.Max(0.01f, animation.Duration / speed);
+  }
+
+  private void StopEnergyBoostSpine()
+  {
+    if (energyBoostSpine == null)
+      return;
+    if (energyBoostSpine.AnimationState != null)
+      energyBoostSpine.AnimationState.ClearTracks();
+    energyBoostSpine.gameObject.SetActive(false);
+  }
+
   private IEnumerator EnergyBoostRoutine(float endTime)
   {
-    if (energyBoostPanel) energyBoostPanel.SetActive(true);
     while (Time.unscaledTime < endTime || energyBoostQueue.Count > 0)
     {
       float now = Time.unscaledTime;
@@ -749,7 +809,7 @@ public partial class UIManager : MonoBehaviour
       }
       yield return null;
     }
-    if (energyBoostPanel) energyBoostPanel.SetActive(false);
+    StopEnergyBoostSpine();
     energyBoostRoutine = null;
     OnEnergyChanged();
   }
@@ -917,8 +977,9 @@ public partial class UIManager : MonoBehaviour
     if (fish == null || fish.data == null)
       return;
 
-    if (fish.data.fishType == FishType.Normal ||
-        fish.data.fishType == FishType.Immortal)
+    if (FishManager.Instance == null || !FishManager.Instance.PlaysCoinBlast(fish.data))
+      return;
+    if (CoinBlastAnimPool.Instance == null)
       return;
 
     var coinAnimation = CoinBlastAnimPool.Instance.GetFromPool();

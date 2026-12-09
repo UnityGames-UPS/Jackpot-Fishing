@@ -100,7 +100,7 @@ public class CrabTorpedoBulletView : MonoBehaviour
     phase = Phase.Phase1;
     finished = false;
 
-    PlayLaunchBlast();
+    PlayBlast(transform.position);
     gameObject.SetActive(true);
   }
 
@@ -239,18 +239,19 @@ public class CrabTorpedoBulletView : MonoBehaviour
     return (idealFrameRate * frameCount * frameCount) / phase1Duration;
   }
 
-  private void PlayLaunchBlast()
+  // Same explosion as the player torpedo; plays at launch and where the torpedo lands.
+  private void PlayBlast(Vector3 pos)
   {
     if (BlastAnimationPool.Instance == null)
       return;
 
     var blast = BlastAnimationPool.Instance.GetFromPool();
-    blast.transform.SetPositionAndRotation(transform.position, Quaternion.identity);
-    blast.StartAnimation();
-    blast.OnAnimationComplete = () =>
+    blast.transform.SetPositionAndRotation(pos, Quaternion.identity);
+    blast.PlayOnce(() =>
     {
-      BlastAnimationPool.Instance.ReturnToPool(blast);
-    };
+      if (BlastAnimationPool.Instance != null)
+        BlastAnimationPool.Instance.ReturnToPool(blast);
+    });
   }
 
   private void ResolveImpact(Vector3 pos)
@@ -258,6 +259,7 @@ public class CrabTorpedoBulletView : MonoBehaviour
     if (onHit != null)
       onHit(pos);
 
+    PlayBlast(pos);
     PlayCoinBlast(pos);
     Finish();
   }

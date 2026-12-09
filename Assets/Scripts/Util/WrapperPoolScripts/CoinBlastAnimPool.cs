@@ -1,7 +1,4 @@
-using DG.Tweening;
-using UnityEngine;
-
-internal class CoinBlastAnimPool : GenericObjectPool<ImageAnimation>
+internal class CoinBlastAnimPool : GenericObjectPool<CoinBlastView>
 {
   internal static CoinBlastAnimPool Instance;
 
@@ -9,15 +6,5 @@ internal class CoinBlastAnimPool : GenericObjectPool<ImageAnimation>
   {
     base.Start();
     Instance = this;
-  }
-
-  internal override ImageAnimation GetFromPool()
-  {
-    var anim = base.GetFromPool();
-    anim.OnAnimationComplete = () =>
-    {
-      anim.gameObject.SetActive(false); 
-    };
-    return anim;
   }
 }

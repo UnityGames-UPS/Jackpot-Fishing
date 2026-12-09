@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using System;
+using DG.Tweening;
 
 internal class ImageAnimation : MonoBehaviour
 {
@@ -32,6 +33,10 @@ internal class ImageAnimation : MonoBehaviour
   public bool PlayOnAwake = false;
   public Action OnAnimationComplete;
 
+  // Set by PlayOnce: called exactly once when that play ends, whether it finished, was stopped or was switched off.
+  private Action onceDone;
+  private bool playingOnce;
+
   void OnValidate()
   {
     if (rendererDelegate == null)
@@ -55,7 +60,9 @@ internal class ImageAnimation : MonoBehaviour
 
   private void OnDisable()
   {
-    StopAnimation();
+    // Unity refuses SetActive / SetParent on an object that is switching off, and onDone usually
+    // returns this object to its pool, so run it on the next DOTween update instead.
+    StopAnimation(deferOnceDone: true);
   }
 
   private void AnimationProcess()
@@ -65,7 +72,7 @@ internal class ImageAnimation : MonoBehaviour
     if (indexOfTexture == textureArray.Count)
     {
       indexOfTexture = 0;
-      if (doLoopAnimation)
+      if (doLoopAnimation && !playingOnce)
       {
         Invoke("AnimationProcess", delayBetweenAnimation + delayBetweenLoop);
       }
@@ -73,6 +80,7 @@ internal class ImageAnimation : MonoBehaviour
       {
         currentAnimationState = ImageState.NONE;
         OnAnimationComplete?.Invoke();
+        FinishOnce(false);
       }
     }
     else
@@ -91,6 +99,45 @@ internal class ImageAnimation : MonoBehaviour
       currentAnimationState = ImageState.PLAYING;
       Invoke("AnimationProcess", delayBetweenAnimation);
     }
+  }
+
+  // Plays the frames once from the start (ignores doLoopAnimation) and calls onDone exactly once when
+  // the play ends: finished, stopped, restarted or switched off. Use it for fire-and-forget pooled
+  // effects so they always go back to their pool. Clears OnAnimationComplete, which pooled objects
+  // can still hold from an earlier use.
+  internal void PlayOnce(Action onDone)
+  {
+    FinishOnce(false); // an earlier PlayOnce that is cut short still gets its callback
+    OnAnimationComplete = null;
+
+    if (textureArray == null || textureArray.Count == 0)
+    {
+      onDone?.Invoke();
+      return;
+    }
+
+    CancelInvoke("AnimationProcess");
+    currentAnimationState = ImageState.NONE;
+    onceDone = onDone;
+    playingOnce = true;
+    StartAnimation();
+  }
+
+  private void FinishOnce(bool defer)
+  {
+    if (!playingOnce)
+      return;
+
+    playingOnce = false;
+    Action done = onceDone;
+    onceDone = null;
+    if (done == null)
+      return;
+
+    if (defer)
+      DOVirtual.DelayedCall(0f, () => done(), ignoreTimeScale: true);
+    else
+      done();
   }
 
   // Plays from frame 0 right away, even mid-play (StartAnimation ignores calls while playing).
@@ -143,7 +190,9 @@ internal class ImageAnimation : MonoBehaviour
     }
   }
 
-  public void StopAnimation()
+  public void StopAnimation() => StopAnimation(deferOnceDone: false);
+
+  private void StopAnimation(bool deferOnceDone)
   {
     if (currentAnimationState != 0)
     {
@@ -152,6 +201,7 @@ internal class ImageAnimation : MonoBehaviour
       CancelInvoke("AnimationProcess");
       currentAnimationState = ImageState.NONE;
     }
+    FinishOnce(deferOnceDone);
   }
 
   public void RevertToInitialState()

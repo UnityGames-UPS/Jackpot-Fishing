@@ -70,7 +70,9 @@ internal class FishManager : MonoBehaviour
   [Tooltip("Dying fish are moved here so their effects draw on top.")]
   [SerializeField] private Transform animParent;
   [Header("Coin Blast Scales")]
-  [Tooltip("Coin blast size for normal fish.")]
+  [Tooltip("Normal fish that still play a coin blast when killed (server fish type). Other normal fish don't.")]
+  [SerializeField] private List<string> normalFishWithCoinBlast = new List<string> { "hammerhead_shark", "manta_ray" };
+  [Tooltip("Coin blast size for normal fish (only the ones listed above).")]
   [SerializeField] private float normalCoinBlastScale = 1f;
   [Tooltip("Coin blast size for special fish.")]
   [SerializeField] private float specialCoinBlastScale = 1f;
@@ -952,6 +954,19 @@ internal class FishManager : MonoBehaviour
       });
     }
     UIManager.Instance?.PlayEnergyBoost(kills, true);
+  }
+
+  // Normal and immortal fish skip the coin blast, except the normal fish listed in normalFishWithCoinBlast.
+  internal bool PlaysCoinBlast(FishData data)
+  {
+    if (data == null)
+      return false;
+    return data.fishType switch
+    {
+      FishType.Immortal => false,
+      FishType.Normal => normalFishWithCoinBlast != null && normalFishWithCoinBlast.Contains(data.variant),
+      _ => true
+    };
   }
 
   internal float GetCoinBlastScale(FishType fishType)

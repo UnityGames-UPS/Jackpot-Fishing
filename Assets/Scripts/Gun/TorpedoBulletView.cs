@@ -362,11 +362,11 @@ public class TorpedoBulletView : MonoBehaviour
   {
     var blast = BlastAnimationPool.Instance.GetFromPool();
     blast.transform.SetPositionAndRotation(pos, Quaternion.identity);
-    blast.StartAnimation();
-    blast.OnAnimationComplete = () =>
+    blast.PlayOnce(() =>
     {
-      BlastAnimationPool.Instance.ReturnToPool(blast);
-    };
+      if (BlastAnimationPool.Instance != null)
+        BlastAnimationPool.Instance.ReturnToPool(blast);
+    });
   }
 
   void Finish()
