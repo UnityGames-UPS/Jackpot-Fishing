@@ -1,0 +1,9 @@
+gun_tap_halo.png
+size:436,304
+filter:Linear,Linear
+pma:true
+circle
+bounds:2,2,300,300
+tap_halo
+bounds:304,160,130,142
+offsets:1,2,132,146

@@ -1,0 +1,49 @@
+electric_ball.png
+size:172,792
+filter:Linear,Linear
+pma:true
+Electricity 007/Electricity 007_00000
+bounds:98,56,94,34
+offsets:0,3,100,44
+rotate:90
+Electricity 007/Electricity 007_00001
+bounds:97,53,1,1
+Electricity 007/Electricity 007_00003
+bounds:97,53,1,1
+Electricity 007/Electricity 007_00005
+bounds:97,53,1,1
+Electricity 007/Electricity 007_00007
+bounds:97,53,1,1
+Electricity 007/Electricity 007_00008
+bounds:97,53,1,1
+Electricity 007/Electricity 007_00010
+bounds:97,53,1,1
+Electricity 007/Electricity 007_00002
+bounds:2,33,93,32
+offsets:0,5,100,44
+Electricity 007/Electricity 007_00004
+bounds:2,2,93,29
+offsets:0,6,100,44
+Electricity 007/Electricity 007_00006
+bounds:134,57,93,34
+offsets:0,5,100,44
+rotate:90
+Electricity 007/Electricity 007_00009
+bounds:2,109,94,41
+offsets:0,0,100,44
+Electricity 007/Electricity 007_00011
+bounds:2,67,94,40
+offsets:0,0,100,44
+eb_1
+bounds:2,152,156,163
+offsets:7,3,170,166
+rotate:90
+eb_2
+bounds:2,310,161,158
+offsets:6,6,175,164
+eb_3
+bounds:2,470,163,158
+offsets:6,4,172,163
+eb_4
+bounds:2,630,162,159
+offsets:1,6,172,166
