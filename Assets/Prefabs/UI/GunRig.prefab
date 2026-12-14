@@ -1040,7 +1040,7 @@ MonoBehaviour:
   - {fileID: 1232831478590216360}
   - {fileID: 6062129622399079671}
   defaultGun: {fileID: 8475745470920241406}
-  gunSwitchSpine: {fileID: 644488058570801277}
+  gunSwitchSpine: {fileID: 8599117524742461796}
   gunPanel: {fileID: 3117436866221407437}
   plusBetButton: {fileID: 8520819035178262953}
   minusBetButton: {fileID: 7576665019947573116}
@@ -1609,7 +1609,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 3.2, y: -19.2}
+  m_AnchoredPosition: {x: 3.2, y: -47}
   m_SizeDelta: {x: 190, y: 218.5}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!222 &2134601968926870059
@@ -1640,7 +1640,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: b79bdb1b7702449ed92cbb0a76939978, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e5f04d4e30984494cb005cb1136e8170, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1

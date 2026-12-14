@@ -52060,6 +52060,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1177030584}
     m_Modifications:
+    - target: {fileID: 345967372652884539, guid: 13aa23802326444c4a286b48067baf97, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -47
+      objectReference: {fileID: 0}
     - target: {fileID: 1232831478590216360, guid: 13aa23802326444c4a286b48067baf97, type: 3}
       propertyPath: torpedoLockRect
       value: 
@@ -52144,6 +52148,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3667786544509205600, guid: 13aa23802326444c4a286b48067baf97, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e5f04d4e30984494cb005cb1136e8170, type: 3}
     - target: {fileID: 3803451406342857312, guid: 13aa23802326444c4a286b48067baf97, type: 3}
       propertyPath: gunSwitchSpine
       value: 
@@ -52151,6 +52159,10 @@ PrefabInstance:
     - target: {fileID: 4769541024904093641, guid: 13aa23802326444c4a286b48067baf97, type: 3}
       propertyPath: m_Name
       value: GunRig
+      objectReference: {fileID: 0}
+    - target: {fileID: 4883616567516737240, guid: 13aa23802326444c4a286b48067baf97, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6062129622399079671, guid: 13aa23802326444c4a286b48067baf97, type: 3}
       propertyPath: canvas
@@ -52164,6 +52176,14 @@ PrefabInstance:
       propertyPath: laserImpactBGAnimation
       value: 
       objectReference: {fileID: 211605844}
+    - target: {fileID: 6568798613800056894, guid: 13aa23802326444c4a286b48067baf97, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8981175383057437896, guid: 13aa23802326444c4a286b48067baf97, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
