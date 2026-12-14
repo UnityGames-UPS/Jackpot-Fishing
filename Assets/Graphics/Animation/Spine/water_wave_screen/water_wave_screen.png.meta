@@ -20,6 +20,9 @@ TextureImporter:
   - first:
       213: -7138327327339104138
     second: water_wave_screen_5
+  - first:
+      213: 821013278767387171
+    second: water_wave_screen_6
   externalObjects: {}
   serializedVersion: 13
   mipmaps:

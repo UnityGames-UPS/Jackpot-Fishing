@@ -1330,9 +1330,10 @@ public class SocketIOManager : MonoBehaviour
   private void OnFormationAlert(JObject payload)
   {
     var alert = payload.ToObject<FormationAlertPayload>();
-    GameLog.Info(LogCategory.Fish, WithJson("Formation alert: " + alert?.message, inboundJson));
-    FishManager.Instance?.OnFormationAlert(alert?.message);
-    // TODO: tide warning banner (art pending).
+    double ms = alert?.OverlayMs ?? 0;
+    GameLog.Info(LogCategory.Fish, WithJson(
+      $"Formation alert: {alert?.message} (overlay {(ms > 0 ? ms.ToString("0") + " ms from the server" : "Inspector duration")})", inboundJson));
+    FishManager.Instance?.OnFormationAlert(alert?.message, (float)(ms / 1000.0));
   }
 
   // Our own join is also broadcast; game:init already set up our seat, so skip it.

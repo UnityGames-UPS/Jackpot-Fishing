@@ -510,7 +510,7 @@ public class LaserStoppedPayload
   public string targetFishId;
 }
 
-// game:fish_clear (School_Of_Fishes.md). reason is "formation_clear"; exitMs defaults to 2000.
+// game:fish_clear (School_Of_Fishes.md; no longer sent, see FishManager.ClearFish). reason is "formation_clear"; exitMs defaults to 2000.
 [Serializable]
 public class FishClearPayload
 {
@@ -523,6 +523,13 @@ public class FishClearPayload
 public class FormationAlertPayload
 {
   public string message;
+  // Not confirmed: how long the alert overlay should run. Any of these, in ms, if the server sends
+  // one (config formationPhaseConfig.textAnimationDurationMs); otherwise the Inspector value.
+  public double? textAnimationDurationMs;
+  public double? durationMs;
+  public double? alertMs;
+
+  internal double? OverlayMs => textAnimationDurationMs ?? durationMs ?? alertMs;
 }
 
 [Serializable]

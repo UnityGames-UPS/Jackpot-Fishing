@@ -9,7 +9,7 @@ internal class FishManager : MonoBehaviour
 {
   internal static FishManager Instance;
 
-  [Header("Editor Mock (M spawns, K kills, F toggles a room freeze, Shift+F extends it, C clears for a fish tide and starts a formation phase)")]
+  [Header("Editor Mock (M spawns, K kills, F toggles a room freeze, Shift+F extends it, C plays a fish tide alert, Shift+C also clears every fish)")]
   [Tooltip("Editor only: turn on the M / K / F test keys.")]
   [SerializeField] private bool enableMockSpawning = true;
   [Tooltip("Editor only: which entry in Fish Visual Definitions M spawns.")]
@@ -194,12 +194,13 @@ internal class FishManager : MonoBehaviour
     else if (Input.GetKeyDown(KeyCode.E))
       MockEnergyBoost();
 
-    // A fish tide: the clear, then (at once, not 2 s later) the formation alert, so M spawns
-    // during an F freeze count as formation fish.
+    // A fish tide alert (overlay and wave); M spawns during an F freeze then count as formation
+    // fish. Shift+C also runs the old game:fish_clear on every fish.
     if (Input.GetKeyDown(KeyCode.C))
     {
-      ClearFish(activeFishes.ConvertAll(f => f.Id), 2000, "mock");
-      OnFormationAlert("mock");
+      if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
+        ClearFish(activeFishes.ConvertAll(f => f.Id), 2000, "mock");
+      OnFormationAlert("mock", 0f);
     }
   }
 #endif
@@ -387,7 +388,9 @@ internal class FishManager : MonoBehaviour
     fish.Kill();
   }
 
-  // game:fish_clear (fish tide). The server already removed these fish and sends no
+  // game:fish_clear (old fish tide, no longer sent: the server now speeds the old fish up in their
+  // own fish_spawned keyframes before a formation). Kept in case it comes back; it no longer
+  // starts the tide overlay (game:formation_alert does). The server already removed these fish and sends no
   // fish_despawned for them. Each one stops being hittable or pickable right away (State
   // Leaving, so locks and lasers drop it like any fish that swims off) and rushes along the rest
   // of its path like the escaping torpedo crab, reaching the end within exitMs. Fish already
@@ -396,7 +399,6 @@ internal class FishManager : MonoBehaviour
   internal void ClearFish(List<string> fishIds, double exitMs, string reason)
   {
     float exitSeconds = exitMs > 0 ? (float)(exitMs / 1000.0) : DefaultFishClearSeconds;
-    UIManager.Instance?.ShowFishTideIntro();
     IEnumerable<BaseFish> targets = fishIds != null ? ResolveFish(fishIds) : activeFishes.ToArray();
 
     int rushed = 0, skipped = 0, dropped = 0;
@@ -632,11 +634,12 @@ internal class FishManager : MonoBehaviour
     return sinceAlertMs >= 0 && sinceAlertMs < FormationPhaseMs;
   }
 
-  // game:formation_alert: the formation's fish follow right after it.
-  internal void OnFormationAlert(string message)
+  // game:formation_alert: plays the tide overlay (dim, banner, wave wipe) over overlaySeconds
+  // (<= 0: UIManager.fishTideDuration); the formation's fish arrive after it.
+  internal void OnFormationAlert(string message, float overlaySeconds)
   {
     formationAlertAtMs = ServerClock.NowMs;
-    UIManager.Instance?.PlayFishTideWave();
+    UIManager.Instance?.PlayFishTide(overlaySeconds);
     if (RoomFreeze.IsFrozen)
       GameLog.Warn(LogCategory.Fish, WithEventJson(
         $"{FormationFreezeTag} Formation alert \"{message}\" during a room freeze ({RoomFreeze.EndMs - ServerClock.NowMs:F0} ms left): " +

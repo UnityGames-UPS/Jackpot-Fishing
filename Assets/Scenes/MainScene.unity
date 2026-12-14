@@ -2479,6 +2479,7 @@ MonoBehaviour:
   JSManager: {fileID: 65143892}
   TestSocketURI: https://devrealtime.dingdinghouse.com/
   testToken: 9fe67aae8bc34b5ead0c8bd7db92a461
+  focusTimeoutEnabled: 1
   requestAckTimeout: 5
   clockSyncWait: 2
   bets: []
@@ -20016,6 +20017,7 @@ MonoBehaviour:
   fishTidePanelAlpha: 0.2
   fishTideBanner: {fileID: 1181738773}
   fishTideFadeIn: 0.3
+  fishTideDuration: 3
   fishTideWaveSpine: {fileID: 680966990}
   fishTideWaveAnimation: animation
   fishTideFadeOutAt: 0.55

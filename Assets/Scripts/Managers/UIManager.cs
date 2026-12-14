@@ -173,7 +173,7 @@ public partial class UIManager : MonoBehaviour
   [Tooltip("Auto select button. Not used right now.")]
   [SerializeField] private Button AutoSelectBtn;
 
-  [Header("Fish Tide (fish_clear: panel + banner fade in; formation_alert: wave, banner fades under it)")]
+  [Header("Fish Tide (formation_alert: panel + banner fade in, then the wave wipes them off)")]
   [Tooltip("Black full-screen panel (BgPanel) that dims the screen during the tide. Raycast Target off.")]
   [SerializeField] private Image fishTidePanel;
   [Tooltip("Panel alpha while the tide is on.")]
@@ -182,6 +182,8 @@ public partial class UIManager : MonoBehaviour
   [SerializeField] private CanvasGroup fishTideBanner;
   [Tooltip("Seconds the panel and banner take to fade in.")]
   [SerializeField, Min(0f)] private float fishTideFadeIn = 0.3f;
+  [Tooltip("Seconds from the alert until the panel and banner are gone (config formationPhaseConfig.textAnimationDurationMs). The wave starts so its wipe ends here; the wave's tail plays on after. The alert's own duration, if it sends one, wins.")]
+  [SerializeField, Min(0.5f)] private float fishTideDuration = 3f;
   [Tooltip("Full-screen wave Spine (water_wave_screen), above the banner. Leave it inactive in the scene.")]
   [SerializeField] private SkeletonGraphic fishTideWaveSpine;
   [Tooltip("Animation played on fishTideWaveSpine.")]
@@ -1203,50 +1205,37 @@ public partial class UIManager : MonoBehaviour
   }
 
   // FISH TIDE
-  // game:fish_clear: the panel dims the screen and the banner fades in while the fish rush off.
-  // game:formation_alert (~2 s later): the wave sweeps right to left over the banner; once it covers
-  // the banner (fishTideFadeOutAt) the banner and panel fade out under it.
-
-  internal void ShowFishTideIntro()
+  // game:formation_alert starts the whole overlay (game:fish_clear is gone: the server now rushes
+  // the old fish off through their own spawn keyframes). The panel dims the screen and the banner
+  // fades in, both hold, then the wave sweeps right to left; once it covers the banner
+  // (fishTideFadeOutAt) the banner and panel fade out under it. The wave is timed so that fade
+  // ends at durationSeconds (fishTideDuration when <= 0); the formation's fish follow.
+  internal void PlayFishTide(float durationSeconds = 0f)
   {
-    fishTideFade?.Kill();
+    float duration = durationSeconds > 0f ? durationSeconds : fishTideDuration;
+    float fadeOut = Mathf.Max(fishTideBannerFadeOut, fishTidePanelFadeOut);
+    float fadeIn = Mathf.Min(fishTideFadeIn, duration);
+    // The wipe starts no earlier than the end of the fade in (a short duration runs over).
+    float waveAt = Mathf.Max(fadeIn, duration - fishTideFadeOutAt - fadeOut);
+    float fadeOutAt = waveAt + fishTideFadeOutAt;
+
+    HideFishTide();
     fishTideFade = DOTween.Sequence();
     if (fishTidePanel)
     {
       fishTidePanel.gameObject.SetActive(true);
-      fishTideFade.Join(fishTidePanel.DOFade(fishTidePanelAlpha, fishTideFadeIn));
+      fishTideFade.Insert(0f, fishTidePanel.DOFade(fishTidePanelAlpha, fadeIn));
+      fishTideFade.Insert(fadeOutAt, fishTidePanel.DOFade(0f, fishTidePanelFadeOut));
     }
     if (fishTideBanner)
     {
       fishTideBanner.gameObject.SetActive(true);
-      fishTideFade.Join(fishTideBanner.DOFade(1f, fishTideFadeIn));
+      fishTideFade.Insert(0f, fishTideBanner.DOFade(1f, fadeIn));
+      fishTideFade.Insert(fadeOutAt, fishTideBanner.DOFade(0f, fishTideBannerFadeOut));
     }
-  }
-
-  // If no fish_clear came first (the screen was already empty), the panel and banner fade in from 0
-  // until the wave reaches them.
-  internal void PlayFishTideWave()
-  {
-    fishTideFade?.Kill();
-    fishTideFade = DOTween.Sequence();
-    float fadeIn = Mathf.Min(fishTideFadeIn, fishTideFadeOutAt);
-    if (fishTidePanel)
-    {
-      fishTidePanel.gameObject.SetActive(true);
-      if (fishTidePanel.color.a < fishTidePanelAlpha)
-        fishTideFade.Insert(0f, fishTidePanel.DOFade(fishTidePanelAlpha, fadeIn));
-      fishTideFade.Insert(fishTideFadeOutAt, fishTidePanel.DOFade(0f, fishTidePanelFadeOut));
-    }
-    if (fishTideBanner)
-    {
-      fishTideBanner.gameObject.SetActive(true);
-      if (fishTideBanner.alpha < 1f)
-        fishTideFade.Insert(0f, fishTideBanner.DOFade(1f, fadeIn));
-      fishTideFade.Insert(fishTideFadeOutAt, fishTideBanner.DOFade(0f, fishTideBannerFadeOut));
-    }
+    fishTideFade.InsertCallback(waveAt, StartFishTideWave);
     fishTideFade.OnComplete(HideFishTideBanner);
-
-    StartFishTideWave();
+    GameLog.Info(LogCategory.UI, $"Fish tide overlay ({duration:F1}s, wave at {waveAt:F2}s)");
   }
 
   private void StartFishTideWave()
