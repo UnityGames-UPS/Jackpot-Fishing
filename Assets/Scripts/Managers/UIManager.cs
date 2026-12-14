@@ -173,6 +173,28 @@ public partial class UIManager : MonoBehaviour
   [Tooltip("Auto select button. Not used right now.")]
   [SerializeField] private Button AutoSelectBtn;
 
+  [Header("Fish Tide (fish_clear: panel + banner fade in; formation_alert: wave, banner fades under it)")]
+  [Tooltip("Black full-screen panel (BgPanel) that dims the screen during the tide. Raycast Target off.")]
+  [SerializeField] private Image fishTidePanel;
+  [Tooltip("Panel alpha while the tide is on.")]
+  [SerializeField, Range(0f, 1f)] private float fishTidePanelAlpha = 0.2f;
+  [Tooltip("CanvasGroup on TextBgImg: the 'school of fish coming' banner.")]
+  [SerializeField] private CanvasGroup fishTideBanner;
+  [Tooltip("Seconds the panel and banner take to fade in.")]
+  [SerializeField, Min(0f)] private float fishTideFadeIn = 0.3f;
+  [Tooltip("Full-screen wave Spine (water_wave_screen), above the banner. Leave it inactive in the scene.")]
+  [SerializeField] private SkeletonGraphic fishTideWaveSpine;
+  [Tooltip("Animation played on fishTideWaveSpine.")]
+  [SerializeField] private string fishTideWaveAnimation = "animation";
+  [Tooltip("Seconds into the wave when it covers the banner; the banner and panel start fading out then. The wave crosses the screen's middle at about 0.55 s.")]
+  [SerializeField, Min(0f)] private float fishTideFadeOutAt = 0.55f;
+  [Tooltip("Seconds the banner takes to fade out under the wave.")]
+  [SerializeField, Min(0f)] private float fishTideBannerFadeOut = 0.2f;
+  [Tooltip("Seconds the panel takes to fade out.")]
+  [SerializeField, Min(0f)] private float fishTidePanelFadeOut = 0.5f;
+  private Coroutine fishTideWaveRoutine;
+  private Sequence fishTideFade;
+
   [Header("Freeze (art pending, all optional)")]
   [Tooltip("Freezes all fish. Costs coins.")]
   [SerializeField] private Button freezeButton;
@@ -371,6 +393,14 @@ public partial class UIManager : MonoBehaviour
     }
     if (freezeOverlay) freezeOverlay.gameObject.SetActive(false);
     HideFreezeSpine();
+    // The tide overlay must never swallow taps.
+    if (fishTideWaveSpine) fishTideWaveSpine.raycastTarget = false;
+    if (fishTideBanner)
+    {
+      fishTideBanner.interactable = false;
+      fishTideBanner.blocksRaycasts = false;
+    }
+    HideFishTide();
 
     if (energyBoostButton)
     {
@@ -577,6 +607,7 @@ public partial class UIManager : MonoBehaviour
   {
     // Each hall has its own bet list, so an index from the last init may not exist.
     OnBetChanged(0);
+    HideFishTide(); // new room: drop a tide from the old one
     if (freezeCostText && SocketIOManager.Instance != null)
       freezeCostText.text = SocketIOManager.Instance.FreezeCost.ToString("0.##");
   }
@@ -1080,6 +1111,132 @@ public partial class UIManager : MonoBehaviour
     if (animation == null)
       GameLog.Warn(LogCategory.UI, $"Freeze Spine has no animation '{name}'");
     return animation;
+  }
+
+  // FISH TIDE
+  // game:fish_clear: the panel dims the screen and the banner fades in while the fish rush off.
+  // game:formation_alert (~2 s later): the wave sweeps right to left over the banner; once it covers
+  // the banner (fishTideFadeOutAt) the banner and panel fade out under it.
+
+  internal void ShowFishTideIntro()
+  {
+    fishTideFade?.Kill();
+    fishTideFade = DOTween.Sequence();
+    if (fishTidePanel)
+    {
+      fishTidePanel.gameObject.SetActive(true);
+      fishTideFade.Join(fishTidePanel.DOFade(fishTidePanelAlpha, fishTideFadeIn));
+    }
+    if (fishTideBanner)
+    {
+      fishTideBanner.gameObject.SetActive(true);
+      fishTideFade.Join(fishTideBanner.DOFade(1f, fishTideFadeIn));
+    }
+  }
+
+  // If no fish_clear came first (the screen was already empty), the panel and banner fade in from 0
+  // until the wave reaches them.
+  internal void PlayFishTideWave()
+  {
+    fishTideFade?.Kill();
+    fishTideFade = DOTween.Sequence();
+    float fadeIn = Mathf.Min(fishTideFadeIn, fishTideFadeOutAt);
+    if (fishTidePanel)
+    {
+      fishTidePanel.gameObject.SetActive(true);
+      if (fishTidePanel.color.a < fishTidePanelAlpha)
+        fishTideFade.Insert(0f, fishTidePanel.DOFade(fishTidePanelAlpha, fadeIn));
+      fishTideFade.Insert(fishTideFadeOutAt, fishTidePanel.DOFade(0f, fishTidePanelFadeOut));
+    }
+    if (fishTideBanner)
+    {
+      fishTideBanner.gameObject.SetActive(true);
+      if (fishTideBanner.alpha < 1f)
+        fishTideFade.Insert(0f, fishTideBanner.DOFade(1f, fadeIn));
+      fishTideFade.Insert(fishTideFadeOutAt, fishTideBanner.DOFade(0f, fishTideBannerFadeOut));
+    }
+    fishTideFade.OnComplete(HideFishTideBanner);
+
+    StartFishTideWave();
+  }
+
+  private void StartFishTideWave()
+  {
+    if (fishTideWaveSpine == null)
+    {
+      GameLog.Warn(LogCategory.UI, "Fish tide wave: fishTideWaveSpine isn't assigned on UIManager");
+      return;
+    }
+    StopFishTideWave();
+
+    fishTideWaveSpine.gameObject.SetActive(true);
+    if (!fishTideWaveSpine.gameObject.activeInHierarchy)
+      GameLog.Warn(LogCategory.UI, "Fish tide wave: a parent of the wave Spine is inactive, so it won't show");
+    if (!fishTideWaveSpine.IsValid)
+      fishTideWaveSpine.Initialize(false);
+    var animation = fishTideWaveSpine.IsValid ? fishTideWaveSpine.Skeleton.Data.FindAnimation(fishTideWaveAnimation) : null;
+    if (animation == null)
+    {
+      GameLog.Warn(LogCategory.UI, $"Fish tide wave: Spine has no animation '{fishTideWaveAnimation}' (or no SkeletonDataAsset)");
+      fishTideWaveSpine.gameObject.SetActive(false);
+      return;
+    }
+
+    fishTideWaveSpine.freeze = false;
+    fishTideWaveSpine.AnimationState.ClearTracks();
+    fishTideWaveSpine.Skeleton.SetToSetupPose();
+    fishTideWaveSpine.AnimationState.SetAnimation(0, animation, false);
+    fishTideWaveSpine.Update(0f); // first frame now, so the setup pose doesn't flash
+    float seconds = animation.Duration / Mathf.Max(0.01f, fishTideWaveSpine.timeScale);
+    GameLog.Info(LogCategory.UI, $"Fish tide wave ({seconds:F1}s)");
+    fishTideWaveRoutine = StartCoroutine(StopFishTideWaveAfter(seconds));
+  }
+
+  private IEnumerator StopFishTideWaveAfter(float seconds)
+  {
+    yield return new WaitForSecondsRealtime(seconds);
+    fishTideWaveRoutine = null;
+    StopFishTideWave();
+  }
+
+  private void StopFishTideWave()
+  {
+    if (fishTideWaveRoutine != null)
+    {
+      StopCoroutine(fishTideWaveRoutine);
+      fishTideWaveRoutine = null;
+    }
+    if (fishTideWaveSpine == null)
+      return;
+    if (fishTideWaveSpine.AnimationState != null)
+      fishTideWaveSpine.AnimationState.ClearTracks();
+    fishTideWaveSpine.gameObject.SetActive(false);
+  }
+
+  // Panel and banner off at alpha 0 (off rather than just transparent, so the full-screen panel
+  // isn't drawn every frame).
+  private void HideFishTideBanner()
+  {
+    fishTideFade?.Kill();
+    fishTideFade = null;
+    if (fishTidePanel)
+    {
+      var color = fishTidePanel.color;
+      color.a = 0f;
+      fishTidePanel.color = color;
+      fishTidePanel.gameObject.SetActive(false);
+    }
+    if (fishTideBanner)
+    {
+      fishTideBanner.alpha = 0f;
+      fishTideBanner.gameObject.SetActive(false);
+    }
+  }
+
+  private void HideFishTide()
+  {
+    HideFishTideBanner();
+    StopFishTideWave();
   }
 
   private void HideFreezeSpine()

@@ -396,6 +396,7 @@ internal class FishManager : MonoBehaviour
   internal void ClearFish(List<string> fishIds, double exitMs, string reason)
   {
     float exitSeconds = exitMs > 0 ? (float)(exitMs / 1000.0) : DefaultFishClearSeconds;
+    UIManager.Instance?.ShowFishTideIntro();
     IEnumerable<BaseFish> targets = fishIds != null ? ResolveFish(fishIds) : activeFishes.ToArray();
 
     int rushed = 0, skipped = 0, dropped = 0;
@@ -635,6 +636,7 @@ internal class FishManager : MonoBehaviour
   internal void OnFormationAlert(string message)
   {
     formationAlertAtMs = ServerClock.NowMs;
+    UIManager.Instance?.PlayFishTideWave();
     if (RoomFreeze.IsFrozen)
       GameLog.Warn(LogCategory.Fish, WithEventJson(
         $"{FormationFreezeTag} Formation alert \"{message}\" during a room freeze ({RoomFreeze.EndMs - ServerClock.NowMs:F0} ms left): " +
