@@ -125,7 +125,7 @@ Jackpot win modal and bar art, wheel art (slice labels, spin, ease to the result
 
 ### D. Inspector work and tuning (you, in the Editor)
 
-Hitbox tuning against the art (`hitboxRadius` / `segments`), `FishData.pivot` per fish and `JackpotDragon.deathPivot`, `ImmortalFish.bucketOrigin`, gun tier sprites, unwired paytable / Special-tab texts, the auto fishing panel, and the optional fish prefab collider tidy.
+Hitbox tuning against the art (`hitboxRadius` / `segments`), `FishData.pivot` per fish, `ImmortalFish.bucketOrigin`, gun tier sprites, unwired paytable / Special-tab texts, the auto fishing panel, and the optional fish prefab collider tidy.
 
 ### E. Waiting on the backend
 

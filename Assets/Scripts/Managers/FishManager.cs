@@ -1292,7 +1292,9 @@ public class FishSpineSettings
   [Tooltip("Looping swim animation.")]
   [SpineAnimation(dataField: "skeletonData")]
   public string swimAnimation;
-  // TODO(art): add a deathAnimation here and play it in BaseFish.PlayDeath once the rigs have one.
+  [Tooltip("Played once when the fish dies, before it fades out. Empty = just fade out.")]
+  [SpineAnimation(dataField: "skeletonData")]
+  public string deathAnimation;
   [Tooltip("Skin to show. Empty = default.")]
   [SpineSkin(dataField: "skeletonData", defaultAsEmptyString: true)]
   public string skin;

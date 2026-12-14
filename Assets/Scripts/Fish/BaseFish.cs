@@ -715,7 +715,40 @@ internal class BaseFish : MonoBehaviour
   // so calling it twice is harmless; never calling it is caught by the watchdog).
   protected virtual void PlayDeath(Action onComplete)
   {
+    if (!TryPlaySpineDeath(() => FadeOutDeath(onComplete)))
+      FadeOutDeath(onComplete);
+  }
+
+  // The short fade every death ends with.
+  protected void FadeOutDeath(Action onComplete)
+  {
     BindLifecycle(fishGraphic.DOFade(0f, deathFadeDuration), onComplete);
+  }
+
+  // Plays data.spine.deathAnimation once, then calls onComplete. False (nothing played) when this
+  // fish isn't showing Spine art or has no death animation, so the caller plays its own death.
+  protected bool TryPlaySpineDeath(Action onComplete)
+  {
+    string name = data?.spine?.deathAnimation;
+    if (!spineActive || string.IsNullOrEmpty(name) || !spineGraphic.IsValid)
+      return false;
+
+    Spine.Animation death = spineGraphic.Skeleton.Data.FindAnimation(name);
+    if (death == null)
+    {
+      GameLog.Warn(LogCategory.Fish, $"Spine fish '{data.variant}': death animation '{name}' not found; fading out instead");
+      return false;
+    }
+
+    string id = Id;
+    Spine.TrackEntry entry = spineGraphic.AnimationState.SetAnimation(0, death, false);
+    entry.Complete += _ =>
+    {
+      // Same fish, still dying (not released and reused meanwhile).
+      if (Id == id && State == FishState.Dying)
+        onComplete?.Invoke();
+    };
+    return true;
   }
 
   protected void BindLifecycle(Tween tween, Action onComplete)
