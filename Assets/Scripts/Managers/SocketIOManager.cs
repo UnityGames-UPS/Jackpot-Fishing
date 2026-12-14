@@ -27,6 +27,10 @@ public class SocketIOManager : MonoBehaviour
   [Tooltip("Editor only: login token for the test server.")]
   [SerializeField] private string testToken;
 
+  [Header("Focus timeout")]
+  [Tooltip("Closes the connection after 60 s in the background. PROD builds: ON. Dev builds: OFF.")]
+  [SerializeField] private bool focusTimeoutEnabled = true;
+
   [Header("ML-FG")]
   [Tooltip("Seconds to wait for the server to answer a request.")]
   [SerializeField] private float requestAckTimeout = 5f;
@@ -1712,6 +1716,7 @@ public class SocketIOManager : MonoBehaviour
   // --------------------------------------------------------
 
   // Driven only by the JS visibility bridge (UIManager.OnFocusChanged), never OnApplicationFocus.
+  // Does nothing while focusTimeoutEnabled is off (dev builds); prod builds must have it on.
   internal void HandleFocusChange(bool focus)
   {
     hasFocus = focus;
@@ -1719,7 +1724,7 @@ public class SocketIOManager : MonoBehaviour
     if (!focus)
     {
       focusLostTime = Time.time;
-      if (focusCheckRoutine == null && !isExiting && !isBeingDestroyed)
+      if (focusTimeoutEnabled && focusCheckRoutine == null && !isExiting && !isBeingDestroyed)
         focusCheckRoutine = StartCoroutine(FocusTimeoutCheck());
     }
     else
@@ -1734,7 +1739,7 @@ public class SocketIOManager : MonoBehaviour
 
   private IEnumerator FocusTimeoutCheck()
   {
-    while (!hasFocus && !isExiting && !isBeingDestroyed)
+    while (focusTimeoutEnabled && !hasFocus && !isExiting && !isBeingDestroyed)
     {
       if (Time.time - focusLostTime >= maxBackgroundTime)
       {
