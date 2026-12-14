@@ -231,6 +231,15 @@ public partial class UIManager : MonoBehaviour
   [SerializeField] private Vector3 energyGlowTiming = new(0.08f, 0.1f, 0.3f);
   [Tooltip("Glow's vertical offset from the fill's top edge, in the fill's units. Negative = lower.")]
   [SerializeField] private float energyGlowOffsetY = -10f;
+  [Tooltip("Glowing copy of the fill, stretched over it. Pulses (alpha 0 -> 1 -> 0) while the cannon is ready, hidden otherwise.")]
+  [SerializeField] private Image energyReadyGlowImage;
+  [Tooltip("Seconds for one fade (0 -> 1 or 1 -> 0) of the ready pulse.")]
+  [SerializeField] private float energyReadyPulseDuration = 0.6f;
+  private Tween energyReadyPulseTween;
+  private bool energyReadyPulsing;
+  [Tooltip("Tap hint (hand) on the cannon: an ImageAnimation looping its 2 frames (Loop on, set the frame rate there). Shown while the cannon is ready until the player discharges it once this session.")]
+  [SerializeField] private ImageAnimation energyTapHint;
+  private bool energyTapHintDone; // the player has discharged once: never show the hint again
   private Tween energyGlowTween;
   private float lastEnergyPercent = -1f; // -1 = nothing shown yet (no flash on the first value)
   [Tooltip("Sends ENERGY_BOOST at the current bet. Interactable only while the server says isReady (100%).")]
@@ -352,6 +361,10 @@ public partial class UIManager : MonoBehaviour
   void Awake()
   {
     Instance = this;
+    if (energyReadyGlowImage)
+      SetImageAlpha(energyReadyGlowImage, 0f);
+    if (energyTapHint)
+      energyTapHint.gameObject.SetActive(false);
     // The scene holds the info boxes closed.
     if (jackpotTiers != null)
     {
@@ -736,7 +749,10 @@ public partial class UIManager : MonoBehaviour
     float percent = EnergyPercent(energy);
     UpdateEnergyFill(percent);
     UpdateEnergyGlow(percent);
-    UpdateEnergyBall(energy != null && (energy.isReady || percent >= 100f));
+    bool energyFull = energy != null && (energy.isReady || percent >= 100f);
+    UpdateEnergyBall(energyFull);
+    UpdateEnergyReadyPulse(energyFull);
+    UpdateEnergyTapHint(energyFull);
     // Off while the charge for a new bet is on its way: 100% at a low bet drops on a raise.
     bool boostReady = socket != null && socket.EnergyBoostEnabled && energy != null &&
       energy.isReady && socket.EnergyIsForCurrentBet && !socket.EnergyClaimPending && !socket.EnergyStatePending &&
@@ -826,6 +842,62 @@ public partial class UIManager : MonoBehaviour
     glow.position = new Vector3(glow.position.x, edge.y, glow.position.z);
   }
 
+  // Pulses the fill's glow copy while the cannon is ready. It starts once the fill has slid
+  // up to full, and only a change of state touches it, so the pulse isn't restarted on every
+  // energy update. Leaving ready fades it out from wherever the pulse is.
+  private void UpdateEnergyReadyPulse(bool ready)
+  {
+    if (energyReadyGlowImage == null || ready == energyReadyPulsing)
+      return;
+    energyReadyPulsing = ready;
+    energyReadyPulseTween?.Kill();
+    float fade = Mathf.Max(0.05f, energyReadyPulseDuration);
+    if (!ready)
+    {
+      energyReadyPulseTween = energyReadyGlowImage.DOFade(0f, Mathf.Min(fade, 0.2f))
+        .SetLink(energyReadyGlowImage.gameObject);
+      return;
+    }
+    float delay = energyFillTween != null && energyFillTween.IsActive()
+      ? Mathf.Max(0f, energyFillTween.Duration(false) - energyFillTween.Elapsed(false))
+      : 0f;
+    SetImageAlpha(energyReadyGlowImage, 0f);
+    energyReadyPulseTween = energyReadyGlowImage.DOFade(1f, fade)
+      .SetEase(Ease.InOutSine)
+      .SetLoops(-1, LoopType.Yoyo)
+      .SetDelay(delay)
+      .SetLink(energyReadyGlowImage.gameObject);
+  }
+
+  // The hand that tells a new player to tap the ready cannon. Shown while ready, hidden when the
+  // charge drops (bet change), and gone for the session after the first discharge.
+  private void UpdateEnergyTapHint(bool ready)
+  {
+    if (energyTapHint == null)
+      return;
+    bool show = ready && !energyTapHintDone;
+    var hint = energyTapHint.gameObject;
+    if (show == hint.activeSelf)
+      return;
+    if (show)
+    {
+      hint.SetActive(true);
+      energyTapHint.StartAnimation();
+    }
+    else
+    {
+      energyTapHint.StopAnimation();
+      hint.SetActive(false);
+    }
+  }
+
+  private static void SetImageAlpha(Image image, float alpha)
+  {
+    var color = image.color;
+    color.a = alpha;
+    image.color = color;
+  }
+
   private void SetEnergyGlowAlpha(float alpha)
   {
     var color = energyGlowImage.color;
@@ -887,6 +959,8 @@ public partial class UIManager : MonoBehaviour
       return;
 
     if (energyBoostButton) energyBoostButton.interactable = false;
+    energyTapHintDone = true;
+    UpdateEnergyTapHint(false);
     socket.SendEnergyBoost(BetCounter, _ => OnEnergyChanged());
   }
 
