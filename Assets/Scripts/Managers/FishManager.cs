@@ -188,7 +188,10 @@ internal class FishManager : MonoBehaviour
     if (Input.GetKeyDown(KeyCode.F))
       MockToggleFreeze();
 
-    if (Input.GetKeyDown(KeyCode.E))
+    // Shift+E steps the cannon charge 0 -> 25 -> 50 -> 75 -> 100 -> 0 (bar, ball stages, ready button).
+    if (Input.GetKeyDown(KeyCode.E) && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)))
+      SocketIOManager.Instance?.MockStepEnergy(25.0);
+    else if (Input.GetKeyDown(KeyCode.E))
       MockEnergyBoost();
 
     // A fish tide: the clear, then (at once, not 2 s later) the formation alert, so M spawns

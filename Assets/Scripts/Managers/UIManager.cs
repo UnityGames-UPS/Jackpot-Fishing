@@ -189,13 +189,27 @@ public partial class UIManager : MonoBehaviour
   private bool freezeRequestPending;
   private bool OwnFreezeActive => ServerClock.NowMs < ownFreezeEndMs;
 
-  [Header("Energy Boost (art pending, all optional)")]
-  [Tooltip("Charge counter, e.g. 40%: the server's progressPercent for the current bet.")]
-  [SerializeField] private TMP_Text energyCounterText;
-  [Tooltip("Optional charge bar: an Image with Type Filled. fillAmount = progressPercent / 100.")]
+  [Header("Energy Boost")]
+  [Tooltip("Charge bar on the cannon button: an Image with Type Filled (Vertical, origin Bottom). fillAmount = progressPercent / 100.")]
   [SerializeField] private Image energyFillImage;
-  [Tooltip("Sends ENERGY_BOOST at the current bet. Interactable only while the server says isReady.")]
+  [Tooltip("Glow kept centered on the fill's top edge. Flashes (fade in, hold, fade out) each time the charge goes up.")]
+  [SerializeField] private Image energyGlowImage;
+  [Tooltip("Glow flash in seconds: x = fade in, y = hold, z = fade out.")]
+  [SerializeField] private Vector3 energyGlowTiming = new(0.08f, 0.1f, 0.3f);
+  private Tween energyGlowTween;
+  private float lastEnergyPercent = -1f; // -1 = nothing shown yet (no flash on the first value)
+  [Tooltip("Sends ENERGY_BOOST at the current bet. Interactable only while the server says isReady (100%).")]
   [SerializeField] private Button energyBoostButton;
+  [Tooltip("Charge ball on the cannon button (electric_ball Spine). Loops the animation of the stage the charge is in.")]
+  [SerializeField] private SkeletonGraphic energyBallSpine;
+  [Tooltip("Ball stages by charge, any order. The highest stage whose Min Percent is reached plays. Below every stage the ball is hidden.")]
+  [SerializeField] private EnergyBallStage[] energyBallStages =
+  {
+    new() { minPercent = 25f, animation = "animation" },
+    new() { minPercent = 50f, animation = "animation" },
+    new() { minPercent = 75f, animation = "animation" },
+  };
+  private int energyBallStage = -2; // index into energyBallStages, -1 = hidden, -2 = not applied yet
   [Tooltip("Full-screen electric blast Spine (electric blast/electric_ball_SkeletonData), above the fish. Off by default.")]
   [SerializeField] private SkeletonGraphic energyBoostSpine;
   [Tooltip("Spine animation played once per discharge. Empty = the graphic's Starting Animation.")]
@@ -361,6 +375,11 @@ public partial class UIManager : MonoBehaviour
     {
       energyBoostSpine.raycastTarget = false;
       energyBoostSpine.gameObject.SetActive(false);
+    }
+    if (energyGlowImage)
+    {
+      energyGlowImage.raycastTarget = false;
+      SetEnergyGlowAlpha(0f);
     }
     OnEnergyChanged();
 
@@ -674,10 +693,10 @@ public partial class UIManager : MonoBehaviour
     var socket = SocketIOManager.Instance;
     var energy = socket?.Energy;
     float percent = EnergyPercent(energy);
-    if (energyCounterText)
-      energyCounterText.text = $"{percent:0.#}%";
     if (energyFillImage)
       energyFillImage.fillAmount = percent / 100f;
+    UpdateEnergyGlow(percent);
+    UpdateEnergyBall(percent);
     // Off while the charge for a new bet is on its way: 100% at a low bet drops on a raise.
     bool boostReady = socket != null && socket.EnergyBoostEnabled && energy != null &&
       energy.isReady && socket.EnergyIsForCurrentBet && !socket.EnergyClaimPending && !socket.EnergyStatePending &&
@@ -693,6 +712,108 @@ public partial class UIManager : MonoBehaviour
       nextAutoBoostTime = Time.unscaledTime + AutoBoostRetrySeconds;
       OnClickEnergyBoost();
     }
+  }
+
+  // Keeps the glow on the fill's top edge and flashes it when the charge rises. A drop (boost,
+  // bet change) only moves it. Placed in world space, so the glow can sit inside the fill
+  // (clipped by its Mask) or outside it (whole glow visible).
+  private void UpdateEnergyGlow(float percent)
+  {
+    if (energyGlowImage == null)
+      return;
+    bool rose = lastEnergyPercent >= 0f && percent > lastEnergyPercent + 0.001f;
+    lastEnergyPercent = percent;
+
+    if (energyFillImage)
+    {
+      var fillRect = energyFillImage.rectTransform;
+      var rect = fillRect.rect;
+      var edge = fillRect.TransformPoint(new Vector3(rect.center.x, rect.yMin + rect.height * percent / 100f, 0f));
+      var glow = energyGlowImage.rectTransform;
+      glow.position = new Vector3(glow.position.x, edge.y, glow.position.z);
+    }
+
+    if (!rose || percent <= 0f)
+    {
+      if (percent <= 0f)
+      {
+        energyGlowTween?.Kill();
+        SetEnergyGlowAlpha(0f);
+      }
+      return;
+    }
+    energyGlowTween?.Kill();
+    // From the current alpha, so a rise during a flash doesn't blink.
+    energyGlowTween = DOTween.Sequence()
+      .Append(energyGlowImage.DOFade(1f, Mathf.Max(0f, energyGlowTiming.x)).SetEase(Ease.OutQuad))
+      .AppendInterval(Mathf.Max(0f, energyGlowTiming.y))
+      .Append(energyGlowImage.DOFade(0f, Mathf.Max(0f, energyGlowTiming.z)).SetEase(Ease.InQuad))
+      .SetLink(energyGlowImage.gameObject);
+  }
+
+  private void SetEnergyGlowAlpha(float alpha)
+  {
+    var color = energyGlowImage.color;
+    color.a = alpha;
+    energyGlowImage.color = color;
+  }
+
+  // One ball stage on the cannon button per charge range. Only a stage change touches the Spine,
+  // so the loop isn't restarted on every energy update.
+  private void UpdateEnergyBall(float percent)
+  {
+    if (energyBallSpine == null)
+      return;
+    int stageIndex = -1;
+    for (int i = 0; i < (energyBallStages?.Length ?? 0); i++)
+    {
+      var candidate = energyBallStages[i];
+      if (candidate != null && percent >= candidate.minPercent &&
+          (stageIndex < 0 || candidate.minPercent > energyBallStages[stageIndex].minPercent))
+        stageIndex = i;
+    }
+    if (stageIndex == energyBallStage)
+      return;
+    energyBallStage = stageIndex;
+
+    if (stageIndex < 0)
+    {
+      energyBallSpine.gameObject.SetActive(false);
+      return;
+    }
+    var stage = energyBallStages[stageIndex];
+    energyBallSpine.gameObject.SetActive(true);
+
+    if (!energyBallSpine.IsValid)
+      energyBallSpine.Initialize(false);
+    if (!energyBallSpine.IsValid || energyBallSpine.AnimationState == null)
+    {
+      GameLog.Warn(LogCategory.UI, "Energy ball Spine isn't valid (SkeletonDataAsset missing?)");
+      return;
+    }
+    string animationName = string.IsNullOrEmpty(stage.animation) ? energyBallSpine.startingAnimation : stage.animation;
+    var animation = string.IsNullOrEmpty(animationName)
+      ? null
+      : energyBallSpine.Skeleton.Data.FindAnimation(animationName);
+    if (animation == null)
+    {
+      GameLog.Warn(LogCategory.UI, $"Energy ball Spine has no animation '{animationName}' (stage {stageIndex})");
+      return;
+    }
+    // Stages sharing an animation keep it running.
+    var current = energyBallSpine.AnimationState.GetCurrent(0);
+    if (current == null || current.Animation != animation)
+      energyBallSpine.AnimationState.SetAnimation(0, animation, true);
+    GameLog.Info(LogCategory.UI, $"Energy ball stage {stageIndex} at {percent:0.#}%: '{animationName}'");
+  }
+
+  [Serializable]
+  private class EnergyBallStage
+  {
+    [Tooltip("The stage starts at this charge (0-100).")]
+    public float minPercent;
+    [Tooltip("Looping Spine animation of the ball in this stage (the ball's size is in the animation). Empty = the graphic's Starting Animation.")]
+    public string animation = "animation";
   }
 
   // The server's progressPercent; older payloads without it fall back to currentCharge / maxCharge.

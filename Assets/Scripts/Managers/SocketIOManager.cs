@@ -968,6 +968,17 @@ public class SocketIOManager : MonoBehaviour
 
   private int CurrentBetIndex => UIManager.Instance != null ? UIManager.Instance.BetCounter : 0;
 
+#if UNITY_EDITOR
+  // Editor mock (FishManager, Shift+E): adds step % to the charge, wrapping to 0 after 100.
+  internal void MockStepEnergy(double step)
+  {
+    double current = Energy?.progressPercent ?? 0.0;
+    double next = current >= 100.0 ? 0.0 : Math.Min(100.0, current + step);
+    GameLog.Info(LogCategory.UI, $"Mock energy {current:0.#}% -> {next:0.#}%");
+    ApplyEnergy(new MLFGEnergyState { progressPercent = next, isReady = next >= 100.0 }, "mock", null);
+  }
+#endif
+
   // Energy's isReady counts only for the bet it belongs to. After a GET_ENERGY_STATE that timed
   // out, was rejected or carried no energy, Energy still holds the old bet's state.
   internal bool EnergyIsForCurrentBet => energyBetIndex < 0 || energyBetIndex == CurrentBetIndex;
