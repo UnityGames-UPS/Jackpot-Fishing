@@ -6163,7 +6163,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnityEngine.UI.ProceduralImage.ProceduralImage
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.7647059}
+  m_Color: {r: 0, g: 0, b: 0, a: 0.62352943}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -8471,7 +8471,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnityEngine.UI.ProceduralImage.ProceduralImage
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.7647059}
+  m_Color: {r: 0, g: 0, b: 0, a: 0.62352943}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -12630,7 +12630,7 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 529870891}
   m_Enabled: 1
-  m_Alpha: 1
+  m_Alpha: 0
   m_Interactable: 0
   m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
@@ -14060,7 +14060,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnityEngine.UI.ProceduralImage.ProceduralImage
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.7647059}
+  m_Color: {r: 0, g: 0, b: 0, a: 0.62352943}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -14478,7 +14478,7 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 613714527}
   m_Enabled: 1
-  m_Alpha: 1
+  m_Alpha: 0
   m_Interactable: 0
   m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
@@ -19016,17 +19016,14 @@ MonoBehaviour:
   freezeOverlay: {fileID: 899692070}
   freezeScreenSpine: {fileID: 1818364481}
   energyFillImage: {fileID: 1150104070}
+  energyFillDuration: 0.35
   energyGlowImage: {fileID: 1165743047}
   energyGlowTiming: {x: 0.08, y: 0.2, z: 0.3}
+  energyGlowOffsetY: -1
   energyBoostButton: {fileID: 1413783066}
   energyBallSpine: {fileID: 1601841575}
-  energyBallStages:
-  - minPercent: 0
-    animation: animation
-  - minPercent: 50
-    animation: animation
-  - minPercent: 75
-    animation: animation
+  energyBallIdleAnimation: idle
+  energyBallReadyAnimation: action
   energyBoostSpine: {fileID: 1928356504}
   energyBoostAnimation: animation
   energyBoostTimeScale: 1
@@ -24841,6 +24838,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 231124429}
+  - {fileID: 1165743046}
   m_Father: {fileID: 1413783065}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -25588,7 +25586,7 @@ GameObject:
   - component: {fileID: 1165743048}
   - component: {fileID: 1165743047}
   m_Layer: 5
-  m_Name: GlowImage
+  m_Name: ProgressionGlowImage
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25606,12 +25604,12 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1413783065}
+  m_Father: {fileID: 1150104069}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -47.470123}
-  m_SizeDelta: {x: 57.52, y: 31.46}
+  m_AnchoredPosition: {x: 0, y: -0.00012207031}
+  m_SizeDelta: {x: 53.46, y: 31.46}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1165743047
 MonoBehaviour:
@@ -26325,7 +26323,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  skeletonDataAsset: {fileID: 11400000, guid: 364d3829620644a5f850cf6d7c981884, type: 2}
+  skeletonDataAsset: {fileID: 0}
   additiveMaterial: {fileID: 2100000, guid: 2e8245019faeb8c43b75f9ca3ac8ee34, type: 2}
   multiplyMaterial: {fileID: 2100000, guid: e74a1f8978a7da348a721508d0d58834, type: 2}
   screenMaterial: {fileID: 2100000, guid: bab24c479f34eec45be6ea8595891569, type: 2}
@@ -30004,7 +30002,6 @@ RectTransform:
   - {fileID: 443783109}
   - {fileID: 1601841574}
   - {fileID: 1150104069}
-  - {fileID: 1165743046}
   m_Father: {fileID: 1469916325}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -34587,7 +34584,7 @@ MonoBehaviour:
   initialSkinName: default
   initialFlipX: 0
   initialFlipY: 0
-  startingAnimation: animation
+  startingAnimation: idle
   startingLoop: 1
   timeScale: 1
   freeze: 0
@@ -35951,7 +35948,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  skeletonDataAsset: {fileID: 11400000, guid: 364d3829620644a5f850cf6d7c981884, type: 2}
+  skeletonDataAsset: {fileID: 0}
   additiveMaterial: {fileID: 2100000, guid: 2e8245019faeb8c43b75f9ca3ac8ee34, type: 2}
   multiplyMaterial: {fileID: 2100000, guid: e74a1f8978a7da348a721508d0d58834, type: 2}
   screenMaterial: {fileID: 2100000, guid: bab24c479f34eec45be6ea8595891569, type: 2}
@@ -45930,7 +45927,7 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2144961361}
   m_Enabled: 1
-  m_Alpha: 1
+  m_Alpha: 0
   m_Interactable: 0
   m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
@@ -52529,6 +52526,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2038624263335966481, guid: 13aa23802326444c4a286b48067baf97, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 650
+      objectReference: {fileID: 0}
+    - target: {fileID: 2038624263335966481, guid: 13aa23802326444c4a286b48067baf97, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 650
+      objectReference: {fileID: 0}
+    - target: {fileID: 3916761095018786740, guid: 13aa23802326444c4a286b48067baf97, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4769541024904093641, guid: 13aa23802326444c4a286b48067baf97, type: 3}
       propertyPath: m_Name
       value: GunRig
@@ -52545,6 +52554,18 @@ PrefabInstance:
       propertyPath: laserImpactBGAnimation
       value: 
       objectReference: {fileID: 211605844}
+    - target: {fileID: 6539538463697495715, guid: 13aa23802326444c4a286b48067baf97, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 1045969482759323577, guid: e6daeae92b5214b16bf5d2207ad83ba5, type: 3}
+    - target: {fileID: 6997629336539944662, guid: 13aa23802326444c4a286b48067baf97, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7022607796970498111, guid: 13aa23802326444c4a286b48067baf97, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -3651034392071123715, guid: 083165f4b96f6490182d9f8073b12e53, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
