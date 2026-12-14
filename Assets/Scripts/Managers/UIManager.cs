@@ -182,7 +182,7 @@ public partial class UIManager : MonoBehaviour
   [SerializeField] private CanvasGroup fishTideBanner;
   [Tooltip("Seconds the panel and banner take to fade in.")]
   [SerializeField, Min(0f)] private float fishTideFadeIn = 0.3f;
-  [Tooltip("Seconds from the alert until the panel and banner are gone (config formationPhaseConfig.textAnimationDurationMs). The wave starts so its wipe ends here; the wave's tail plays on after. The alert's own duration, if it sends one, wins.")]
+  [Tooltip("Seconds from the alert until the panel and banner are gone (config formationPhaseConfig.textAnimationDurationMs). The wave starts so its wipe ends here; the wave's tail plays on after. The alert's startInMs, when sent, wins.")]
   [SerializeField, Min(0.5f)] private float fishTideDuration = 3f;
   [Tooltip("Full-screen wave Spine (water_wave_screen), above the banner. Leave it inactive in the scene.")]
   [SerializeField] private SkeletonGraphic fishTideWaveSpine;

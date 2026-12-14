@@ -2479,7 +2479,7 @@ MonoBehaviour:
   JSManager: {fileID: 65143892}
   TestSocketURI: https://devrealtime.dingdinghouse.com/
   testToken: 9fe67aae8bc34b5ead0c8bd7db92a461
-  focusTimeoutEnabled: 1
+  focusTimeoutEnabled: 0
   requestAckTimeout: 5
   clockSyncWait: 2
   bets: []
@@ -31492,7 +31492,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 66.109985, y: 120.45999}
+  m_AnchoredPosition: {x: 66.109985, y: 124.100006}
   m_SizeDelta: {x: 108.6, y: 240.92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1413783066

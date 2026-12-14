@@ -523,13 +523,9 @@ public class FishClearPayload
 public class FormationAlertPayload
 {
   public string message;
-  // Not confirmed: how long the alert overlay should run. Any of these, in ms, if the server sends
-  // one (config formationPhaseConfig.textAnimationDurationMs); otherwise the Inspector value.
-  public double? textAnimationDurationMs;
-  public double? durationMs;
-  public double? alertMs;
-
-  internal double? OverlayMs => textAnimationDurationMs ?? durationMs ?? alertMs;
+  // Live (2026-12-14): {"message":"A School of Fishes","startInMs":3000}. Ms until the formation's
+  // fish arrive; the tide overlay runs over it. Missing = UIManager.fishTideDuration.
+  public double? startInMs;
 }
 
 [Serializable]

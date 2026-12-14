@@ -1330,9 +1330,9 @@ public class SocketIOManager : MonoBehaviour
   private void OnFormationAlert(JObject payload)
   {
     var alert = payload.ToObject<FormationAlertPayload>();
-    double ms = alert?.OverlayMs ?? 0;
+    double ms = alert?.startInMs ?? 0;
     GameLog.Info(LogCategory.Fish, WithJson(
-      $"Formation alert: {alert?.message} (overlay {(ms > 0 ? ms.ToString("0") + " ms from the server" : "Inspector duration")})", inboundJson));
+      $"Formation alert: {alert?.message} (overlay {(ms > 0 ? "startInMs " + ms.ToString("0") : "Inspector duration")})", inboundJson));
     FishManager.Instance?.OnFormationAlert(alert?.message, (float)(ms / 1000.0));
   }
 
