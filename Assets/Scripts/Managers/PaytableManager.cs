@@ -133,15 +133,13 @@ internal class PaytableManager : MonoBehaviour
     Bind(specialTabButton, () => SelectTab(specialTabButton));
     Bind(paytableTabButton, () => SelectTab(paytableTabButton));
     Bind(controlsTabButton, () => SelectTab(controlsTabButton));
-    SelectTab(specialTabButton);
 
     Bind(specialNextButton, () => ShowPage(specialPages, specialPageCounterText, ref specialPageIndex, specialPageIndex + 1));
     Bind(specialPreviousButton, () => ShowPage(specialPages, specialPageCounterText, ref specialPageIndex, specialPageIndex - 1));
-    ShowPage(specialPages, specialPageCounterText, ref specialPageIndex, 0);
 
     Bind(paytableNextButton, () => ShowPage(paytablePages, paytablePageCounterText, ref paytablePageIndex, paytablePageIndex + 1));
     Bind(paytablePreviousButton, () => ShowPage(paytablePages, paytablePageCounterText, ref paytablePageIndex, paytablePageIndex - 1));
-    ShowPage(paytablePages, paytablePageCounterText, ref paytablePageIndex, 0);
+    ShowFirstPage();
   }
 
   // Replaces the button's listeners with action.
@@ -154,6 +152,15 @@ internal class PaytableManager : MonoBehaviour
   }
 
   #region Tabs and pages
+  // Every time the popup opens (UIManager), and at startup: the Special tab, and page 1 of both
+  // paged tabs.
+  internal void ShowFirstPage()
+  {
+    SelectTab(specialTabButton);
+    ShowPage(specialPages, specialPageCounterText, ref specialPageIndex, 0);
+    ShowPage(paytablePages, paytablePageCounterText, ref paytablePageIndex, 0);
+  }
+
   // Shows the picked tab's highlight and content, hides the other two.
   private void SelectTab(Button picked)
   {

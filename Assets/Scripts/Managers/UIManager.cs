@@ -251,6 +251,7 @@ public class UIManager : MonoBehaviour
   private void OpenHelpPopup()
   {
     ToggleMenu();
+    PaytableManager.Instance?.ShowFirstPage(); // always opens on the Special tab, page 1
     OpenPopup(helpPopup);
   }
   #endregion
