@@ -19362,6 +19362,14 @@ MonoBehaviour:
   soundOnButton: {fileID: 940322726}
   soundOffButton: {fileID: 1895936754}
   quitButton: {fileID: 2087801106}
+  seatMarkerDismissButtons:
+  - {fileID: 2122851109}
+  - {fileID: 896488691}
+  - {fileID: 1918138721}
+  - {fileID: 910655095}
+  - {fileID: 1413783066}
+  jsFunctCalls: {fileID: 65143892}
+  audioController: {fileID: 747207786}
   helpCloseButton: {fileID: 567874934}
   featuresTabButton: {fileID: 271414746}
   featuresTabHighlight: {fileID: 1586199486}
@@ -19384,14 +19392,6 @@ MonoBehaviour:
   - {fileID: 675448084}
   - {fileID: 2090874385}
   - {fileID: 708649065}
-  seatMarkerDismissButtons:
-  - {fileID: 2122851109}
-  - {fileID: 896488691}
-  - {fileID: 1918138721}
-  - {fileID: 910655095}
-  - {fileID: 1413783066}
-  jsFunctCalls: {fileID: 65143892}
-  audioController: {fileID: 747207786}
 --- !u!4 &819296387
 Transform:
   m_ObjectHideFlags: 0
@@ -39384,10 +39384,32 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dc91a4e23b7e14cbebd2fa7f3285c4e8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PaytableManager
-  previousPageButton: {fileID: 1077213437}
-  nextPageButton: {fileID: 205534048}
-  pageCounterText: {fileID: 1165365981}
-  pages:
+  closeButton: {fileID: 567874934}
+  specialTabButton: {fileID: 271414746}
+  specialTabHighlight: {fileID: 1586199486}
+  specialTabContent: {fileID: 578337545}
+  paytableTabButton: {fileID: 1759213783}
+  paytableTabHighlight: {fileID: 357386295}
+  paytableTabContent: {fileID: 1471210321}
+  controlsTabButton: {fileID: 1009617013}
+  controlsTabHighlight: {fileID: 381510920}
+  controlsTabContent: {fileID: 285701621}
+  specialPreviousButton: {fileID: 1672659432}
+  specialNextButton: {fileID: 1647618396}
+  specialPageCounterText: {fileID: 1398125051}
+  specialPages:
+  - {fileID: 467270256}
+  - {fileID: 2144646725}
+  - {fileID: 97682010}
+  - {fileID: 615274024}
+  - {fileID: 2117963703}
+  - {fileID: 675448084}
+  - {fileID: 2090874385}
+  - {fileID: 708649065}
+  paytablePreviousButton: {fileID: 1077213437}
+  paytableNextButton: {fileID: 205534048}
+  paytablePageCounterText: {fileID: 1165365981}
+  paytablePages:
   - {fileID: 152150238}
   - {fileID: 1916705514}
   - {fileID: 1619006332}

@@ -1,13 +1,11 @@
-using System.Collections.Generic;
 using DG.Tweening;
-using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
-// Generic screen UI: the popups (low balance, quit, reconnecting, disconnected, help), the left
-// menu (help, sound, quit), the help screen's tabs and info pages, the "your seat" marker, and the
-// page focus bridge. Gameplay UI lives in its own managers: BetBalanceManager, GunModeManager,
+// Generic screen UI: the popups (low balance, quit, reconnecting, disconnected, and opening and
+// closing the help popup), the left menu (help, sound, quit), the "your seat" marker, and the page
+// focus bridge. The help popup's content (tabs, pages, payout texts) is PaytableManager. Gameplay UI lives in its own managers: BetBalanceManager, GunModeManager,
 // FreezeManager, EnergyBoostManager, JackpotManager, JackpotWheelManager, FishTideManager,
 // RewardEffectsManager and PaytableManager.
 public class UIManager : MonoBehaviour
@@ -18,7 +16,7 @@ public class UIManager : MonoBehaviour
   [Tooltip("Dark full-screen backdrop behind every popup. Tap it to close the open popup.")]
   [FormerlySerializedAs("PopupPanelBGButton")]
   [SerializeField] private Button popupBackdropButton;
-  [Tooltip("The help popup (features, paytable and controls tabs).")]
+  [Tooltip("The help popup. Its content (tabs, pages, texts) is PaytableManager.")]
   [FormerlySerializedAs("InfoObject")]
   [SerializeField] private GameObject helpPopup;
   [Tooltip("The quit confirmation popup.")]
@@ -78,52 +76,6 @@ public class UIManager : MonoBehaviour
   [FormerlySerializedAs("QuitBtn")]
   [SerializeField] private Button quitButton;
 
-  [Header("Help Popup")]
-  [Tooltip("Closes the help popup.")]
-  [FormerlySerializedAs("CloseHelp")]
-  [SerializeField] private Button helpCloseButton;
-  [Tooltip("Shows the Features tab.")]
-  [FormerlySerializedAs("FeatureBtn")]
-  [SerializeField] private Button featuresTabButton;
-  [Tooltip("Highlight on the Features tab while it's picked.")]
-  [FormerlySerializedAs("FeatureHighlight")]
-  [SerializeField] private GameObject featuresTabHighlight;
-  [Tooltip("The Features tab content.")]
-  [FormerlySerializedAs("FeaturePanel")]
-  [SerializeField] private GameObject featuresTabContent;
-  [Tooltip("Shows the Paytable tab.")]
-  [FormerlySerializedAs("PaytableBtn")]
-  [SerializeField] private Button paytableTabButton;
-  [Tooltip("Highlight on the Paytable tab while it's picked.")]
-  [FormerlySerializedAs("PaytableHighlight")]
-  [SerializeField] private GameObject paytableTabHighlight;
-  [Tooltip("The Paytable tab content (its pages: PaytableManager).")]
-  [FormerlySerializedAs("PaytablePanel")]
-  [SerializeField] private GameObject paytableTabContent;
-  [Tooltip("Shows the Controls tab.")]
-  [FormerlySerializedAs("UIBtn")]
-  [SerializeField] private Button controlsTabButton;
-  [Tooltip("Highlight on the Controls tab while it's picked.")]
-  [FormerlySerializedAs("UIHighlight")]
-  [SerializeField] private GameObject controlsTabHighlight;
-  [Tooltip("The Controls tab content.")]
-  [FormerlySerializedAs("UIPanel")]
-  [SerializeField] private GameObject controlsTabContent;
-
-  [Header("Help Info Pages")]
-  [Tooltip("Previous info page.")]
-  [FormerlySerializedAs("HNavPrev")]
-  [SerializeField] private Button infoPreviousButton;
-  [Tooltip("Next info page.")]
-  [FormerlySerializedAs("HNavNext")]
-  [SerializeField] private Button infoNextButton;
-  [Tooltip("Shows the info page number (\"2 / 8\").")]
-  [FormerlySerializedAs("pageCount")]
-  [SerializeField] private TMP_Text infoPageCounterText;
-  [Tooltip("The info pages, in order.")]
-  [FormerlySerializedAs("InfoPages")]
-  [SerializeField] private List<GameObject> infoPages;
-
   [Header("Your Seat Marker")]
   [Tooltip("Right-panel buttons that hide the seat marker when clicked (target lock, torpedo, freeze, auto fish, ...).")]
   [SerializeField] private Button[] seatMarkerDismissButtons;
@@ -134,9 +86,6 @@ public class UIManager : MonoBehaviour
   [Tooltip("Mutes and unmutes the game sound.")]
   [SerializeField] private AudioController audioController;
 
-  // Help tabs: each tab button with its highlight and content.
-  private Dictionary<Button, (GameObject highlight, GameObject content)> helpTabs;
-  private int infoPageIndex;
   private bool isMenuOpen;
   private bool isSoundOn = true;
   private bool hasQuit; // the player left (quit or disconnected popup): ignore later disconnects
@@ -170,17 +119,6 @@ public class UIManager : MonoBehaviour
     Bind(soundOffButton, () => SetSound(true));
     if (menuPanel)
       menuPanel.anchoredPosition = new Vector2(menuClosedX, menuPanel.anchoredPosition.y);
-
-    // Help popup
-    Bind(helpCloseButton, CloseAllPopups);
-    helpTabs = new Dictionary<Button, (GameObject, GameObject)>();
-    AddHelpTab(featuresTabButton, featuresTabHighlight, featuresTabContent);
-    AddHelpTab(paytableTabButton, paytableTabHighlight, paytableTabContent);
-    AddHelpTab(controlsTabButton, controlsTabHighlight, controlsTabContent);
-    SelectHelpTab(featuresTabButton);
-    Bind(infoNextButton, () => ShowInfoPage(infoPageIndex + 1));
-    Bind(infoPreviousButton, () => ShowInfoPage(infoPageIndex - 1));
-    ShowInfoPage(0);
   }
 
   // Replaces the button's listeners with action.
@@ -207,9 +145,10 @@ public class UIManager : MonoBehaviour
   #endregion
 
   #region Popups
-  // Closes every popup the player can close. The backdrop stays while the reconnecting or
-  // disconnected popup is up (those are closed by the connection, not the player).
-  private void CloseAllPopups()
+  // Closes every popup the player can close (also the help popup's close button, PaytableManager).
+  // The backdrop stays while the reconnecting or disconnected popup is up (those are closed by the
+  // connection, not the player).
+  internal void CloseAllPopups()
   {
     if (!disconnectedPopup.activeInHierarchy && !reconnectingPopup.activeInHierarchy)
       popupBackdropButton.gameObject.SetActive(false);
@@ -308,41 +247,11 @@ public class UIManager : MonoBehaviour
   #endregion
 
   #region Help popup
+  // The left menu's Help button. What's inside the popup (tabs, pages, texts) is PaytableManager.
   private void OpenHelpPopup()
   {
     ToggleMenu();
     OpenPopup(helpPopup);
-  }
-
-  private void AddHelpTab(Button tabButton, GameObject highlight, GameObject content)
-  {
-    if (tabButton == null)
-      return;
-    helpTabs[tabButton] = (highlight, content);
-    Bind(tabButton, () => SelectHelpTab(tabButton));
-  }
-
-  // Shows the picked tab's highlight and content, hides the others.
-  private void SelectHelpTab(Button picked)
-  {
-    foreach (var tab in helpTabs)
-    {
-      bool isPicked = tab.Key == picked;
-      if (tab.Value.highlight) tab.Value.highlight.SetActive(isPicked);
-      if (tab.Value.content) tab.Value.content.SetActive(isPicked);
-    }
-  }
-
-  // Out of range: stays on the current page.
-  private void ShowInfoPage(int index)
-  {
-    if (infoPages == null || infoPages.Count == 0 || index < 0 || index >= infoPages.Count)
-      return;
-    infoPageIndex = index;
-    for (int i = 0; i < infoPages.Count; i++)
-      infoPages[i].SetActive(i == infoPageIndex);
-    if (infoPageCounterText)
-      infoPageCounterText.text = $"{infoPageIndex + 1} / {infoPages.Count}";
   }
   #endregion
 

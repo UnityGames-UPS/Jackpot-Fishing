@@ -5,25 +5,66 @@ using System.Text;
 using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
-// The help screen's Paytable tab (page navigation) and every payout / rule number on the Paytable
-// and Special tabs. Everything is filled from init (gameData.fishes, weapons, halls, jackpotTiers).
-// The texts are looked up by fish type, so the server's fish order doesn't matter. A fish or text
-// missing from init keeps the text it has in the scene.
+// The help popup's content: its close button, the three tabs (Special, Paytable, Controls), page
+// flipping on the Special and Paytable tabs, and every payout / rule number on those two tabs.
+// Opening the popup (left menu) and the shared popup backdrop stay in UIManager.
+// The numbers are filled from init (gameData.fishes, weapons, halls, jackpotTiers). The texts are
+// looked up by fish type, so the server's fish order doesn't matter. A fish or text missing from
+// init keeps the text it has in the scene.
 internal class PaytableManager : MonoBehaviour
 {
   internal static PaytableManager Instance;
 
-  [Header("Paytable Pages")]
-  [Tooltip("Previous paytable page.")]
-  [SerializeField] private Button previousPageButton;
-  [Tooltip("Next paytable page.")]
-  [SerializeField] private Button nextPageButton;
-  [Tooltip("Shows the paytable page number (\"2 / 9\").")]
-  [SerializeField] private TMP_Text pageCounterText;
-  [Tooltip("The paytable pages, in order.")]
-  [SerializeField] private List<GameObject> pages;
+  [Header("Popup")]
+  [Tooltip("Closes the help popup (and any other open popup).")]
+  [SerializeField] private Button closeButton;
+
+  [Header("Tabs")]
+  [Tooltip("Shows the Special tab (shown when the game starts).")]
+  [SerializeField] private Button specialTabButton;
+  [Tooltip("Highlight on the Special tab button while it's picked.")]
+  [SerializeField] private GameObject specialTabHighlight;
+  [Tooltip("The Special tab content.")]
+  [SerializeField] private GameObject specialTabContent;
+  [Tooltip("Shows the Paytable tab.")]
+  [SerializeField] private Button paytableTabButton;
+  [Tooltip("Highlight on the Paytable tab button while it's picked.")]
+  [SerializeField] private GameObject paytableTabHighlight;
+  [Tooltip("The Paytable tab content.")]
+  [SerializeField] private GameObject paytableTabContent;
+  [Tooltip("Shows the Controls tab.")]
+  [SerializeField] private Button controlsTabButton;
+  [Tooltip("Highlight on the Controls tab button while it's picked.")]
+  [SerializeField] private GameObject controlsTabHighlight;
+  [Tooltip("The Controls tab content.")]
+  [SerializeField] private GameObject controlsTabContent;
+
+  [Header("Special Tab Pages")]
+  [Tooltip("Previous Special page.")]
+  [SerializeField] private Button specialPreviousButton;
+  [Tooltip("Next Special page.")]
+  [SerializeField] private Button specialNextButton;
+  [Tooltip("Shows the Special page number (\"2 / 8\").")]
+  [SerializeField] private TMP_Text specialPageCounterText;
+  [Tooltip("The Special pages, in order.")]
+  [SerializeField] private List<GameObject> specialPages;
+
+  [Header("Paytable Tab Pages")]
+  [Tooltip("Previous Paytable page.")]
+  [FormerlySerializedAs("previousPageButton")]
+  [SerializeField] private Button paytablePreviousButton;
+  [Tooltip("Next Paytable page.")]
+  [FormerlySerializedAs("nextPageButton")]
+  [SerializeField] private Button paytableNextButton;
+  [Tooltip("Shows the Paytable page number (\"2 / 9\").")]
+  [FormerlySerializedAs("pageCounterText")]
+  [SerializeField] private TMP_Text paytablePageCounterText;
+  [Tooltip("The Paytable pages, in order.")]
+  [FormerlySerializedAs("pages")]
+  [SerializeField] private List<GameObject> paytablePages;
 
   [Header("Payout Texts")]
   [Tooltip("Payout text for each normal fish, in NormalPaytableFish order (\"2 X\").")]
@@ -76,8 +117,9 @@ internal class PaytableManager : MonoBehaviour
   private const string HighlightColor = "yellow";
   private static readonly Regex FactorInLabel = new(@"(\d+(?:\.\d+)?)\s*x", RegexOptions.IgnoreCase);
 
-  private int pageIndex;
   private readonly HashSet<string> warnedMissingTypes = new(); // fish types already warned about
+  private int specialPageIndex;
+  private int paytablePageIndex;
 
   private void Awake()
   {
@@ -86,30 +128,56 @@ internal class PaytableManager : MonoBehaviour
 
   private void Start()
   {
-    if (nextPageButton)
-    {
-      nextPageButton.onClick.RemoveAllListeners();
-      nextPageButton.onClick.AddListener(() => ShowPage(pageIndex + 1));
-    }
-    if (previousPageButton)
-    {
-      previousPageButton.onClick.RemoveAllListeners();
-      previousPageButton.onClick.AddListener(() => ShowPage(pageIndex - 1));
-    }
-    ShowPage(0);
+    Bind(closeButton, () => UIManager.Instance?.CloseAllPopups());
+
+    Bind(specialTabButton, () => SelectTab(specialTabButton));
+    Bind(paytableTabButton, () => SelectTab(paytableTabButton));
+    Bind(controlsTabButton, () => SelectTab(controlsTabButton));
+    SelectTab(specialTabButton);
+
+    Bind(specialNextButton, () => ShowPage(specialPages, specialPageCounterText, ref specialPageIndex, specialPageIndex + 1));
+    Bind(specialPreviousButton, () => ShowPage(specialPages, specialPageCounterText, ref specialPageIndex, specialPageIndex - 1));
+    ShowPage(specialPages, specialPageCounterText, ref specialPageIndex, 0);
+
+    Bind(paytableNextButton, () => ShowPage(paytablePages, paytablePageCounterText, ref paytablePageIndex, paytablePageIndex + 1));
+    Bind(paytablePreviousButton, () => ShowPage(paytablePages, paytablePageCounterText, ref paytablePageIndex, paytablePageIndex - 1));
+    ShowPage(paytablePages, paytablePageCounterText, ref paytablePageIndex, 0);
   }
 
-  #region Navigation
-  // Out of range: stays on the current page.
-  private void ShowPage(int index)
+  // Replaces the button's listeners with action.
+  private static void Bind(Button button, UnityEngine.Events.UnityAction action)
+  {
+    if (button == null)
+      return;
+    button.onClick.RemoveAllListeners();
+    button.onClick.AddListener(action);
+  }
+
+  #region Tabs and pages
+  // Shows the picked tab's highlight and content, hides the other two.
+  private void SelectTab(Button picked)
+  {
+    SetTabShown(specialTabHighlight, specialTabContent, picked == specialTabButton);
+    SetTabShown(paytableTabHighlight, paytableTabContent, picked == paytableTabButton);
+    SetTabShown(controlsTabHighlight, controlsTabContent, picked == controlsTabButton);
+  }
+
+  private static void SetTabShown(GameObject highlight, GameObject content, bool shown)
+  {
+    if (highlight) highlight.SetActive(shown);
+    if (content) content.SetActive(shown);
+  }
+
+  // Shows pages[index] and hides the rest, for either tab. Out of range: stays on the current page.
+  private static void ShowPage(List<GameObject> pages, TMP_Text counter, ref int currentIndex, int index)
   {
     if (pages == null || pages.Count == 0 || index < 0 || index >= pages.Count)
       return;
-    pageIndex = index;
+    currentIndex = index;
     for (int i = 0; i < pages.Count; i++)
-      pages[i].SetActive(i == pageIndex);
-    if (pageCounterText)
-      pageCounterText.text = $"{pageIndex + 1} / {pages.Count}";
+      if (pages[i]) pages[i].SetActive(i == index);
+    if (counter)
+      counter.text = $"{index + 1} / {pages.Count}";
   }
   #endregion
 
