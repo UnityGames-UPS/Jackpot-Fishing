@@ -524,7 +524,7 @@ public class FormationAlertPayload
 {
   public string message;
   // Live (2026-12-14): {"message":"A School of Fishes","startInMs":3000}. Ms until the formation's
-  // fish arrive; the tide overlay runs over it. Missing = UIManager.fishTideDuration.
+  // fish arrive; the tide overlay runs over it. Missing = FishTideManager.defaultDurationSeconds.
   public double? startInMs;
 }
 

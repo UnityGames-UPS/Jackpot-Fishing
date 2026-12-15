@@ -445,8 +445,8 @@ internal class FishManager : MonoBehaviour
     if (TryGetFish(fishId, out var fish))
     {
       PlayStarCoinsForFish(fish);
-      UIManager.Instance?.PlayRainbowWinAnimation(fish, fish.data, payout, forceRainbow);
-      fish.AddReleaseCallback(() => UIManager.Instance?.PlayCoinBlastForFish(fish));
+      RewardEffectsManager.Instance?.PlayRainbowWin(fish, fish.data, payout, forceRainbow);
+      fish.AddReleaseCallback(() => RewardEffectsManager.Instance?.PlayCoinBlast(fish));
       return;
     }
 
@@ -465,7 +465,7 @@ internal class FishManager : MonoBehaviour
     // Treasure bowl: the bucket jumps out of its back (no-op for the other immortal fish).
     if (fish is ImmortalFish immortal && payout > 0f)
       immortal.PlayTreasureBucket();
-    UIManager.Instance?.PlayRainbowWinAnimation(fish, fish.data, payout, forceRainbow);
+    RewardEffectsManager.Instance?.PlayRainbowWin(fish, fish.data, payout, forceRainbow);
   }
 
   // One fish caught by an electric cannon discharge (ours or an opponent's). Coins only for ours.
@@ -510,7 +510,7 @@ internal class FishManager : MonoBehaviour
 
     // Our personal cooldown, even when the room part below is a repeat.
     if (own)
-      UIManager.Instance?.StartFreezeCooldown(cooldownEndMs > 0 ? cooldownEndMs : end);
+      FreezeManager.Instance?.StartOwnCooldown(cooldownEndMs > 0 ? cooldownEndMs : end);
 
     if (RoomFreeze.Covers(freeze.startTime, end))
       return;
@@ -548,7 +548,7 @@ internal class FishManager : MonoBehaviour
       LogHeldQueuedFish(source);
     }
 
-    UIManager.Instance?.OnRoomFrozen();
+    FreezeManager.Instance?.OnRoomFrozen();
   }
 
   // game:room_unfrozen (atMs = unfrozenAt, final = true), the local fallback once EndMs has passed,
@@ -593,21 +593,21 @@ internal class FishManager : MonoBehaviour
       RoomFreeze.ForgetEnded();
     GameLog.Info(LogCategory.Fish, WithEventJson(
       $"Room unfrozen ({source}): shifted {shifted}/{activeFishes.Count} fish by {shift:F0} ms, now {ServerClock.NowMs:F0}"));
-    UIManager.Instance?.OnRoomFreezeEnded(false);
+    FreezeManager.Instance?.OnRoomFreezeEnded(false);
   }
 
   // A re-init replaces the fish, so there is nothing to shift.
   internal void ResetRoomFreeze()
   {
     RoomFreeze.Clear();
-    UIManager.Instance?.OnRoomFreezeEnded(true);
+    FreezeManager.Instance?.OnRoomFreezeEnded(true);
   }
 
   // game:formation_alert: plays the tide overlay (dim, banner, wave wipe) over overlaySeconds
-  // (<= 0: UIManager.fishTideDuration); the formation's fish arrive after it.
+  // (<= 0: FishTideManager.defaultDurationSeconds); the formation's fish arrive after it.
   internal void OnFormationAlert(string message, float overlaySeconds)
   {
-    UIManager.Instance?.PlayFishTide(overlaySeconds);
+    FishTideManager.Instance?.Play(overlaySeconds);
   }
 
   // A live spawn during the freeze (spawnTime at or after its start): not expected, so it's logged.
@@ -902,7 +902,7 @@ internal class FishManager : MonoBehaviour
         isDespawned = !(fish is ImmortalFish)
       });
     }
-    UIManager.Instance?.PlayEnergyBoost(kills, true);
+    EnergyBoostManager.Instance?.PlayDischarge(kills, true);
   }
 
   // Every fish but normal ones shows the rainbow win popup; normal fish only if listed in

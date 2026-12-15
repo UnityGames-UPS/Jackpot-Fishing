@@ -402,7 +402,7 @@ public class LazerGun : BaseGun
     if (!lockedFish.IsHittable(now))
       return;
 
-    if (!UIManager.Instance.OnGunFired())
+    if (!BetBalanceManager.Instance.CanAffordShot())
     {
       StopAndClear();
       return;
@@ -411,7 +411,7 @@ public class LazerGun : BaseGun
     // The laser sends no FIRE: the server charges each SHOOT directly (a FIRE would charge twice).
     string bulletId = "laser_" + Guid.NewGuid().ToString("N").Substring(0, 12);
     string fishId = lockedFish.Id;
-    int betIndex = UIManager.Instance.BetCounter;
+    int betIndex = BetBalanceManager.Instance.BetIndex;
     Vector2 origin = socket.SeatOrigin;
     Vector2 aimTarget = lockedFish.AimServerPointAt(now);
 

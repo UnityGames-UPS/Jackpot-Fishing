@@ -338,17 +338,17 @@ public class AutoFishManager : MonoBehaviour
 
   private void StartRun()
   {
-    var ui = UIManager.Instance;
+    var gunMode = GunModeManager.Instance;
     var guns = GunManager.Instance;
-    if (ui == null || guns == null || guns.currentGun == null)
+    if (gunMode == null || guns == null || guns.currentGun == null)
       return;
 
     runTorpedo = torpedoOn;
     runDirectional = directionalOn;
     runTotalShots = totalShotsOn;
     runElectricCannon = electricCannonOn;
-    savedTargetLock = ui.IsTargetLockEnabled;
-    savedTorpedo = ui.IsTorpedoOn;
+    savedTargetLock = gunMode.IsTargetLockOn;
+    savedTorpedo = gunMode.IsTorpedoOn;
 
     // Running first, so SetGunMode leaves the Target glow off during the run.
     IsRunning = true;
@@ -369,21 +369,21 @@ public class AutoFishManager : MonoBehaviour
 
     // Fires the energy boost now if it's already full.
     if (runElectricCannon)
-      ui.OnEnergyChanged();
+      EnergyBoostManager.Instance?.OnEnergyChanged();
   }
 
   // The run's gun: normal gun for directional, else torpedo or laser. Starts targeting afresh.
   private void ApplyRunGun()
   {
-    var ui = UIManager.Instance;
-    if (ui == null)
+    var gunMode = GunModeManager.Instance;
+    if (gunMode == null)
       return;
     if (runDirectional)
-      ui.SetGunMode(false, false);
+      gunMode.SetGunMode(false, false);
     else if (runTorpedo)
-      ui.SetGunMode(false, true);
+      gunMode.SetGunMode(false, true);
     else
-      ui.SetGunMode(true, false); // laser
+      gunMode.SetGunMode(true, false); // laser
     nextRetargetTime = 0f;
     lockedFishId = null;
   }
@@ -402,11 +402,11 @@ public class AutoFishManager : MonoBehaviour
     StopAllFiring();
     SetRunningVisuals(false);
     if (restoreGun)
-      UIManager.Instance?.SetGunMode(savedTargetLock, savedTorpedo);
+      GunModeManager.Instance?.SetGunMode(savedTargetLock, savedTorpedo);
     GameLog.Info(LogCategory.UI, $"Auto fishing off ({(runTotalShots ? shotCount + " shots left" : "no shot limit")})");
   }
 
-  // Right-panel Target / Torpedo while a run is going (UIManager.OnClickGunSwitch).
+  // Right-panel Target / Torpedo while a run is going (GunModeManager.OnClickGunButton).
   //   Laser run:       Torpedo -> torpedo run.  Target -> stop, back to the pre-run gun.
   //   Torpedo run:     Torpedo -> laser run.    Target -> stop, manual laser (target) mode.
   //   Directional run: either -> stop, manual mode of the clicked button.
@@ -415,11 +415,11 @@ public class AutoFishManager : MonoBehaviour
     if (!IsRunning)
       return;
 
-    var ui = UIManager.Instance;
+    var gunMode = GunModeManager.Instance;
     if (runDirectional)
     {
       Stop(false);
-      ui?.SetGunMode(!torpedoButton, torpedoButton);
+      gunMode?.SetGunMode(!torpedoButton, torpedoButton);
       return;
     }
 
@@ -436,7 +436,7 @@ public class AutoFishManager : MonoBehaviour
     if (runTorpedo)
     {
       Stop(false);
-      ui?.SetGunMode(true, false);
+      gunMode?.SetGunMode(true, false);
     }
     else
     {
@@ -628,7 +628,7 @@ public class AutoFishManager : MonoBehaviour
     return gun switch
     {
       LazerGun laser => laser.IsFishValidForBeam(fish),
-      TorpedoGun torpedo => UIManager.Instance.IsValidTorpedoTarget(fish) && torpedo.IsFishValidForShot(fish),
+      TorpedoGun torpedo => GunModeManager.Instance.IsValidTorpedoTarget(fish) && torpedo.IsFishValidForShot(fish),
       _ => false
     };
   }

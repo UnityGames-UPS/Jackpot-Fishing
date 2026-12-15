@@ -85,11 +85,11 @@ public class SimpleGun : BaseGun
     if (BulletView.InFlight >= maxBulletsInFlight)
       return;
 
-    if (!UIManager.Instance.CanAffordShot())
+    if (!BetBalanceManager.Instance.CanAffordShot())
       return;
 
     string bulletId = "bullet_" + Guid.NewGuid().ToString("N").Substring(0, 12);
-    int betIndex = UIManager.Instance.BetCounter;
+    int betIndex = BetBalanceManager.Instance.BetIndex;
 
     Vector2 origin = socket.SeatOrigin;
     Vector2 start = Playfield.WorldToServer(muzzle.position);

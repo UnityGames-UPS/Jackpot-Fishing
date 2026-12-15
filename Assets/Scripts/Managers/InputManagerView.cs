@@ -107,7 +107,7 @@ public class InputManagerView : MonoBehaviour,
 
   // Laser (always lock mode) or torpedo with target lock on: the lock changes only on release.
   private static bool IsLockMode(BaseGun gun) =>
-    gun is LazerGun || (gun is TorpedoGun && UIManager.Instance.IsTargetLockEnabled);
+    gun is LazerGun || (gun is TorpedoGun && GunModeManager.Instance.IsTargetLockOn);
 
   // Auto fishing owns the guns: a directional run takes presses and drags as its new aim point,
   // the other modes only show the crosshair. True = the event was handled here.
@@ -337,7 +337,7 @@ public class InputManagerView : MonoBehaviour,
 
   private static bool CanGunTarget(BaseGun gun, BaseFish fish) => gun switch
   {
-    TorpedoGun torpedo => torpedo.IsFishValidForShot(fish) && UIManager.Instance.IsValidTorpedoTarget(fish),
+    TorpedoGun torpedo => torpedo.IsFishValidForShot(fish) && GunModeManager.Instance.IsValidTorpedoTarget(fish),
     LazerGun laser => laser.IsFishValidForBeam(fish),
     _ => false
   };

@@ -7,41 +7,45 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Help panel: paytable page navigation, plus every payout / rule number on the Paytable and Special
-// tabs. Everything is filled from init (gameData.fishes, weapons, halls, jackpotTiers). The texts
-// are looked up by fish type, so the server's fish order doesn't matter. A fish or text missing
-// from init keeps the text it has in the scene.
-public partial class UIManager
+// The help screen's Paytable tab (page navigation) and every payout / rule number on the Paytable
+// and Special tabs. Everything is filled from init (gameData.fishes, weapons, halls, jackpotTiers).
+// The texts are looked up by fish type, so the server's fish order doesn't matter. A fish or text
+// missing from init keeps the text it has in the scene.
+internal class PaytableManager : MonoBehaviour
 {
-  [Header("Paytable Panel")]
+  internal static PaytableManager Instance;
+
+  [Header("Paytable Pages")]
   [Tooltip("Previous paytable page.")]
-  [SerializeField] private Button INavPrev;
+  [SerializeField] private Button previousPageButton;
   [Tooltip("Next paytable page.")]
-  [SerializeField] private Button INavNext;
-  [Tooltip("Shows the paytable page number.")]
-  [SerializeField] private TMP_Text IpageCount;
+  [SerializeField] private Button nextPageButton;
+  [Tooltip("Shows the paytable page number (\"2 / 9\").")]
+  [SerializeField] private TMP_Text pageCounterText;
   [Tooltip("The paytable pages, in order.")]
-  [SerializeField] private List<GameObject> PaytablePages;
+  [SerializeField] private List<GameObject> pages;
+
+  [Header("Payout Texts")]
   [Tooltip("Payout text for each normal fish, in NormalPaytableFish order (\"2 X\").")]
-  [SerializeField] private List<TMP_Text> NormalFishesMultTexts;
+  [SerializeField] private List<TMP_Text> normalFishPayoutTexts;
   [Tooltip("Payout text for each golden fish, in GoldenPaytableFish order (\"50 X\").")]
-  [SerializeField] private List<TMP_Text> GoldenFishMultTexts;
+  [SerializeField] private List<TMP_Text> goldenFishPayoutTexts;
   [Tooltip("Paytable page: base and super win ranges for each special fish (\"20-30 X\\n100-150 X\").")]
-  [SerializeField] private List<TMP_Text> SpecialFishesMultTexts;
+  [SerializeField] private List<TMP_Text> specialFishPayoutTexts;
   [Tooltip("Special tab page: base range only for each special fish (\"20-30 X\").")]
-  [SerializeField] private List<TMP_Text> SpecialFishesMultTexts2;
+  [SerializeField] private List<TMP_Text> specialFishBaseRangeTexts;
   [Tooltip("Paytable page subtitle: \"(Chance to have five times the Super Win)\".")]
-  [SerializeField] private TMP_Text SpecialSuperWinSubtitle;
+  [SerializeField] private TMP_Text superWinSubtitle;
   [Tooltip("Payout text for each effect fish: Thunder Shark, Torpedo Crab, Sea Anemone (\"70, 90 X\").")]
-  [SerializeField] private List<TMP_Text> EffectFishsesMultTexts;
+  [SerializeField] private List<TMP_Text> effectFishPayoutTexts;
   [Tooltip("Payout text for King Squid and Golden Shark (\"60, 120, 180 X\"). Extra entries are ignored.")]
-  [SerializeField] private List<TMP_Text> ImmortalFishesMultTexts;
+  [SerializeField] private List<TMP_Text> immortalFishPayoutTexts;
   [Tooltip("Treasure Bowl payout text: one line per hall.")]
-  [SerializeField] private TMP_Text TreasureBowlMultText;
+  [SerializeField] private TMP_Text treasureBowlPayoutText;
   [Tooltip("Payout text for the jackpot fish (\"66x, 88x, 168x, Jackpots\").")]
-  [SerializeField] private TMP_Text JackpotFishesMultText;
+  [SerializeField] private TMP_Text jackpotFishPayoutText;
   [Tooltip("Payout text for the jackpot dragon (\"160x, 240x, 320x, Jackpots\").")]
-  [SerializeField] private TMP_Text JackpotDragonMultText;
+  [SerializeField] private TMP_Text jackpotDragonPayoutText;
 
   [Header("Special Tab Texts")]
   [Tooltip("Torpedo page paragraph (torpedo cost from init).")]
@@ -72,40 +76,45 @@ public partial class UIManager
   private const string HighlightColor = "yellow";
   private static readonly Regex FactorInLabel = new(@"(\d+(?:\.\d+)?)\s*x", RegexOptions.IgnoreCase);
 
-  private int paytablePageIndex = 0;
-  private readonly HashSet<string> paytableWarned = new();
+  private int pageIndex;
+  private readonly HashSet<string> warnedMissingTypes = new(); // fish types already warned about
+
+  private void Awake()
+  {
+    Instance = this;
+  }
+
+  private void Start()
+  {
+    if (nextPageButton)
+    {
+      nextPageButton.onClick.RemoveAllListeners();
+      nextPageButton.onClick.AddListener(() => ShowPage(pageIndex + 1));
+    }
+    if (previousPageButton)
+    {
+      previousPageButton.onClick.RemoveAllListeners();
+      previousPageButton.onClick.AddListener(() => ShowPage(pageIndex - 1));
+    }
+    ShowPage(0);
+  }
 
   #region Navigation
-  void ShowPaytablePage()
+  // Out of range: stays on the current page.
+  private void ShowPage(int index)
   {
-    for (int i = 0; i < PaytablePages.Count; i++)
-      PaytablePages[i].SetActive(i == paytablePageIndex);
-
-    if (IpageCount)
-      IpageCount.text = $"{paytablePageIndex + 1} / {PaytablePages.Count}";
-  }
-
-  void NextPaytablePage()
-  {
-    if (paytablePageIndex < PaytablePages.Count - 1)
-    {
-      paytablePageIndex++;
-      ShowPaytablePage();
-    }
-  }
-
-  void PrevPaytablePage()
-  {
-    if (paytablePageIndex > 0)
-    {
-      paytablePageIndex--;
-      ShowPaytablePage();
-    }
+    if (pages == null || pages.Count == 0 || index < 0 || index >= pages.Count)
+      return;
+    pageIndex = index;
+    for (int i = 0; i < pages.Count; i++)
+      pages[i].SetActive(i == pageIndex);
+    if (pageCounterText)
+      pageCounterText.text = $"{pageIndex + 1} / {pages.Count}";
   }
   #endregion
 
   #region Payouts
-  // From game:init / a JOIN_LEVEL ack. Jackpot rules are refreshed separately, from ApplyJackpotInit.
+  // From game:init / a JOIN_LEVEL ack. Jackpot rules are refreshed separately, from JackpotManager.ApplyInit.
   internal void ApplyPaytable(MLFGGameData gameData, Dictionary<string, MLFGHall> halls)
   {
     var fishes = new Dictionary<string, MLFGFishInfo>();
@@ -120,27 +129,27 @@ public partial class UIManager
       return;
     }
 
-    FillList(NormalFishesMultTexts, NormalPaytableFish, fishes, f => $"{Num(TopMultiplier(f))} X");
-    FillList(GoldenFishMultTexts, GoldenPaytableFish, fishes, f => $"{Num(TopMultiplier(f))} X");
-    FillList(SpecialFishesMultTexts, SpecialPaytableFish, fishes, f =>
+    FillList(normalFishPayoutTexts, NormalPaytableFish, fishes, f => $"{Num(TopMultiplier(f))} X");
+    FillList(goldenFishPayoutTexts, GoldenPaytableFish, fishes, f => $"{Num(TopMultiplier(f))} X");
+    FillList(specialFishPayoutTexts, SpecialPaytableFish, fishes, f =>
     {
       SplitCritical(f, out var baseRolls, out var superRolls);
       return superRolls.Count > 0 ? $"{Range(baseRolls)} X\n{Range(superRolls)} X" : $"{Range(baseRolls)} X";
     });
-    FillList(SpecialFishesMultTexts2, SpecialPaytableFish, fishes, f =>
+    FillList(specialFishBaseRangeTexts, SpecialPaytableFish, fishes, f =>
     {
       SplitCritical(f, out var baseRolls, out _);
       return $"{Range(baseRolls)} X";
     });
-    FillList(EffectFishsesMultTexts, EffectPaytableFish, fishes, f => $"{JoinNums(Sorted(f), ", ")} X");
-    FillList(ImmortalFishesMultTexts, ImmortalPaytableFish, fishes, f => $"{JoinNums(Sorted(f), ", ")} X");
-    FillText(JackpotFishesMultText, JackpotFishType, fishes, JackpotLine);
-    FillText(JackpotDragonMultText, JackpotDragonType, fishes, JackpotLine);
-    FillText(TreasureBowlMultText, TreasureBowlType, fishes, f => TreasureBowlLines(f, halls));
+    FillList(effectFishPayoutTexts, EffectPaytableFish, fishes, f => $"{JoinNums(Sorted(f), ", ")} X");
+    FillList(immortalFishPayoutTexts, ImmortalPaytableFish, fishes, f => $"{JoinNums(Sorted(f), ", ")} X");
+    FillText(jackpotFishPayoutText, JackpotFishType, fishes, JackpotLine);
+    FillText(jackpotDragonPayoutText, JackpotDragonType, fishes, JackpotLine);
+    FillText(treasureBowlPayoutText, TreasureBowlType, fishes, f => TreasureBowlLines(f, halls));
 
     string superWin = SuperWinFactorWord(fishes);
-    if (SpecialSuperWinSubtitle && superWin != null)
-      SpecialSuperWinSubtitle.text = $"(Chance to have {superWin} times the Super Win)";
+    if (superWinSubtitle && superWin != null)
+      superWinSubtitle.text = $"(Chance to have {superWin} times the Super Win)";
     if (specialInfoText && superWin != null)
       specialInfoText.text = "When special fish species appear on the scene, players can consecutively gain the base " +
         $"multiplier rate by shooting and have a chance to win {Hi($"{superWin} times the Super Win")}.";
@@ -174,7 +183,7 @@ public partial class UIManager
       return;
     if (!fishes.TryGetValue(type, out var fish) || Sorted(fish).Count == 0)
     {
-      if (paytableWarned.Add(type))
+      if (warnedMissingTypes.Add(type))
         GameLog.Warn(LogCategory.UI, $"Paytable: init has no payout for '{type}', keeping the scene text");
       return;
     }
@@ -273,20 +282,21 @@ public partial class UIManager
 
   #region Jackpot rules
   // "Rules for getting Jackpots :" paragraph, one entry per tier, from init's jackpotTiers (else the
-  // top bar's Inspector fallbacks). Called from ApplyJackpotInit.
-  private void RefreshJackpotRulesText()
+  // top bar's Inspector fallbacks). Called from JackpotManager.ApplyInit.
+  internal void RefreshJackpotRules()
   {
     if (jackpotRulesText == null)
       return;
 
+    var jackpots = JackpotManager.Instance;
     var sb = new StringBuilder("Rules for getting Jackpots :");
     int number = 0;
     foreach (string tierId in JackpotRulesOrder)
     {
-      var view = jackpotTiers?.FirstOrDefault(t => t != null && t.tierId == tierId);
+      var view = jackpots?.FindTierView(tierId);
       MLFGJackpotTier config = null;
-      if (jackpotConfig?.tiers != null)
-        jackpotConfig.tiers.TryGetValue(tierId, out config);
+      if (jackpots?.Config?.tiers != null)
+        jackpots.Config.tiers.TryGetValue(tierId, out config);
       if (config == null && view == null)
         continue;
 

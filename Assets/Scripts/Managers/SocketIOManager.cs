@@ -364,7 +364,7 @@ public class SocketIOManager : MonoBehaviour
     GameLog.Info(LogCategory.Socket, "✅ Connected to /" + gameNamespace);
 
     if (hasEverConnected)
-      UIManager.Instance.CheckAndClosePopups();
+      UIManager.Instance.CloseConnectionPopups();
 
     hasEverConnected = true;
     connectedAt = Time.unscaledTime;
@@ -378,7 +378,7 @@ public class SocketIOManager : MonoBehaviour
   {
     GameLog.Warn(LogCategory.Socket, "⚠️ Disconnected from server.");
     IsInitialized = false;
-    UIManager.Instance.DisconnectionPopup();
+    UIManager.Instance.ShowDisconnectedPopup();
     ResetPingRoutine();
   }
 
@@ -471,14 +471,14 @@ public class SocketIOManager : MonoBehaviour
     {
       if (missedPongs == 0)
       {
-        UIManager.Instance.CheckAndClosePopups();
+        UIManager.Instance.CloseConnectionPopups();
       }
 
       if (waitingForPong)
       {
         if (missedPongs == 2)
         {
-          UIManager.Instance.ReconnectionPopup();
+          UIManager.Instance.ShowReconnectingPopup();
         }
         missedPongs++;
         GameLog.Warn(LogCategory.Socket, $"⚠️ Pong missed #{missedPongs}/{MaxMissedPongs}");
@@ -487,7 +487,7 @@ public class SocketIOManager : MonoBehaviour
         {
           GameLog.Error(LogCategory.Socket, $"❌ Unable to connect to server — {MaxMissedPongs} consecutive pongs missed.");
           IsInitialized = false;
-          UIManager.Instance.DisconnectionPopup();
+          UIManager.Instance.ShowDisconnectedPopup();
           yield break;
         }
       }
@@ -556,13 +556,15 @@ public class SocketIOManager : MonoBehaviour
       ? init.gameData.bets
       : new List<float> { 1f };
 
-    UIManager.Instance.ResetBalance(init.player?.balance ?? 0);
-    UIManager.Instance.HandeGameInit();
-    UIManager.Instance.ApplyPaytable(init.gameData, init.halls);
+    BetBalanceManager.Instance.ResetBalance(init.player?.balance ?? 0);
+    BetBalanceManager.Instance.ResetBet(); // each hall has its own bet list
+    FishTideManager.Instance.Hide(); // new room: drop a tide from the old one
+    FreezeManager.Instance.RefreshCost();
+    PaytableManager.Instance.ApplyPaytable(init.gameData, init.halls);
     AutoFishManager.Instance?.ApplyFishPayouts(init.gameData?.fishes);
-    UIManager.Instance.OnEnergyChanged();
+    EnergyBoostManager.Instance.OnEnergyChanged();
     var jackpotConfig = init.JackpotConfig;
-    UIManager.Instance.ApplyJackpotInit(jackpotConfig, init.jackpotPools);
+    JackpotManager.Instance.ApplyInit(jackpotConfig, init.jackpotPools);
     // A wheel open in the old room is gone: the server would reject its spin.
     ResetJackpotWheel();
     GunManager.Instance?.SetupSeats(seats, SeatIndex, init.players, init.roomSeats, UserId, init.player?.username);
@@ -579,11 +581,11 @@ public class SocketIOManager : MonoBehaviour
       // Init has no userCooldownExpiresAt, and after an extension activatorUserId is the last
       // extender, so our cooldown in this room comes from what we remembered this session.
       // Without that (page reload): if we're the activator, it runs to endTime.
-      double cooldown = UIManager.Instance.RememberedFreezeCooldown(RoomId);
+      double cooldown = FreezeManager.Instance.RememberedCooldown(RoomId);
       if (activeFreeze != null)
         FishManager.Instance.BeginRoomFreeze(activeFreeze, source, cooldown > 0 || IsOwnUser(activeFreeze.activatorUserId), cooldown);
       else if (cooldown > 0)
-        UIManager.Instance.StartFreezeCooldown(cooldown);
+        FreezeManager.Instance.StartOwnCooldown(cooldown);
       if (activeFish != null)
       {
         foreach (var fish in activeFish)
@@ -659,7 +661,7 @@ public class SocketIOManager : MonoBehaviour
   {
     var sync = payload.ToObject<BalanceSyncPayload>();
     if (sync != null)
-      UIManager.Instance.SyncBalance(sync.balance);
+      BetBalanceManager.Instance.SyncBalance(sync.balance);
   }
 
   private void OnFishSpawned(JObject payload)
@@ -763,7 +765,7 @@ public class SocketIOManager : MonoBehaviour
     {
       if (ownShot)
       {
-        UIManager.Instance.PlayRefundText((float)(result.payout ?? result.amount ?? 0));
+        RewardEffectsManager.Instance.PlayRefundText((float)(result.payout ?? result.amount ?? 0));
         GunManager.Instance?.OnTargetLost(result.targetFishId ?? result.fishId);
       }
       GameLog.Info(LogCategory.Balance, WithJson(
@@ -813,7 +815,7 @@ public class SocketIOManager : MonoBehaviour
 
     double? shooterBalance = result.ShooterBalance;
     if (ownShot && shooterBalance.HasValue)
-      UIManager.Instance.ApplyServerBalance(shooterBalance.Value);
+      BetBalanceManager.Instance.ApplyServerBalance(shooterBalance.Value);
     else if (shooterBalance.HasValue)
       GameLog.Info(LogCategory.Balance, WithJson($"Ignored balance {shooterBalance.Value:N2} from shooter {result.shooterId} (we are {UserId})", inboundJson));
   }
@@ -885,7 +887,7 @@ public class SocketIOManager : MonoBehaviour
   // FREEZE: room-wide fish freeze for FreezeCost. onSettled(true) once the server accepts.
   // During another player's freeze it extends the room (actionType EXTENDED). The ack carries our
   // balance, the room's activeFreeze and our cooldown; game:room_frozen repeats it for everyone.
-  // UIManager blocks it during our own cooldown; the server rejects it too (cooldownExpiresAt).
+  // FreezeManager blocks it during our own cooldown; the server rejects it too (cooldownExpiresAt).
   internal void SendFreeze(Action<bool> onSettled = null)
   {
     if (freezePending)
@@ -913,7 +915,7 @@ public class SocketIOManager : MonoBehaviour
       {
         // { success: false, payload: { message, cooldownExpiresAt? } }
         GameLog.Warn(LogCategory.Socket, WithJson($"FREEZE {requestId} rejected: {result?.message}", json));
-        UIManager.Instance.OnFreezeRejected(result?.message, result?.cooldownExpiresAt ?? 0);
+        FreezeManager.Instance.OnFreezeRejected(result?.message, result?.cooldownExpiresAt ?? 0);
         onSettled?.Invoke(false);
         return;
       }
@@ -967,10 +969,10 @@ public class SocketIOManager : MonoBehaviour
     }
     Energy = energy;
     energyBetIndex = betIndex ?? -1;
-    UIManager.Instance?.OnEnergyChanged();
+    EnergyBoostManager.Instance?.OnEnergyChanged();
   }
 
-  private int CurrentBetIndex => UIManager.Instance != null ? UIManager.Instance.BetCounter : 0;
+  private int CurrentBetIndex => BetBalanceManager.Instance != null ? BetBalanceManager.Instance.BetIndex : 0;
 
 #if UNITY_EDITOR
   // Editor mock (FishManager, Shift+E): adds step % to the charge, wrapping to 0 after 100.
@@ -995,12 +997,12 @@ public class SocketIOManager : MonoBehaviour
     if (Energy != null && energyBetIndex == betIndex)
     {
       energyStateBetIndex = -1; // already scaled to this bet (e.g. back to the bet we just left)
-      UIManager.Instance?.OnEnergyChanged();
+      EnergyBoostManager.Instance?.OnEnergyChanged();
       return;
     }
     energyStateBetIndex = betIndex;
     energyStateSendAt = Time.unscaledTime + EnergyStateDebounce;
-    UIManager.Instance?.OnEnergyChanged();
+    EnergyBoostManager.Instance?.OnEnergyChanged();
   }
 
   private void SendGetEnergyState()
@@ -1009,7 +1011,7 @@ public class SocketIOManager : MonoBehaviour
     energyStateBetIndex = -1;
     if (!IsConnected || string.IsNullOrEmpty(RoomId))
     {
-      UIManager.Instance?.OnEnergyChanged();
+      EnergyBoostManager.Instance?.OnEnergyChanged();
       return;
     }
 
@@ -1026,7 +1028,7 @@ public class SocketIOManager : MonoBehaviour
       energyStateAwaitingSeq = 0;
       if (ack == null)
       {
-        UIManager.Instance?.OnEnergyChanged();
+        EnergyBoostManager.Instance?.OnEnergyChanged();
         return;
       }
       string json = ack.ToString(Formatting.None);
@@ -1034,7 +1036,7 @@ public class SocketIOManager : MonoBehaviour
       {
         string message = (string)(ack.SelectToken("payload.message") ?? ack["message"]);
         GameLog.Warn(LogCategory.Socket, WithJson($"GET_ENERGY_STATE at bet {betIndex} rejected: {message}", json));
-        UIManager.Instance?.OnEnergyChanged();
+        EnergyBoostManager.Instance?.OnEnergyChanged();
         return;
       }
       // The ack is the only source (game:energy_state_update from changes.md isn't sent).
@@ -1048,13 +1050,13 @@ public class SocketIOManager : MonoBehaviour
       else
       {
         GameLog.Warn(LogCategory.Socket, WithJson($"GET_ENERGY_STATE at bet {betIndex} ack has no energy", json));
-        UIManager.Instance?.OnEnergyChanged();
+        EnergyBoostManager.Instance?.OnEnergyChanged();
       }
     });
     if (!sent)
     {
       energyStateAwaitingSeq = 0;
-      UIManager.Instance?.OnEnergyChanged();
+      EnergyBoostManager.Instance?.OnEnergyChanged();
     }
   }
 
@@ -1123,10 +1125,10 @@ public class SocketIOManager : MonoBehaviour
     ownBoostPlayed = true;
 
     if (result.balance.HasValue)
-      UIManager.Instance.ApplyServerBalance(result.balance.Value);
+      BetBalanceManager.Instance.ApplyServerBalance(result.balance.Value);
     else
       GameLog.Warn(LogCategory.Balance, $"ENERGY_BOOST {source} has no balance (totalWinAmount {result.totalWinAmount ?? 0:N2}); keeping the last server balance until the next one arrives");
-    RunWhenClockReady(() => UIManager.Instance.PlayEnergyBoost(result.kills, true));
+    RunWhenClockReady(() => EnergyBoostManager.Instance.PlayDischarge(result.kills, true));
   }
 
   // Room broadcast of any player's discharge.
@@ -1145,7 +1147,7 @@ public class SocketIOManager : MonoBehaviour
 
     if (result.balance.HasValue && !string.IsNullOrEmpty(result.activatorUserId))
       GunManager.Instance?.SetOpponentBalance(result.activatorUserId, result.balance.Value);
-    UIManager.Instance.PlayEnergyBoost(result.kills, false);
+    EnergyBoostManager.Instance.PlayDischarge(result.kills, false);
   }
 
   #region Jackpot
@@ -1158,7 +1160,7 @@ public class SocketIOManager : MonoBehaviour
     // May arrive flat ({ speed, lucky, jili }) or wrapped in { jackpotPools: {...} }.
     var pools = (payload["jackpotPools"] as JObject ?? payload).ToObject<MLFGJackpotPools>();
     if (pools != null)
-      UIManager.Instance.SetJackpotPools(pools, true);
+      JackpotManager.Instance.SetPools(pools, true);
   }
 
   private void OnJackpotWin(JObject payload)
@@ -1174,9 +1176,9 @@ public class SocketIOManager : MonoBehaviour
     if (!string.IsNullOrEmpty(win.fishId) && win.fishId == ownWheelFishId)
       GameLog.Info(LogCategory.Socket, $"jackpot_win {win.tier} {win.totalJackpotWin:N2} is our wheel's ({win.fishId}); text shown by the wheel");
     else
-      UIManager.Instance.PlayWinText((float)(win.totalJackpotWin ?? 0));
+      RewardEffectsManager.Instance.PlayWinText((float)(win.totalJackpotWin ?? 0));
     if (win.balance.HasValue)
-      UIManager.Instance.ApplyServerBalance(win.balance.Value);
+      BetBalanceManager.Instance.ApplyServerBalance(win.balance.Value);
   }
 
   // Fallback: the backend now sends the trigger in the kill's SHOOT ack (2026-11-27), but if the
@@ -1231,7 +1233,7 @@ public class SocketIOManager : MonoBehaviour
     ownWheelFishId = trigger.fishId;
     ownWheelResultHandled = false;
     wheelSpinPending = false;
-    RunWhenClockReady(() => UIManager.Instance.ShowJackpotWheel(trigger));
+    RunWhenClockReady(() => JackpotWheelManager.Instance.Show(trigger));
   }
 
   // Sent on the player's tap or when the countdown runs out. One request per spin.
@@ -1258,7 +1260,7 @@ public class SocketIOManager : MonoBehaviour
         // The broadcast may still bring the result; if not, the wheel must not hang.
         GameLog.Error(LogCategory.Socket, $"JACKPOT_WHEEL_SPIN {wheelSpinId} ack timed out");
         if (!ownWheelResultHandled && wheelSpinId == ownWheelSpinId)
-          UIManager.Instance.CloseJackpotWheel();
+          JackpotWheelManager.Instance.Close();
         return;
       }
 
@@ -1270,7 +1272,7 @@ public class SocketIOManager : MonoBehaviour
         if (!ownWheelResultHandled && wheelSpinId == ownWheelSpinId)
         {
           ownWheelResultHandled = true;
-          UIManager.Instance.CloseJackpotWheel();
+          JackpotWheelManager.Instance.Close();
         }
         return;
       }
@@ -1284,7 +1286,7 @@ public class SocketIOManager : MonoBehaviour
     if (!sent)
     {
       wheelSpinPending = false;
-      UIManager.Instance.CloseJackpotWheel();
+      JackpotWheelManager.Instance.Close();
     }
   }
 
@@ -1308,14 +1310,14 @@ public class SocketIOManager : MonoBehaviour
     ownWheelResultHandled = true;
 
     if (result.balance.HasValue)
-      UIManager.Instance.ApplyServerBalance(result.balance.Value);
+      BetBalanceManager.Instance.ApplyServerBalance(result.balance.Value);
     else
       GameLog.Warn(LogCategory.Balance, $"Jackpot wheel {source} has no balance");
 
     GameLog.Info(LogCategory.Socket,
       $"Jackpot wheel {wheelSpinId} ({source}): slice {result.targetSegmentIndex?.ToString() ?? "-"}, " +
       $"{(result.outcome?.IsJackpot == true ? result.outcome.tierName ?? result.outcome.tier : $"{result.outcome?.multiplier ?? 0}x")}, win {result.outcome?.winAmount ?? 0:N2}");
-    UIManager.Instance.OnJackpotWheelResult(result);
+    JackpotWheelManager.Instance.OnResult(result);
   }
 
   private void ResetJackpotWheel()
@@ -1323,7 +1325,7 @@ public class SocketIOManager : MonoBehaviour
     ownWheelSpinId = null;
     wheelSpinPending = false;
     ownWheelResultHandled = true;
-    UIManager.Instance.CloseJackpotWheel();
+    JackpotWheelManager.Instance.Close();
   }
   #endregion
 
@@ -1394,7 +1396,7 @@ public class SocketIOManager : MonoBehaviour
         GameLog.Warn(LogCategory.Balance, WithJson($"FIRE {weaponType} {bulletId} rejected by server: {message}", ack.ToString(Formatting.None)));
         onRejected?.Invoke();
         if (!HandleTargetNotFound(ack, targetFishId))
-          UIManager.Instance.OnFireRejected(message);
+          BetBalanceManager.Instance.OnFireRejected(message);
         return;
       }
 
@@ -1440,7 +1442,7 @@ public class SocketIOManager : MonoBehaviour
         string message = (string)(ack.SelectToken("payload.message") ?? ack["message"]);
         GameLog.Warn(LogCategory.Balance, WithJson($"SHOOT {weaponType} {bulletId} rejected by server: {message}", ack.ToString(Formatting.None)));
         if (!HandleTargetNotFound(ack, targetFishId) && weaponType == MLFGWeaponIds.Laser)
-          UIManager.Instance.OnFireRejected(message); // the laser's SHOOT is the charge
+          BetBalanceManager.Instance.OnFireRejected(message); // the laser's SHOOT is the charge
         onSettled?.Invoke(false);
         return;
       }
@@ -1608,7 +1610,7 @@ public class SocketIOManager : MonoBehaviour
   {
     double? balance = ReadNumber(ack.SelectToken("payload.balance") ?? ack["balance"]);
     if (balance.HasValue)
-      UIManager.Instance.ApplyServerBalance(balance.Value);
+      BetBalanceManager.Instance.ApplyServerBalance(balance.Value);
     else if (type == MLFGRequestTypes.Shoot)
       GameLog.Info(LogCategory.Balance, WithJson($"SHOOT {bulletId} ack has no balance (nothing paid)", ack.ToString(Formatting.None))); // normal on a miss
     else
@@ -1754,7 +1756,7 @@ public class SocketIOManager : MonoBehaviour
           catch (Exception e) { GameLog.Warn(LogCategory.Lifecycle, $"Focus close error: {e.Message}"); }
         }
 
-        UIManager.Instance?.DisconnectionPopup();
+        UIManager.Instance?.ShowDisconnectedPopup();
         focusCheckRoutine = null;
         yield break;
       }

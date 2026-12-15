@@ -257,13 +257,13 @@ public class GunManager : MonoBehaviour
     localRig = rig;
     Guns = rig.guns;
     currentGun = rig.defaultGun;
-    UIManager.Instance.BindGunPanel(rig);
+    BetBalanceManager.Instance.BindGunPanel(rig);
     UIManager.Instance.ShowSeatMarker(rig);
     // The rig starts on its normal gun; switch to whatever the panel shows (Torpedo / Target can be
     // toggled before init, and stay on across a re-init or hall switch).
-    UIManager.Instance.ReapplyGunMode();
+    GunModeManager.Instance.ReapplyGunMode();
     // The bet was reset before the seats were set up, so the new rig picks up its tier here.
-    rig.NormalGun?.SetTier(GunTiers.ForBet(UIManager.Instance.BetCounter));
+    rig.NormalGun?.SetTier(GunTiers.ForBet(BetBalanceManager.Instance.BetIndex));
   }
 
   // game:init roster, game:player_joined, or an unknown shooter's first shot.
@@ -392,7 +392,7 @@ public class GunManager : MonoBehaviour
       rig.SetBetIndex(betIndex.Value);
   }
 
-  // Every local bet change (UIManager.OnBetChanged): the normal gun's tier art follows the bet,
+  // Every local bet change (BetBalanceManager.SetBetIndex): the normal gun's tier art follows the bet,
   // and the switch transition plays only while the normal gun is out.
   internal void ApplyLocalBet(int betIndex)
   {

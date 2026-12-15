@@ -206,7 +206,7 @@ public class SeatRig : MonoBehaviour
       if (balanceText) balanceText.text = 0.0.ToString("N2");
       betIndex = -1;
       SetBetIndex(0, false);
-      // Opponents' bet buttons do nothing (they may still hold UIManager's default listeners).
+      // Opponents' bet buttons do nothing (they may still hold BetBalanceManager's default listeners).
       if (plusBetButton) plusBetButton.onClick.RemoveAllListeners();
       if (minusBetButton) minusBetButton.onClick.RemoveAllListeners();
     }
@@ -290,14 +290,14 @@ public class SeatRig : MonoBehaviour
     seatArrow.anchoredPosition = new Vector2(pos.x, y);
   }
 
-  // Opponent balance from their shots (ours comes from UIManager).
+  // Opponent balance from their shots (ours comes from BetBalanceManager).
   internal void SetBalance(double balance)
   {
     if (balanceText && !IsLocal)
       balanceText.text = balance.ToString("N2");
   }
 
-  // Opponent bet from the betIndex of their joins and shots (ours comes from UIManager).
+  // Opponent bet from the betIndex of their joins and shots (ours comes from BetBalanceManager).
   // A real change swaps the normal gun's tier art, with the switch transition while it is out.
   internal void SetBetIndex(int index, bool animate = true)
   {

@@ -30,8 +30,8 @@ internal class JackpotDragon : BaseFish
   {
     if (playLegacyRewards)
     {
-      UIManager.Instance?.PlayCoinBlastForFish(this);
-      UIManager.Instance?.PlayRainbowWinAnimation(this, data, pendingWinAmount);
+      RewardEffectsManager.Instance?.PlayCoinBlast(this);
+      RewardEffectsManager.Instance?.PlayRainbowWin(this, data, pendingWinAmount);
     }
 
     FadeOutDeath(onComplete);

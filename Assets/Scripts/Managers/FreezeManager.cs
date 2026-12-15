@@ -1,0 +1,281 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using Spine.Unity;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+// Room freeze UI. The freeze itself (fish clock, begin / end) is RoomFreeze + FishManager; this
+// script owns what the player sees:
+//   - the freeze button: sends FREEZE, then stays off during our own cooldown while its radial
+//     overlay counts the cooldown down (other players' freezes don't touch it);
+//   - the full-screen frozen_bg Spine: 'in', 'loop' while the room is frozen (by anyone), then 'out'
+//     timed to finish exactly as the freeze ends.
+internal class FreezeManager : MonoBehaviour
+{
+  internal static FreezeManager Instance;
+
+  [Header("Freeze Button")]
+  [Tooltip("Freezes all fish. Costs coins.")]
+  [SerializeField] private Button freezeButton;
+  [Tooltip("Shows the freeze cost.")]
+  [SerializeField] private TMP_Text freezeCostText;
+  [Tooltip("Black Filled (Radial 360) image over the button: our cooldown timer. Off by default; fillAmount 1 -> 0 over the cooldown.")]
+  [SerializeField] private Image cooldownOverlay;
+
+  [Header("Frozen Screen")]
+  [Tooltip("Full-screen freeze Spine (frozen_bg) above the fish: 'in', then 'loop' while the room is frozen, 'out' so it finishes as the freeze ends. Raycast Target off.")]
+  [SerializeField] private SkeletonGraphic frozenScreenSpine;
+
+  // Animation names in frozen_bg.
+  private const string FrozenAnimationIn = "in";
+  private const string FrozenAnimationLoop = "loop";
+  private const string FrozenAnimationOut = "out";
+
+  private enum FrozenScreenState { Hidden, Showing, Out }
+  private FrozenScreenState frozenScreenState;
+  private Coroutine frozenScreenRoutine;
+
+  private Coroutine cooldownRoutine;
+  private double ownCooldownEndMs; // server ms when our cooldown ends (userCooldownExpiresAt)
+  // Our cooldown per roomId, so leaving and rejoining a room (hall switch) keeps it. Session only.
+  private readonly Dictionary<string, double> cooldownEndByRoom = new();
+  private bool freezeRequestPending;
+  private bool OwnCooldownActive => ServerClock.NowMs < ownCooldownEndMs;
+
+  private void Awake()
+  {
+    Instance = this;
+  }
+
+  private void Start()
+  {
+    if (freezeButton)
+    {
+      freezeButton.onClick.RemoveAllListeners();
+      freezeButton.onClick.AddListener(OnClickFreeze);
+    }
+    if (cooldownOverlay) cooldownOverlay.gameObject.SetActive(false);
+    HideFrozenScreen();
+  }
+
+  // Every init: the cost can differ per hall.
+  internal void RefreshCost()
+  {
+    if (freezeCostText && SocketIOManager.Instance != null)
+      freezeCostText.text = SocketIOManager.Instance.FreezeCost.ToString("0.##");
+  }
+
+  private void OnClickFreeze()
+  {
+    var socket = SocketIOManager.Instance;
+    if (freezeRequestPending || OwnCooldownActive || socket == null)
+      return;
+    if (BetBalanceManager.Instance != null && !BetBalanceManager.Instance.CanAfford(socket.FreezeCost, "freeze"))
+      return;
+
+    freezeRequestPending = true;
+    if (freezeButton) freezeButton.interactable = false;
+    socket.SendFreeze(ok =>
+    {
+      freezeRequestPending = false;
+      // On success StartOwnCooldown keeps it off until our cooldown ends.
+      if (freezeButton) freezeButton.interactable = !OwnCooldownActive;
+    });
+  }
+
+  // cooldownExpiresAt comes with the "Freeze cooldown active" rejection.
+  internal void OnFreezeRejected(string message, double cooldownExpiresAt)
+  {
+    if (!string.IsNullOrEmpty(message) && message.Contains("Insufficient balance"))
+      UIManager.Instance?.ShowLowBalancePopup();
+    if (cooldownExpiresAt > ServerClock.NowMs)
+      StartOwnCooldown(cooldownExpiresAt);
+    // TODO: show other rejection messages to the player.
+  }
+
+  // Room frozen or extended, by anyone (ack, game:room_frozen, init / JOIN_LEVEL ack).
+  internal void OnRoomFrozen()
+  {
+    // TODO(art): freeze sound, and show "frozen by {username}" for opponents.
+    ShowFrozenScreen();
+  }
+
+  // reinit = a new room (init), which also drops our cooldown display.
+  internal void OnRoomFreezeEnded(bool reinit)
+  {
+    GameLog.Info(LogCategory.UI, "Freeze ended" + (reinit ? " (re-init)" : ""));
+    // A normal end needs nothing here: 'out' already started its length before EndMs, and an
+    // early end (mock) starts it next frame, since FrozenScreenRoutine sees IsFrozen go false.
+    if (!reinit)
+      return;
+
+    HideFrozenScreen();
+    StopCooldownTimer();
+    ownCooldownEndMs = 0;
+    if (freezeButton) freezeButton.interactable = !freezeRequestPending;
+  }
+
+  #region Own cooldown
+  // Our personal cooldown after we freeze or extend (userCooldownExpiresAt). The button is off and
+  // its radial overlay counts it down.
+  internal void StartOwnCooldown(double endMs)
+  {
+    if (endMs <= ServerClock.NowMs || (endMs == ownCooldownEndMs && cooldownRoutine != null))
+      return;
+
+    GameLog.Info(LogCategory.UI, $"Freeze cooldown until {endMs:F0}");
+    StopCooldownTimer();
+    ownCooldownEndMs = endMs;
+    string roomId = SocketIOManager.Instance?.RoomId;
+    if (!string.IsNullOrEmpty(roomId))
+      cooldownEndByRoom[roomId] = endMs;
+    if (freezeButton) freezeButton.interactable = false;
+    double durationMs = SocketIOManager.Instance != null ? SocketIOManager.Instance.FreezeDurationMs : endMs - ServerClock.NowMs;
+    cooldownRoutine = StartCoroutine(CooldownTimer(endMs, durationMs));
+  }
+
+  // Our cooldown in roomId if it's still running, else 0.
+  internal double RememberedCooldown(string roomId)
+  {
+    if (string.IsNullOrEmpty(roomId) || !cooldownEndByRoom.TryGetValue(roomId, out double endMs))
+      return 0;
+    if (endMs > ServerClock.NowMs)
+      return endMs;
+    cooldownEndByRoom.Remove(roomId);
+    return 0;
+  }
+
+  private void StopCooldownTimer()
+  {
+    if (cooldownRoutine != null)
+    {
+      StopCoroutine(cooldownRoutine);
+      cooldownRoutine = null;
+    }
+    if (cooldownOverlay) cooldownOverlay.gameObject.SetActive(false);
+  }
+
+  // The black radial overlay goes 1 -> 0. Driven by the server clock, not a tween, so a rejoin
+  // starts part-revealed and a hidden tab catches up. Fill direction is set on the Image.
+  private IEnumerator CooldownTimer(double endMs, double durationMs)
+  {
+    if (cooldownOverlay)
+    {
+      cooldownOverlay.fillAmount = 1f;
+      cooldownOverlay.gameObject.SetActive(true);
+    }
+
+    while (ServerClock.NowMs < endMs)
+    {
+      double leftMs = endMs - ServerClock.NowMs;
+      if (cooldownOverlay)
+        cooldownOverlay.fillAmount = durationMs > 0 ? (float)Math.Min(1.0, leftMs / durationMs) : 0f;
+      yield return null;
+    }
+
+    if (cooldownOverlay) cooldownOverlay.gameObject.SetActive(false);
+    if (freezeButton) freezeButton.interactable = !freezeRequestPending;
+    cooldownRoutine = null;
+  }
+  #endregion
+
+  #region Frozen screen
+  // Freeze begun, extended, or found running on init: 'in' then 'loop'. Already showing: keep
+  // looping (an extension only moves EndMs). During 'out' (a late extension arrived): back to 'loop'.
+  private void ShowFrozenScreen()
+  {
+    if (frozenScreenSpine == null)
+      return;
+
+    if (frozenScreenState != FrozenScreenState.Showing)
+    {
+      bool fromHidden = frozenScreenState == FrozenScreenState.Hidden;
+      if (fromHidden)
+      {
+        frozenScreenSpine.gameObject.SetActive(true);
+        if (!frozenScreenSpine.IsValid)
+          frozenScreenSpine.Initialize(false);
+      }
+      if (!frozenScreenSpine.IsValid || frozenScreenSpine.AnimationState == null)
+      {
+        GameLog.Warn(LogCategory.UI, "Freeze Spine isn't valid (SkeletonDataAsset missing?)");
+        HideFrozenScreen();
+        return;
+      }
+
+      var state = frozenScreenSpine.AnimationState;
+      frozenScreenSpine.freeze = false;
+      if (fromHidden)
+      {
+        state.ClearTracks();
+        frozenScreenSpine.Skeleton.SetToSetupPose();
+        if (FindFrozenAnimation(FrozenAnimationIn) != null)
+        {
+          state.SetAnimation(0, FrozenAnimationIn, false);
+          state.AddAnimation(0, FrozenAnimationLoop, true, 0f);
+        }
+        else
+          state.SetAnimation(0, FrozenAnimationLoop, true);
+        // Draw the first frame now so the setup pose doesn't flash for one frame.
+        frozenScreenSpine.Update(0f);
+      }
+      else
+        state.SetAnimation(0, FrozenAnimationLoop, true);
+      frozenScreenState = FrozenScreenState.Showing;
+    }
+
+    if (frozenScreenRoutine != null)
+      StopCoroutine(frozenScreenRoutine);
+    frozenScreenRoutine = StartCoroutine(FrozenScreenRoutine());
+  }
+
+  // Waits until 'out' would end right at RoomFreeze.EndMs (read every frame, so extensions count),
+  // or until the freeze ends early, then plays 'out' and hides. If the remaining freeze is
+  // shorter than 'out' (joined near the end), 'out' cuts 'in' short.
+  private IEnumerator FrozenScreenRoutine()
+  {
+    var outAnimation = FindFrozenAnimation(FrozenAnimationOut);
+    float timeScale = Mathf.Max(0.01f, frozenScreenSpine.timeScale);
+    double outMs = outAnimation != null ? outAnimation.Duration / timeScale * 1000.0 : 0;
+
+    while (RoomFreeze.IsFrozen && ServerClock.NowMs < RoomFreeze.EndMs - outMs)
+      yield return null;
+
+    frozenScreenState = FrozenScreenState.Out;
+    if (outAnimation != null)
+    {
+      frozenScreenSpine.AnimationState.SetAnimation(0, outAnimation, false);
+      yield return new WaitForSecondsRealtime((float)(outMs / 1000.0));
+    }
+    frozenScreenRoutine = null;
+    HideFrozenScreen();
+  }
+
+  private Spine.Animation FindFrozenAnimation(string animationName)
+  {
+    if (frozenScreenSpine == null || !frozenScreenSpine.IsValid)
+      return null;
+    var animation = frozenScreenSpine.Skeleton.Data.FindAnimation(animationName);
+    if (animation == null)
+      GameLog.Warn(LogCategory.UI, $"Freeze Spine has no animation '{animationName}'");
+    return animation;
+  }
+
+  private void HideFrozenScreen()
+  {
+    if (frozenScreenRoutine != null)
+    {
+      StopCoroutine(frozenScreenRoutine);
+      frozenScreenRoutine = null;
+    }
+    frozenScreenState = FrozenScreenState.Hidden;
+    if (frozenScreenSpine == null)
+      return;
+    if (frozenScreenSpine.AnimationState != null)
+      frozenScreenSpine.AnimationState.ClearTracks();
+    frozenScreenSpine.gameObject.SetActive(false);
+  }
+  #endregion
+}

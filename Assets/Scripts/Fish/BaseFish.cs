@@ -259,8 +259,7 @@ internal class BaseFish : MonoBehaviour
       imageAnimation.StartAnimation();
     }
 
-    restAlpha = UIManager.Instance.activeGun == UIManager.GunType.Torpedo && !UIManager.Instance.IsValidTorpedoTarget(this)
-      ? 0.25f : 1f;
+    restAlpha = GunModeManager.Instance != null ? GunModeManager.Instance.RestAlphaFor(this) : 1f;
     fishGraphic.color = new Color(1, 1, 1, 0);
     fadeInTween = fishGraphic.DOFade(restAlpha, 0.2f).SetUpdate(true);
   }

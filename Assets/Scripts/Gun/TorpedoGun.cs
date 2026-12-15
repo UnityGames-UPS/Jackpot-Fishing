@@ -70,7 +70,7 @@ public class TorpedoGun : BaseGun
   // lock (its variant too); empty space or an invalid fish clears the lock and stops firing.
   internal void HandleRelease(BaseFish hitFish)
   {
-    if (!UIManager.Instance.IsValidTorpedoTarget(hitFish) || !IsFishValidForShot(hitFish))
+    if (!GunModeManager.Instance.IsValidTorpedoTarget(hitFish) || !IsFishValidForShot(hitFish))
     {
       StopAndClear();
       return;
@@ -93,7 +93,7 @@ public class TorpedoGun : BaseGun
   // pointer is released. An invalid fish is ignored and the current target is kept.
   internal void UpdateUnlockedFire(BaseFish hitFish)
   {
-    if (!UIManager.Instance.IsValidTorpedoTarget(hitFish) || !IsFishValidForShot(hitFish))
+    if (!GunModeManager.Instance.IsValidTorpedoTarget(hitFish) || !IsFishValidForShot(hitFish))
       return;
 
     // unlocked = no variant lock
@@ -199,7 +199,7 @@ public class TorpedoGun : BaseGun
     if (socket == null || !socket.CanShoot || !Playfield.IsReady)
       return;
 
-    if (!UIManager.Instance.OnGunFired())
+    if (!BetBalanceManager.Instance.CanAffordShot())
       return;
 
     PlayMuzzleFlash();
@@ -207,7 +207,7 @@ public class TorpedoGun : BaseGun
 
     BaseFish fish = currentTarget;
     string bulletId = "torpedo_" + Guid.NewGuid().ToString("N").Substring(0, 12);
-    int betIndex = UIManager.Instance.BetCounter;
+    int betIndex = BetBalanceManager.Instance.BetIndex;
     Vector2 origin = socket.SeatOrigin;
     Vector2 direction = (fish.AimServerPointAt(ServerClock.NowMs) - origin).normalized;
     float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;

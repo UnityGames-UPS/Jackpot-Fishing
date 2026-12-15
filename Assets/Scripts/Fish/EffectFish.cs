@@ -1608,7 +1608,7 @@ internal class EffectFish : BaseFish
 
     float amount = pendingWinAmount;
     pendingWinAmount = 0f;
-    UIManager.Instance?.PlayRainbowWinAnimation(this, this.data, amount);
+    RewardEffectsManager.Instance?.PlayRainbowWin(this, this.data, amount);
   }
 
   internal void SetPendingEffectBonusWins(List<float> bonusWins, float totalBet)

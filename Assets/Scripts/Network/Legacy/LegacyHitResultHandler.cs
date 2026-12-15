@@ -85,7 +85,7 @@ internal class LegacyHitResultHandler
       if (!string.IsNullOrEmpty(hitResult.message) &&
           hitResult.message.Contains("amount refunded", StringComparison.OrdinalIgnoreCase))
       {
-        UIManager.Instance?.PlayRefundText(hitResult.totalBet);
+        RewardEffectsManager.Instance?.PlayRefundText(hitResult.totalBet);
       }
       return;
     }
@@ -117,7 +117,7 @@ internal class LegacyHitResultHandler
           if (hitResult.weaponType == "torpedo")
           {
             targetFish.WaitForLastTorpedo(
-              () => UIManager.Instance?.PlayRainbowWinAnimation(
+              () => RewardEffectsManager.Instance?.PlayRainbowWin(
                 targetFish,
                 targetFish.data,
                 hitResult.winAmount
@@ -127,7 +127,7 @@ internal class LegacyHitResultHandler
           }
           else
           {
-            UIManager.Instance?.PlayRainbowWinAnimation(
+            RewardEffectsManager.Instance?.PlayRainbowWin(
               targetFish,
               targetFish.data,
               hitResult.winAmount
@@ -200,8 +200,8 @@ internal class LegacyHitResultHandler
 
       if (!isBubbleCrab && !isBlueFish && !isRockCrab)
       {
-        // if(HitResult.winAmount > UIManager.Instance.currentBet * UIManager.Instance.GetGunCost())
-        fish.OnFishDespawned = () => UIManager.Instance?.PlayCoinBlastForFish(fish);
+        // if(HitResult.winAmount > BetBalanceManager.Instance.CurrentBet * GunModeManager.Instance.ShotCost)
+        fish.OnFishDespawned = () => RewardEffectsManager.Instance?.PlayCoinBlast(fish);
       }
 
       TorpedoGun torpedoGun = null;
