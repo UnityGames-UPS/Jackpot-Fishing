@@ -392,6 +392,26 @@ public class AutoFishManager : MonoBehaviour
   // had before the run.
   internal void Stop() => Stop(true);
 
+  // Held while the jackpot wheel plays (JackpotWheelManager): the run stays on but nothing fires.
+  internal bool IsPaused { get; private set; }
+
+  internal void SetPaused(bool paused)
+  {
+    if (IsPaused == paused)
+      return;
+    IsPaused = paused;
+    if (paused)
+    {
+      StopAllFiring();
+      lockedFishId = null;
+    }
+    else
+    {
+      nextRetargetTime = 0f; // pick a target right away
+    }
+    GameLog.Info(LogCategory.UI, $"Auto fishing {(paused ? "paused" : "resumed")} (running {IsRunning})");
+  }
+
   // restoreGun false: the caller sets the next gun mode itself, so the gun switches only once.
   private void Stop(bool restoreGun)
   {
@@ -517,7 +537,7 @@ public class AutoFishManager : MonoBehaviour
 
   void Update()
   {
-    if (!IsRunning)
+    if (!IsRunning || IsPaused)
       return;
 
     var guns = GunManager.Instance;

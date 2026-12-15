@@ -83,7 +83,15 @@ internal class RainbowWinAnimationView : MonoBehaviour
   // area: where the popup may appear (the local seat rig's winPopupArea). Null = the pool's parent rect.
   internal void Play(BaseFish fish, FishData fishData, float winAmount, RectTransform area)
   {
-    if (fish == null || fishData == null || winAmount <= 0)
+    if (fish == null)
+      return;
+    Play(fish.ColliderMidPoint, fishData, winAmount, area);
+  }
+
+  // Same, for a fish that may be gone already (jackpot wheel): fishPoint is where it was.
+  internal void Play(Vector3 fishPoint, FishData fishData, float winAmount, RectTransform area)
+  {
+    if (fishData == null || winAmount <= 0)
       return;
 
     CleanupTweens();
@@ -94,7 +102,7 @@ internal class RainbowWinAnimationView : MonoBehaviour
     ResetVisuals();
 
     showing.Remove(this);
-    transform.position = ResolveSpawnPosition(fish, area);
+    transform.position = ResolveSpawnPosition(fishPoint, area);
     showing.Add(this);
 
     if (winAmountLabel != null)
@@ -133,13 +141,13 @@ internal class RainbowWinAnimationView : MonoBehaviour
 
   // A random spot inside the area that keeps the whole popup in it, as far as possible from the
   // popups already showing: tries several spots, takes the first clear one, else the most open.
-  private Vector3 ResolveSpawnPosition(BaseFish fish, RectTransform area)
+  private Vector3 ResolveSpawnPosition(Vector3 fishPoint, RectTransform area)
   {
-    float z = fish.ColliderMidPoint.z;
+    float z = fishPoint.z;
     if (area == null)
       area = transform.parent as RectTransform;
     if (area == null)
-      return fish.ColliderMidPoint;
+      return fishPoint;
 
     // Popup size in world units, then in the area's own units (the area may be scaled or turned).
     Vector2 popupWorld = WorldSize((RectTransform)transform);

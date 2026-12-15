@@ -75,6 +75,15 @@ internal class RewardEffectsManager : MonoBehaviour
     if (!force && (FishManager.Instance == null || !FishManager.Instance.PlaysRainbowWin(fishData)))
       return;
 
+    PlayRainbowWinAt(fish.ColliderMidPoint, fishData, winAmount);
+  }
+
+  // The rainbow win popup for a fish that may be gone (jackpot wheel). fishPoint: where it was.
+  internal void PlayRainbowWinAt(Vector3 fishPoint, FishData fishData, float winAmount)
+  {
+    if (fishData == null || winAmount <= 0)
+      return;
+
     var pool = rainbowWinPool != null ? rainbowWinPool : RainbowAnimationPool.Instance;
     if (pool == null)
     {
@@ -88,6 +97,6 @@ internal class RewardEffectsManager : MonoBehaviour
 
     // TODO(art): pick a popup variant per reward label (e.g. Super Win, Critical Hit Jackpot) once that art exists.
     RectTransform area = GunManager.Instance?.LocalRig?.winPopupArea;
-    popup.Play(fish, fishData, winAmount, area);
+    popup.Play(fishPoint, fishData, winAmount, area);
   }
 }

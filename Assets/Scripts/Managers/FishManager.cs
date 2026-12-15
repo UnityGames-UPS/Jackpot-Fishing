@@ -188,6 +188,9 @@ internal class FishManager : MonoBehaviour
     if (Input.GetKeyDown(KeyCode.K))
       MockKillRandomFish();
 
+    if (Input.GetKeyDown(KeyCode.J))
+      MockJackpotWheel();
+
     if (Input.GetKeyDown(KeyCode.F))
       MockToggleFreeze();
 
@@ -283,6 +286,27 @@ internal class FishManager : MonoBehaviour
   {
     fish = null;
     return !string.IsNullOrEmpty(fishId) && fishById.TryGetValue(fishId, out fish);
+  }
+
+  // Where a fish is, or was if released in the last few seconds, and its data, for effects that
+  // outlive it (jackpot wheel). Unknown fish: the template for fishType at the playfield center.
+  internal bool TryGetFishSnapshot(string fishId, string fishType, out Vector3 position, out FishData data)
+  {
+    if (TryGetFish(fishId, out var fish) && fish.State != FishState.Pooled)
+    {
+      position = fish.ColliderMidPoint;
+      data = fish.data;
+      return true;
+    }
+    if (!string.IsNullOrEmpty(fishId) && recentlyRemoved.TryGetValue(fishId, out var removed))
+    {
+      position = removed.position;
+      data = removed.data;
+      return true;
+    }
+    position = Playfield.IsReady ? Playfield.Rect.position : Vector3.zero;
+    data = FindTemplate(fishType);
+    return false;
   }
 
   internal void KillFish(string fishId)
@@ -439,13 +463,15 @@ internal class FishManager : MonoBehaviour
   }
 
   // Own-shot KILL payout. Works whether the fish is alive, mid-death, or already released.
-  // forceRainbow: show the win popup even for small normal fish (editor mock).
-  internal void PlayKillPayout(string fishId, float payout, bool forceRainbow = false)
+  // forceRainbow: show the win popup even for small normal fish (editor mock). skipRainbow: no
+  // popup (a jackpot wheel kill: the wheel shows the win at its end).
+  internal void PlayKillPayout(string fishId, float payout, bool forceRainbow = false, bool skipRainbow = false)
   {
     if (TryGetFish(fishId, out var fish))
     {
       PlayStarCoinsForFish(fish);
-      RewardEffectsManager.Instance?.PlayRainbowWin(fish, fish.data, payout, forceRainbow);
+      if (!skipRainbow)
+        RewardEffectsManager.Instance?.PlayRainbowWin(fish, fish.data, payout, forceRainbow);
       fish.AddReleaseCallback(() => RewardEffectsManager.Instance?.PlayCoinBlast(fish));
       return;
     }
@@ -882,6 +908,21 @@ internal class FishManager : MonoBehaviour
     }
     fish.Kill();
     PlayKillPayout(id, 10f, true);
+  }
+
+  // Editor mock of a jackpot wheel kill: a random alive fish dies with no payout and opens the
+  // wheel (9 mock segments, answered locally).
+  private void MockJackpotWheel()
+  {
+    var alive = activeFishes.FindAll(f => f.State == FishState.Alive && !(f is ImmortalFish));
+    if (alive.Count == 0 || JackpotWheelManager.Instance == null)
+      return;
+
+    BaseFish fish = alive[UnityEngine.Random.Range(0, alive.Count)];
+    string id = fish.Id;
+    JackpotWheelManager.Instance.MockTrigger(id, fish.data?.variant);
+    PlayKillPayout(id, 0f, skipRainbow: true);
+    fish.Kill();
   }
 
   // Editor mock of our own electric cannon: up to 5 random alive fish caught, immortal ones paid only.

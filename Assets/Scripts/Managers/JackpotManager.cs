@@ -145,16 +145,27 @@ internal class JackpotManager : MonoBehaviour
   {
     if (tiers == null)
       return;
-    bool enabled = Config?.enabled ?? true;
-    float bet = BetBalanceManager.Instance != null ? BetBalanceManager.Instance.CurrentBet : 0f;
     foreach (var tier in tiers)
     {
       if (tier == null || tier.lockedOverlay == null)
         continue;
-      double minBet = TierConfig(tier)?.minBet ?? tier.fallbackMinBet;
-      bool unlocked = enabled && bet >= minBet - 0.0001;
-      tier.lockedOverlay.SetActive(!unlocked);
+      tier.lockedOverlay.SetActive(!IsUnlocked(tier));
     }
+  }
+
+  // Whether the current bet unlocks this tier (speed | lucky | jili). Unknown tier: false.
+  internal bool IsTierUnlocked(string tierId)
+  {
+    var tier = FindTierView(tierId);
+    return tier != null && IsUnlocked(tier);
+  }
+
+  private bool IsUnlocked(JackpotTierView tier)
+  {
+    bool enabled = Config?.enabled ?? true;
+    float bet = BetBalanceManager.Instance != null ? BetBalanceManager.Instance.CurrentBet : 0f;
+    double minBet = TierConfig(tier)?.minBet ?? tier.fallbackMinBet;
+    return enabled && bet >= minBet - 0.0001;
   }
 
   // Info box rows: "Bet 5 Unlock", "Bet 10 Double", "Bet 80 Quadruple". A row with no bet or
