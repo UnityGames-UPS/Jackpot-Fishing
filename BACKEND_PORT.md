@@ -222,6 +222,7 @@ Work items:
 | jackpot | `jackpot_fish` (jackpot_rainbow_fish), `jackpot_dragon` (jackpot_dragon_fish) |
 
 ## Session log
+- **2026-12-15**: New `text_1` sprite asset (third custom digit font, `Fonts/Custom/text_1.png`, auto-sliced with a few stray specks, which are folded into the nearest glyph), built like `text_4` / `text_5`: `<sprite=0..9>` digits, then `.` `,` `x` `X` `$` `+` `=` `:` `%` `!` `/` `(` `)` 最 高 倍 (indices 10–25).
 - **2026-12-14 (8)**: New `text_5` sprite asset (second custom digit font, `Fonts/Custom/text_5.png`), built like `text_4`: tight glyph rects, BX / BY / AD (tabular digits), face metrics; `<sprite=0..9>` digits, 10 `.`, 11 `,`, 12 `x`, 13 `$`, 14 `+`, 15 `=`.
 - **2026-12-14 (7)**: Live `game:formation_alert` is `{ message, startInMs: 3000 }`. The tide overlay now runs over `startInMs` (replaces the guessed duration keys). `text_4` sprite asset (custom digit font): unicodes, tight glyph rects, BX / BY / AD (tabular digits, symbols centred on the digits) and face metrics set by hand from the PNG; characters ordered 0–9, `.`, `,`, `x`, then the other symbols, so `<sprite=N>` is digit N. Not compiled yet.
 - **2026-12-14 (6)**: `SocketIOManager.focusTimeoutEnabled` (Inspector, default ON) gates the 60 s background timeout. Prod builds must have it checked; dev builds can uncheck it. Team doc: `Assets/Scripts/MD/FOCUS_TIMEOUT_TOGGLE.md`. Not compiled yet.
