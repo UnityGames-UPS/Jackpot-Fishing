@@ -5551,7 +5551,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  skeletonDataAsset: {fileID: 11400000, guid: da7d1c1e07ca5447582104c0acbb199d, type: 2}
+  skeletonDataAsset: {fileID: 11400000, guid: be92133d225fd45729863622e651afaf, type: 2}
   additiveMaterial: {fileID: 0}
   multiplyMaterial: {fileID: 0}
   screenMaterial: {fileID: 0}
@@ -16546,7 +16546,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &684756328
 RectTransform:
   m_ObjectHideFlags: 0
@@ -24601,7 +24601,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1057118182
 RectTransform:
   m_ObjectHideFlags: 0
@@ -27177,6 +27177,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1959532511}
+  - {fileID: 2658964838754441419}
   - {fileID: 1469916325}
   - {fileID: 63764806}
   - {fileID: 1331294808}
@@ -27187,7 +27188,6 @@ RectTransform:
   - {fileID: 1502334677}
   - {fileID: 903480983}
   - {fileID: 1574267016}
-  - {fileID: 2658964838754441419}
   m_Father: {fileID: 44676261}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}

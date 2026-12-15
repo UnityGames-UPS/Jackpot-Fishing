@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: spine-unity::Spine.Unity.SpineAtlasAsset
   textureLoadingMode: 0
   onDemandTextureLoader: {fileID: 0}
-  atlasFile: {fileID: 4900000, guid: e5526f8efc3984a59b3b3f76b5a209b5, type: 3}
+  atlasFile: {fileID: 4900000, guid: bb17ab8c17c7c4f048e1e01ae8d0068c, type: 3}
   materials:
-  - {fileID: 2100000, guid: d835194c2a2a54762a28788a9d4224cd, type: 2}
+  - {fileID: 2100000, guid: e6e86b8cb2e58473a95ed3b80be8f70b, type: 2}
