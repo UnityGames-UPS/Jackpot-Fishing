@@ -12,12 +12,13 @@ internal class RainbowWinAnimationView : MonoBehaviour
   [SerializeField] private SkeletonGraphic rainbowCircleSpine;
   [Tooltip("The blast behind the circle.")]
   [SerializeField] private ImageAnimation blastAnimation;
-  [Tooltip("The fish shown in the middle.")]
+  [Tooltip("The fish shown in the middle (sprite fish). Sized from the fish's spriteSize at scale 1.")]
   [SerializeField] private ImageAnimation fishAnimation;
-  [Tooltip("Shows Spine fish in the middle instead (Layout Scale Mode: None). Its size is the box the fish is fitted into.")]
+  [Tooltip("Shows Spine fish in the middle instead (Layout Scale Mode: None). Drawn at scale 1, centered on its rect.")]
   [SerializeField] private SkeletonGraphic fishSpine;
-  [Tooltip("How much of that box a Spine fish fills (1 = touches the edges).")]
-  [SerializeField, Range(0.1f, 1.5f)] private float fishSpineFill = 1f;
+  [Tooltip("Largest the fish may be drawn (pixels). A fish is shown at its in-game size, shrunk to fit this if bigger. " +
+    "Per-fish tweaks: FishManager > Fishes Data > Rainbow.")]
+  [SerializeField] private Vector2 fishMaxSize = new Vector2(180f, 120f);
 
   [Header("Win Text")]
   [Tooltip("Text that shows how much was won.")]
@@ -38,8 +39,6 @@ internal class RainbowWinAnimationView : MonoBehaviour
   [SerializeField] private float pulseDuration = 0.55f;
   [Tooltip("Seconds the whole thing stays on screen. 0 = never hides by itself.")]
   [SerializeField] private float ttl = 2.5f;
-  [Tooltip("How much faster the middle fish animates than normal.")]
-  [SerializeField] private float fishSpeedMultiplier = 2f;
 
   [Header("Placement")]
   [Tooltip("How far apart two popups' centers must be, as a share of the popup's size. Below 1 they may overlap (0.5 = up to half covered); 1 = edges just touch.")]
@@ -53,8 +52,8 @@ internal class RainbowWinAnimationView : MonoBehaviour
 
   private Vector3 rainbowInitScale;
   private Vector3 blastInitScale;
-  private Vector3 fishInitScale;
-  private Vector3 fishSpineInitScale;
+  private Vector2 fishInitPosition;
+  private Vector2 fishSpineInitPosition;
   private float[] spineBoundsBuffer = new float[8];
   private Vector3 textInitScale;
   private Tween rainbowTween;
@@ -102,13 +101,10 @@ internal class RainbowWinAnimationView : MonoBehaviour
       winAmountLabel.text = winAmount.ToString("0.##");
 
     // Spine fish show their skeleton; the rest (or a Spine fish that can't load) show their frames.
-    bool showSpine = PlayFishSpine(fishData);
-    if (!showSpine && fishAnimation != null && fishData.animationFrames != null && fishData.animationFrames.Length > 0)
-    {
-      float speed = Mathf.Max(0.01f, fishData.animationSpeed * Mathf.Max(0.01f, fishSpeedMultiplier));
-      fishAnimation.SetAnimationData(fishData.animationFrames, speed, fishData.loop);
-      fishAnimation.StartAnimation();
-    }
+    FishRainbowSettings look = fishData.rainbow ?? new FishRainbowSettings();
+    bool showSpine = PlayFishSpine(fishData, look);
+    if (!showSpine)
+      PlayFishFrames(fishData, look);
 
     PlayRainbowSpine();
 
@@ -125,10 +121,11 @@ internal class RainbowWinAnimationView : MonoBehaviour
 
     rainbowTween = ScaleUp(rainbowCircleSpine, rainbowInitScale);
     blastTween = ScaleUp(blastAnimation, blastInitScale);
+    // The fish are sized by their rect (frames) or skeleton (Spine), so they pop in to scale 1.
     if (showSpine)
-      fishSpineTween = ScaleUp(fishSpine, fishSpineInitScale);
+      fishSpineTween = ScaleUp(fishSpine, Vector3.one);
     else
-      fishTween = ScaleUp(fishAnimation, fishInitScale);
+      fishTween = ScaleUp(fishAnimation, Vector3.one);
 
     if (ttl > 0f)
       ttlRoutine = StartCoroutine(TtlReturnRoutine(ttl));
@@ -278,9 +275,9 @@ internal class RainbowWinAnimationView : MonoBehaviour
     if (blastAnimation != null)
       blastInitScale = blastAnimation.transform.localScale;
     if (fishAnimation != null)
-      fishInitScale = fishAnimation.transform.localScale;
+      fishInitPosition = ((RectTransform)fishAnimation.transform).anchoredPosition;
     if (fishSpine != null)
-      fishSpineInitScale = fishSpine.transform.localScale;
+      fishSpineInitPosition = fishSpine.rectTransform.anchoredPosition;
     if (winAmountLabel != null)
       textInitScale = winAmountLabel.transform.localScale;
 
@@ -323,9 +320,58 @@ internal class RainbowWinAnimationView : MonoBehaviour
       fishSpine.AnimationState.ClearTracks();
   }
 
-  // Plays the fish's Spine swim loop, fitted into fishSpine's rect (the skeletons differ a lot in
-  // size, so the in-game scale isn't used). False when the fish isn't Spine or can't be shown.
-  private bool PlayFishSpine(FishData fishData)
+  // Shrink factor that fits a fish of this size inside fishMaxSize (never enlarges), times the
+  // fish's own rainbow scale.
+  private float FitScale(Vector2 size, FishRainbowSettings look)
+  {
+    float fit = 1f;
+    if (size.x > 0f && fishMaxSize.x > 0f)
+      fit = Mathf.Min(fit, fishMaxSize.x / size.x);
+    if (size.y > 0f && fishMaxSize.y > 0f)
+      fit = Mathf.Min(fit, fishMaxSize.y / size.y);
+    return fit * (look.scale > 0f ? look.scale : 1f);
+  }
+
+  // The fish's own rainbow speed, times its in-game speed (0 or less = 1).
+  private static float SpeedFor(FishRainbowSettings look) =>
+    look.animationSpeed > 0f ? look.animationSpeed : 1f;
+
+  // The fish's per-fish offset and turn, on top of where the prefab puts it.
+  private static void PlaceFish(RectTransform rt, Vector2 initPosition, FishRainbowSettings look)
+  {
+    rt.anchoredPosition = initPosition + look.offset;
+    rt.localRotation = Quaternion.Euler(0f, 0f, look.rotation);
+  }
+
+  // Sprite fish: the frames at the fish's in-game size (spriteSize, else the first frame's own
+  // size), shrunk to fit. The rect is resized and the scale stays 1.
+  private void PlayFishFrames(FishData fishData, FishRainbowSettings look)
+  {
+    if (fishAnimation == null || fishData.animationFrames == null || fishData.animationFrames.Length == 0)
+      return;
+
+    Vector2 size = fishData.spriteSize;
+    Sprite first = fishData.animationFrames[0];
+    if ((size.x <= 0f || size.y <= 0f) && first != null)
+      size = first.rect.size;
+
+    var rt = (RectTransform)fishAnimation.transform;
+    if (size.x > 0f && size.y > 0f)
+    {
+      size *= FitScale(size, look);
+      rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, size.x);
+      rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, size.y);
+    }
+    PlaceFish(rt, fishInitPosition, look);
+
+    float speed = Mathf.Max(0.01f, fishData.animationSpeed * SpeedFor(look));
+    fishAnimation.SetAnimationData(fishData.animationFrames, speed, fishData.loop);
+    fishAnimation.StartAnimation();
+  }
+
+  // Spine fish: the swim loop at the fish's in-game size (skeleton bounds at spine.scale), shrunk
+  // to fit and centered on fishSpine's rect. False when the fish isn't Spine or can't be shown.
+  private bool PlayFishSpine(FishData fishData, FishRainbowSettings look)
   {
     FishSpineSettings settings = fishData.spine;
     if (fishSpine == null || settings == null || !settings.enabled ||
@@ -356,36 +402,38 @@ internal class RainbowWinAnimationView : MonoBehaviour
     Spine.AnimationState state = fishSpine.AnimationState;
     state.ClearTracks();
     state.SetAnimation(0, swim, true);
-    fishSpine.timeScale = Mathf.Max(0.01f, settings.timeScale * Mathf.Max(0.01f, fishSpeedMultiplier));
+    fishSpine.timeScale = Mathf.Max(0.01f, settings.timeScale * SpeedFor(look));
     fishSpine.freeze = false;
     fishSpine.Update(0f); // first swim frame, so the bounds below match what's drawn
 
-    FitFishSpine(skeleton);
+    PlaceFish(fishSpine.rectTransform, fishSpineInitPosition, look);
+    FitFishSpine(skeleton, Mathf.Abs(settings.scale) > 0f ? Mathf.Abs(settings.scale) : 1f, look);
     fishSpine.Update(0f); // re-pose at the fitted scale and position
     return true;
   }
 
-  // Scales the skeleton (not the transform, which the pop-in tween owns) to fit fishSpine's rect,
-  // keeping its proportions, and centers it there.
-  private void FitFishSpine(Spine.Skeleton skeleton)
+  // Scales the skeleton (not the transform, which the pop-in tween owns) to the fish's in-game
+  // size, shrunk to fit fishMaxSize, and centers it on fishSpine's rect.
+  private void FitFishSpine(Spine.Skeleton skeleton, float gameScale, FishRainbowSettings look)
   {
     skeleton.GetBounds(out float x, out float y, out float width, out float height, ref spineBoundsBuffer);
     if (width <= 0f || height <= 0f)
       return;
 
     RectTransform box = fishSpine.rectTransform;
-    float pixelsPerUnit = fishSpine.canvas != null ? fishSpine.canvas.referencePixelsPerUnit : 100f; // mesh scale with Layout Scale Mode None
-    Vector2 boxSize = box.rect.size / pixelsPerUnit;
-    float fit = Mathf.Min(boxSize.x / width, boxSize.y / height) * fishSpineFill;
+    // With Layout Scale Mode None, one skeleton unit is referencePixelsPerUnit rect pixels.
+    float pixelsPerUnit = fishSpine.canvas != null ? fishSpine.canvas.referencePixelsPerUnit : 100f;
+    Vector2 gameSize = new Vector2(width, height) * pixelsPerUnit * gameScale;
+    float scale = gameScale * FitScale(gameSize, look);
 
     // Bounds were measured at scale +-1 with the skeleton at the origin.
     float centerX = x + width * 0.5f;
     float centerY = y + height * 0.5f;
-    skeleton.ScaleX *= fit;
-    skeleton.ScaleY *= fit;
+    skeleton.ScaleX *= scale;
+    skeleton.ScaleY *= scale;
     Vector2 boxCenter = box.rect.center / pixelsPerUnit;
-    skeleton.X = boxCenter.x - centerX * fit;
-    skeleton.Y = boxCenter.y - centerY * fit;
+    skeleton.X = boxCenter.x - centerX * scale;
+    skeleton.Y = boxCenter.y - centerY * scale;
   }
 
   // Restarts the circle's Starting Animation (set on the SkeletonGraphic) from its first frame.

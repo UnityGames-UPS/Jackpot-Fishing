@@ -69,6 +69,9 @@ internal class FishManager : MonoBehaviour
   [Header("Fish Anim Parent")]
   [Tooltip("Dying fish are moved here so their effects draw on top.")]
   [SerializeField] private Transform animParent;
+  [Header("Rainbow Win Popup")]
+  [Tooltip("Normal fish that show the rainbow win popup (server fish type). Other normal fish don't; every other kind of fish does.")]
+  [SerializeField] private List<string> normalFishWithRainbowWin = new List<string> { "hammerhead_shark", "manta_ray" };
   [Header("Coin Blast Scales")]
   [Tooltip("Normal fish that still play a coin blast when killed (server fish type). Other normal fish don't.")]
   [SerializeField] private List<string> normalFishWithCoinBlast = new List<string> { "hammerhead_shark", "manta_ray" };
@@ -194,8 +197,7 @@ internal class FishManager : MonoBehaviour
     else if (Input.GetKeyDown(KeyCode.E))
       MockEnergyBoost();
 
-    // A fish tide alert (overlay and wave); M spawns during an F freeze then count as formation
-    // fish. Shift+C also runs the old game:fish_clear on every fish.
+    // A fish tide alert (overlay and wave). Shift+C also runs the old game:fish_clear on every fish.
     if (Input.GetKeyDown(KeyCode.C))
     {
       if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
@@ -424,10 +426,6 @@ internal class FishManager : MonoBehaviour
     }
 
     int missing = fishIds != null ? fishIds.Count - rushed - skipped - dropped : 0;
-    if (RoomFreeze.IsFrozen)
-      GameLog.Warn(LogCategory.Fish, WithEventJson(
-        $"{FormationFreezeTag} Fish tide clear ({reason ?? "no reason"}) during a room freeze ({RoomFreeze.EndMs - ServerClock.NowMs:F0} ms left): " +
-        $"{rushed} frozen fish rush off. The server should hold formations while frozen; any fish it spawns now won't be held"));
     GameLog.Info(LogCategory.Fish, WithEventJson(
       $"Fish clear ({reason ?? "no reason"}, {exitSeconds:F1}s): {rushed} rushed off, {dropped} dropped, " +
       $"{skipped} left to finish, {missing} not on screen{(fishIds == null ? " (no fishIds: cleared all)" : "")}"));
@@ -441,12 +439,13 @@ internal class FishManager : MonoBehaviour
   }
 
   // Own-shot KILL payout. Works whether the fish is alive, mid-death, or already released.
-  internal void PlayKillPayout(string fishId, float payout)
+  // forceRainbow: show the win popup even for small normal fish (editor mock).
+  internal void PlayKillPayout(string fishId, float payout, bool forceRainbow = false)
   {
     if (TryGetFish(fishId, out var fish))
     {
       PlayStarCoinsForFish(fish);
-      UIManager.Instance?.PlayRainbowWinAnimation(fish, fish.data, payout);
+      UIManager.Instance?.PlayRainbowWinAnimation(fish, fish.data, payout, forceRainbow);
       fish.AddReleaseCallback(() => UIManager.Instance?.PlayCoinBlastForFish(fish));
       return;
     }
@@ -455,22 +454,18 @@ internal class FishManager : MonoBehaviour
       PlayStarCoinsAtPosition(removed.data, removed.position);
   }
 
-  // Own-shot REWARD: the fish stays alive. Coins and the big win on every paid hit
-  // (the big win skips normal fish and zero payouts).
-  internal void PlayRewardPayout(string fishId, float payout)
+  // Own-shot REWARD: the fish stays alive and keeps its normal speed. Star coins and the rainbow
+  // win popup on every paid hit (no popup for zero payouts), plus the treasure bowl's bucket.
+  internal void PlayRewardPayout(string fishId, float payout, bool forceRainbow = false)
   {
     if (!TryGetFish(fishId, out var fish))
       return;
 
     PlayStarCoinsAtPosition(fish.data, fish.ColliderMidPoint);
-    if (fish is ImmortalFish immortal)
-    {
-      immortal.TriggerWinAnimSpeedBoost();
-      // Treasure bowl: the bucket jumps out of its back (no-op for the other immortal fish).
-      if (payout > 0f)
-        immortal.PlayTreasureBucket();
-    }
-    UIManager.Instance?.PlayRainbowWinAnimation(fish, fish.data, payout);
+    // Treasure bowl: the bucket jumps out of its back (no-op for the other immortal fish).
+    if (fish is ImmortalFish immortal && payout > 0f)
+      immortal.PlayTreasureBucket();
+    UIManager.Instance?.PlayRainbowWinAnimation(fish, fish.data, payout, forceRainbow);
   }
 
   // One fish caught by an electric cannon discharge (ours or an opponent's). Coins only for ours.
@@ -542,7 +537,7 @@ internal class FishManager : MonoBehaviour
       GameLog.Warn(LogCategory.Fish, WithEventJson(
         $"Late freeze extension ({source}) by {freeze.activatorUserId} after our local end: frozen again until {end:F0}, " +
         $"fish moved {ServerClock.NowMs - resumeHoldMs:F0} ms in between{remaining}"));
-      ReportFormationFreeze(true, source);
+      LogHeldQueuedFish(source);
     }
     else
     {
@@ -550,7 +545,7 @@ internal class FishManager : MonoBehaviour
       GameLog.Info(LogCategory.Fish, WithEventJson(
         $"Room frozen ({source}) by {freeze.activatorUserId}: {RoomFreeze.ServerStartMs:F0} -> {RoomFreeze.EndMs:F0} ({RoomFreeze.HeldSpanMs:F0} ms), " +
         $"now {ServerClock.NowMs:F0}, {activeFishes.Count} fish{remaining}"));
-      ReportFormationFreeze(true, source);
+      LogHeldQueuedFish(source);
     }
 
     UIManager.Instance?.OnRoomFrozen();
@@ -598,7 +593,6 @@ internal class FishManager : MonoBehaviour
       RoomFreeze.ForgetEnded();
     GameLog.Info(LogCategory.Fish, WithEventJson(
       $"Room unfrozen ({source}): shifted {shifted}/{activeFishes.Count} fish by {shift:F0} ms, now {ServerClock.NowMs:F0}"));
-    ReportFormationFreeze(false, source);
     UIManager.Instance?.OnRoomFreezeEnded(false);
   }
 
@@ -606,115 +600,44 @@ internal class FishManager : MonoBehaviour
   internal void ResetRoomFreeze()
   {
     RoomFreeze.Clear();
-    formationSpawnsDuringFreeze = 0;
-    formationSpawnTypesDuringFreeze = null;
     UIManager.Instance?.OnRoomFreezeEnded(true);
-  }
-
-  // --------------------------------------------------------
-  // FREEZE DURING A FORMATION (diagnostics only)
-  // --------------------------------------------------------
-  // The server stops its fish simulation during a freeze, formations included. Formation fish we
-  // already have but that are queued to spawn later are held unspawned until the unfreeze
-  // (ServerPath.IsHeldByFreeze); that's logged here. If the server still spawns or starts a
-  // formation while frozen (it shouldn't), those fish swim while the rest are held: we don't drop
-  // them (the server owns them and they stay hittable for everyone), we warn. Every line starts
-  // with FormationFreezeTag so the case is easy to find in Editor.log or the host's log.
-  // Spawned fish carry no formation tag and init doesn't send formationPhaseConfig, so "in a
-  // formation" means "within FormationPhaseMs of the last game:formation_alert".
-  private const string FormationFreezeTag = "[Freeze in formation]";
-  private const double FormationPhaseMs = 55000; // Config.json formationPhaseConfig.phaseDurationMs
-  private double formationAlertAtMs = -1;
-  private int formationSpawnsDuringFreeze;
-  private string formationSpawnTypesDuringFreeze;
-
-  private bool InFormation(out double sinceAlertMs)
-  {
-    sinceAlertMs = formationAlertAtMs >= 0 ? ServerClock.NowMs - formationAlertAtMs : -1;
-    return sinceAlertMs >= 0 && sinceAlertMs < FormationPhaseMs;
   }
 
   // game:formation_alert: plays the tide overlay (dim, banner, wave wipe) over overlaySeconds
   // (<= 0: UIManager.fishTideDuration); the formation's fish arrive after it.
   internal void OnFormationAlert(string message, float overlaySeconds)
   {
-    formationAlertAtMs = ServerClock.NowMs;
     UIManager.Instance?.PlayFishTide(overlaySeconds);
-    if (RoomFreeze.IsFrozen)
-      GameLog.Warn(LogCategory.Fish, WithEventJson(
-        $"{FormationFreezeTag} Formation alert \"{message}\" during a room freeze ({RoomFreeze.EndMs - ServerClock.NowMs:F0} ms left): " +
-        "the server should hold formations while frozen; any fish it spawns now won't be held"));
   }
 
-  // A live spawn during the freeze (spawnTime at or after its start), not held. In a formation that's
-  // one fish of a wave (up to 20), so only the first is a warning; the rest are counted and summed up
-  // at unfreeze.
+  // A live spawn during the freeze (spawnTime at or after its start): not expected, so it's logged.
   private void WarnSpawnDuringFreeze(SpawnedFish dto, ServerPath path)
   {
-    string timing = $"spawnTime {path.SpawnTime:F0} >= freeze start {RoomFreeze.HoldMs:F0}, freeze ends {RoomFreeze.EndMs:F0}";
-    if (!InFormation(out double sinceAlertMs))
-    {
-      GameLog.Warn(LogCategory.Fish, WithFishJson($"Fish {dto.id} ({dto.type}) spawned during a room freeze ({timing}); the server should have held it. It won't be frozen", dto));
-      return;
-    }
-
-    formationSpawnsDuringFreeze++;
-    if (formationSpawnTypesDuringFreeze == null)
-      formationSpawnTypesDuringFreeze = dto.type;
-    else if (!formationSpawnTypesDuringFreeze.Contains(dto.type))
-      formationSpawnTypesDuringFreeze += ", " + dto.type;
-
-    string summary = $"{FormationFreezeTag} Formation fish {dto.id} ({dto.type}, {dto.pathType}) spawned during a room freeze, " +
-      $"{sinceAlertMs:F0} ms after the formation alert ({timing}). Server didn't pause the formation; this fish swims while the rest are frozen";
-    if (formationSpawnsDuringFreeze == 1)
-      GameLog.Warn(LogCategory.Fish, WithFishJson(summary + ". Further formation spawns in this freeze are counted and summed up at unfreeze", dto));
-    else
-      GameLog.Info(LogCategory.Fish, WithFishJson(summary, dto));
+    GameLog.Warn(LogCategory.Fish, WithFishJson(
+      $"Fish {dto.id} ({dto.type}) spawned during a room freeze (spawnTime {path.SpawnTime:F0} >= freeze start {RoomFreeze.HoldMs:F0}, " +
+      $"freeze ends {RoomFreeze.EndMs:F0}); the server should have held it. It won't be frozen", dto));
   }
 
-  // On every freeze start (which queued fish it holds) and every end (the summary of live spawns).
-  private void ReportFormationFreeze(bool starting, string source)
+  // On freeze start: fish already received but queued past the freeze start (a staggered wave) are
+  // held unspawned until the unfreeze, then come in with the same spacing.
+  private void LogHeldQueuedFish(string source)
   {
-    if (starting)
+    int queued = 0;
+    string queuedTypes = null;
+    foreach (var fish in activeFishes)
     {
-      formationSpawnsDuringFreeze = 0;
-      formationSpawnTypesDuringFreeze = null;
-      bool inFormation = InFormation(out double sinceAlertMs);
-
-      // Already received but queued past the freeze start (a staggered wave, spawnDelayMs): held
-      // unspawned until the unfreeze, then they come in with the same spacing.
-      int queued = 0;
-      string queuedTypes = null;
-      foreach (var fish in activeFishes)
-      {
-        if (fish.Path == null || !fish.Path.IsHeldByFreeze || !fish.Path.IsBeforeSpawn(ServerClock.NowMs))
-          continue;
-        queued++;
-        string type = fish.data?.variant;
-        if (queuedTypes == null)
-          queuedTypes = type;
-        else if (type != null && !queuedTypes.Contains(type))
-          queuedTypes += ", " + type;
-      }
-      string queuedNote = queued > 0
-        ? $"holding {queued} queued fish ({queuedTypes}) unspawned until the unfreeze"
-        : "no queued fish to hold";
-
-      if (inFormation)
-        GameLog.Warn(LogCategory.Fish, WithEventJson(
-          $"{FormationFreezeTag} Room frozen ({source}) by {RoomFreeze.ActivatorUserId} {sinceAlertMs:F0} ms into a formation " +
-          $"(phase ~{FormationPhaseMs:F0} ms): {queuedNote}. The server should hold the rest of the formation too"));
-      else if (queued > 0)
-        GameLog.Info(LogCategory.Fish, WithEventJson($"Room frozen ({source}): {queuedNote}"));
-      return;
+      if (fish.Path == null || !fish.Path.IsHeldByFreeze || !fish.Path.IsBeforeSpawn(ServerClock.NowMs))
+        continue;
+      queued++;
+      string type = fish.data?.variant;
+      if (queuedTypes == null)
+        queuedTypes = type;
+      else if (type != null && !queuedTypes.Contains(type))
+        queuedTypes += ", " + type;
     }
-
-    if (formationSpawnsDuringFreeze > 0)
-      GameLog.Warn(LogCategory.Fish, WithEventJson(
-        $"{FormationFreezeTag} Freeze ended ({source}): {formationSpawnsDuringFreeze} formation fish ({formationSpawnTypesDuringFreeze}) " +
-        "spawned during it (the server didn't hold the formation) and were never frozen"));
-    formationSpawnsDuringFreeze = 0;
-    formationSpawnTypesDuringFreeze = null;
+    if (queued > 0)
+      GameLog.Info(LogCategory.Fish, WithEventJson(
+        $"Room frozen ({source}): holding {queued} queued fish ({queuedTypes}) unspawned until the unfreeze"));
   }
 
   // Releases every fish immediately (re-init after a reconnect).
@@ -797,6 +720,7 @@ internal class FishManager : MonoBehaviour
       spriteSize = template.spriteSize,
       pivot = template.pivot,
       spine = template.spine, // shared on purpose: Play-mode edits to the template reach live fish
+      rainbow = template.rainbow, // shared too, so Play-mode tuning shows on the next win popup
       coinBlastScaleMult = template.coinBlastScaleMult,
       fishType = template.fishType,
       fishId = fishId,
@@ -875,9 +799,11 @@ internal class FishManager : MonoBehaviour
     public List<HitSegment> segments;
   }
 
+  // Hitboxes are read from fishBehaviors (keyed by type); the old layout's fishes list is a fallback.
   [Serializable]
   private class MockConfigRoot
   {
+    public Dictionary<string, MockHitbox> fishBehaviors;
     public List<MockHitbox> fishes;
   }
 
@@ -893,10 +819,18 @@ internal class FishManager : MonoBehaviour
       try
       {
         var root = JsonConvert.DeserializeObject<MockConfigRoot>(mockConfig.text);
-        if (root?.fishes != null)
+        if (root?.fishBehaviors != null)
+        {
+          foreach (var pair in root.fishBehaviors)
+            if (pair.Value != null)
+              mockHitboxes[pair.Key] = pair.Value;
+        }
+        else if (root?.fishes != null)
+        {
           foreach (var f in root.fishes)
             if (f != null && !string.IsNullOrEmpty(f.type))
               mockHitboxes[f.type] = f;
+        }
       }
       catch (Exception e)
       {
@@ -913,7 +847,7 @@ internal class FishManager : MonoBehaviour
   private void MockToggleFreeze()
   {
     double now = ServerClock.NowMs;
-    const double duration = 10000; // matches Config.json freeze.durationMs
+    const double duration = 10000; // matches config freeze.durationMs
 
     // Shift+F while frozen: an opponent's rolling extension (end = max(end, now + duration)).
     if (RoomFreeze.IsFrozen && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)))
@@ -931,6 +865,8 @@ internal class FishManager : MonoBehaviour
     BeginRoomFreeze(new MLFGActiveFreeze { startTime = now, durationMs = duration, endTime = now + duration, activatorUserId = MockSource }, MockSource, true, now + duration);
   }
 
+  // K: a random fish wins 10 and always shows the rainbow win popup (small normal fish too), so
+  // each fish's popup size can be checked. Immortal fish are paid and keep swimming, like the server.
   private void MockKillRandomFish()
   {
     var alive = activeFishes.FindAll(f => f.State == FishState.Alive);
@@ -939,8 +875,13 @@ internal class FishManager : MonoBehaviour
 
     BaseFish fish = alive[UnityEngine.Random.Range(0, alive.Count)];
     string id = fish.Id;
+    if (fish is ImmortalFish)
+    {
+      PlayRewardPayout(id, 10f, true);
+      return;
+    }
     fish.Kill();
-    PlayKillPayout(id, 10f);
+    PlayKillPayout(id, 10f, true);
   }
 
   // Editor mock of our own electric cannon: up to 5 random alive fish caught, immortal ones paid only.
@@ -962,6 +903,17 @@ internal class FishManager : MonoBehaviour
       });
     }
     UIManager.Instance?.PlayEnergyBoost(kills, true);
+  }
+
+  // Every fish but normal ones shows the rainbow win popup; normal fish only if listed in
+  // normalFishWithRainbowWin (the biggest ones).
+  internal bool PlaysRainbowWin(FishData data)
+  {
+    if (data == null)
+      return false;
+    if (data.fishType != FishType.Normal)
+      return true;
+    return normalFishWithRainbowWin != null && normalFishWithRainbowWin.Contains(data.variant);
   }
 
   // Normal and immortal fish skip the coin blast, except the normal fish listed in normalFishWithCoinBlast.
@@ -1282,6 +1234,25 @@ public class FishData
   public FishType fishType = FishType.Normal;
   [Tooltip("Show a Spine animation instead of the swim frames.")]
   public FishSpineSettings spine = new FishSpineSettings();
+  [Tooltip("How this fish looks in the rainbow win popup.")]
+  public FishRainbowSettings rainbow = new FishRainbowSettings();
+}
+
+// How a fish is drawn in the middle of the rainbow win popup (RainbowWinAnimationView). The fish
+// shows at its in-game size (spriteSize, or the Spine skeleton at spine.scale), shrunk to fit the
+// popup's Fish Max Size if bigger, then multiplied by scale here. In the Editor, Play-mode edits
+// apply to the next popup; press K (mock kill) to see one for any fish.
+[Serializable]
+public class FishRainbowSettings
+{
+  [Tooltip("Size in the win popup after the automatic fit (1 = as fitted, 0.8 = 20% smaller).")]
+  public float scale = 1f;
+  [Tooltip("Moves the fish in the win popup (pixels): +x right, +y up.")]
+  public Vector2 offset;
+  [Tooltip("Turns the fish in the win popup (degrees).")]
+  public float rotation;
+  [Tooltip("How fast the fish animates in the win popup, compared to in the game (1 = same, 2 = twice as fast).")]
+  public float animationSpeed = 1f;
 }
 
 // Spine art for a fish. The skeleton is drawn by a SkeletonGraphic child of the fish, placed

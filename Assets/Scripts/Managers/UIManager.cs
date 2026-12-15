@@ -1455,11 +1455,12 @@ public partial class UIManager : MonoBehaviour
     coinAnimation.transform.localScale = Vector3.one * scale;
   }
 
-  internal void PlayRainbowWinAnimation(BaseFish fish, FishData fishData, float winAmount)
+  // Which fish show it: FishManager.PlaysRainbowWin. force = show it for any fish (editor mock).
+  internal void PlayRainbowWinAnimation(BaseFish fish, FishData fishData, float winAmount, bool force = false)
   {
     if (fish == null || fishData == null || winAmount <= 0)
       return;
-    if (fishData.fishType == FishType.Normal)
+    if (!force && (FishManager.Instance == null || !FishManager.Instance.PlaysRainbowWin(fishData)))
       return;
 
     var pool = rainbowAnimationPool != null ? rainbowAnimationPool : RainbowAnimationPool.Instance;

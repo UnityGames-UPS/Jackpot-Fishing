@@ -1,1295 +1,1319 @@
 {
-  "id": "FISH-JF",
-  "bets": [
-    0.1,
-    0.2,
-    0.5,
-    1,
-    2,
-    5,
-    10,
-    20,
-    50,
-    100
-  ],
-  "name": "fishgame",
-  "halls": {
-    "joy": {
-      "bets": [
-        0.1,
-        0.2,
-        0.5,
-        1,
-        2,
-        5,
-        10
-      ],
-      "mode": "multiplayer",
-      "name": "Joy Hall",
-      "roomLimit": 3
+    "id": "FISH-JF",
+    "name": "fishgame",
+    "spawning": {
+        "spawnInterval": 1500,
+        "maxConcurrentFish": 20,
+        "maxBigFish": 5
     },
-    "regal": {
-      "bets": [
-        1,
-        2,
-        5,
-        10,
-        20,
-        50,
-        100
-      ],
-      "mode": "multiplayer",
-      "name": "Regal Hall",
-      "roomLimit": 3
+    "fishPayouts": {
+        "flying_fish": {
+            "category": "normal",
+            "spawnWeight": 45,
+            "hitChance": 0.55555,
+            "multiplier": 2
+        },
+        "clownfish": {
+            "category": "normal",
+            "spawnWeight": 40,
+            "hitChance": 0.37037,
+            "multiplier": 3
+        },
+        "angelfish": {
+            "category": "normal",
+            "spawnWeight": 35,
+            "hitChance": 0.27777,
+            "multiplier": 4
+        },
+        "blowfish": {
+            "category": "normal",
+            "spawnWeight": 30,
+            "hitChance": 0.22222,
+            "multiplier": 5
+        },
+        "pufferfish": {
+            "category": "normal",
+            "spawnWeight": 25,
+            "hitChance": 0.18518,
+            "multiplier": 6
+        },
+        "sea_turtle": {
+            "category": "normal",
+            "spawnWeight": 22,
+            "hitChance": 0.13889,
+            "multiplier": 8
+        },
+        "jellyfish": {
+            "category": "normal",
+            "spawnWeight": 20,
+            "hitChance": 0.11111,
+            "multiplier": 10
+        },
+        "lobster": {
+            "category": "normal",
+            "spawnWeight": 18,
+            "hitChance": 0.09259,
+            "multiplier": 12
+        },
+        "hermit_crab": {
+            "category": "normal",
+            "spawnWeight": 16,
+            "hitChance": 0.07407,
+            "multiplier": 15
+        },
+        "octopus": {
+            "category": "normal",
+            "spawnWeight": 15,
+            "hitChance": 0.05556,
+            "multiplier": 20
+        },
+        "lanternfish": {
+            "category": "normal",
+            "spawnWeight": 14,
+            "hitChance": 0.04444,
+            "multiplier": 25
+        },
+        "manta_ray": {
+            "category": "normal",
+            "spawnWeight": 12,
+            "hitChance": 0.03704,
+            "multiplier": 30
+        },
+        "hammerhead_shark": {
+            "category": "normal",
+            "spawnWeight": 10,
+            "hitChance": 0.03175,
+            "multiplier": 35
+        },
+        "golden_angelfish": {
+            "category": "golden",
+            "spawnWeight": 8,
+            "hitChance": 0.02222,
+            "multiplier": 50
+        },
+        "golden_clownfish": {
+            "category": "golden",
+            "spawnWeight": 7,
+            "hitChance": 0.0202,
+            "multiplier": 55
+        },
+        "golden_manta_ray": {
+            "category": "golden",
+            "spawnWeight": 6,
+            "hitChance": 0.01852,
+            "multiplier": 60
+        },
+        "armored_fish": {
+            "category": "special",
+            "spawnWeight": 8,
+            "hitChance": 0.01481,
+            "multipliers": [
+                20,
+                25,
+                30,
+                100,
+                125,
+                150
+            ],
+            "multiplierWeights": [
+                50,
+                30,
+                15,
+                3,
+                1.5,
+                0.5
+            ],
+            "criticalThresholdMultiplier": 100
+        },
+        "anglerfish": {
+            "category": "special",
+            "spawnWeight": 6,
+            "hitChance": 0.01058,
+            "multipliers": [
+                30,
+                35,
+                40,
+                150,
+                175,
+                200
+            ],
+            "multiplierWeights": [
+                50,
+                30,
+                15,
+                3,
+                1.5,
+                0.5
+            ],
+            "criticalThresholdMultiplier": 150
+        },
+        "fortune_terrapin": {
+            "category": "special",
+            "spawnWeight": 5,
+            "hitChance": 0.00823,
+            "multipliers": [
+                40,
+                45,
+                50,
+                200,
+                225,
+                250
+            ],
+            "multiplierWeights": [
+                50,
+                30,
+                15,
+                3,
+                1.5,
+                0.5
+            ],
+            "criticalThresholdMultiplier": 200
+        },
+        "thunder_shark": {
+            "category": "effects",
+            "spawnWeight": 6,
+            "hitChance": 0.01389,
+            "multipliers": [
+                70,
+                90
+            ],
+            "multiplierWeights": [
+                60,
+                40
+            ]
+        },
+        "torpedo_crab": {
+            "category": "effects",
+            "spawnWeight": 5,
+            "hitChance": 0.01235,
+            "multipliers": [
+                80,
+                100
+            ],
+            "multiplierWeights": [
+                60,
+                40
+            ]
+        },
+        "sea_anemone": {
+            "category": "effects",
+            "spawnWeight": 5,
+            "hitChance": 0.01111,
+            "multipliers": [
+                90,
+                110
+            ],
+            "multiplierWeights": [
+                60,
+                40
+            ]
+        },
+        "king_squid": {
+            "category": "immortal",
+            "spawnWeight": 6,
+            "hitChance": 0.00926,
+            "multipliers": [
+                60,
+                120,
+                180
+            ],
+            "multiplierWeights": [
+                60,
+                30,
+                10
+            ],
+            "despawnOnKill": false
+        },
+        "golden_shark": {
+            "category": "immortal",
+            "spawnWeight": 5,
+            "hitChance": 0.00694,
+            "multipliers": [
+                80,
+                160,
+                240
+            ],
+            "multiplierWeights": [
+                60,
+                30,
+                10
+            ],
+            "despawnOnKill": false
+        },
+        "treasure_bowl": {
+            "category": "immortal",
+            "spawnWeight": 5,
+            "hitChance": 0.00258,
+            "multipliers": [
+                3,
+                168,
+                666,
+                888
+            ],
+            "multiplierWeights": [
+                85,
+                10,
+                4,
+                1
+            ],
+            "criticalThresholdMultiplier": 168,
+            "despawnOnKill": false
+        },
+        "jackpot_fish": {
+            "category": "jackpot",
+            "spawnWeight": 5,
+            "hitChance": 0.01035,
+            "multipliers": [
+                66,
+                88,
+                168
+            ],
+            "multiplierWeights": [
+                50,
+                35,
+                15
+            ],
+            "criticalThresholdMultiplier": 168
+        },
+        "jackpot_dragon": {
+            "category": "jackpot",
+            "spawnWeight": 4,
+            "hitChance": 0.00463,
+            "multipliers": [
+                160,
+                240,
+                320
+            ],
+            "multiplierWeights": [
+                60,
+                30,
+                10
+            ],
+            "criticalThresholdMultiplier": 320
+        }
     },
-    "regal_single": {
-      "bets": [
-        1,
-        2,
-        5,
-        10,
-        20,
-        50,
-        100
-      ],
-      "mode": "single",
-      "name": "Regal Hall (Single)",
-      "roomLimit": 1
-    }
-  },
-  "seats": [
-    {
-      "x": 416,
-      "y": 1080,
-      "z": 0
-    },
-    {
-      "x": 958.9,
-      "y": 1080,
-      "z": 0
-    },
-    {
-      "x": 1501,
-      "y": 1080,
-      "z": 0
-    }
-  ],
-  "fishes": [
-    {
-      "name": "Flying Fish",
-      "type": "flying_fish",
-      "category": "normal",
-      "lifespan": 22000,
-      "movement": {
-        "pathTypes": [
-          "curve",
-          "s_curve",
-          "straight"
+    "jackpotConfig": {
+        "enabled": true,
+        "wheelEnabled": true,
+        "tiers": {
+            "jili": {
+                "name": "JILI Jackpot",
+                "seed": 1000,
+                "minBet": 5,
+                "winWeight": 5,
+                "multipliedBet": 10,
+                "reMultipliedBet": 80,
+                "contributionRate": 0.3,
+                "multipliedFactor": 2,
+                "reMultipliedFactor": 5
+            },
+            "lucky": {
+                "name": "Lucky Jackpot",
+                "seed": 200,
+                "minBet": 0.8,
+                "winWeight": 25,
+                "multipliedBet": 2,
+                "contributionRate": 0.3,
+                "multipliedFactor": 2
+            },
+            "speed": {
+                "name": "Speed Jackpot",
+                "seed": 50,
+                "minBet": 0.2,
+                "winWeight": 70,
+                "multipliedBet": 0.6,
+                "contributionRate": 0.4,
+                "multipliedFactor": 2
+            }
+        },
+        "eligibleFishes": [
+            "jackpot_dragon",
+            "jackpot_fish",
+            "treasure_bowl",
+            "king_squid",
+            "golden_shark",
+            "armored_fish",
+            "anglerfish",
+            "fortune_terrapin"
         ],
-        "curveRange": {
-          "max": 100,
-          "min": -100
-        },
-        "speedRange": {
-          "max": 200,
-          "min": 120
-        }
-      },
-      "hitChance": 0.4,
-      "multiplier": 2,
-      "spawnWeight": 45,
-      "hitboxRadius": 30
-    },
-    {
-      "name": "Clownfish",
-      "type": "clownfish",
-      "category": "normal",
-      "lifespan": 25000,
-      "movement": {
-        "pathTypes": [
-          "curve",
-          "w_shape",
-          "s_curve"
-        ],
-        "curveRange": {
-          "max": 80,
-          "min": -80
-        },
-        "speedRange": {
-          "max": 180,
-          "min": 100
-        },
-        "wShapeAmplitudeRange": {
-          "max": 120,
-          "min": 60
-        }
-      },
-      "hitChance": 0.26667,
-      "multiplier": 3,
-      "spawnWeight": 40,
-      "hitboxRadius": 30
-    },
-    {
-      "name": "Angelfish",
-      "type": "angelfish",
-      "category": "normal",
-      "lifespan": 28000,
-      "movement": {
-        "pathTypes": [
-          "s_curve",
-          "curve"
-        ],
-        "curveRange": {
-          "max": 120,
-          "min": -120
-        },
-        "speedRange": {
-          "max": 160,
-          "min": 90
-        }
-      },
-      "hitChance": 0.2,
-      "multiplier": 4,
-      "spawnWeight": 35,
-      "hitboxRadius": 35
-    },
-    {
-      "name": "Blowfish",
-      "type": "blowfish",
-      "category": "normal",
-      "lifespan": 30000,
-      "movement": {
-        "pathTypes": [
-          "curve",
-          "w_shape"
-        ],
-        "curveRange": {
-          "max": 90,
-          "min": -90
-        },
-        "speedRange": {
-          "max": 150,
-          "min": 80
-        },
-        "wShapeAmplitudeRange": {
-          "max": 130,
-          "min": 70
-        }
-      },
-      "hitChance": 0.16,
-      "multiplier": 5,
-      "spawnWeight": 30,
-      "hitboxRadius": 38
-    },
-    {
-      "name": "Pufferfish",
-      "type": "pufferfish",
-      "category": "normal",
-      "lifespan": 30000,
-      "movement": {
-        "pathTypes": [
-          "s_curve",
-          "curve"
-        ],
-        "curveRange": {
-          "max": 100,
-          "min": -100
-        },
-        "speedRange": {
-          "max": 140,
-          "min": 80
-        }
-      },
-      "hitChance": 0.13333,
-      "multiplier": 6,
-      "spawnWeight": 25,
-      "hitboxRadius": 35
-    },
-    {
-      "name": "Sea Turtle",
-      "type": "sea_turtle",
-      "category": "normal",
-      "lifespan": 32000,
-      "movement": {
-        "pathTypes": [
-          "curve",
-          "s_curve",
-          "straight"
-        ],
-        "curveRange": {
-          "max": 80,
-          "min": -80
-        },
-        "speedRange": {
-          "max": 160,
-          "min": 110
-        },
-        "speedProfile": {
-          "type": "intervals",
-          "dipFraction": 0.4,
-          "numDipsRange": {
-            "max": 2,
-            "min": 2
-          },
-          "dipSpeedFactor": 0.3
-        }
-      },
-      "hitChance": 0.1,
-      "multiplier": 8,
-      "spawnWeight": 22,
-      "hitboxRadius": 55
-    },
-    {
-      "name": "Jellyfish",
-      "type": "jellyfish",
-      "category": "normal",
-      "lifespan": 32000,
-      "movement": {
-        "pathTypes": [
-          "w_shape",
-          "s_curve",
-          "curve"
-        ],
-        "curveRange": {
-          "max": 110,
-          "min": -110
-        },
-        "speedRange": {
-          "max": 120,
-          "min": 60
-        },
-        "wShapeAmplitudeRange": {
-          "max": 160,
-          "min": 90
-        }
-      },
-      "hitChance": 0.08,
-      "multiplier": 10,
-      "spawnWeight": 20,
-      "hitboxRadius": 40
-    },
-    {
-      "name": "Lobster",
-      "type": "lobster",
-      "category": "normal",
-      "lifespan": 32000,
-      "movement": {
-        "pathTypes": [
-          "zigzag",
-          "curve",
-          "straight"
-        ],
-        "curveRange": {
-          "max": 70,
-          "min": -70
-        },
-        "speedRange": {
-          "max": 130,
-          "min": 70
-        }
-      },
-      "hitChance": 0.06667,
-      "multiplier": 12,
-      "spawnWeight": 18,
-      "hitboxRadius": 38
-    },
-    {
-      "name": "Hermit Crab",
-      "type": "hermit_crab",
-      "category": "normal",
-      "lifespan": 34000,
-      "movement": {
-        "pathTypes": [
-          "zigzag",
-          "curve"
-        ],
-        "curveRange": {
-          "max": 60,
-          "min": -60
-        },
-        "speedRange": {
-          "max": 120,
-          "min": 60
-        }
-      },
-      "hitChance": 0.05333,
-      "multiplier": 15,
-      "spawnWeight": 16,
-      "hitboxRadius": 40
-    },
-    {
-      "name": "Octopus",
-      "type": "octopus",
-      "category": "normal",
-      "lifespan": 34000,
-      "movement": {
-        "pathTypes": [
-          "s_curve",
-          "w_shape",
-          "curve"
-        ],
-        "curveRange": {
-          "max": 130,
-          "min": -130
-        },
-        "speedRange": {
-          "max": 110,
-          "min": 60
-        },
-        "wShapeAmplitudeRange": {
-          "max": 150,
-          "min": 80
-        }
-      },
-      "hitChance": 0.04,
-      "multiplier": 20,
-      "spawnWeight": 15,
-      "hitboxRadius": 40
-    },
-    {
-      "name": "Lanternfish",
-      "type": "lanternfish",
-      "category": "normal",
-      "lifespan": 35000,
-      "movement": {
-        "pathTypes": [
-          "curve",
-          "s_curve"
-        ],
-        "curveRange": {
-          "max": 110,
-          "min": -110
-        },
-        "speedRange": {
-          "max": 160,
-          "min": 90
-        }
-      },
-      "segments": [
-        {
-          "offset": 0,
-          "radius": 25
-        },
-        {
-          "offset": 70,
-          "radius": 40
-        },
-        {
-          "offset": 140,
-          "radius": 30
-        }
-      ],
-      "hitChance": 0.032,
-      "multiplier": 25,
-      "spawnWeight": 14,
-      "hitboxRadius": 30
-    },
-    {
-      "name": "Manta Ray",
-      "type": "manta_ray",
-      "category": "normal",
-      "lifespan": 36000,
-      "movement": {
-        "pathTypes": [
-          "curve",
-          "s_curve"
-        ],
-        "curveRange": {
-          "max": 140,
-          "min": -140
-        },
-        "speedRange": {
-          "max": 130,
-          "min": 70
-        }
-      },
-      "hitChance": 0.02667,
-      "multiplier": 30,
-      "spawnWeight": 12,
-      "hitboxRadius": 70
-    },
-    {
-      "name": "Hammerhead Shark",
-      "type": "hammerhead_shark",
-      "category": "normal",
-      "lifespan": 38000,
-      "movement": {
-        "pathTypes": [
-          "curve",
-          "s_curve",
-          "straight"
-        ],
-        "curveRange": {
-          "max": 130,
-          "min": -130
-        },
-        "speedRange": {
-          "max": 170,
-          "min": 90
-        }
-      },
-      "segments": [
-        {
-          "offset": 0,
-          "radius": 40
-        },
-        {
-          "offset": 75,
-          "radius": 50
-        },
-        {
-          "offset": 148,
-          "radius": 30
-        },
-        {
-          "offset": 200,
-          "radius": 25
-        },
-        {
-          "offset": 240,
-          "radius": 20
-        }
-      ],
-      "hitChance": 0.02286,
-      "multiplier": 35,
-      "spawnWeight": 10,
-      "hitboxRadius": 55
-    },
-    {
-      "name": "Golden Angelfish",
-      "type": "golden_angelfish",
-      "category": "golden",
-      "lifespan": 40000,
-      "movement": {
-        "pathTypes": [
-          "s_curve",
-          "curve"
-        ],
-        "curveRange": {
-          "max": 120,
-          "min": -120
-        },
-        "speedRange": {
-          "max": 140,
-          "min": 80
-        }
-      },
-      "hitChance": 0.016,
-      "multiplier": 50,
-      "spawnWeight": 8,
-      "hitboxRadius": 40
-    },
-    {
-      "name": "Golden Clown Fish",
-      "type": "golden_clownfish",
-      "category": "golden",
-      "lifespan": 40000,
-      "movement": {
-        "pathTypes": [
-          "curve",
-          "w_shape",
-          "s_curve"
-        ],
-        "curveRange": {
-          "max": 90,
-          "min": -90
-        },
-        "speedRange": {
-          "max": 140,
-          "min": 80
-        },
-        "wShapeAmplitudeRange": {
-          "max": 130,
-          "min": 70
-        }
-      },
-      "segments": [
-        {
-          "offset": 0,
-          "radius": 40
-        },
-        {
-          "offset": 50,
-          "radius": 40
-        },
-        {
-          "offset": 100,
-          "radius": 25
-        }
-      ],
-      "hitChance": 0.01455,
-      "multiplier": 55,
-      "spawnWeight": 7,
-      "hitboxRadius": 40
-    },
-    {
-      "name": "Golden Manta Ray",
-      "type": "golden_manta_ray",
-      "category": "golden",
-      "lifespan": 42000,
-      "movement": {
-        "pathTypes": [
-          "curve",
-          "s_curve"
-        ],
-        "curveRange": {
-          "max": 150,
-          "min": -150
-        },
-        "speedRange": {
-          "max": 120,
-          "min": 70
-        }
-      },
-      "hitChance": 0.01333,
-      "multiplier": 60,
-      "spawnWeight": 6,
-      "hitboxRadius": 70
-    },
-    {
-      "name": "Armored Fish",
-      "type": "armored_fish",
-      "category": "special",
-      "lifespan": 35000,
-      "movement": {
-        "pathTypes": [
-          "curve",
-          "straight",
-          "s_curve"
-        ],
-        "curveRange": {
-          "max": 90,
-          "min": -90
-        },
-        "speedRange": {
-          "max": 140,
-          "min": 80
-        }
-      },
-      "hitChance": 0.01067,
-      "multipliers": [
-        20,
-        25,
-        30,
-        100,
-        125,
-        150
-      ],
-      "rewardLabel": "Armored Fish Reward",
-      "spawnWeight": 8,
-      "hitboxRadius": 80,
-      "criticalLabel": "Super Win (5x)",
-      "multiplierWeights": [
-        50,
-        30,
-        15,
-        3,
-        1.5,
-        0.5
-      ],
-      "criticalThresholdMultiplier": 100
-    },
-    {
-      "name": "Anglerfish",
-      "type": "anglerfish",
-      "category": "special",
-      "lifespan": 38000,
-      "movement": {
-        "pathTypes": [
-          "s_curve",
-          "curve"
-        ],
-        "curveRange": {
-          "max": 120,
-          "min": -120
-        },
-        "speedRange": {
-          "max": 130,
-          "min": 70
-        }
-      },
-      "hitChance": 0.00762,
-      "multipliers": [
-        30,
-        35,
-        40,
-        150,
-        175,
-        200
-      ],
-      "rewardLabel": "Anglerfish Reward",
-      "spawnWeight": 6,
-      "hitboxRadius": 80,
-      "criticalLabel": "Super Win (5x)",
-      "multiplierWeights": [
-        50,
-        30,
-        15,
-        3,
-        1.5,
-        0.5
-      ],
-      "criticalThresholdMultiplier": 150
-    },
-    {
-      "name": "Fortune Terrapin",
-      "type": "fortune_terrapin",
-      "category": "special",
-      "lifespan": 42000,
-      "movement": {
-        "pathTypes": [
-          "curve",
-          "s_curve",
-          "straight"
-        ],
-        "curveRange": {
-          "max": 85,
-          "min": -85
-        },
-        "speedRange": {
-          "max": 150,
-          "min": 100
-        },
-        "speedProfile": {
-          "type": "intervals",
-          "dipFraction": 0.45,
-          "numDipsRange": {
-            "max": 2,
-            "min": 2
-          },
-          "dipSpeedFactor": 0.25
-        }
-      },
-      "hitChance": 0.00593,
-      "multipliers": [
-        40,
-        45,
-        50,
-        200,
-        225,
-        250
-      ],
-      "rewardLabel": "Fortune Terrapin Reward",
-      "spawnWeight": 5,
-      "hitboxRadius": 80,
-      "criticalLabel": "Super Win (5x)",
-      "multiplierWeights": [
-        50,
-        30,
-        15,
-        3,
-        1.5,
-        0.5
-      ],
-      "criticalThresholdMultiplier": 200
-    },
-    {
-      "name": "Thunder Shark",
-      "type": "thunder_shark",
-      "category": "effects",
-      "lifespan": 35000,
-      "movement": {
-        "pathTypes": [
-          "curve",
-          "s_curve",
-          "zigzag"
-        ],
-        "curveRange": {
-          "max": 140,
-          "min": -140
-        },
-        "speedRange": {
-          "max": 140,
-          "min": 80
-        }
-      },
-      "segments": [
-        {
-          "offset": 0,
-          "radius": 50
-        },
-        {
-          "offset": 72,
-          "radius": 65
-        },
-        {
-          "offset": 164,
-          "radius": 40
-        }
-      ],
-      "hitChance": 0.3333,
-      "effectType": "chain_lightning",
-      "multipliers": [
-        70,
-        90
-      ],
-      "rewardLabel": "Chain Lightning",
-      "spawnWeight": 10,
-      "effectConfig": {
-        "maxTargets": 5,
-        "eligibleTargetFishes": [
-          "flying_fish",
-          "clownfish",
-          "angelfish",
-          "blowfish",
-          "pufferfish",
-          "sea_turtle",
-          "jellyfish",
-          "lobster",
-          "hermit_crab",
-          "octopus",
-          "lanternfish",
-          "manta_ray",
-          "hammerhead_shark",
-          "golden_angelfish",
-          "golden_clownfish",
-          "golden_manta_ray"
+        "baseTriggerRate": 0.005,
+        "wheelTriggerRate": 0.5,
+        "wheelEligibleFishes": [
+            "jackpot_dragon",
+            "jackpot_fish"
         ]
-      },
-      "hitboxRadius": 65,
-      "multiplierWeights": [
-        60,
-        40
-      ]
     },
-    {
-      "name": "Torpedo Crab",
-      "type": "torpedo_crab",
-      "category": "effects",
-      "lifespan": 30000,
-      "movement": {
-        "pathTypes": [
-          "zigzag",
-          "curve",
-          "straight"
-        ],
-        "curveRange": {
-          "max": 70,
-          "min": -70
+    "energyBoost": {
+        "enabled": true,
+        "maxTargets": 15,
+        "referenceBet": 1,
+        "chargeThreshold": 100,
+        "baseChargePerShot": 1,
+        "hitChanceMultiplier": 2,
+        "maxWinCapMultiplier": 50
+    },
+    "freeze": {
+        "enabled": true,
+        "cost": 30,
+        "durationMs": 10000
+    },
+    "formationSchedule": {
+        "enabled": true,
+        "triggerProbability": 0.75,
+        "intervalRangeMs": {
+            "max": 150000,
+            "min": 90000
         },
-        "speedRange": {
-          "max": 120,
-          "min": 70
+        "phaseDurationMs": 45000,
+        "textAnimationDurationMs": 3000,
+        "clearWaitMs": 45000,
+        "weights": {
+            "center_split": 0.25,
+            "radial_flower": 0.2,
+            "v_shape": 0.2,
+            "line": 0.15,
+            "s_curve": 0.2
         }
-      },
-      "hitChance": 0.3333,
-      "effectType": "torpedo_blast",
-      "multipliers": [
-        80,
-        100
-      ],
-      "rewardLabel": "Torpedo Blast",
-      "spawnWeight": 8,
-      "effectConfig": {
-        "torpedoCount": 3,
+    },
+    "weaponEconomy": {
+        "laser": {
+            "enabled": true,
+            "cost": 1,
+            "hitChanceMultiplier": 1
+        },
+        "normal": {
+            "enabled": true,
+            "cost": 1,
+            "hitChanceMultiplier": 1
+        },
+        "torpedo": {
+            "enabled": true,
+            "cost": 4,
+            "hitChanceMultiplier": 1,
+            "ineligibleFishes": [
+                "flying_fish",
+                "clownfish",
+                "angelfish",
+                "blowfish",
+                "pufferfish",
+                "sea_turtle",
+                "jellyfish",
+                "hermit_crab",
+                "octopus"
+            ]
+        }
+    },
+    "halls": {
+        "joy": {
+            "bets": [
+                0.1,
+                0.2,
+                0.5,
+                1,
+                2,
+                5,
+                10
+            ],
+            "mode": "multiplayer",
+            "name": "Joy Hall",
+            "roomLimit": 3
+        },
+        "regal": {
+            "bets": [
+                1,
+                2,
+                5,
+                10,
+                20,
+                50,
+                100
+            ],
+            "mode": "multiplayer",
+            "name": "Regal Hall",
+            "roomLimit": 3
+        },
+        "regal_single": {
+            "bets": [
+                1,
+                2,
+                5,
+                10,
+                20,
+                50,
+                100
+            ],
+            "mode": "single",
+            "name": "Regal Hall (Single)",
+            "roomLimit": 1
+        }
+    },
+    "effectDefaults": {
+        "enabled": true,
         "eligibleTargetFishes": [
-          "flying_fish",
-          "clownfish",
-          "angelfish",
-          "blowfish",
-          "pufferfish",
-          "sea_turtle",
-          "jellyfish",
-          "lobster",
-          "hermit_crab",
-          "octopus",
-          "lanternfish",
-          "manta_ray",
-          "hammerhead_shark",
-          "golden_angelfish",
-          "golden_clownfish",
-          "golden_manta_ray"
+            "flying_fish",
+            "clownfish",
+            "angelfish",
+            "blowfish",
+            "pufferfish",
+            "sea_turtle",
+            "jellyfish",
+            "lobster",
+            "hermit_crab",
+            "octopus",
+            "lanternfish",
+            "manta_ray",
+            "hammerhead_shark",
+            "golden_angelfish",
+            "golden_clownfish",
+            "golden_manta_ray"
         ]
-      },
-      "hitboxRadius": 80,
-      "multiplierWeights": [
-        60,
-        40
-      ]
     },
-    {
-      "name": "Sea Anemone",
-      "type": "sea_anemone",
-      "category": "effects",
-      "lifespan": 30000,
-      "movement": {
-        "pathTypes": [
-          "w_shape",
-          "s_curve",
-          "curve"
-        ],
-        "curveRange": {
-          "max": 100,
-          "min": -100
+    "weaponPhysics": {
+        "laser": {
+            "targetingMode": "target_lock",
+            "fireIntervalMs": 300,
+            "bulletSpeed": 0,
+            "maxBounces": 0
         },
-        "speedRange": {
-          "max": 150,
-          "min": 110
+        "normal": {
+            "targetingMode": "raycast",
+            "fireIntervalMs": 250,
+            "bulletSpeed": 1200,
+            "maxBounces": 3
         },
-        "speedProfile": {
-          "type": "intervals",
-          "dipFraction": 0.45,
-          "numDipsRange": {
-            "max": 2,
-            "min": 2
-          },
-          "dipSpeedFactor": 0.25
-        },
-        "wShapeAmplitudeRange": {
-          "max": 140,
-          "min": 80
+        "torpedo": {
+            "targetingMode": "target_lock",
+            "fireIntervalMs": 600,
+            "bulletSpeed": 800,
+            "maxBounces": 0
         }
-      },
-      "hitChance": 0.3333,
-      "effectType": "whirlpool",
-      "multipliers": [
-        90,
-        110
-      ],
-      "rewardLabel": "Whirlpool",
-      "spawnWeight": 7,
-      "effectConfig": {
-        "maxTargets": 5,
-        "eligibleTargetFishes": [
-          "flying_fish",
-          "clownfish",
-          "angelfish",
-          "blowfish",
-          "pufferfish",
-          "sea_turtle",
-          "jellyfish",
-          "lobster",
-          "hermit_crab",
-          "octopus",
-          "lanternfish",
-          "manta_ray",
-          "hammerhead_shark",
-          "golden_angelfish",
-          "golden_clownfish",
-          "golden_manta_ray"
-        ]
-      },
-      "hitboxRadius": 110,
-      "multiplierWeights": [
-        60,
-        40
-      ]
     },
-    {
-      "name": "King Squid",
-      "type": "king_squid",
-      "category": "immortal",
-      "lifespan": 50000,
-      "movement": {
-        "pathTypes": [
-          "s_curve",
-          "curve",
-          "w_shape"
-        ],
-        "curveRange": {
-          "max": 150,
-          "min": -150
+    "formations": {
+        "center_split": {
+            "spacing": 0.08,
+            "amplitude": 0.14,
+            "speedMultiplier": 0.7,
+            "direction": "CENTER_OUT",
+            "fishCount": 4,
+            "spawnDelayMs": 0,
+            "allowedSpecies": [
+                "clownfish",
+                "pufferfish",
+                "flying_fish"
+            ],
+            "leadSpecies": [
+                "torpedo_crab"
+            ],
+            "flankSpecies": [
+                "anglerfish"
+            ],
+            "metadata": {
+                "bossDelayMs": 4500,
+                "stage2StartMs": 9000,
+                "stage3StartMs": 16000,
+                "flankCount": 2,
+                "flankStaggerMs": 1200
+            },
+            "repeatIntervalMs": 1300
         },
-        "speedRange": {
-          "max": 100,
-          "min": 60
+        "radial_flower": {
+            "direction": "CENTER_OUT",
+            "fishCount": 20,
+            "spawnDelayMs": 0,
+            "allowedSpecies": [
+                "flying_fish"
+            ],
+            "repeatIntervalMs": 2000
         },
-        "wShapeAmplitudeRange": {
-          "max": 180,
-          "min": 100
+        "v_shape": {
+            "spacing": 0.1,
+            "direction": "LEFT_TO_RIGHT",
+            "fishCount": 12,
+            "spawnDelayMs": 200,
+            "allowedSpecies": [
+                "clownfish",
+                "angelfish"
+            ],
+            "repeatIntervalMs": 8000
+        },
+        "line": {
+            "spacing": 0.1,
+            "direction": "RIGHT_TO_LEFT",
+            "fishCount": 8,
+            "spawnDelayMs": 300,
+            "allowedSpecies": [
+                "flying_fish",
+                "lanternfish"
+            ],
+            "repeatIntervalMs": 6000
+        },
+        "s_curve": {
+            "direction": "LEFT_TO_RIGHT",
+            "fishCount": 16,
+            "allowedSpecies": [
+                "blowfish",
+                "golden_clownfish"
+            ],
+            "repeatIntervalMs": 65000
         }
-      },
-      "segments": [
-        {
-          "offset": 0,
-          "radius": 100
-        },
-        {
-          "offset": 153,
-          "radius": 120
-        },
-        {
-          "offset": 314,
-          "radius": 100
-        }
-      ],
-      "hitChance": 0.00667,
-      "multipliers": [
-        60,
-        120,
-        180
-      ],
-      "rewardLabel": "King Squid Rewards",
-      "spawnWeight": 6,
-      "hitboxRadius": 155,
-      "despawnOnKill": false,
-      "multiplierWeights": [
-        60,
-        30,
-        10
-      ]
     },
-    {
-      "name": "Golden Shark",
-      "type": "golden_shark",
-      "category": "immortal",
-      "lifespan": 48000,
-      "movement": {
-        "pathTypes": [
-          "curve",
-          "s_curve"
-        ],
-        "curveRange": {
-          "max": 140,
-          "min": -140
+    "fishBehaviors": {
+        "flying_fish": {
+            "name": "Flying Fish",
+            "hitboxRadius": 30,
+            "lifespan": 22000,
+            "movement": {
+                "pathTypes": [
+                    "curve",
+                    "s_curve",
+                    "straight"
+                ],
+                "curveRange": {
+                    "max": 100,
+                    "min": -100
+                },
+                "speedRange": {
+                    "max": 200,
+                    "min": 120
+                }
+            }
         },
-        "speedRange": {
-          "max": 110,
-          "min": 70
+        "clownfish": {
+            "name": "Clownfish",
+            "hitboxRadius": 30,
+            "lifespan": 25000,
+            "movement": {
+                "pathTypes": [
+                    "curve",
+                    "w_shape",
+                    "s_curve"
+                ],
+                "curveRange": {
+                    "max": 80,
+                    "min": -80
+                },
+                "speedRange": {
+                    "max": 180,
+                    "min": 100
+                },
+                "wShapeAmplitudeRange": {
+                    "max": 120,
+                    "min": 60
+                }
+            }
+        },
+        "angelfish": {
+            "name": "Angelfish",
+            "hitboxRadius": 35,
+            "lifespan": 28000,
+            "movement": {
+                "pathTypes": [
+                    "s_curve",
+                    "curve"
+                ],
+                "curveRange": {
+                    "max": 120,
+                    "min": -120
+                },
+                "speedRange": {
+                    "max": 160,
+                    "min": 90
+                }
+            }
+        },
+        "blowfish": {
+            "name": "Blowfish",
+            "hitboxRadius": 38,
+            "lifespan": 30000,
+            "movement": {
+                "pathTypes": [
+                    "curve",
+                    "w_shape"
+                ],
+                "curveRange": {
+                    "max": 90,
+                    "min": -90
+                },
+                "speedRange": {
+                    "max": 150,
+                    "min": 80
+                },
+                "wShapeAmplitudeRange": {
+                    "max": 130,
+                    "min": 70
+                }
+            }
+        },
+        "pufferfish": {
+            "name": "Pufferfish",
+            "hitboxRadius": 35,
+            "lifespan": 30000,
+            "movement": {
+                "pathTypes": [
+                    "s_curve",
+                    "curve"
+                ],
+                "curveRange": {
+                    "max": 100,
+                    "min": -100
+                },
+                "speedRange": {
+                    "max": 140,
+                    "min": 80
+                }
+            }
+        },
+        "sea_turtle": {
+            "name": "Sea Turtle",
+            "hitboxRadius": 55,
+            "lifespan": 32000,
+            "movement": {
+                "pathTypes": [
+                    "curve",
+                    "s_curve",
+                    "straight"
+                ],
+                "curveRange": {
+                    "max": 80,
+                    "min": -80
+                },
+                "speedRange": {
+                    "max": 160,
+                    "min": 110
+                },
+                "speedProfile": {
+                    "type": "intervals",
+                    "dipFraction": 0.4,
+                    "numDipsRange": {
+                        "max": 2,
+                        "min": 2
+                    },
+                    "dipSpeedFactor": 0.3
+                }
+            }
+        },
+        "jellyfish": {
+            "name": "Jellyfish",
+            "hitboxRadius": 40,
+            "lifespan": 32000,
+            "movement": {
+                "pathTypes": [
+                    "w_shape",
+                    "s_curve",
+                    "curve"
+                ],
+                "curveRange": {
+                    "max": 110,
+                    "min": -110
+                },
+                "speedRange": {
+                    "max": 120,
+                    "min": 60
+                },
+                "wShapeAmplitudeRange": {
+                    "max": 160,
+                    "min": 90
+                }
+            }
+        },
+        "lobster": {
+            "name": "Lobster",
+            "hitboxRadius": 38,
+            "lifespan": 32000,
+            "movement": {
+                "pathTypes": [
+                    "zigzag",
+                    "curve",
+                    "straight"
+                ],
+                "curveRange": {
+                    "max": 70,
+                    "min": -70
+                },
+                "speedRange": {
+                    "max": 130,
+                    "min": 70
+                }
+            }
+        },
+        "hermit_crab": {
+            "name": "Hermit Crab",
+            "hitboxRadius": 40,
+            "lifespan": 34000,
+            "movement": {
+                "pathTypes": [
+                    "zigzag",
+                    "curve"
+                ],
+                "curveRange": {
+                    "max": 60,
+                    "min": -60
+                },
+                "speedRange": {
+                    "max": 120,
+                    "min": 60
+                }
+            }
+        },
+        "octopus": {
+            "name": "Octopus",
+            "hitboxRadius": 40,
+            "lifespan": 34000,
+            "movement": {
+                "pathTypes": [
+                    "s_curve",
+                    "w_shape",
+                    "curve"
+                ],
+                "curveRange": {
+                    "max": 130,
+                    "min": -130
+                },
+                "speedRange": {
+                    "max": 110,
+                    "min": 60
+                },
+                "wShapeAmplitudeRange": {
+                    "max": 150,
+                    "min": 80
+                }
+            }
+        },
+        "lanternfish": {
+            "name": "Lanternfish",
+            "hitboxRadius": 30,
+            "lifespan": 35000,
+            "segments": [
+                {
+                    "offset": 0,
+                    "radius": 25
+                },
+                {
+                    "offset": 70,
+                    "radius": 40
+                },
+                {
+                    "offset": 140,
+                    "radius": 30
+                }
+            ],
+            "movement": {
+                "pathTypes": [
+                    "curve",
+                    "s_curve"
+                ],
+                "curveRange": {
+                    "max": 110,
+                    "min": -110
+                },
+                "speedRange": {
+                    "max": 160,
+                    "min": 90
+                }
+            }
+        },
+        "manta_ray": {
+            "name": "Manta Ray",
+            "hitboxRadius": 70,
+            "lifespan": 36000,
+            "movement": {
+                "pathTypes": [
+                    "curve",
+                    "s_curve"
+                ],
+                "curveRange": {
+                    "max": 140,
+                    "min": -140
+                },
+                "speedRange": {
+                    "max": 130,
+                    "min": 70
+                }
+            }
+        },
+        "hammerhead_shark": {
+            "name": "Hammerhead Shark",
+            "hitboxRadius": 55,
+            "lifespan": 38000,
+            "segments": [
+                {
+                    "offset": 0,
+                    "radius": 40
+                },
+                {
+                    "offset": 75,
+                    "radius": 50
+                },
+                {
+                    "offset": 148,
+                    "radius": 30
+                },
+                {
+                    "offset": 200,
+                    "radius": 25
+                },
+                {
+                    "offset": 240,
+                    "radius": 20
+                }
+            ],
+            "movement": {
+                "pathTypes": [
+                    "curve",
+                    "s_curve",
+                    "straight"
+                ],
+                "curveRange": {
+                    "max": 130,
+                    "min": -130
+                },
+                "speedRange": {
+                    "max": 170,
+                    "min": 90
+                }
+            }
+        },
+        "golden_angelfish": {
+            "name": "Golden Angelfish",
+            "hitboxRadius": 40,
+            "lifespan": 40000,
+            "movement": {
+                "pathTypes": [
+                    "s_curve",
+                    "curve"
+                ],
+                "curveRange": {
+                    "max": 120,
+                    "min": -120
+                },
+                "speedRange": {
+                    "max": 140,
+                    "min": 80
+                }
+            }
+        },
+        "golden_clownfish": {
+            "name": "Golden Clown Fish",
+            "hitboxRadius": 40,
+            "lifespan": 40000,
+            "segments": [
+                {
+                    "offset": 0,
+                    "radius": 40
+                },
+                {
+                    "offset": 50,
+                    "radius": 40
+                },
+                {
+                    "offset": 100,
+                    "radius": 25
+                }
+            ],
+            "movement": {
+                "pathTypes": [
+                    "curve",
+                    "w_shape",
+                    "s_curve"
+                ],
+                "curveRange": {
+                    "max": 90,
+                    "min": -90
+                },
+                "speedRange": {
+                    "max": 140,
+                    "min": 80
+                },
+                "wShapeAmplitudeRange": {
+                    "max": 130,
+                    "min": 70
+                }
+            }
+        },
+        "golden_manta_ray": {
+            "name": "Golden Manta Ray",
+            "hitboxRadius": 70,
+            "lifespan": 42000,
+            "movement": {
+                "pathTypes": [
+                    "curve",
+                    "s_curve"
+                ],
+                "curveRange": {
+                    "max": 150,
+                    "min": -150
+                },
+                "speedRange": {
+                    "max": 120,
+                    "min": 70
+                }
+            }
+        },
+        "armored_fish": {
+            "name": "Armored Fish",
+            "hitboxRadius": 80,
+            "lifespan": 35000,
+            "rewardLabel": "Armored Fish Reward",
+            "criticalLabel": "Super Win (5x)",
+            "movement": {
+                "pathTypes": [
+                    "curve",
+                    "straight",
+                    "s_curve"
+                ],
+                "curveRange": {
+                    "max": 90,
+                    "min": -90
+                },
+                "speedRange": {
+                    "max": 140,
+                    "min": 80
+                }
+            }
+        },
+        "anglerfish": {
+            "name": "Anglerfish",
+            "hitboxRadius": 80,
+            "lifespan": 38000,
+            "rewardLabel": "Anglerfish Reward",
+            "criticalLabel": "Super Win (5x)",
+            "movement": {
+                "pathTypes": [
+                    "s_curve",
+                    "curve"
+                ],
+                "curveRange": {
+                    "max": 120,
+                    "min": -120
+                },
+                "speedRange": {
+                    "max": 130,
+                    "min": 70
+                }
+            }
+        },
+        "fortune_terrapin": {
+            "name": "Fortune Terrapin",
+            "hitboxRadius": 80,
+            "lifespan": 42000,
+            "rewardLabel": "Fortune Terrapin Reward",
+            "criticalLabel": "Super Win (5x)",
+            "movement": {
+                "pathTypes": [
+                    "curve",
+                    "s_curve",
+                    "straight"
+                ],
+                "curveRange": {
+                    "max": 85,
+                    "min": -85
+                },
+                "speedRange": {
+                    "max": 150,
+                    "min": 100
+                },
+                "speedProfile": {
+                    "type": "intervals",
+                    "dipFraction": 0.45,
+                    "numDipsRange": {
+                        "max": 2,
+                        "min": 2
+                    },
+                    "dipSpeedFactor": 0.25
+                }
+            }
+        },
+        "thunder_shark": {
+            "name": "Thunder Shark",
+            "hitboxRadius": 65,
+            "lifespan": 35000,
+            "segments": [
+                {
+                    "offset": 0,
+                    "radius": 50
+                },
+                {
+                    "offset": 72,
+                    "radius": 65
+                },
+                {
+                    "offset": 164,
+                    "radius": 40
+                }
+            ],
+            "rewardLabel": "Chain Lightning",
+            "effectType": "chain_lightning",
+            "effectConfig": {
+                "maxTargets": 5
+            },
+            "movement": {
+                "pathTypes": [
+                    "curve",
+                    "s_curve",
+                    "zigzag"
+                ],
+                "curveRange": {
+                    "max": 140,
+                    "min": -140
+                },
+                "speedRange": {
+                    "max": 140,
+                    "min": 80
+                }
+            }
+        },
+        "torpedo_crab": {
+            "name": "Torpedo Crab",
+            "hitboxRadius": 80,
+            "lifespan": 30000,
+            "rewardLabel": "Torpedo Blast",
+            "effectType": "torpedo_blast",
+            "effectConfig": {
+                "torpedoCount": 3
+            },
+            "movement": {
+                "pathTypes": [
+                    "zigzag",
+                    "curve",
+                    "straight"
+                ],
+                "curveRange": {
+                    "max": 70,
+                    "min": -70
+                },
+                "speedRange": {
+                    "max": 120,
+                    "min": 70
+                }
+            }
+        },
+        "sea_anemone": {
+            "name": "Sea Anemone",
+            "hitboxRadius": 110,
+            "lifespan": 30000,
+            "rewardLabel": "Whirlpool",
+            "effectType": "whirlpool",
+            "effectConfig": {
+                "maxTargets": 5
+            },
+            "movement": {
+                "pathTypes": [
+                    "w_shape",
+                    "s_curve",
+                    "curve"
+                ],
+                "curveRange": {
+                    "max": 100,
+                    "min": -100
+                },
+                "speedRange": {
+                    "max": 150,
+                    "min": 110
+                },
+                "speedProfile": {
+                    "type": "intervals",
+                    "dipFraction": 0.45,
+                    "numDipsRange": {
+                        "max": 2,
+                        "min": 2
+                    },
+                    "dipSpeedFactor": 0.25
+                },
+                "wShapeAmplitudeRange": {
+                    "max": 140,
+                    "min": 80
+                }
+            }
+        },
+        "king_squid": {
+            "name": "King Squid",
+            "hitboxRadius": 155,
+            "lifespan": 50000,
+            "segments": [
+                {
+                    "offset": 0,
+                    "radius": 100
+                },
+                {
+                    "offset": 153,
+                    "radius": 120
+                },
+                {
+                    "offset": 314,
+                    "radius": 100
+                }
+            ],
+            "rewardLabel": "King Squid Rewards",
+            "movement": {
+                "pathTypes": [
+                    "s_curve",
+                    "curve",
+                    "w_shape"
+                ],
+                "curveRange": {
+                    "max": 150,
+                    "min": -150
+                },
+                "speedRange": {
+                    "max": 100,
+                    "min": 60
+                },
+                "wShapeAmplitudeRange": {
+                    "max": 180,
+                    "min": 100
+                }
+            }
+        },
+        "golden_shark": {
+            "name": "Golden Shark",
+            "hitboxRadius": 107,
+            "lifespan": 48000,
+            "segments": [
+                {
+                    "offset": 0,
+                    "radius": 80
+                },
+                {
+                    "offset": 175,
+                    "radius": 140
+                },
+                {
+                    "offset": 355,
+                    "radius": 80
+                }
+            ],
+            "rewardLabel": "Golden Shark Rewards",
+            "movement": {
+                "pathTypes": [
+                    "curve",
+                    "s_curve"
+                ],
+                "curveRange": {
+                    "max": 140,
+                    "min": -140
+                },
+                "speedRange": {
+                    "max": 110,
+                    "min": 70
+                }
+            }
+        },
+        "treasure_bowl": {
+            "name": "Treasure Bowl",
+            "hitboxRadius": 190,
+            "lifespan": 50000,
+            "rewardLabel": "Small Prize (3x)",
+            "criticalLabel": "Critical Hit Jackpot",
+            "movement": {
+                "pathTypes": [
+                    "curve",
+                    "s_curve"
+                ],
+                "curveRange": {
+                    "max": 70,
+                    "min": -70
+                },
+                "speedRange": {
+                    "max": 80,
+                    "min": 45
+                }
+            }
+        },
+        "jackpot_fish": {
+            "name": "Jackpot Fish",
+            "hitboxRadius": 80,
+            "lifespan": 36000,
+            "rewardLabel": "Jackpot Fish Win",
+            "criticalLabel": "Jackpot Fish Mega Win",
+            "movement": {
+                "pathTypes": [
+                    "curve",
+                    "s_curve"
+                ],
+                "curveRange": {
+                    "max": 120,
+                    "min": -120
+                },
+                "speedRange": {
+                    "max": 140,
+                    "min": 90
+                }
+            }
+        },
+        "jackpot_dragon": {
+            "name": "Jackpot Dragon",
+            "hitboxRadius": 115,
+            "lifespan": 48000,
+            "segments": [
+                {
+                    "offset": 0,
+                    "radius": 90
+                },
+                {
+                    "offset": 163,
+                    "radius": 90
+                },
+                {
+                    "offset": 326,
+                    "radius": 90
+                },
+                {
+                    "offset": 490,
+                    "radius": 90
+                },
+                {
+                    "offset": 652,
+                    "radius": 90
+                },
+                {
+                    "offset": 807,
+                    "radius": 90
+                },
+                {
+                    "offset": 967,
+                    "radius": 90
+                }
+            ],
+            "rewardLabel": "Jackpot Dragon Win",
+            "criticalLabel": "Jackpot Dragon Mega Win",
+            "movement": {
+                "pathTypes": [
+                    "s_curve",
+                    "curve"
+                ],
+                "curveRange": {
+                    "max": 130,
+                    "min": -130
+                },
+                "speedRange": {
+                    "max": 120,
+                    "min": 80
+                }
+            }
         }
-      },
-      "segments": [
-        {
-          "offset": 0,
-          "radius": 80
-        },
-        {
-          "offset": 175,
-          "radius": 140
-        },
-        {
-          "offset": 355,
-          "radius": 80
-        }
-      ],
-      "hitChance": 0.005,
-      "multipliers": [
-        80,
-        160,
-        240
-      ],
-      "rewardLabel": "Golden Shark Rewards",
-      "spawnWeight": 5,
-      "hitboxRadius": 107,
-      "despawnOnKill": false,
-      "multiplierWeights": [
-        60,
-        30,
-        10
-      ]
     },
-    {
-      "name": "Treasure Bowl",
-      "type": "treasure_bowl",
-      "category": "immortal",
-      "lifespan": 50000,
-      "movement": {
-        "pathTypes": [
-          "curve",
-          "s_curve"
+    "arena": {
+        "mapBounds": {
+            "width": 1920,
+            "height": 1080
+        },
+        "seats": [
+            {
+                "x": 416,
+                "y": 1080,
+                "z": 0
+            },
+            {
+                "x": 958.9,
+                "y": 1080,
+                "z": 0
+            },
+            {
+                "x": 1501,
+                "y": 1080,
+                "z": 0
+            }
         ],
-        "curveRange": {
-          "max": 70,
-          "min": -70
-        },
-        "speedRange": {
-          "max": 80,
-          "min": 45
-        }
-      },
-      "hitChance": 0.3333,
-      "multipliers": [
-        3,
-        168,
-        666,
-        888
-      ],
-      "rewardLabel": "Small Prize (3x)",
-      "spawnWeight": 6,
-      "hitboxRadius": 190,
-      "criticalLabel": "Critical Hit Jackpot",
-      "despawnOnKill": false,
-      "multiplierWeights": [
-        85,
-        10,
-        4,
-        1
-      ],
-      "criticalThresholdMultiplier": 168
-    },
-    {
-      "name": "Jackpot Fish",
-      "type": "jackpot_fish",
-      "category": "jackpot",
-      "lifespan": 36000,
-      "movement": {
-        "pathTypes": [
-          "curve",
-          "s_curve"
-        ],
-        "curveRange": {
-          "max": 120,
-          "min": -120
-        },
-        "speedRange": {
-          "max": 140,
-          "min": 90
-        }
-      },
-      "hitChance": 0.00745,
-      "multipliers": [
-        66,
-        88,
-        168
-      ],
-      "rewardLabel": "Jackpot Fish Win",
-      "spawnWeight": 5,
-      "hitboxRadius": 80,
-      "criticalLabel": "Jackpot Fish Mega Win",
-      "multiplierWeights": [
-        50,
-        35,
-        15
-      ],
-      "criticalThresholdMultiplier": 168
-    },
-    {
-      "name": "Jackpot Dragon",
-      "type": "jackpot_dragon",
-      "category": "jackpot",
-      "lifespan": 48000,
-      "movement": {
-        "pathTypes": [
-          "s_curve",
-          "curve"
-        ],
-        "curveRange": {
-          "max": 130,
-          "min": -130
-        },
-        "speedRange": {
-          "max": 120,
-          "min": 80
-        }
-      },
-      "segments": [
-        {
-          "offset": 0,
-          "radius": 90
-        },
-        {
-          "offset": 163,
-          "radius": 90
-        },
-        {
-          "offset": 326,
-          "radius": 90
-        },
-        {
-          "offset": 490,
-          "radius": 90
-        },
-        {
-          "offset": 652,
-          "radius": 90
-        },
-        {
-          "offset": 807,
-          "radius": 90
-        },
-        {
-          "offset": 967,
-          "radius": 90
-        }
-      ],
-      "hitChance": 0.00333,
-      "multipliers": [
-        160,
-        240,
-        320
-      ],
-      "rewardLabel": "Jackpot Dragon Win",
-      "spawnWeight": 4,
-      "hitboxRadius": 115,
-      "criticalLabel": "Jackpot Dragon Mega Win",
-      "multiplierWeights": [
-        60,
-        30,
-        10
-      ],
-      "criticalThresholdMultiplier": 320
+        "lagCompensationWindowMs": 400
     }
-  ],
-  "freeze": {
-    "cost": 30,
-    "durationMs": 10000
-  },
-  "weapons": {
-    "laser": {
-      "cost": 1,
-      "maxBounces": 0,
-      "bulletSpeed": 0,
-      "targetingMode": "target_lock",
-      "fireIntervalMs": 300,
-      "maxBulletBounces": 0,
-      "hitChanceMultiplier": 1
-    },
-    "normal": {
-      "cost": 1,
-      "maxBounces": 3,
-      "bulletSpeed": 1200,
-      "targetingMode": "raycast",
-      "fireIntervalMs": 250,
-      "maxBulletBounces": 3,
-      "hitChanceMultiplier": 1
-    },
-    "torpedo": {
-      "cost": 4,
-      "maxBounces": 0,
-      "bulletSpeed": 800,
-      "targetingMode": "target_lock",
-      "fireIntervalMs": 600,
-      "ineligibleFishes": [
-        "flying_fish",
-        "clownfish",
-        "angelfish",
-        "blowfish",
-        "pufferfish",
-        "sea_turtle",
-        "jellyfish",
-        "hermit_crab",
-        "octopus"
-      ],
-      "maxBulletBounces": 0,
-      "hitChanceMultiplier": 1
-    }
-  },
-  "mapBounds": {
-    "width": 1920,
-    "height": 1080
-  },
-  "roomLimit": 4,
-  "energyBoost": {
-    "enabled": true,
-    "maxTargets": 15,
-    "referenceBet": 1,
-    "chargeThreshold": 100,
-    "baseChargePerShot": 1,
-    "hitChanceMultiplier": 2,
-    "maxWinCapMultiplier": 50
-  },
-  "jackpotConfig": {
-    "tiers": {
-      "jili": {
-        "name": "JILI Jackpot",
-        "seed": 1000,
-        "minBet": 5,
-        "winWeight": 5,
-        "multipliedBet": 10,
-        "reMultipliedBet": 80,
-        "contributionRate": 0.3,
-        "multipliedFactor": 2,
-        "reMultipliedFactor": 5
-      },
-      "lucky": {
-        "name": "Lucky Jackpot",
-        "seed": 200,
-        "minBet": 0.8,
-        "winWeight": 25,
-        "multipliedBet": 2,
-        "contributionRate": 0.3,
-        "multipliedFactor": 2
-      },
-      "speed": {
-        "name": "Speed Jackpot",
-        "seed": 50,
-        "minBet": 0.2,
-        "winWeight": 70,
-        "multipliedBet": 0.6,
-        "contributionRate": 0.4,
-        "multipliedFactor": 2
-      }
-    },
-    "enabled": true,
-    "eligibleFishes": [
-      "jackpot_dragon",
-      "jackpot_fish",
-      "treasure_bowl",
-      "king_squid",
-      "golden_shark",
-      "armored_fish",
-      "anglerfish",
-      "fortune_terrapin"
-    ],
-    "baseTriggerRate": 0.005,
-    "wheelTriggerRate": 0.5,
-    "wheelEligibleFishes": [
-      "jackpot_dragon",
-      "jackpot_fish"
-    ]
-  },
-  "spawnInterval": 1500,
-  "maxConcurrentFish": 15,
-  "formationClearWaitMs": 2000,
-  "formationPhaseConfig": {
-    "formations": [
-      {
-        "type": "radial_flower",
-        "weight": 50,
-        "direction": "CENTER_OUT",
-        "fishCount": 20,
-        "spawnDelayMs": 0,
-        "allowedSpecies": [
-          "flying_fish"
-        ],
-        "repeatIntervalMs": 2000
-      },
-      {
-        "type": "v_shape",
-        "weight": 50,
-        "spacing": 0.1,
-        "direction": "LEFT_TO_RIGHT",
-        "fishCount": 12,
-        "spawnDelayMs": 200,
-        "allowedSpecies": [
-          "clownfish",
-          "angelfish"
-        ],
-        "repeatIntervalMs": 8000
-      },
-      {
-        "type": "line",
-        "weight": 50,
-        "spacing": 0.1,
-        "direction": "RIGHT_TO_LEFT",
-        "fishCount": 8,
-        "spawnDelayMs": 300,
-        "allowedSpecies": [
-          "flying_fish",
-          "lanternfish"
-        ],
-        "repeatIntervalMs": 6000
-      },
-      {
-        "type": "s_curve",
-        "weight": 70,
-        "direction": "LEFT_TO_RIGHT",
-        "fishCount": 16,
-        "allowedSpecies": [
-          "blowfish",
-          "golden_clownfish"
-        ],
-        "repeatIntervalMs": 65000
-      }
-    ],
-    "intervalMs": 45000,
-    "intervalRangeMs": {
-      "max": 75000,
-      "min": 40000
-    },
-    "phaseDurationMs": 55000,
-    "triggerProbability": 0.9,
-    "textAnimationDurationMs": 3000
-  },
-  "lagCompensationWindowMs": 400
 }

@@ -4,13 +4,8 @@ using UnityEngine;
 internal class ImmortalFish : BaseFish
 {
   private Coroutine speedPulseRoutine;
-  private Coroutine winAnimSpeedRoutine;
   [Tooltip("Bubble burst played after the win.")]
   [SerializeField] private ImageAnimation bubbleSpreadAnim;
-  [Tooltip("How much faster the fish animates when it pays out.")]
-  [SerializeField] private float winAnimSpeedMultiplier = 3f;
-  [Tooltip("Seconds the fast animation lasts.")]
-  [SerializeField] private float winAnimSpeedDuration = 1.2f;
   [Header("Treasure Bowl Bucket")]
   [Tooltip("Treasure bowl only: where the win bucket jumps out, relative to the fish's pivot. " +
     "Fish-local, so it follows the fish's turn and flip: +Y is the fish's back, +X is toward the tail.")]
@@ -99,22 +94,6 @@ internal class ImmortalFish : BaseFish
     bubbleSpreadAnim.StartAnimation();
   }
 
-  internal void TriggerWinAnimSpeedBoost()
-  {
-    if (winAnimSpeedRoutine != null)
-      StopCoroutine(winAnimSpeedRoutine);
-    winAnimSpeedRoutine = StartCoroutine(WinAnimSpeedBoost());
-  }
-
-  private IEnumerator WinAnimSpeedBoost()
-  {
-    SetAnimationSpeedMultiplier(winAnimSpeedMultiplier);
-    yield return new WaitForSecondsRealtime(winAnimSpeedDuration);
-    SetAnimationSpeedMultiplier(1f);
-    winAnimSpeedRoutine = null;
-  }
-
-
   internal override void ResetFish()
   {
     base.ResetFish();
@@ -127,12 +106,6 @@ internal class ImmortalFish : BaseFish
     bubbleSpreadAnim.OnAnimationComplete = null;
     bubbleSpreadAnim.StopAnimation();
     bubbleSpreadAnim.gameObject.SetActive(false);
-    if (winAnimSpeedRoutine != null)
-    {
-      StopCoroutine(winAnimSpeedRoutine);
-      winAnimSpeedRoutine = null;
-    }
-    SetAnimationSpeedMultiplier(1f);
   }
 
 #if UNITY_EDITOR

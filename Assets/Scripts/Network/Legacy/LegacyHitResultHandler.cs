@@ -136,12 +136,8 @@ internal class LegacyHitResultHandler
         }
       }
 
-      if (targetFish is ImmortalFish immortalFish &&
-          (targetFish.data.variant == "golden_shark" ||
-           targetFish.data.variant == "king_squid"))
-      {
-        immortalFish.TriggerWinAnimSpeedBoost();
-      }
+      // The old backend also sped up the king squid / golden shark animation on a win here
+      // (ImmortalFish.TriggerWinAnimSpeedBoost). Removed 2026-12-15: they keep their normal speed.
     }
 
     if (hitResult.winAmount > 0 &&
