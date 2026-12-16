@@ -35,6 +35,13 @@ internal enum FishState
 internal class BaseFish : MonoBehaviour
 {
   private const double HeadingLookAhead = 0.01; // matches the reference client's heading sample
+  private const double DefaultDashLifespanMs = 30000;
+  private const float DefaultHitboxRadius = 40f; // mock client's fallback
+  // How far the head may move between this frame's sample and a hit test later in the frame (px).
+  private const float HeadSampleSlackPx = 120f;
+  // An effect should finish its fish in well under this. Past it the effect was cut short and the
+  // fish would sit frozen and unshootable for good, so the watchdog fades it out.
+  private const float MaxPendingDeathSeconds = 15f;
 
   [Tooltip("This fish's art and settings. Filled when the fish spawns.")]
   [SerializeField] internal FishData data;
@@ -80,10 +87,6 @@ internal class BaseFish : MonoBehaviour
   // An effect (or a kill waiting on its shot result) has claimed this fish: KillFish / RemoveFish
   // ignore it so a late despawn can't cut the effect short.
   internal bool PendingVisualDeath { get; set; }
-  // An effect should finish its fish in well under this. Past it, the effect was cut short
-  // (released early, or its routine threw) and the fish would sit there forever, frozen and
-  // unshootable, since every despawn ignores it. The watchdog fades it out instead.
-  private const float MaxPendingDeathSeconds = 15f;
   private float pendingDeathSince;
   // Torpedoes still flying at this fish.
   internal int ActiveTorpedoCount { get; private set; }
@@ -118,7 +121,6 @@ internal class BaseFish : MonoBehaviour
   private double? frozenProgress; // where StopPathMovement held the fish
   private double? dashProgress;
   private double dashRate;        // progress per second
-  private const double DefaultDashLifespanMs = 30000;
 
   private Tween lifecycleTween;
   private Action released;
@@ -145,9 +147,6 @@ internal class BaseFish : MonoBehaviour
 
   // Hitboxes come from the spawn (hitboxRadius, or segments on multi-circle fish). Bullets, picking
   // and aiming all test them in server space (GetHitCircles); no physics colliders.
-  private const float DefaultHitboxRadius = 40f; // mock client's fallback
-  // How far the head may move between this frame's sample and a hit test later in the frame (px).
-  private const float HeadSampleSlackPx = 120f;
   private static readonly List<HitCircle> circleScratch = new List<HitCircle>(8);
   private HitSegment[] segments;
   // Each circle's center in this fish's local space as last placed (the head is the pivot), so a
@@ -172,35 +171,6 @@ internal class BaseFish : MonoBehaviour
 
 #if UNITY_EDITOR
   protected virtual void OnValidate() => ResolveReferences();
-
-  // Testing aid: hit circles coloured by state, in the Scene view (and the Game view with Gizmos on).
-  // Green alive, red doomed (locked by an effect or dying), yellow leaving (expired, crab dash).
-  // Toggle per class in the Gizmos dropdown.
-  private static readonly Color GizmoAlive = new Color(0f, 1f, 0.3f, 0.9f);
-  private static readonly Color GizmoDoomed = new Color(1f, 0.1f, 0.1f, 1f);
-  private static readonly Color GizmoLeaving = new Color(1f, 0.85f, 0f, 0.9f);
-
-  private void OnDrawGizmos()
-  {
-    if (!Application.isPlaying || State == FishState.Pooled)
-      return;
-
-    Gizmos.color = PendingVisualDeath || State == FishState.Dying ? GizmoDoomed
-      : State == FishState.Leaving ? GizmoLeaving
-      : GizmoAlive;
-
-    if (segments == null || !Playfield.IsReady)
-      return;
-    float worldPerPx = (Playfield.ServerToWorld(Vector2.right) - Playfield.ServerToWorld(Vector2.zero)).magnitude;
-    for (int i = 0; i < activeCircleCount && i < segments.Length; i++)
-    {
-      Vector3 center = transform.TransformPoint(circleLocal[i]);
-      float radius = segments[i].radius * worldPerPx;
-      Gizmos.DrawWireSphere(center, radius);
-      if (Gizmos.color == GizmoDoomed)
-        Gizmos.DrawWireSphere(center, radius * 0.85f); // thicker ring so doomed fish stand out
-    }
-  }
 #endif
 
   // Fallbacks for references not wired on the prefab (null-checked, never per spawn).
@@ -997,5 +967,38 @@ internal class BaseFish : MonoBehaviour
 
   // World-space aim point for torpedo/laser visuals (same point the SHOOT reports).
   internal Vector3 GetAimPoint() => Playfield.ServerToWorld(AimServerPointAt(ServerClock.NowMs));
+  #endregion
+
+  #region Editor gizmos
+#if UNITY_EDITOR
+  // Testing aid: hit circles coloured by state, in the Scene view (and the Game view with Gizmos on).
+  // Green alive, red doomed (locked by an effect or dying), yellow leaving (expired, crab dash).
+  // Toggle per class in the Gizmos dropdown.
+  private static readonly Color GizmoAlive = new Color(0f, 1f, 0.3f, 0.9f);
+  private static readonly Color GizmoDoomed = new Color(1f, 0.1f, 0.1f, 1f);
+  private static readonly Color GizmoLeaving = new Color(1f, 0.85f, 0f, 0.9f);
+
+  private void OnDrawGizmos()
+  {
+    if (!Application.isPlaying || State == FishState.Pooled)
+      return;
+
+    Gizmos.color = PendingVisualDeath || State == FishState.Dying ? GizmoDoomed
+      : State == FishState.Leaving ? GizmoLeaving
+      : GizmoAlive;
+
+    if (segments == null || !Playfield.IsReady)
+      return;
+    float worldPerPx = (Playfield.ServerToWorld(Vector2.right) - Playfield.ServerToWorld(Vector2.zero)).magnitude;
+    for (int i = 0; i < activeCircleCount && i < segments.Length; i++)
+    {
+      Vector3 center = transform.TransformPoint(circleLocal[i]);
+      float radius = segments[i].radius * worldPerPx;
+      Gizmos.DrawWireSphere(center, radius);
+      if (Gizmos.color == GizmoDoomed)
+        Gizmos.DrawWireSphere(center, radius * 0.85f); // thicker ring so doomed fish stand out
+    }
+  }
+#endif
   #endregion
 }
