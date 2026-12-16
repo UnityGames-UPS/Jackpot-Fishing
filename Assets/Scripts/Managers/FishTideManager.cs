@@ -11,7 +11,7 @@ using UnityEngine.UI;
 // banner, the banner and panel fade out under it. The wave is timed so that fade ends at the
 // tide's duration; the formation's fish follow.
 //
-// It also holds every gun during the rush (see "Shot hold" below): the server sends no warning,
+// It also holds locked and auto fire during the rush (see "Shot hold" below): the server sends no warning,
 // but the rush is already in the old fish's keyframes, often 30 s ahead.
 internal class FishTideManager : MonoBehaviour
 {
@@ -188,10 +188,11 @@ internal class FishTideManager : MonoBehaviour
   #region Shot hold
   // The server rushes every fish on screen off at one moment (T), a few times faster, through their
   // game:fish_spawned keyframes, then sends game:formation_alert at about T. Shots at rushing fish
-  // only get refunded, so every gun holds fire (SocketIOManager.CanShoot) from just before T until
-  // the first formation fish enters. Its fish_spawned arrives with the alert, but its spawnTime is
-  // about 10 s later, so the hold lasts until that spawnTime, not the event. Auto fishing pauses
-  // and the laser drops its beam; Target / Torpedo locks stay set and fire again after.
+  // only get refunded, so locked and auto fire holds from just before T until the first formation
+  // fish enters. Its fish_spawned arrives with the alert, but its spawnTime is about 10 s later,
+  // so the hold lasts until that spawnTime, not the event. Auto fishing pauses, the laser drops
+  // its beam and torpedo lock mode waits; their locks stay set and fire again after. Manual shots
+  // (normal gun, no-lock torpedo taps) are not held.
 
   // Two fish rush "at the same moment" when their rush starts are this close (live: within 10 ms).
   private const double RushGroupWindowMs = 300;
@@ -212,8 +213,8 @@ internal class FishTideManager : MonoBehaviour
   private double holdRushAt = double.NaN; // T of the current hold; NaN = not holding
   private float holdSeconds;
 
-  // Every gun holds fire while true (SocketIOManager.CanShoot).
-  internal bool BlocksShots { get; private set; }
+  // Laser and torpedo lock mode hold fire while true; auto fishing is paused. Manual shots aren't held.
+  internal bool HoldsLockedFire { get; private set; }
 
   // FishManager.SpawnFromServer, for every fish (init's too). live = a game:fish_spawned.
   internal void OnFishSpawned(BaseFish fish, SpawnedFish dto, bool live)
@@ -226,7 +227,7 @@ internal class FishTideManager : MonoBehaviour
     if (rushAfter < 0)
     {
       // The formation's fish: a fish without a rush, sent once the rush moment is known.
-      double rushAt = BlocksShots ? holdRushAt : ArmedRushAt();
+      double rushAt = HoldsLockedFire ? holdRushAt : ArmedRushAt();
       if (live && !double.IsNaN(rushAt) && path.SpawnTime >= rushAt)
         formationPaths.Add(path);
       return;
@@ -255,7 +256,7 @@ internal class FishTideManager : MonoBehaviour
   // didn't (fewer than rushMinFish fish on screen).
   internal void OnFormationAlert()
   {
-    if (BlocksShots)
+    if (HoldsLockedFire)
       return;
     double armed = ArmedRushAt();
     BeginHold(double.IsNaN(armed) ? ServerClock.NowMs : armed, "formation alert");
@@ -275,7 +276,7 @@ internal class FishTideManager : MonoBehaviour
       return;
     double now = ServerClock.NowMs;
 
-    if (BlocksShots)
+    if (HoldsLockedFire)
     {
       if (!RoomFreeze.IsFrozen)
         holdSeconds += Time.unscaledDeltaTime;
@@ -348,27 +349,27 @@ internal class FishTideManager : MonoBehaviour
 
   private void BeginHold(double rushAt, string reason)
   {
-    if (BlocksShots)
+    if (HoldsLockedFire)
       return;
-    BlocksShots = true;
+    HoldsLockedFire = true;
     holdRushAt = rushAt;
     holdSeconds = 0f;
     // Formation fish sent before the hold started (event order) still count.
     rushFish.RemoveAll(e => e.armed);
     AutoFishManager.Instance?.SetPaused(AutoFishPause.FishTide, true);
-    GameLog.Info(LogCategory.UI, $"Fish tide: shots held ({reason}), rush at {rushAt:F0}");
+    GameLog.Info(LogCategory.UI, $"Fish tide: locked / auto fire held ({reason}), rush at {rushAt:F0}");
   }
 
   private void EndHold(string reason)
   {
-    if (!BlocksShots)
+    if (!HoldsLockedFire)
       return;
-    BlocksShots = false;
+    HoldsLockedFire = false;
     holdRushAt = double.NaN;
     formationPaths.Clear();
     AutoFishManager.Instance?.SetPaused(AutoFishPause.FishTide, false);
     if (reason != null)
-      GameLog.Info(LogCategory.UI, $"Fish tide: shots back ({reason}, held {holdSeconds:F1}s)");
+      GameLog.Info(LogCategory.UI, $"Fish tide: locked / auto fire back ({reason}, held {holdSeconds:F1}s)");
   }
   #endregion
 }

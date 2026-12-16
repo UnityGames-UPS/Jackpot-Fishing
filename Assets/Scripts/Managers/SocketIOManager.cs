@@ -147,8 +147,7 @@ public class SocketIOManager : MonoBehaviour
   internal bool CanShoot =>
     IsConnected && IsInitialized && ServerClock.IsSynced && !string.IsNullOrEmpty(RoomId) &&
     Time.unscaledTime >= shotsPausedUntil &&
-    !(JackpotWheelManager.Instance != null && JackpotWheelManager.Instance.BlocksShots) &&
-    !(FishTideManager.Instance != null && FishTideManager.Instance.BlocksShots);
+    !(JackpotWheelManager.Instance != null && JackpotWheelManager.Instance.BlocksShots);
 
   internal Vector2 SeatOrigin =>
     seats != null && SeatIndex >= 0 && SeatIndex < seats.Count

@@ -199,6 +199,10 @@ public class TorpedoGun : BaseGun
     if (socket == null || !socket.CanShoot || !Playfield.IsReady)
       return;
 
+    // Fish tide rush: lock mode waits (the lock stays); a no-lock tap still fires.
+    if (lockedVariant != null && FishTideManager.Instance != null && FishTideManager.Instance.HoldsLockedFire)
+      return;
+
     if (!BetBalanceManager.Instance.CanAffordShot())
       return;
 
