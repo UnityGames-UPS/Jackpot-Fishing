@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public class LazerGun : BaseGun
+internal class LazerGun : BaseGun
 {
   [Header("Beam")]
   [Tooltip("The beam image.")]
@@ -376,7 +376,7 @@ public class LazerGun : BaseGun
       LockedFish?.StopLaserImpact();
 
       LockedFish = fish;
-      lockedFishRect = LockedFish.GetComponent<RectTransform>();
+      lockedFishRect = LockedFish.Rect;
       lastLockedPosition = LockedFish.ColliderMidPoint;
       hasLastLockedPosition = true;
 
@@ -388,7 +388,7 @@ public class LazerGun : BaseGun
     }
     else if (lockedFishRect == null || lockedFishRect.gameObject != LockedFish.gameObject)
     {
-      lockedFishRect = LockedFish.GetComponent<RectTransform>();
+      lockedFishRect = LockedFish.Rect;
     }
 
     UpdateLaserImpactScale();

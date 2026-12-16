@@ -1,23 +1,28 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 using DG.Tweening;
 using System.Collections;
 
 // The host calls SendMessage('OC', 'SwitchDisplay', "<w>,<h>") on resize/rotation.
 // The GameObject must stay named "OC".
-public class OrientationChange : MonoBehaviour
+internal class OrientationChange : MonoBehaviour
 {
-  public static OrientationChange Instance;
-  [Tooltip("Main UI root that turns for portrait or landscape.")]
-  [SerializeField] private RectTransform UIWrapperPrimary;
-  [Tooltip("Second UI root that turns with it.")]
-  [SerializeField] private RectTransform UIWrapperSecondary;
-  [Tooltip("Main canvas scaler, changed on rotate.")]
-  [SerializeField] private CanvasScaler CanvasScalerPrimary;
-  [Tooltip("Second canvas scaler, changed on rotate.")]
-  [SerializeField] private CanvasScaler CanvasScalerSecondary;
+  internal static OrientationChange Instance;
+  [Tooltip("Playfield (Parent1): fish, bullets, effects. Sized to the map width.")]
+  [FormerlySerializedAs("UIWrapperPrimary")]
+  [SerializeField] private RectTransform playfieldWrapper;
+  [Tooltip("UI (Parent2): HUD and popups. Turns with the playfield.")]
+  [FormerlySerializedAs("UIWrapperSecondary")]
+  [SerializeField] private RectTransform uiWrapper;
+  [Tooltip("Playfield canvas scaler. Reference resolution is set from the map width.")]
+  [FormerlySerializedAs("CanvasScalerPrimary")]
+  [SerializeField] private CanvasScaler playfieldScaler;
+  [Tooltip("UI canvas scaler. Reference resolution is set from the map width.")]
+  [FormerlySerializedAs("CanvasScalerSecondary")]
+  [SerializeField] private CanvasScaler uiScaler;
   [Header("Playfield Width")]
-  [Tooltip("Server map width in px, used until init sends mapBounds. The fish area (UI Wrapper Primary) is exactly this wide, and both canvases fit width x 1080 on screen: screens with another aspect ratio get black bars instead of a cropped map.")]
+  [Tooltip("Server map width in px, used until init sends mapBounds. Both canvases fit width x 1080 on screen; other aspect ratios get black bars.")]
   [SerializeField] private float playfieldWidth = 1920f;
   [Tooltip("Seconds for the turn animation.")]
   [SerializeField] private float transitionDuration = 0.2f;
@@ -29,9 +34,9 @@ public class OrientationChange : MonoBehaviour
   private Tween rotationTweenPrimary;
   private Tween rotationTweenSecondary;
   private Coroutine rotationRoutine;
-  internal bool IsLandscape;
-  internal int CurrentWidth;
-  internal int CurrentHeight;
+  internal bool IsLandscape { get; private set; }
+  internal int CurrentWidth { get; private set; }
+  internal int CurrentHeight { get; private set; }
 
   private void Awake()
   {
@@ -51,10 +56,10 @@ public class OrientationChange : MonoBehaviour
     playfieldWidth = width;
     Playfield.SetWidth(width);
     // The UI is the same size, so edge-anchored buttons sit at the map's edges on every screen.
-    SetWidth(UIWrapperPrimary, width);
-    SetWidth(UIWrapperSecondary, width);
-    SetReferenceWidth(CanvasScalerPrimary, width);
-    SetReferenceWidth(CanvasScalerSecondary, width);
+    SetWidth(playfieldWrapper, width);
+    SetWidth(uiWrapper, width);
+    SetReferenceWidth(playfieldScaler, width);
+    SetReferenceWidth(uiScaler, width);
     if (CurrentWidth > 0)
       ApplyMatch(IsLandscape ? CurrentWidth : CurrentHeight, IsLandscape ? CurrentHeight : CurrentWidth);
   }
@@ -104,11 +109,11 @@ public class OrientationChange : MonoBehaviour
     CurrentHeight = IsLandscape ? height : width;
 
     Quaternion targetRotation = IsLandscape ? Quaternion.identity : Quaternion.Euler(0, 0, -90);
-    RotateWrapper(UIWrapperPrimary, targetRotation, ref rotationTweenPrimary);
-    RotateWrapper(UIWrapperSecondary, targetRotation, ref rotationTweenSecondary);
+    RotateWrapper(playfieldWrapper, targetRotation, ref rotationTweenPrimary);
+    RotateWrapper(uiWrapper, targetRotation, ref rotationTweenSecondary);
 
-    TweenMatch(CanvasScalerPrimary, width, height, ref matchTweenPrimary);
-    TweenMatch(CanvasScalerSecondary, width, height, ref matchTweenSecondary);
+    TweenMatch(playfieldScaler, width, height, ref matchTweenPrimary);
+    TweenMatch(uiScaler, width, height, ref matchTweenSecondary);
   }
 
   private void RotateWrapper(RectTransform wrapper, Quaternion targetRotation, ref Tween tween)

@@ -1,8 +1,8 @@
 using UnityEngine;
 
-public class CrabTorpedoPool : GenericObjectPool<CrabTorpedoBulletView>
+internal class CrabTorpedoPool : GenericObjectPool<CrabTorpedoBulletView>
 {
-  public static CrabTorpedoPool Instance;
+  internal static CrabTorpedoPool Instance;
 
   internal override void Start()
   {

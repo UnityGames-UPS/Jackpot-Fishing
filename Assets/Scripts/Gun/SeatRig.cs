@@ -8,7 +8,7 @@ using TMPro;
 // One of the room's cannon rigs (one per server seat). Placed at gameData.seats[i].x, keeping
 // the gap to the screen edge it was laid out with in the scene. Top seats (y = 0) are turned
 // 180° so the rig faces down.
-public class SeatRig : MonoBehaviour
+internal class SeatRig : MonoBehaviour
 {
   [Header("Guns")]
   [Tooltip("All guns on this seat.")]

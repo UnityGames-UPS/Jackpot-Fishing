@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 using System;
 using Best.SocketIO;
 using Best.SocketIO.Events;
@@ -12,18 +13,20 @@ using DG.Tweening;
 // Networking for the ML-FG (server-authoritative) fish backend. Wire contract and DTOs:
 // Scripts/Network/MLFGDtos.cs. The GameObject must stay named "SocketManager" (the JS bridge
 // calls ReceiveAuthToken on it).
-public class SocketIOManager : MonoBehaviour
+internal class SocketIOManager : MonoBehaviour
 {
   internal static SocketIOManager Instance;
   [Tooltip("Full-screen cover that blocks taps while connecting.")]
   [SerializeField] private GameObject blocker;
-  private SocketManager MainSocketManager;
-  private Socket MainGameSocket;
+  private SocketManager mainSocketManager;
+  private Socket gameSocket;
   [Tooltip("Talks to the web page / app that hosts the game.")]
-  [SerializeField] internal JSFunctCalls JSManager;
+  [FormerlySerializedAs("JSManager")]
+  [SerializeField] internal JSFunctCalls jsManager;
   [Tooltip("Editor only: server address to connect to.")]
-  [SerializeField] protected string TestSocketURI = "https://devrealtime.dingdinghouse.com/";
-  protected string SocketURI = null;
+  [FormerlySerializedAs("TestSocketURI")]
+  [SerializeField] private string testSocketURI = "https://devrealtime.dingdinghouse.com/";
+  private string socketURI;
   [Tooltip("Editor only: login token for the test server.")]
   [SerializeField] private string testToken;
 
@@ -102,7 +105,7 @@ public class SocketIOManager : MonoBehaviour
   private bool waitingForPong = false;
   private int missedPongs = 0;
   private const int MaxMissedPongs = 15;
-  private Coroutine PingRoutine;
+  private Coroutine pingRoutine;
 
   // Background timeout (JS visibility bridge only)
   private bool hasFocus = true;
@@ -141,7 +144,7 @@ public class SocketIOManager : MonoBehaviour
   private const float RequestHistorySeconds = 5f;
   private readonly Queue<(float time, string type)> recentRequests = new();
 
-  internal bool IsConnected => MainGameSocket != null && MainGameSocket.IsOpen;
+  internal bool IsConnected => gameSocket != null && gameSocket.IsOpen;
   internal bool CanShoot =>
     IsConnected && IsInitialized && ServerClock.IsSynced && !string.IsNullOrEmpty(RoomId) &&
     Time.unscaledTime >= shotsPausedUntil &&
@@ -200,7 +203,7 @@ public class SocketIOManager : MonoBehaviour
   {
     var data = JsonUtility.FromJson<AuthTokenData>(jsonData);
     GameLog.Info(LogCategory.Lifecycle, "Received auth data for " + data?.socketURL); // never log the token
-    SocketURI = data.socketURL;
+    socketURI = data.socketURL;
     myAuth = data.cookie;
   }
 
@@ -217,7 +220,7 @@ public class SocketIOManager : MonoBehaviour
     options.ConnectWith = Best.SocketIO.Transports.TransportTypes.WebSocket;
 
 #if UNITY_WEBGL && !UNITY_EDITOR
-    JSManager.SendCustomMessage("authToken");
+    jsManager.SendCustomMessage("authToken");
     StartCoroutine(WaitForAuthToken(options));
 #else
     options.Auth = (manager, socket) => new { token = testToken };
@@ -227,7 +230,7 @@ public class SocketIOManager : MonoBehaviour
 
   private IEnumerator WaitForAuthToken(SocketOptions options)
   {
-    while (myAuth == null || SocketURI == null)
+    while (myAuth == null || socketURI == null)
       yield return null;
 
     options.Auth = (manager, socket) => new { token = myAuth };
@@ -237,20 +240,20 @@ public class SocketIOManager : MonoBehaviour
   private void SetupGameSocketManager(SocketOptions options)
   {
 #if UNITY_EDITOR
-    Uri uri = new Uri(TestSocketURI);
+    Uri uri = new Uri(testSocketURI);
 #else
-    Uri uri = new Uri(SocketURI);
+    Uri uri = new Uri(socketURI);
 #endif
     // JSON.NET parser so every handler can take a JToken: the server sends some payloads as
     // objects and some as JSON strings.
-    MainSocketManager = new SocketManager(uri, new JsonDotNetParser(), options);
-    MainGameSocket = string.IsNullOrWhiteSpace(gameNamespace)
-      ? MainSocketManager.Socket
-      : MainSocketManager.GetSocket("/" + gameNamespace);
+    mainSocketManager = new SocketManager(uri, new JsonDotNetParser(), options);
+    gameSocket = string.IsNullOrWhiteSpace(gameNamespace)
+      ? mainSocketManager.Socket
+      : mainSocketManager.GetSocket("/" + gameNamespace);
 
-    MainGameSocket.On<ConnectResponse>(SocketIOEventTypes.Connect, OnConnected);
-    MainGameSocket.On(SocketIOEventTypes.Disconnect, OnDisconnected);
-    MainGameSocket.On<Error>(SocketIOEventTypes.Error, OnError);
+    gameSocket.On<ConnectResponse>(SocketIOEventTypes.Connect, OnConnected);
+    gameSocket.On(SocketIOEventTypes.Disconnect, OnDisconnected);
+    gameSocket.On<Error>(SocketIOEventTypes.Error, OnError);
 
     Subscribe(MLFGEvents.TimeSyncAck, OnTimeSyncAck);
     Subscribe(MLFGEvents.Pong, _ => OnPongReceived());
@@ -276,12 +279,12 @@ public class SocketIOManager : MonoBehaviour
     Subscribe(MLFGEvents.JackpotWheelTriggered, OnJackpotWheelTriggered);
     Subscribe(MLFGEvents.JackpotWheelResult, OnJackpotWheelResult);
 
-    MainSocketManager.Open();
+    mainSocketManager.Open();
   }
 
   private void Subscribe(string eventName, Action<JObject> handler)
   {
-    MainGameSocket.On<JToken>(eventName, token =>
+    gameSocket.On<JToken>(eventName, token =>
     {
       inboundJson = RawJson(token);
 
@@ -404,13 +407,13 @@ public class SocketIOManager : MonoBehaviour
       GameLog.Warn(LogCategory.Socket, "Session expired detected");
       OnDisconnected();
 #if UNITY_WEBGL && !UNITY_EDITOR
-      JSManager.SendCustomMessage("session_expired");
+      jsManager.SendCustomMessage("session_expired");
 #endif
     }
     else
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
-      JSManager.SendCustomMessage("error");
+      jsManager.SendCustomMessage("error");
 #endif
     }
   }
@@ -445,20 +448,20 @@ public class SocketIOManager : MonoBehaviour
   private void SendTimeSync()
   {
     if (IsConnected)
-      MainGameSocket.Emit(MLFGEvents.TimeSync, (long)ServerClock.LocalNowMs);
+      gameSocket.Emit(MLFGEvents.TimeSync, (long)ServerClock.LocalNowMs);
   }
 
   private void SendPing()
   {
     ResetPingRoutine();
-    PingRoutine = StartCoroutine(PingCheck());
+    pingRoutine = StartCoroutine(PingCheck());
   }
 
   void ResetPingRoutine()
   {
-    if (PingRoutine != null)
-      StopCoroutine(PingRoutine);
-    PingRoutine = null;
+    if (pingRoutine != null)
+      StopCoroutine(pingRoutine);
+    pingRoutine = null;
   }
 
   private IEnumerator PingCheck()
@@ -609,7 +612,7 @@ public class SocketIOManager : MonoBehaviour
 
     blocker.SetActive(false);
 #if UNITY_WEBGL && !UNITY_EDITOR
-    JSManager.SendCustomMessage("OnEnter");
+    jsManager.SendCustomMessage("OnEnter");
 #endif
   }
 
@@ -1677,7 +1680,7 @@ public class SocketIOManager : MonoBehaviour
 
     TrackRequest(type);
     bool acked = false;
-    MainGameSocket
+    gameSocket
       .ExpectAcknowledgement<JToken>(token =>
       {
         acked = true;
@@ -1789,9 +1792,9 @@ public class SocketIOManager : MonoBehaviour
         IsInitialized = false;
         ResetPingRoutine();
 
-        if (MainSocketManager != null)
+        if (mainSocketManager != null)
         {
-          try { MainSocketManager.Close(); }
+          try { mainSocketManager.Close(); }
           catch (Exception e) { GameLog.Warn(LogCategory.Lifecycle, $"Focus close error: {e.Message}"); }
         }
 
@@ -1827,15 +1830,15 @@ public class SocketIOManager : MonoBehaviour
 
     yield return new WaitForSecondsRealtime(0.2f);
 
-    MainSocketManager?.Close();
-    MainSocketManager = null;
+    mainSocketManager?.Close();
+    mainSocketManager = null;
 
     yield return new WaitForSecondsRealtime(0.5f);
 
     GameLog.Info(LogCategory.Lifecycle, "Socket closed");
 
 #if UNITY_WEBGL && !UNITY_EDITOR
-    JSManager.SendCustomMessage("OnExit");
+    jsManager.SendCustomMessage("OnExit");
 #endif
     Application.Quit();
   }

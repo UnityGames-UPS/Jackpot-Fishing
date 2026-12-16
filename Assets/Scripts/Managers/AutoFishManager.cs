@@ -10,7 +10,7 @@ using UnityEngine.UI;
 //   Torpedo mode: torpedoes on the best selected fish.
 //   Directional mode: normal gun firing nonstop at one point the player can move.
 // Must sit on an always-active object (not the panel root, which is hidden in Awake).
-public class AutoFishManager : MonoBehaviour
+internal class AutoFishManager : MonoBehaviour
 {
   private const int DefaultShotCount = 3000;
   private const int MaxShotCount = 99999;

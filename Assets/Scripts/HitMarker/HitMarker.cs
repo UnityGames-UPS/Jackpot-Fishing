@@ -2,7 +2,7 @@ using UnityEngine;
 using DG.Tweening;
 using UnityEngine.UI;
 
-public class HitMarker : MonoBehaviour
+internal class HitMarker : MonoBehaviour
 {
   [Tooltip("The hit marker image.")]
   [SerializeField] private Image image;

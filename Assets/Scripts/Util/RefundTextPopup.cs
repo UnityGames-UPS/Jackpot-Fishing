@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine.Serialization;
 
 // Refund text (a locked shot whose target was gone). Always returns to RefundTextPool.
-public class RefundTextPopup : MonoBehaviour
+internal class RefundTextPopup : MonoBehaviour
 {
   [Tooltip("The refund text.")]
   [SerializeField] private TMP_Text label;

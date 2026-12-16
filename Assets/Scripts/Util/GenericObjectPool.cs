@@ -1,39 +1,44 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
-public class GenericObjectPool<T> : MonoBehaviour where T : MonoBehaviour
+internal class GenericObjectPool<T> : MonoBehaviour where T : MonoBehaviour
 {
   [Header("Object Pool Settings")]
   [Tooltip("How many to make at the start. More are made when needed.")]
-  [SerializeField] private int InitialCount; 
+  [FormerlySerializedAs("InitialCount")]
+  [SerializeField] private int initialCount;
   [Tooltip("The object that gets copied.")]
-  [SerializeField] protected T PrefabToPool;
+  [FormerlySerializedAs("PrefabToPool")]
+  [SerializeField] protected T prefabToPool;
   [Tooltip("Where the copies are placed in the scene.")]
-  [SerializeField] protected Transform ParentTransform;
-  protected Queue<T> PoolQueue = new Queue<T>();
+  [FormerlySerializedAs("ParentTransform")]
+  [SerializeField] protected Transform parentTransform;
+  protected Queue<T> poolQueue = new Queue<T>();
   [Tooltip("Debug view: the copies in use right now. Do not edit.")]
-  [SerializeField] protected List<T> ItemsInUse = new List<T>();
+  [FormerlySerializedAs("ItemsInUse")]
+  [SerializeField] protected List<T> itemsInUse = new List<T>();
 
-  internal virtual void Start() => InitializePool(InitialCount);
+  internal virtual void Start() => InitializePool(initialCount);
 
   protected virtual void InitializePool(int count)
   {
     for (int i = 0; i < count; i++)
     {
-      T item = Instantiate(PrefabToPool);
-      item.transform.SetParent(ParentTransform, false);
+      T item = Instantiate(prefabToPool);
+      item.transform.SetParent(parentTransform, false);
       item.gameObject.SetActive(false);
-      PoolQueue.Enqueue(item);
+      poolQueue.Enqueue(item);
     }
   }
 
   internal virtual T GetFromPool()
   {
-    if (PoolQueue.Count > 0)
+    if (poolQueue.Count > 0)
     {
-      T item = PoolQueue.Dequeue();
+      T item = poolQueue.Dequeue();
       item.gameObject.SetActive(true);
-      ItemsInUse.Add(item);
+      itemsInUse.Add(item);
       return item;
     }
     return CreateNewPooledItem();
@@ -41,42 +46,42 @@ public class GenericObjectPool<T> : MonoBehaviour where T : MonoBehaviour
 
   internal virtual T CreateNewPooledItem()
   {
-    T newItem = Instantiate(PrefabToPool, this.transform);
-    newItem.transform.SetParent(ParentTransform, false);
-    ItemsInUse.Add(newItem);
+    T newItem = Instantiate(prefabToPool, this.transform);
+    newItem.transform.SetParent(parentTransform, false);
+    itemsInUse.Add(newItem);
     return newItem;
   }
 
   internal virtual void ReturnToPool(T item)
   {
-    if (!ItemsInUse.Contains(item))
+    if (!itemsInUse.Contains(item))
     {
-      Debug.LogError($"[GenericObjectPool] Trying to return an item that is not in use! {item.name}");
+      GameLog.Error(LogCategory.Lifecycle, $"Pool {name}: returned {item.name}, which is not in use");
       return;
     }
 
     item.gameObject.SetActive(false);
-    if (ParentTransform != null)
-      item.transform.SetParent(ParentTransform, false);
+    if (parentTransform != null)
+      item.transform.SetParent(parentTransform, false);
     item.transform.localPosition = Vector3.zero;
     item.transform.localRotation = Quaternion.identity;
     item.transform.localScale = Vector3.one;
-    PoolQueue.Enqueue(item);
-    ItemsInUse.Remove(item);
+    poolQueue.Enqueue(item);
+    itemsInUse.Remove(item);
   }
 
   internal virtual void ReturnAllItemsToPool()
   {
-    foreach (T item in ItemsInUse)
+    foreach (T item in itemsInUse)
     {
-      if (ParentTransform != null)
-        item.transform.SetParent(ParentTransform, false);
+      if (parentTransform != null)
+        item.transform.SetParent(parentTransform, false);
       item.transform.localPosition = Vector3.zero;
       item.transform.localRotation = Quaternion.identity;
       item.transform.localScale = Vector3.one;
       item.gameObject.SetActive(false);
-      PoolQueue.Enqueue(item);
+      poolQueue.Enqueue(item);
     }
-    ItemsInUse.Clear();
+    itemsInUse.Clear();
   }
 }

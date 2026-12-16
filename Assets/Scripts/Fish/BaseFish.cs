@@ -81,7 +81,7 @@ internal class BaseFish : MonoBehaviour
 
   // An effect (or a kill waiting on its shot result) has claimed this fish: KillFish / RemoveFish
   // ignore it so a late despawn can't cut the effect short.
-  internal bool PendingVisualDeath;
+  internal bool PendingVisualDeath { get; set; }
   // An effect should finish its fish in well under this. Past it, the effect was cut short
   // (released early, or its routine threw) and the fish would sit there forever, frozen and
   // unshootable, since every despawn ignores it. The watchdog fades it out instead.
@@ -933,7 +933,7 @@ internal class BaseFish : MonoBehaviour
     if (imageAnimation == null)
       return;
 
-    float speed = baseAnimationSpeed > 0f ? baseAnimationSpeed : imageAnimation.AnimationSpeed;
+    float speed = baseAnimationSpeed > 0f ? baseAnimationSpeed : imageAnimation.animationSpeed;
     imageAnimation.SetAnimationSpeed(speed * Mathf.Max(0.01f, multiplier));
   }
 

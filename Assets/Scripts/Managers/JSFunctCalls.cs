@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using UnityEngine;
 
-public class JSFunctCalls : MonoBehaviour
+internal class JSFunctCalls : MonoBehaviour
 {
   [DllImport("__Internal")] private static extern void SendPostMessage(string message);
   [DllImport("__Internal")] private static extern void RegisterVisibilityChangeListener(string gameObjectName);

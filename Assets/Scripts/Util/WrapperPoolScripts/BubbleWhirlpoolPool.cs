@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class BubbleWhirlpoolPool : GenericObjectPool<BubbleWhirlpoolBubble>
+internal class BubbleWhirlpoolPool : GenericObjectPool<BubbleWhirlpoolBubble>
 {
   private bool initialized;
 
@@ -11,12 +11,12 @@ public class BubbleWhirlpoolPool : GenericObjectPool<BubbleWhirlpoolBubble>
 
     if (prefab == null)
     {
-      Debug.LogError("[BubbleWhirlpoolPool] Missing bubble prefab.");
+      GameLog.Error(LogCategory.Fish, "BubbleWhirlpoolPool: missing bubble prefab");
       return;
     }
 
-    PrefabToPool = prefab;
-    ParentTransform = parent;
+    prefabToPool = prefab;
+    parentTransform = parent;
     InitializePool(Mathf.Max(0, initialCount));
     initialized = true;
   }
@@ -25,7 +25,7 @@ public class BubbleWhirlpoolPool : GenericObjectPool<BubbleWhirlpoolBubble>
   {
     if (!initialized)
     {
-      Debug.LogError("[BubbleWhirlpoolPool] Pool not configured.");
+      GameLog.Error(LogCategory.Fish, "BubbleWhirlpoolPool: pool not configured");
       return null;
     }
 

@@ -40,7 +40,8 @@ internal class EffectFish : BaseFish
   [Tooltip("Seconds to speed up how fast bubbles move inward.")]
   [SerializeField] private float bubbleCrabRadialSpeedLerpDuration = 0.2f;
   [Tooltip("Seconds to speed up how fast bubbles spin.")]
-  [SerializeField] private float bubbleCraAngularSpeedLerpDuration = 0.4f;
+  [FormerlySerializedAs("bubbleCraAngularSpeedLerpDuration")]
+  [SerializeField] private float bubbleCrabAngularSpeedLerpDuration = 0.4f;
   [Tooltip("Time between bubbles while the crab dies (x normal). Smaller = more bubbles.")]
   [SerializeField] private float bubbleCrabSpawnIntervalMultiplier = 0.5f;
   [Tooltip("How fast bubbles move inward while the crab dies (x normal).")]
@@ -235,6 +236,13 @@ internal class EffectFish : BaseFish
     damagedFishes.Clear();
   }
 
+  protected override void Awake()
+  {
+    base.Awake();
+    if (bubbleWhirlpool == null)
+      TryGetComponent(out bubbleWhirlpool);
+  }
+
   protected override void OnServerSpawned()
   {
     SetupEffectVisuals();
@@ -366,9 +374,6 @@ internal class EffectFish : BaseFish
       return;
 
     if (bubbleWhirlpool == null)
-      bubbleWhirlpool = GetComponent<BubbleWhirlpoolController>();
-
-    if (bubbleWhirlpool == null)
       return;
 
     bubbleWhirlpool.Begin();
@@ -444,9 +449,6 @@ internal class EffectFish : BaseFish
     yield return blueBlastRoutine;
     yield return new WaitForSecondsRealtime(0.5f);
 
-    if (bubbleWhirlpool == null)
-      bubbleWhirlpool = GetComponent<BubbleWhirlpoolController>();
-
     if (bubbleWhirlpool != null)
     {
       bubbleWhirlpool.StopAndClear();
@@ -458,7 +460,7 @@ internal class EffectFish : BaseFish
       );
       bubbleWhirlpool.LerpAngularSpeedMultiplier(
         bubbleCrabAngularSpeedMultiplier,
-        bubbleCraAngularSpeedLerpDuration
+        bubbleCrabAngularSpeedLerpDuration
       );
       bubbleWhirlpool.Begin();
     }
@@ -1537,29 +1539,7 @@ internal class EffectFish : BaseFish
     blueFishLinkEffects.Clear();
   }
 
-  private void PlayCoinBlast(BaseFish fish)
-  {
-    if (!effectIsOwn) // opponents' kills: effect visuals only
-      return;
-
-    if (fish == null || fish.data == null)
-    {
-      Debug.LogError("Fish Data not found");
-      return;
-    }
-
-    var coinAnimation = CoinBlastAnimPool.Instance.GetFromPool();
-    if (coinAnimation == null)
-    {
-      Debug.LogError("coinAnimation not found");
-      return;
-    }
-
-    Vector3 pos = fish.ColliderMidPoint;
-    coinAnimation.transform.SetPositionAndRotation(pos, Quaternion.identity);
-    coinAnimation.transform.localScale = Vector3.one * coinBlastScale;
-    TryPlayPendingWin();
-  }
+  private void PlayCoinBlast(BaseFish fish) => PlayCoinBlast(fish, coinBlastScale);
 
   private void PlayCoinBlast(BaseFish fish, float scaleMultiplier)
   {
@@ -1568,14 +1548,14 @@ internal class EffectFish : BaseFish
 
     if (fish == null || fish.data == null)
     {
-      Debug.LogError("Fish Data not found");
+      GameLog.Error(LogCategory.Fish, $"Coin blast on {fish?.Id}: fish data not found");
       return;
     }
 
     var coinAnimation = CoinBlastAnimPool.Instance.GetFromPool();
     if (coinAnimation == null)
     {
-      Debug.LogError("coinAnimation not found");
+      GameLog.Error(LogCategory.Fish, "Coin blast: no coin animation from the pool");
       return;
     }
 

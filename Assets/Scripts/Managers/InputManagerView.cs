@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
-public class InputManagerView : MonoBehaviour,
+internal class InputManagerView : MonoBehaviour,
     IPointerDownHandler,
     IDragHandler,
     IPointerUpHandler
 {
-  public static InputManagerView Instance;
+  internal static InputManagerView Instance;
   private Vector2 lastPointerScreenPos;
   private bool pointerHeld;
   [Tooltip("The aim crosshair.")]

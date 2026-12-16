@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-public class BubbleWhirlpoolController : MonoBehaviour
+internal class BubbleWhirlpoolController : MonoBehaviour
 {
   [Header("Pool")]
   [Tooltip("The bubble that gets copied to make the whirlpool.")]
@@ -44,7 +44,7 @@ public class BubbleWhirlpoolController : MonoBehaviour
   {
     if (bubblePrefab == null)
     {
-      Debug.LogWarning("[BubbleWhirlpoolController] Bubble prefab not set.");
+      GameLog.Warn(LogCategory.Fish, "BubbleWhirlpoolController: bubble prefab not set");
       return;
     }
 

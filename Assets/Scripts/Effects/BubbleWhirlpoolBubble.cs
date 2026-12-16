@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using DG.Tweening;
 
-public class BubbleWhirlpoolBubble : MonoBehaviour
+internal class BubbleWhirlpoolBubble : MonoBehaviour
 {
   [Tooltip("How big the bubble gets at its largest (x its normal size).")]
   [SerializeField] private float peakScaleMultiplier = 2f;

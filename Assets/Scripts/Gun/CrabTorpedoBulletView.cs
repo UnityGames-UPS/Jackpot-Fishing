@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 
 [RequireComponent(typeof(ImageAnimation))]
-public class CrabTorpedoBulletView : MonoBehaviour
+internal class CrabTorpedoBulletView : MonoBehaviour
 {
   private enum Phase { Phase1, Phase2, Finished }
 

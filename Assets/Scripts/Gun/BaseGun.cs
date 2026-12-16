@@ -1,8 +1,10 @@
 using UnityEngine;
 
-public abstract class BaseGun : MonoBehaviour
+internal abstract class BaseGun : MonoBehaviour
 {
-  protected Transform muzzle => transform.GetChild(0);
+  // The gun's first child, looked up once (the laser reads it every frame).
+  private Transform muzzleTransform;
+  protected Transform muzzle => muzzleTransform != null ? muzzleTransform : (muzzleTransform = transform.GetChild(0));
 
   internal virtual void UpdateAim(Vector3 worldPos)
   {

@@ -12,10 +12,10 @@ internal class SpecialFishRingPool : GenericObjectPool<SpecialFishRingView>
 
   internal override SpecialFishRingView GetFromPool()
   {
-    if (PoolQueue.Count > 0)
+    if (poolQueue.Count > 0)
     {
-      var ring = PoolQueue.Dequeue();
-      ItemsInUse.Add(ring);
+      var ring = poolQueue.Dequeue();
+      itemsInUse.Add(ring);
       return ring;
     }
     return CreateNewPooledItem();
@@ -23,11 +23,11 @@ internal class SpecialFishRingPool : GenericObjectPool<SpecialFishRingView>
 
   internal override SpecialFishRingView CreateNewPooledItem()
   {
-    var ring = Instantiate(PrefabToPool, transform);
-    if (ParentTransform != null)
-      ring.transform.SetParent(ParentTransform, false);
+    var ring = Instantiate(prefabToPool, transform);
+    if (parentTransform != null)
+      ring.transform.SetParent(parentTransform, false);
     ring.gameObject.SetActive(false);
-    ItemsInUse.Add(ring);
+    itemsInUse.Add(ring);
     return ring;
   }
 }

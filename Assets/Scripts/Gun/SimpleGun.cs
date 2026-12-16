@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 using DG.Tweening;
-public class SimpleGun : BaseGun
+internal class SimpleGun : BaseGun
 {
   [Header("Recoil")]
   [Tooltip("How far the gun kicks back when firing.")]

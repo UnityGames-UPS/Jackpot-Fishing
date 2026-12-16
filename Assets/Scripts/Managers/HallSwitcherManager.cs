@@ -7,7 +7,7 @@ using UnityEngine.UI;
 // The hall (level) switcher drop-down: shows the current hall, offers the other halls, confirms,
 // then sends JOIN_LEVEL behind a loading screen. Opens on every game:init (first join and after
 // each switch) and auto-closes after autoCloseDuration.
-public class HallSwitcherManager : MonoBehaviour
+internal class HallSwitcherManager : MonoBehaviour
 {
   internal static HallSwitcherManager Instance;
 

@@ -64,7 +64,7 @@ internal class TorpedoShot
 }
 
 [RequireComponent(typeof(ImageAnimation))]
-public class TorpedoBulletView : MonoBehaviour
+internal class TorpedoBulletView : MonoBehaviour
 {
   private enum Phase { Phase1, Phase2, Finished }
 

@@ -2,7 +2,7 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 
-public class GunManager : MonoBehaviour
+internal class GunManager : MonoBehaviour
 {
   private const float SeatMatchTolerance = 2f; // server px, when matching a shot origin to a seat
 

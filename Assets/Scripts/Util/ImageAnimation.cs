@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 using System;
 using DG.Tweening;
 
 internal class ImageAnimation : MonoBehaviour
 {
-  public enum ImageState
+  internal enum ImageState
   {
     NONE,
     PLAYING,
@@ -15,21 +16,23 @@ internal class ImageAnimation : MonoBehaviour
   internal RectTransform rect;
   internal ImageState currentAnimationState;
   [Tooltip("The frames to play, in order.")]
-  public List<Sprite> textureArray;
+  [SerializeField] internal List<Sprite> textureArray;
   [Tooltip("The image that shows the frames. Empty = this object.")]
-  public Image rendererDelegate;
+  [SerializeField] internal Image rendererDelegate;
   [Tooltip("On = play again from the start when done.")]
-  public bool doLoopAnimation = true;
+  [SerializeField] internal bool doLoopAnimation = true;
   private int indexOfTexture;
   private float idealFrameRate = 0.0416666679f;
   private float delayBetweenAnimation;
-  [Tooltip("Frames per second.")]
-  public float AnimationSpeed = 5f;
+  [Tooltip("1 = the whole loop in frameCount/24 s; higher is faster.")]
+  [FormerlySerializedAs("AnimationSpeed")]
+  [SerializeField] internal float animationSpeed = 5f;
   [Tooltip("Seconds to wait before each loop starts again.")]
-  public float delayBetweenLoop;
+  [SerializeField] internal float delayBetweenLoop;
   [Tooltip("On = start playing as soon as the object turns on.")]
-  public bool PlayOnAwake = false;
-  public Action OnAnimationComplete;
+  [FormerlySerializedAs("PlayOnAwake")]
+  [SerializeField] internal bool playOnAwake = false;
+  internal Action OnAnimationComplete;
 
   // Set by PlayOnce: called exactly once when that play ends, whether it finished, was stopped or was switched off.
   private Action onceDone;
@@ -50,7 +53,7 @@ internal class ImageAnimation : MonoBehaviour
 
   private void OnEnable()
   {
-    if (PlayOnAwake)
+    if (playOnAwake)
     {
       StartAnimation();
     }
@@ -72,7 +75,7 @@ internal class ImageAnimation : MonoBehaviour
       indexOfTexture = 0;
       if (doLoopAnimation && !playingOnce)
       {
-        Invoke("AnimationProcess", delayBetweenAnimation + delayBetweenLoop);
+        Invoke(nameof(AnimationProcess), delayBetweenAnimation + delayBetweenLoop);
       }
       else
       {
@@ -83,19 +86,19 @@ internal class ImageAnimation : MonoBehaviour
     }
     else
     {
-      Invoke("AnimationProcess", delayBetweenAnimation);
+      Invoke(nameof(AnimationProcess), delayBetweenAnimation);
     }
   }
 
-  public void StartAnimation()
+  internal void StartAnimation()
   {
     if (currentAnimationState != ImageState.PLAYING)
     {
       indexOfTexture = 0;
       RevertToInitialState();
-      delayBetweenAnimation = idealFrameRate * (float)textureArray.Count / AnimationSpeed;
+      delayBetweenAnimation = idealFrameRate * (float)textureArray.Count / animationSpeed;
       currentAnimationState = ImageState.PLAYING;
-      Invoke("AnimationProcess", delayBetweenAnimation);
+      Invoke(nameof(AnimationProcess), delayBetweenAnimation);
     }
   }
 
@@ -114,7 +117,7 @@ internal class ImageAnimation : MonoBehaviour
       return;
     }
 
-    CancelInvoke("AnimationProcess");
+    CancelInvoke(nameof(AnimationProcess));
     currentAnimationState = ImageState.NONE;
     onceDone = onDone;
     playingOnce = true;
@@ -144,27 +147,27 @@ internal class ImageAnimation : MonoBehaviour
     if (textureArray == null || textureArray.Count == 0)
       return;
 
-    CancelInvoke("AnimationProcess");
+    CancelInvoke(nameof(AnimationProcess));
     indexOfTexture = 0;
-    delayBetweenAnimation = idealFrameRate * (float)textureArray.Count / AnimationSpeed;
+    delayBetweenAnimation = idealFrameRate * (float)textureArray.Count / animationSpeed;
     currentAnimationState = ImageState.PLAYING;
     AnimationProcess(); // shows frame 0 now and schedules the next frame
   }
 
-  public void PauseAnimation()
+  internal void PauseAnimation()
   {
     if (currentAnimationState == ImageState.PLAYING)
     {
-      CancelInvoke("AnimationProcess");
+      CancelInvoke(nameof(AnimationProcess));
       currentAnimationState = ImageState.PAUSED;
     }
   }
 
-  public void ResumeAnimation()
+  internal void ResumeAnimation()
   {
-    if (currentAnimationState == ImageState.PAUSED && !IsInvoking("AnimationProcess"))
+    if (currentAnimationState == ImageState.PAUSED && !IsInvoking(nameof(AnimationProcess)))
     {
-      Invoke("AnimationProcess", delayBetweenAnimation);
+      Invoke(nameof(AnimationProcess), delayBetweenAnimation);
       currentAnimationState = ImageState.PLAYING;
     }
   }
@@ -172,23 +175,23 @@ internal class ImageAnimation : MonoBehaviour
   internal void SetAnimationData(Sprite[] frames, float speed, bool loop)
   {
     textureArray = new List<Sprite>(frames);
-    AnimationSpeed = speed;
+    animationSpeed = speed;
     doLoopAnimation = loop;
   }
 
   internal void SetAnimationSpeed(float speed)
   {
-    AnimationSpeed = Mathf.Max(0.01f, speed);
-    delayBetweenAnimation = idealFrameRate * (float)textureArray.Count / AnimationSpeed;
+    animationSpeed = Mathf.Max(0.01f, speed);
+    delayBetweenAnimation = idealFrameRate * (float)textureArray.Count / animationSpeed;
 
     if (currentAnimationState == ImageState.PLAYING)
     {
-      CancelInvoke("AnimationProcess");
-      Invoke("AnimationProcess", delayBetweenAnimation);
+      CancelInvoke(nameof(AnimationProcess));
+      Invoke(nameof(AnimationProcess), delayBetweenAnimation);
     }
   }
 
-  public void StopAnimation() => StopAnimation(deferOnceDone: false);
+  internal void StopAnimation() => StopAnimation(deferOnceDone: false);
 
   private void StopAnimation(bool deferOnceDone)
   {
@@ -196,13 +199,13 @@ internal class ImageAnimation : MonoBehaviour
     {
       if (textureArray.Count > 0)
         rendererDelegate.sprite = textureArray[0];
-      CancelInvoke("AnimationProcess");
+      CancelInvoke(nameof(AnimationProcess));
       currentAnimationState = ImageState.NONE;
     }
     FinishOnce(deferOnceDone);
   }
 
-  public void RevertToInitialState()
+  internal void RevertToInitialState()
   {
     indexOfTexture = 0;
     SetTextureOfIndex();

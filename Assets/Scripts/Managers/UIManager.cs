@@ -8,7 +8,7 @@ using UnityEngine.UI;
 // focus bridge. The help popup's content (tabs, pages, payout texts) is PaytableManager. Gameplay UI lives in its own managers: BetBalanceManager, GunModeManager,
 // FreezeManager, EnergyBoostManager, JackpotManager, JackpotWheelManager, FishTideManager,
 // RewardEffectsManager and PaytableManager.
-public class UIManager : MonoBehaviour
+internal class UIManager : MonoBehaviour
 {
   internal static UIManager Instance;
 

@@ -1,4 +1,4 @@
-public class RefundTextPool : GenericObjectPool<RefundTextPopup>
+internal class RefundTextPool : GenericObjectPool<RefundTextPopup>
 {
   internal static RefundTextPool Instance;
 

@@ -9,7 +9,7 @@ using UnityEngine.UI;
 // Every bullet resolves exactly once and sends exactly one SHOOT, which settles the shot
 // FIRE charged for: on a hit, when it bounces more than maxBulletBounces, or when its lifetime ends.
 // Remote (opponent) bullets run the same simulation for show and never send anything.
-public class BulletView : MonoBehaviour
+internal class BulletView : MonoBehaviour
 {
   private const float MaxStep = 1f / 60f; // substep long frames so bullets can't tunnel through fish
   private const float FastForwardStep = 0.01f; // latency compensation steps (s)

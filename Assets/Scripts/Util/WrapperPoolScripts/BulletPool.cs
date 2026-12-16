@@ -1,4 +1,4 @@
-public class BulletPool : GenericObjectPool<BulletView>
+internal class BulletPool : GenericObjectPool<BulletView>
 {
   internal static BulletPool Instance;
 

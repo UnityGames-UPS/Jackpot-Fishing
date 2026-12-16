@@ -1,8 +1,8 @@
 using UnityEngine;
 
-public class TorpedoPool : GenericObjectPool<TorpedoBulletView>
+internal class TorpedoPool : GenericObjectPool<TorpedoBulletView>
 {
-  public static TorpedoPool Instance;
+  internal static TorpedoPool Instance;
 
   internal override void Start()
   { 

@@ -1249,7 +1249,7 @@ internal class FishManager : MonoBehaviour
 }
 
 [Serializable]
-public class FishData
+internal class FishData
 {
   [Tooltip("Fish kind. Must match the server's fish type (e.g. king_squid).")]
   public string variant;                 // e.g. "angelfish"
@@ -1284,7 +1284,7 @@ public class FishData
 // popup's Fish Max Size if bigger, then multiplied by scale here. In the Editor, Play-mode edits
 // apply to the next popup; press K (mock kill) to see one for any fish.
 [Serializable]
-public class FishRainbowSettings
+internal class FishRainbowSettings
 {
   [Tooltip("Size in the win popup after the automatic fit (1 = as fitted, 0.8 = 20% smaller).")]
   public float scale = 1f;
@@ -1300,7 +1300,7 @@ public class FishRainbowSettings
 // relative to the path point (where the hit circles are), so move it with offset, never the hitbox.
 // In the Editor, changes here during Play mode apply to live fish right away (copy them back after).
 [Serializable]
-public class FishSpineSettings
+internal class FishSpineSettings
 {
   [Tooltip("On = show the Spine skeleton instead of the swim frames.")]
   public bool enabled;
@@ -1331,7 +1331,7 @@ public class FishSpineSettings
   public float cueTime = -1f;
 }
 
-public enum FishType
+internal enum FishType
 {
   Normal,
   Golden,

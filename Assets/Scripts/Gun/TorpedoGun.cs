@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using DG.Tweening;
 
-public class TorpedoGun : BaseGun
+internal class TorpedoGun : BaseGun
 {
   [Header("Recoil")]
   [Tooltip("How far the gun kicks back when firing.")]
