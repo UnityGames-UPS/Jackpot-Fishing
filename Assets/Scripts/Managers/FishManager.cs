@@ -229,7 +229,7 @@ internal class FishManager : MonoBehaviour
       return null;
     }
 
-    fish.InitializeFromServer(CreateRuntimeData(template, dto.id, ), path, dto.hitboxRadius, dto.segments);
+    fish.InitializeFromServer(CreateRuntimeData(template, dto.id), path, dto.hitboxRadius, dto.segments);
     Track(fish);
     FishTideManager.Instance?.OnFishSpawned(fish, dto, live); // fish tide rush in its keyframes
 
