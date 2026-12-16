@@ -289,7 +289,8 @@ internal class FishManager : MonoBehaviour
       return;
     }
 
-    GameLog.Info(LogCategory.Fish, WithEventJson($"Kill {fishId} ({fish.data?.variant}, state {fish.State})"));
+    if (GameLog.IsOn(LogCategory.Fish))
+      GameLog.Info(LogCategory.Fish, WithEventJson($"Kill {fishId} ({fish.data?.variant}, state {fish.State})"));
     fish.Kill();
   }
 
@@ -354,7 +355,8 @@ internal class FishManager : MonoBehaviour
       return;
     }
 
-    GameLog.Info(LogCategory.Fish, WithEventJson($"Despawn {fishId} ({fish.data?.variant}) reason={reason ?? "none"} state={fish.State}"));
+    if (GameLog.IsOn(LogCategory.Fish))
+      GameLog.Info(LogCategory.Fish, WithEventJson($"Despawn {fishId} ({fish.data?.variant}) reason={reason ?? "none"} state={fish.State}"));
     if (reason == MLFGDespawnReason.Expired)
     {
       fish.Leave();

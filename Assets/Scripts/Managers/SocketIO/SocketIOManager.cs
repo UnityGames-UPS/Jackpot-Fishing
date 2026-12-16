@@ -79,7 +79,9 @@ internal partial class SocketIOManager : MonoBehaviour
   // despawns/kills are never applied out of order or against an unsynced clock.
   private readonly Queue<Action> waitingForClock = new();
   private float connectedAt;
-  private string inboundJson; // raw JSON of the event being handled, for logs
+  // The event being handled, for logs. Kept as a token: it's only turned into text when a log prints.
+  private JToken inboundToken;
+  private string inboundJson => inboundToken != null ? RawJson(inboundToken) : null;
 
   internal bool IsConnected => gameSocket != null && gameSocket.IsOpen;
   internal bool CanShoot =>
@@ -221,12 +223,13 @@ internal partial class SocketIOManager : MonoBehaviour
   {
     gameSocket.On<JToken>(eventName, token =>
     {
-      inboundJson = RawJson(token);
+      inboundToken = token;
 
       JObject payload = ToPayload(token);
       if (payload == null)
       {
         GameLog.Warn(LogCategory.Socket, WithJson($"⬇ {eventName}: unreadable payload", inboundJson));
+        inboundToken = null;
         return;
       }
 
@@ -244,7 +247,7 @@ internal partial class SocketIOManager : MonoBehaviour
       }
       finally
       {
-        inboundJson = null;
+        inboundToken = null;
       }
     });
   }
@@ -287,18 +290,18 @@ internal partial class SocketIOManager : MonoBehaviour
     }
 
     // Queued events still log the JSON they arrived with.
-    string json = inboundJson;
+    JToken json = inboundToken;
     waitingForClock.Enqueue(() =>
     {
-      inboundJson = json;
+      inboundToken = json;
       try { action(); }
-      finally { inboundJson = null; }
+      finally { inboundToken = null; }
     });
   }
 
   // Appends the JSON of the socket event being handled, if any (logs from other managers).
   internal string WithInboundJson(string summary) =>
-    string.IsNullOrEmpty(inboundJson) ? summary : WithJson(summary, inboundJson);
+    inboundToken == null ? summary : WithJson(summary, inboundJson);
 
   void OnConnected(ConnectResponse resp)
   {

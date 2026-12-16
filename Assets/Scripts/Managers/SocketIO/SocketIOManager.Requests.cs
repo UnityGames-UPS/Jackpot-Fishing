@@ -111,13 +111,12 @@ internal partial class SocketIOManager
       // play kills, rewards and effects from the ack. OnShotResult drops a repeat by shotId.
       if (ack["payload"] is JObject result && result["outcome"] != null)
       {
-        string json = result.ToString(Formatting.None);
         RunWhenClockReady(() =>
         {
-          string previous = inboundJson;
-          inboundJson = json;
+          JToken previous = inboundToken;
+          inboundToken = result;
           try { OnShotResult(result); }
-          finally { inboundJson = previous; }
+          finally { inboundToken = previous; }
         });
       }
       onSettled?.Invoke(true);
@@ -269,7 +268,10 @@ internal partial class SocketIOManager
     if (balance.HasValue)
       BetBalanceManager.Instance.ApplyServerBalance(balance.Value);
     else if (type == MLFGRequestTypes.Shoot)
-      GameLog.Info(LogCategory.Balance, WithJson($"SHOOT {bulletId} ack has no balance (nothing paid)", ack.ToString(Formatting.None))); // normal on a miss
+    {
+      if (GameLog.IsOn(LogCategory.Balance)) // normal on a miss, so skip building the text when it won't print
+        GameLog.Info(LogCategory.Balance, WithJson($"SHOOT {bulletId} ack has no balance (nothing paid)", ack.ToString(Formatting.None)));
+    }
     else
       GameLog.Warn(LogCategory.Balance, WithJson($"{type} {bulletId} ack has no balance", ack.ToString(Formatting.None)));
   }

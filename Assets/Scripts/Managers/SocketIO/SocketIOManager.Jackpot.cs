@@ -49,7 +49,8 @@ internal partial class SocketIOManager
 
   private void OnJackpotPoolsUpdate(JObject payload)
   {
-    GameLog.Info(LogCategory.Socket, WithJson("game:jackpot_pools_update", inboundJson));
+    if (GameLog.IsOn(LogCategory.Socket))
+      GameLog.Info(LogCategory.Socket, WithJson("game:jackpot_pools_update", inboundJson));
     // May arrive flat ({ speed, lucky, jili }) or wrapped in { jackpotPools: {...} }.
     var pools = (payload["jackpotPools"] as JObject ?? payload).ToObject<MLFGJackpotPools>();
     if (pools != null)
