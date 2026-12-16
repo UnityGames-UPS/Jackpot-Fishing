@@ -2482,7 +2482,7 @@ MonoBehaviour:
   blocker: {fileID: 1574267015}
   JSManager: {fileID: 65143892}
   TestSocketURI: https://devrealtime.dingdinghouse.com/
-  testToken: 1d61e99bbe7e40c098a68b6540e6c686
+  testToken: 6d89c0f6be884386bcecb06498456bb1
   focusTimeoutEnabled: 0
   requestAckTimeout: 5
   clockSyncWait: 2
@@ -4562,6 +4562,41 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 182844068}
   m_CullTransparentMesh: 1
+--- !u!1 &184101603
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 184101604}
+  m_Layer: 5
+  m_Name: TextTarget
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &184101604
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 184101603}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2658964838754441419}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -146.00003, y: 77}
+  m_SizeDelta: {x: 10, y: 10}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &186207579
 GameObject:
   m_ObjectHideFlags: 0
@@ -16439,7 +16474,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   enableMockSpawning: 0
-  mockFishIndex: 26
+  mockFishIndex: 0
   mockConfig: {fileID: 4900000, guid: 983a5ed27297d4e04aa1838f0f38513b, type: 3}
   fishesData:
   - variant: flying_fish
@@ -16468,6 +16503,7 @@ MonoBehaviour:
     spriteSize: {x: 90, y: 90}
     pivot: {x: 0.45, y: 0.5}
     coinBlastScaleMult: 1.8
+    winFontSize: 100
     duration: 10000
     fishType: 0
     spine:
@@ -16520,6 +16556,7 @@ MonoBehaviour:
     spriteSize: {x: 90, y: 90}
     pivot: {x: 0.45, y: 0.5}
     coinBlastScaleMult: 1.8
+    winFontSize: 100
     duration: 10000
     fishType: 0
     spine:
@@ -16570,6 +16607,7 @@ MonoBehaviour:
     spriteSize: {x: 130, y: 110}
     pivot: {x: 0.4, y: 0.5}
     coinBlastScaleMult: 1.8
+    winFontSize: 100
     duration: 10000
     fishType: 0
     spine:
@@ -16616,6 +16654,7 @@ MonoBehaviour:
     spriteSize: {x: 110, y: 100}
     pivot: {x: 0.45, y: 0.5}
     coinBlastScaleMult: 1.8
+    winFontSize: 100
     duration: 10000
     fishType: 0
     spine:
@@ -16662,6 +16701,7 @@ MonoBehaviour:
     spriteSize: {x: 120, y: 120}
     pivot: {x: 0.4, y: 0.5}
     coinBlastScaleMult: 1.8
+    winFontSize: 100
     duration: 10000
     fishType: 0
     spine:
@@ -16712,6 +16752,7 @@ MonoBehaviour:
     spriteSize: {x: 180, y: 180}
     pivot: {x: 0.5, y: 0.55}
     coinBlastScaleMult: 1.8
+    winFontSize: 100
     duration: 10000
     fishType: 0
     spine:
@@ -16760,6 +16801,7 @@ MonoBehaviour:
     spriteSize: {x: 140, y: 140}
     pivot: {x: 0.4, y: 0.5}
     coinBlastScaleMult: 1.8
+    winFontSize: 100
     duration: 10000
     fishType: 0
     spine:
@@ -16806,6 +16848,7 @@ MonoBehaviour:
     spriteSize: {x: 140, y: 90}
     pivot: {x: 0.6, y: 0.55}
     coinBlastScaleMult: 1.8
+    winFontSize: 100
     duration: 10000
     fishType: 0
     spine:
@@ -16852,6 +16895,7 @@ MonoBehaviour:
     spriteSize: {x: 140, y: 140}
     pivot: {x: 0.5, y: 0.53}
     coinBlastScaleMult: 1.8
+    winFontSize: 100
     duration: 10000
     fishType: 0
     spine:
@@ -16898,6 +16942,7 @@ MonoBehaviour:
     spriteSize: {x: 140, y: 140}
     pivot: {x: 0.4, y: 0.5}
     coinBlastScaleMult: 1.8
+    winFontSize: 100
     duration: 10000
     fishType: 0
     spine:
@@ -16941,6 +16986,7 @@ MonoBehaviour:
     spriteSize: {x: 370, y: 170}
     pivot: {x: 0.25, y: 0.6}
     coinBlastScaleMult: 1.8
+    winFontSize: 110
     duration: 10000
     fishType: 0
     spine:
@@ -16999,6 +17045,7 @@ MonoBehaviour:
     spriteSize: {x: 310, y: 310}
     pivot: {x: 0.35, y: 0.5}
     coinBlastScaleMult: 1.8
+    winFontSize: 110
     duration: 10000
     fishType: 0
     spine:
@@ -17043,6 +17090,7 @@ MonoBehaviour:
     spriteSize: {x: 400, y: 250}
     pivot: {x: 0.2, y: 0.65}
     coinBlastScaleMult: 1.8
+    winFontSize: 115
     duration: 10000
     fishType: 0
     spine:
@@ -17094,6 +17142,7 @@ MonoBehaviour:
     spriteSize: {x: 300, y: 160}
     pivot: {x: 0.2, y: 0.5}
     coinBlastScaleMult: 1.8
+    winFontSize: 130
     duration: 10000
     fishType: 1
     spine:
@@ -17138,6 +17187,7 @@ MonoBehaviour:
     spriteSize: {x: 230.4, y: 129.6}
     pivot: {x: 0.45, y: 0.45}
     coinBlastScaleMult: 1.8
+    winFontSize: 130
     duration: 10000
     fishType: 1
     spine:
@@ -17196,6 +17246,7 @@ MonoBehaviour:
     spriteSize: {x: 310, y: 310}
     pivot: {x: 0.35, y: 0.5}
     coinBlastScaleMult: 1.8
+    winFontSize: 130
     duration: 10000
     fishType: 1
     spine:
@@ -17250,6 +17301,7 @@ MonoBehaviour:
     spriteSize: {x: 256, y: 192}
     pivot: {x: 0.3, y: 0.5}
     coinBlastScaleMult: 1.8
+    winFontSize: 130
     duration: 10000
     fishType: 2
     spine:
@@ -17298,6 +17350,7 @@ MonoBehaviour:
     spriteSize: {x: 264, y: 158.4}
     pivot: {x: 0.5, y: 0.5}
     coinBlastScaleMult: 1.8
+    winFontSize: 130
     duration: 10000
     fishType: 2
     spine:
@@ -17347,6 +17400,7 @@ MonoBehaviour:
     spriteSize: {x: 240, y: 260}
     pivot: {x: 0.6, y: 0.5}
     coinBlastScaleMult: 1.8
+    winFontSize: 125
     duration: 10000
     fishType: 2
     spine:
@@ -17383,6 +17437,7 @@ MonoBehaviour:
     spriteSize: {x: 379.008, y: 224.4672}
     pivot: {x: 0.25, y: 0.6}
     coinBlastScaleMult: 1.8
+    winFontSize: 125
     duration: 10000
     fishType: 3
     spine:
@@ -17440,6 +17495,7 @@ MonoBehaviour:
     spriteSize: {x: 420, y: 455}
     pivot: {x: 0.5, y: 0.45}
     coinBlastScaleMult: 1.8
+    winFontSize: 125
     duration: 10000
     fishType: 3
     spine:
@@ -17468,6 +17524,7 @@ MonoBehaviour:
     spriteSize: {x: 405, y: 405}
     pivot: {x: 0.5, y: 0.45}
     coinBlastScaleMult: 1.8
+    winFontSize: 125
     duration: 10000
     fishType: 3
     spine:
@@ -17496,6 +17553,7 @@ MonoBehaviour:
     spriteSize: {x: 580.8, y: 422.4}
     pivot: {x: 0.2, y: 0.5}
     coinBlastScaleMult: 1.8
+    winFontSize: 100
     duration: 15000
     fishType: 4
     spine:
@@ -17524,6 +17582,7 @@ MonoBehaviour:
     spriteSize: {x: 704, y: 704}
     pivot: {x: 0.2, y: 0.55}
     coinBlastScaleMult: 1.8
+    winFontSize: 100
     duration: 10000
     fishType: 4
     spine:
@@ -17552,6 +17611,7 @@ MonoBehaviour:
     spriteSize: {x: 810, y: 495}
     pivot: {x: 0.5, y: 0.55}
     coinBlastScaleMult: 1.8
+    winFontSize: 150
     duration: 20000
     fishType: 4
     spine:
@@ -17580,6 +17640,7 @@ MonoBehaviour:
     spriteSize: {x: 1382.4, y: 403.8}
     pivot: {x: 0.1, y: 0.55}
     coinBlastScaleMult: 1.8
+    winFontSize: 150
     duration: 10000
     fishType: 6
     spine:
@@ -17624,6 +17685,7 @@ MonoBehaviour:
     spriteSize: {x: 432, y: 360}
     pivot: {x: 0.4, y: 0.45}
     coinBlastScaleMult: 1.8
+    winFontSize: 150
     duration: 10000
     fishType: 5
     spine:
@@ -17685,8 +17747,6 @@ MonoBehaviour:
   immortalLaserImpactScale: 1
   jackpotFishLaserImpactScale: 1
   jackpotDragonLaserImpactScale: 0.2
-  starCoinTarget: {fileID: 2164829530195980032}
-  starCoinFirstTarget: {fileID: 2049797526531297894}
   starCoinBigPool: {fileID: 951896359}
   starCoinSmallPoolA: {fileID: 1706973013}
   starCoinSmallPoolB: {fileID: 1212727767}
@@ -31129,6 +31189,8 @@ MonoBehaviour:
   tapCatcher: {fileID: 243473555}
   tapPrompt: {fileID: 746278317}
   timerText: {fileID: 950642505}
+  promptSideShiftX: 150
+  promptCenterZone: 200
   countdownSeconds: 5
   timeoutMarginSeconds: 0.5
   ringPool: {fileID: 1006928001}
@@ -38045,7 +38107,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RewardEffectsManager
   winTextPool: {fileID: 2134526111}
-  floatingTextAnchor: {fileID: 1778599369}
+  fishWinTextRange: {x: 100, y: 100}
+  gunWinTextSize: 75
   floatingTextJitterX: 0.5
   floatingTextJitterY: 0.5
   rainbowWinPool: {fileID: 634189261}
@@ -39657,7 +39720,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1778599369}
   m_Layer: 5
-  m_Name: RefundTextPopupParent
+  m_Name: TextPopupParent
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -48524,7 +48587,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WinTextPool
   InitialCount: 20
-  PrefabToPool: {fileID: -9103202110985112223, guid: fd6b21e56ba91402ab92d015f6647f2e, type: 3}
+  PrefabToPool: {fileID: 2331534351175985355, guid: fd6b21e56ba91402ab92d015f6647f2e, type: 3}
   ParentTransform: {fileID: 1778599369}
   ItemsInUse: []
 --- !u!1 &2144646725
@@ -49738,6 +49801,9 @@ MonoBehaviour:
   balanceText: {fileID: 8312085403475244790}
   nameText: {fileID: 0}
   winPopupArea: {fileID: 4331942067866490235}
+  winTextAnchor: {fileID: 184101604}
+  starCoinTarget: {fileID: 2164829530195980032}
+  starCoinFirstTarget: {fileID: 2049797526531297894}
   seatHalo: {fileID: 3998449212123571868}
   seatArrow: {fileID: 8224001795595822953}
   seatLocationText: {fileID: 7154311644555737276}
@@ -53387,7 +53453,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -306, y: 310}
+  m_AnchoredPosition: {x: -146, y: 232}
   m_SizeDelta: {x: 10, y: 10}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2077719031795769144
@@ -53811,7 +53877,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -306, y: 122}
+  m_AnchoredPosition: {x: -146.00003, y: 77}
   m_SizeDelta: {x: 10, y: 10}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2203232934443039025
@@ -54037,6 +54103,7 @@ RectTransform:
   - {fileID: 1582924348249820673}
   - {fileID: 2049797526531297894}
   - {fileID: 2164829530195980032}
+  - {fileID: 184101604}
   - {fileID: 4331942067866490235}
   m_Father: {fileID: 1177030584}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

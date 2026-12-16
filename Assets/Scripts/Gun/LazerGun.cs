@@ -87,6 +87,15 @@ public class LazerGun : BaseGun
       return;
     }
 
+    // Fish tide rush: no beam (LASER_STOP goes out once), but the lock stays and the beam comes
+    // back on its own once the hold ends.
+    if (!remote && FishTideManager.Instance != null && FishTideManager.Instance.BlocksShots)
+    {
+      if (laserActive || streamFishId != null)
+        StopLaser();
+      return;
+    }
+
     if (!IsFishValidForBeam(lockedFish))
     {
       if (lockedFish != null)

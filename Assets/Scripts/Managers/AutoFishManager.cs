@@ -392,14 +392,17 @@ public class AutoFishManager : MonoBehaviour
   // had before the run.
   internal void Stop() => Stop(true);
 
-  // Held while the jackpot wheel plays (JackpotWheelManager): the run stays on but nothing fires.
-  internal bool IsPaused { get; private set; }
+  // Held while the jackpot wheel plays (JackpotWheelManager) or a fish tide rushes the fish off
+  // (FishTideManager): the run stays on but nothing fires. Paused while any reason holds it.
+  internal bool IsPaused => pauseReasons != 0;
+  private AutoFishPause pauseReasons;
 
-  internal void SetPaused(bool paused)
+  internal void SetPaused(AutoFishPause reason, bool paused)
   {
-    if (IsPaused == paused)
+    bool wasPaused = IsPaused;
+    pauseReasons = paused ? pauseReasons | reason : pauseReasons & ~reason;
+    if (IsPaused == wasPaused)
       return;
-    IsPaused = paused;
     if (paused)
     {
       StopAllFiring();
@@ -685,4 +688,12 @@ public class AutoFishManager : MonoBehaviour
     if (IsDirectional)
       InputManagerView.Instance?.ShowCrosshairAtServer(directionalPoint);
   }
+}
+
+// Why auto fishing is paused (AutoFishManager.SetPaused).
+[System.Flags]
+internal enum AutoFishPause
+{
+  JackpotWheel = 1,
+  FishTide = 2,
 }

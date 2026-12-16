@@ -1,16 +1,21 @@
+using System.Collections;
 using UnityEngine;
 
-// Payout feedback on screen: floating refund / win text near our gun, the coin blast where a fish
-// died, and the rainbow win popup for big fish.
+// Payout feedback on screen: refund text, win text (on the dead fish and at our gun rig), the
+// coin blast where a fish died, and the rainbow win popup for big fish.
 internal class RewardEffectsManager : MonoBehaviour
 {
   internal static RewardEffectsManager Instance;
 
-  [Header("Floating Text")]
-  [Tooltip("Pool for the floating win text (+amount). Its own prefab, not the refund one.")]
+  [Header("Win Text")]
+  [Tooltip("Pool for the win text (+amount), on the fish and at the gun. Falls back to WinTextPool.Instance.")]
   [SerializeField] private WinTextPool winTextPool;
-  [Tooltip("Where refund and win text show up.")]
-  [SerializeField] private Transform floatingTextAnchor;
+  [Tooltip("The fish's win text shows at a random spot up to this far from where it died (playfield px, each way).")]
+  [SerializeField] private Vector2 fishWinTextRange = new Vector2(100f, 100f);
+  [Tooltip("Font size of the win text at the gun.")]
+  [SerializeField] private float gunWinTextSize = 75f;
+
+  [Header("Floating Text")]
   [Tooltip("Each text starts a random 0..this distance right of the anchor, so stacked texts don't overlap.")]
   [SerializeField] private float floatingTextJitterX = 0.5f;
   [Tooltip("Each text starts a random 0..this distance above the anchor, so stacked texts don't overlap.")]
@@ -25,32 +30,85 @@ internal class RewardEffectsManager : MonoBehaviour
     Instance = this;
   }
 
-  // A locked shot whose target was gone: the cost comes back.
-  internal void PlayRefundText(float amount) => PlayFloatingText(amount, "", RefundTextPool.Instance);
+  private const float DefaultFishWinTextSize = 100f;
 
-  // e.g. "+500" (jackpot wheel / jackpot win). Placeholder until the win art.
-  internal void PlayWinText(float amount)
+  private WinTextPool WinPool => winTextPool != null ? winTextPool : WinTextPool.Instance;
+
+  // A locked shot whose target was gone: the cost comes back.
+  internal void PlayRefundText(float amount)
   {
-    if (winTextPool == null)
-    {
-      GameLog.Warn(LogCategory.UI, $"Win text +{amount:0.##} not shown: winTextPool not assigned");
+    if (amount <= 0f || RefundTextPool.Instance == null)
       return;
-    }
-    PlayFloatingText(amount, "+", winTextPool);
+    Transform anchor = GunTextAnchor($"Refund text {amount:0.##}");
+    if (anchor == null)
+      return;
+    var popup = RefundTextPool.Instance.GetFromPool();
+    if (popup != null)
+      popup.Play(anchor.position + Jitter(), amount);
   }
 
-  private void PlayFloatingText(float amount, string prefix, GenericObjectPool<RefundTextPopup> pool)
+  // Win text where a fish died, at a random spot within fishWinTextRange, sized per fish.
+  internal void PlayFishWinText(Vector3 fishPoint, FishData data, float amount)
   {
-    if (amount <= 0f || floatingTextAnchor == null || pool == null)
+    if (amount <= 0f)
       return;
-
-    var popup = pool.GetFromPool();
+    var popup = GetWinPopup(amount);
     if (popup == null)
       return;
 
-    var jitter = new Vector3(Random.Range(0f, floatingTextJitterX), Random.Range(0f, floatingTextJitterY), 0f);
-    popup.Play(floatingTextAnchor.position + jitter, amount, prefix, pool);
+    float size = FishManager.Instance != null ? FishManager.Instance.GetWinTextSize(data) : DefaultFishWinTextSize;
+    var offset = new Vector2(
+      Random.Range(-fishWinTextRange.x, fishWinTextRange.x),
+      Random.Range(-fishWinTextRange.y, fishWinTextRange.y));
+    popup.PlayOnFish(fishPoint, offset, amount, size);
   }
+
+  // Win text at our gun rig (SeatRig.winTextAnchor). For a fish payout, CoinArrivalGroup calls
+  // it once that payout's star coins have landed.
+  internal void PlayGunWinText(float amount)
+  {
+    if (amount <= 0f)
+      return;
+
+    Transform anchor = GunTextAnchor($"Gun win text +{amount:0.##}");
+    if (anchor == null)
+      return;
+
+    var popup = GetWinPopup(amount);
+    if (popup != null)
+      popup.PlayAtGun(anchor.position + Jitter(), amount, gunWinTextSize);
+  }
+
+  internal void RunAfterRealtime(float seconds, System.Action action) => StartCoroutine(RunAfterRealtimeRoutine(seconds, action));
+
+  private IEnumerator RunAfterRealtimeRoutine(float seconds, System.Action action)
+  {
+    yield return new WaitForSecondsRealtime(seconds);
+    action?.Invoke();
+  }
+
+  // Where refund and gun win text start: the local seat's SeatRig.winTextAnchor.
+  private Transform GunTextAnchor(string what)
+  {
+    Transform anchor = GunManager.Instance?.LocalRig?.winTextAnchor;
+    if (anchor == null)
+      GameLog.Warn(LogCategory.UI, $"{what} not shown: the local seat has no Win Text Anchor");
+    return anchor;
+  }
+
+  private WinTextPopup GetWinPopup(float amount)
+  {
+    var pool = WinPool;
+    if (pool == null)
+    {
+      GameLog.Warn(LogCategory.UI, $"Win text +{amount:0.##} not shown: no WinTextPool");
+      return null;
+    }
+    return pool.GetFromPool();
+  }
+
+  private Vector3 Jitter() =>
+    new Vector3(Random.Range(0f, floatingTextJitterX), Random.Range(0f, floatingTextJitterY), 0f);
 
   // Coins bursting from the fish's middle, for the fish types FishManager.PlaysCoinBlast picks.
   internal void PlayCoinBlast(BaseFish fish)

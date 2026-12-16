@@ -151,10 +151,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   label: {fileID: 1925540389279900013}
+  slowRiseRange: {x: 50, y: 100}
+  slowRiseDuration: 1
   riseDistance: 0.6
   riseDuration: 0.45
   fadeDuration: 0.2
-  fadeOutDealy: 1
 --- !u!1 &4837514283974938611
 GameObject:
   m_ObjectHideFlags: 0
@@ -206,10 +207,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   label: {fileID: 7918889503216478650}
+  slowRiseRange: {x: 20, y: 40}
+  slowRiseDuration: 1
   riseDistance: 1
   riseDuration: 1
   fadeDuration: 0.1
-  fadeOutDealy: 1
 --- !u!1 &9101747268264925447
 GameObject:
   m_ObjectHideFlags: 0

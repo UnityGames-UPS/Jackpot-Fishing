@@ -103,10 +103,6 @@ internal class FishManager : MonoBehaviour
   [Tooltip("Laser hit effect size on the jackpot dragon.")]
   [SerializeField] private float jackpotDragonLaserImpactScale = 1f;
   [Header("Star Coins")]
-  [Tooltip("Where star coins fly to at the end.")]
-  [SerializeField] private Transform starCoinTarget;
-  [Tooltip("Where star coins stop first, on the way.")]
-  [SerializeField] private Transform starCoinFirstTarget;
   [Tooltip("Big star coin set. Used for big fish and non-normal fish.")]
   [SerializeField] private StarCoinSetPool starCoinBigPool;
   [Tooltip("Smallest star coin set.")]
@@ -181,6 +177,17 @@ internal class FishManager : MonoBehaviour
   {
     if (!enableMockSpawning)
       return;
+
+    // No backend: the first mock key seats us, so coins and gun texts have a rig to go to.
+    if (Input.anyKeyDown && GunManager.Instance != null && GunManager.Instance.LocalRig == null)
+      GunManager.Instance.EnsureMockLocalSeat();
+
+    // R: the refund text at our rig (the current bet, or 1 with no bets).
+    if (Input.GetKeyDown(KeyCode.R))
+    {
+      float bet = BetBalanceManager.Instance != null ? BetBalanceManager.Instance.CurrentBet : 0f;
+      RewardEffectsManager.Instance?.PlayRefundText(bet > 0f ? bet : 1f);
+    }
 
     if (Input.GetKeyDown(KeyCode.M))
       SpawnMockFish();
@@ -266,6 +273,7 @@ internal class FishManager : MonoBehaviour
 
     fish.InitializeFromServer(CreateRuntimeData(template, dto.id, (int)dto.lifespan), path, dto.hitboxRadius, dto.segments);
     Track(fish);
+    FishTideManager.Instance?.OnFishSpawned(fish, dto, live); // fish tide rush in its keyframes
 
     if (GameLog.IsOn(LogCategory.Fish))
       GameLog.Info(LogCategory.Fish, WithFishJson(
@@ -467,17 +475,32 @@ internal class FishManager : MonoBehaviour
   // popup (a jackpot wheel kill: the wheel shows the win at its end).
   internal void PlayKillPayout(string fishId, float payout, bool forceRainbow = false, bool skipRainbow = false)
   {
+    // The gun win text plays once this kill's star coins have landed at our gun.
+    var coins = new CoinArrivalGroup();
     if (TryGetFish(fishId, out var fish))
     {
-      PlayStarCoinsForFish(fish);
+      PlayStarCoinsForFish(fish, coins);
+      // skipRainbow: a jackpot wheel kill, where the wheel shows its own win at its end.
       if (!skipRainbow)
+      {
         RewardEffectsManager.Instance?.PlayRainbowWin(fish, fish.data, payout, forceRainbow);
+        RewardEffectsManager.Instance?.PlayFishWinText(fish.ColliderMidPoint, fish.data, payout);
+        coins.SetWin(payout);
+      }
       fish.AddReleaseCallback(() => RewardEffectsManager.Instance?.PlayCoinBlast(fish));
       return;
     }
 
-    if (!string.IsNullOrEmpty(fishId) && recentlyRemoved.TryGetValue(fishId, out var removed))
-      PlayStarCoinsAtPosition(removed.data, removed.position);
+    // The fish is already gone: coins and the win text where it was, then the gun text.
+    RemovedFish removed = default;
+    bool known = !string.IsNullOrEmpty(fishId) && recentlyRemoved.TryGetValue(fishId, out removed);
+    if (known)
+      PlayStarCoinsAtPosition(removed.data, removed.position, coins.Track());
+    if (skipRainbow)
+      return;
+    if (known)
+      RewardEffectsManager.Instance?.PlayFishWinText(removed.position, removed.data, payout);
+    coins.SetWin(payout);
   }
 
   // Own-shot REWARD: the fish stays alive and keeps its normal speed. Star coins and the rainbow
@@ -487,11 +510,13 @@ internal class FishManager : MonoBehaviour
     if (!TryGetFish(fishId, out var fish))
       return;
 
-    PlayStarCoinsAtPosition(fish.data, fish.ColliderMidPoint);
+    var coins = new CoinArrivalGroup();
+    PlayStarCoinsAtPosition(fish.data, fish.ColliderMidPoint, coins.Track());
     // Treasure bowl: the bucket jumps out of its back (no-op for the other immortal fish).
     if (fish is ImmortalFish immortal && payout > 0f)
       immortal.PlayTreasureBucket();
     RewardEffectsManager.Instance?.PlayRainbowWin(fish, fish.data, payout, forceRainbow);
+    coins.SetWin(payout); // gun text only (none on a fish that stays alive), once the coins land
   }
 
   // One fish caught by an electric cannon discharge (ours or an opponent's). Coins only for ours.
@@ -728,6 +753,17 @@ internal class FishManager : MonoBehaviour
     return template;
   }
 
+  // Font size of the win text on this fish. Read from the template, so Play-mode edits to
+  // fishesData show on the next kill. 0 or less = 100.
+  internal float GetWinTextSize(FishData data)
+  {
+    const float DefaultSize = 100f;
+    if (data == null)
+      return DefaultSize;
+    float size = FindTemplate(data.variant)?.winFontSize ?? data.winFontSize;
+    return size > 0f ? size : DefaultSize;
+  }
+
   private FishData FindTemplate(string variant)
   {
     if (string.IsNullOrEmpty(variant))
@@ -748,6 +784,7 @@ internal class FishManager : MonoBehaviour
       spine = template.spine, // shared on purpose: Play-mode edits to the template reach live fish
       rainbow = template.rainbow, // shared too, so Play-mode tuning shows on the next win popup
       coinBlastScaleMult = template.coinBlastScaleMult,
+      winFontSize = template.winFontSize,
       fishType = template.fishType,
       fishId = fishId,
       duration = duration
@@ -891,8 +928,8 @@ internal class FishManager : MonoBehaviour
     BeginRoomFreeze(new MLFGActiveFreeze { startTime = now, durationMs = duration, endTime = now + duration, activatorUserId = MockSource }, MockSource, true, now + duration);
   }
 
-  // K: a random fish wins 10 and always shows the rainbow win popup (small normal fish too), so
-  // each fish's popup size can be checked. Immortal fish are paid and keep swimming, like the server.
+  // K: a random fish wins 10 and always shows the rainbow win popup (small normal fish too) and the
+  // win text on the fish, so each fish's popup and winFontSize can be checked. Immortal fish are paid and keep swimming, like the server.
   private void MockKillRandomFish()
   {
     var alive = activeFishes.FindAll(f => f.State == FishState.Alive);
@@ -999,7 +1036,10 @@ internal class FishManager : MonoBehaviour
     };
   }
 
-  internal void PlayStarCoinsForFish(BaseFish fish)
+  // Star coins fly to our gun (the local SeatRig's coin targets). Every function takes an optional
+  // landed callback (CoinArrivalGroup.Track), run when the set has landed or couldn't play.
+
+  internal void PlayStarCoinsForFish(BaseFish fish, CoinArrivalGroup coins = null)
   {
     if (fish == null || fish.data == null)
       return;
@@ -1007,16 +1047,16 @@ internal class FishManager : MonoBehaviour
     if (fish.data.fishType == FishType.Immortal || fish.data.fishType == FishType.Effect)
       return;
 
-    PlayStarCoinsAtPosition(fish.data, fish.ColliderMidPoint);
+    PlayStarCoinsAtPosition(fish.data, fish.ColliderMidPoint, coins?.Track());
   }
 
-  internal void PlayStarCoinsAtPosition(FishData fishData, Vector3 position)
+  internal void PlayStarCoinsAtPosition(FishData fishData, Vector3 position, Action landed = null)
   {
     StarCoinSetPool pool = ResolveStarCoinPool(fishData);
-    PlayStarCoinsFromPool(pool, position);
+    PlayStarCoinsFromPool(pool, position, landed);
   }
 
-  internal void PlayEffectFishStarCoins(BaseFish effectFish, int affectedCount)
+  internal void PlayEffectFishStarCoins(BaseFish effectFish, int affectedCount, CoinArrivalGroup coins = null)
   {
     if (effectFish == null || effectFish.data == null)
       return;
@@ -1024,7 +1064,7 @@ internal class FishManager : MonoBehaviour
     if (effectFish.data.fishType != FishType.Effect)
       return;
 
-    PlayStarCoinsFromPool(starCoinBigPool, effectFish.ColliderMidPoint);
+    PlayStarCoinsFromPool(starCoinBigPool, effectFish.ColliderMidPoint, coins?.Track());
 
     int extraCount = Mathf.Clamp(affectedCount, 0, 3);
     float radius = GetEffectStarCoinOffsetRadius(effectFish);
@@ -1032,13 +1072,13 @@ internal class FishManager : MonoBehaviour
     {
       Vector2 offset2D = UnityEngine.Random.insideUnitCircle * radius;
       Vector3 pos = effectFish.ColliderMidPoint + new Vector3(offset2D.x, offset2D.y, 0f);
-      PlayStarCoinsFromPool(starCoinBigPool, pos);
+      PlayStarCoinsFromPool(starCoinBigPool, pos, coins?.Track());
     }
   }
 
-  internal void PlayRockCrabTorpedoStarCoins(Vector3 position)
+  internal void PlayRockCrabTorpedoStarCoins(Vector3 position, CoinArrivalGroup coins = null)
   {
-    PlayStarCoinsFromPool(starCoinBigPool, position);
+    PlayStarCoinsFromPool(starCoinBigPool, position, coins?.Track());
   }
 
   private StarCoinSetPool ResolveStarCoinPool(FishData fishData)
@@ -1087,51 +1127,62 @@ internal class FishManager : MonoBehaviour
     return -1;
   }
 
-  private void PlayStarCoinsFromPool(StarCoinSetPool pool, Vector3 position)
+  private void PlayStarCoinsFromPool(StarCoinSetPool pool, Vector3 position, Action landed = null)
   {
     if (starCoinDelay > 0f)
     {
-      StartCoroutine(PlayStarCoinsAfterDelay(pool, position, starCoinDelay));
+      StartCoroutine(PlayStarCoinsAfterDelay(pool, position, starCoinDelay, landed));
       return;
     }
 
-    PlayStarCoinsFromPoolImmediate(pool, position);
+    PlayStarCoinsFromPoolImmediate(pool, position, landed);
   }
 
-  private IEnumerator PlayStarCoinsAfterDelay(StarCoinSetPool pool, Vector3 position, float delay)
+  private IEnumerator PlayStarCoinsAfterDelay(StarCoinSetPool pool, Vector3 position, float delay, Action landed)
   {
     yield return new WaitForSeconds(delay);
-    PlayStarCoinsFromPoolImmediate(pool, position);
+    PlayStarCoinsFromPoolImmediate(pool, position, landed);
   }
 
-  private void PlayStarCoinsFromPoolImmediate(StarCoinSetPool pool, Vector3 position)
+  private void PlayStarCoinsFromPoolImmediate(StarCoinSetPool pool, Vector3 position, Action landed)
   {
-    if (!TryEnsureStarCoinTargets())
+    SeatRig rig = GunManager.Instance?.LocalRig;
+    if (pool == null || !TryGetStarCoinTargets(rig))
+    {
+      landed?.Invoke();
       return;
-
-    if (pool == null)
-      return;
+    }
 
     var view = pool.GetFromPool();
     if (view == null)
+    {
+      landed?.Invoke();
       return;
+    }
 
     view.Play(
       position,
-      starCoinFirstTarget.position,
-      starCoinTarget.position,
-      v => pool.ReturnToPool(v)
+      rig.starCoinFirstTarget.position,
+      rig.starCoinTarget.position,
+      v =>
+      {
+        pool.ReturnToPool(v);
+        landed?.Invoke();
+      }
     );
   }
 
-  private bool TryEnsureStarCoinTargets()
+  // The coins fly to our own seat (the cloned rig), never to the hidden template.
+  private bool TryGetStarCoinTargets(SeatRig rig)
   {
-    if (starCoinTarget != null && starCoinFirstTarget != null)
+    if (rig != null && rig.starCoinTarget != null && rig.starCoinFirstTarget != null)
       return true;
 
     if (!starCoinTargetMissingLogged)
     {
-      GameLog.Warn(LogCategory.UI, "Star coin targets not assigned");
+      GameLog.Warn(LogCategory.UI, rig == null
+        ? "Star coins not shown: no local seat yet"
+        : "Star coins not shown: Star Coin Target / Star Coin First Target not assigned on the seat rig");
       starCoinTargetMissingLogged = true;
     }
     return false;
@@ -1269,6 +1320,8 @@ public class FishData
   public Vector2 pivot = new Vector2(0.5f, 0.5f);
   [Tooltip("Size of the coin blast when this fish dies.")]
   public float coinBlastScaleMult = 1.8f;
+  [Tooltip("Font size of the win text shown on this fish when it dies (0 = 100).")]
+  public float winFontSize = 100f;
   [Tooltip("Old backend: how long the fish lives (ms). Set by the server.")]
   public int duration = 10000;
   [Tooltip("Which group the fish is in. Picks the pool and behavior.")]

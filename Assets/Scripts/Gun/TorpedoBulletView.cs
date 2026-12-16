@@ -141,12 +141,14 @@ public class TorpedoBulletView : MonoBehaviour
     target?.RegisterIncomingTorpedo();
     startPos = transform.position;
 
-    lastKnownTargetPos = fish.GetAimPoint();
+    lastKnownTargetPos = fish != null ? fish.GetAimPoint() : startPos;
     fireDir = (lastKnownTargetPos - startPos).normalized;
+    if (fireDir.sqrMagnitude <= 0.0001f)
+      fireDir = Vector3.up; // target right on the muzzle: a zero direction would break transform.up
 
     float dist = Vector3.Distance(startPos, lastKnownTargetPos);
     phase1Distance = dist * phase1DistanceFactor;
-    phase1Speed = phase1Distance / phase1Duration;
+    phase1Speed = phase1Distance / Mathf.Max(phase1Duration, 0.0001f);
     phase1End = startPos + fireDir * phase1Distance;
 
     float backAnimSpeed = GetBackAnimSpeedForPhase1();

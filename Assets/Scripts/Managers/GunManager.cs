@@ -243,6 +243,26 @@ public class GunManager : MonoBehaviour
     }
   }
 
+#if UNITY_EDITOR
+  // Editor mocks with no backend (no game:init, so no seats): sit us on seat 0 of the live room's
+  // bottom row, so star coins, win text and refund text have our rig to go to. A real init
+  // later sets the seats up again.
+  internal void EnsureMockLocalSeat()
+  {
+    if (localRig != null || seatRigTemplate == null || !Playfield.IsReady)
+      return;
+
+    var seats = new List<MLFGVec3>
+    {
+      new MLFGVec3 { x = 416f, y = Playfield.Height },
+      new MLFGVec3 { x = Playfield.Width * 0.5f, y = Playfield.Height },
+      new MLFGVec3 { x = Playfield.Width - 419f, y = Playfield.Height },
+    };
+    GameLog.Info(LogCategory.UI, "Mock: no seat yet, seating us on seat 0 for the editor mocks");
+    SetupSeats(seats, 0, null, null, "mock_user", "Mock");
+  }
+#endif
+
   private SeatRig RigAt(int seatIndex, List<MLFGVec3> seats)
   {
     if (seatIndex < 0 || seatIndex >= seatRigs.Count)

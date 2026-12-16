@@ -198,7 +198,11 @@ public class CrabTorpedoBulletView : MonoBehaviour
     }
 
     Vector3 dir = toTarget.normalized;
-    transform.position += dir * phase2Speed * Time.deltaTime;
+
+    // Never step past the target: at low frame rates (30 fps on mobile) a full speed * dt step
+    // is wider than the hit window, and the torpedo flips back and forth across its landing point
+    // every frame until maxLifetime. Same as TorpedoBulletView. Landing exactly on it hits next frame.
+    transform.position = Vector3.MoveTowards(transform.position, lastKnownTargetPos, phase2Speed * Time.deltaTime);
 
     Quaternion rot = Quaternion.LookRotation(Vector3.forward, dir);
     transform.rotation = Quaternion.RotateTowards(

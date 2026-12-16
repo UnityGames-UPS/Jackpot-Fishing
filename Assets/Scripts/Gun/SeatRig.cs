@@ -36,6 +36,14 @@ public class SeatRig : MonoBehaviour
   [Header("Win Popups")]
   [Tooltip("Area where the local player's big-win popups appear, at random spots kept apart. Only the local seat uses it.")]
   [SerializeField] internal RectTransform winPopupArea;
+  [Tooltip("Where the local player's win text (after the coins land) and refund text appear. Only the local seat uses it.")]
+  [SerializeField] internal Transform winTextAnchor;
+
+  [Header("Star Coins")]
+  [Tooltip("Where the local player's star coins fly to at the end. Only the local seat uses it.")]
+  [SerializeField] internal Transform starCoinTarget;
+  [Tooltip("Where the local player's star coins stop first, on the way.")]
+  [SerializeField] internal Transform starCoinFirstTarget;
 
   [Header("Your Seat Marker")]
   [Tooltip("Looping halo around the cannon (plays its Starting Animation). Off by default; only the local rig shows it.")]

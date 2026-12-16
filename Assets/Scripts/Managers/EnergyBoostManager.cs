@@ -201,12 +201,16 @@ internal class EnergyBoostManager : MonoBehaviour
     chargeFill.fillAmount = fill;
     if (chargeEdgeGlow == null)
       return;
-    // World space, so the glow can sit inside the fill (clipped by its Mask) or outside it.
+    // Through the glow's parent space, so the glow can sit inside the fill (clipped by its Mask)
+    // or outside it. Not world Y: in portrait OrientationChange turns the UI by -90°, so world Y
+    // runs across the bar and the glow would slide sideways instead of up.
     var fillRect = chargeFill.rectTransform;
     var rect = fillRect.rect;
-    var edge = fillRect.TransformPoint(new Vector3(rect.center.x, rect.yMin + rect.height * fill + chargeEdgeGlowOffsetY, 0f));
+    var edgeWorld = fillRect.TransformPoint(new Vector3(rect.center.x, rect.yMin + rect.height * fill + chargeEdgeGlowOffsetY, 0f));
     var glow = chargeEdgeGlow.rectTransform;
-    glow.position = new Vector3(glow.position.x, edge.y, glow.position.z);
+    var parent = glow.parent;
+    var edge = parent != null ? parent.InverseTransformPoint(edgeWorld) : edgeWorld;
+    glow.localPosition = new Vector3(glow.localPosition.x, edge.y, glow.localPosition.z);
   }
 
   // Flashes the edge glow when the charge rises; a drop (discharge, bet change) doesn't. Its

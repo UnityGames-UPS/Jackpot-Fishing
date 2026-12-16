@@ -316,7 +316,7 @@ internal class JackpotWheelManager : MonoBehaviour
     if (run == null)
     {
       GameLog.Warn(LogCategory.UI, $"Jackpot wheel result {id}: no open wheel; win text only");
-      RewardEffectsManager.Instance?.PlayWinText((float)(result.outcome?.winAmount ?? 0));
+      RewardEffectsManager.Instance?.PlayGunWinText((float)(result.outcome?.winAmount ?? 0));
       return;
     }
     run.result = result;
@@ -438,11 +438,14 @@ internal class JackpotWheelManager : MonoBehaviour
     RestoreLifted();
     if (tapCatcher) tapCatcher.gameObject.SetActive(false);
 
-    // 7. The win: rainbow popup + floating text.
+    // 7. The win: rainbow popup, win text where the fish was, and at the gun right away.
     float win = (float)(run.result.outcome?.winAmount ?? 0);
     if (run.fishData != null)
+    {
       RewardEffectsManager.Instance?.PlayRainbowWinAt(run.fishPoint, run.fishData, win);
-    RewardEffectsManager.Instance?.PlayWinText(win);
+      RewardEffectsManager.Instance?.PlayFishWinText(run.fishPoint, run.fishData, win);
+    }
+    RewardEffectsManager.Instance?.PlayGunWinText(win);
 
     routine = null;
     active = null;
@@ -521,7 +524,7 @@ internal class JackpotWheelManager : MonoBehaviour
       if (guns.currentGun is LazerGun laser)
         laser.DisableTargetLock();
     }
-    AutoFishManager.Instance?.SetPaused(true);
+    AutoFishManager.Instance?.SetPaused(AutoFishPause.JackpotWheel, true);
     JackpotManager.Instance?.CloseTopPanel();
   }
 
@@ -530,7 +533,7 @@ internal class JackpotWheelManager : MonoBehaviour
     if (!BlocksShots)
       return;
     BlocksShots = false;
-    AutoFishManager.Instance?.SetPaused(false);
+    AutoFishManager.Instance?.SetPaused(AutoFishPause.JackpotWheel, false);
   }
   #endregion
 

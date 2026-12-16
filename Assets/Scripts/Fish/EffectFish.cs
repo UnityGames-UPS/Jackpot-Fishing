@@ -151,6 +151,8 @@ internal class EffectFish : BaseFish
   private const string RockCrabVariant = "torpedo_crab";
   private bool blueFishDeathActive;
   private float pendingWinAmount;
+  // This effect's star coin sets (own kills only); the gun win text waits for all of them.
+  private CoinArrivalGroup effectCoins;
   private enum EffectKind
   {
     BlueBlast,
@@ -216,6 +218,7 @@ internal class EffectFish : BaseFish
     if (damaged != null)
       damagedFishes.AddRange(damaged);
     SetPendingWinAmount(own ? payout : 0f);
+    effectCoins = own ? new CoinArrivalGroup() : null;
 
     switch (data.variant)
     {
@@ -250,6 +253,7 @@ internal class EffectFish : BaseFish
   private void SetupEffectVisuals()
   {
     pendingWinAmount = 0f;
+    effectCoins = null;
     pendingEffectBonusWins.Clear();
     pendingEffectTotalBet = 0f;
     rockCrabBonusWinIndex = 0;
@@ -306,6 +310,7 @@ internal class EffectFish : BaseFish
     bubbleWhirlpool?.StopAndClear();
     UpdateRockCrabTorpedoVisual(false);
     pendingWinAmount = 0f;
+    effectCoins = null;
     pendingEffectBonusWins.Clear();
     pendingEffectTotalBet = 0f;
     rockCrabBonusWinIndex = 0;
@@ -509,9 +514,10 @@ internal class EffectFish : BaseFish
     if (hold > 0f)
       yield return new WaitForSeconds(hold);
 
-    PlayCoinBlast(this);
+    // Coins first, so the win (played by the coin blast) waits for them.
     if (effectIsOwn)
-      FishManager.Instance?.PlayEffectFishStarCoins(this, validTargets.Count);
+      FishManager.Instance?.PlayEffectFishStarCoins(this, validTargets.Count, effectCoins);
+    PlayCoinBlast(this);
 
     foreach (var fish in validTargets)
     {
@@ -636,7 +642,14 @@ internal class EffectFish : BaseFish
     torpedo.transform.SetPositionAndRotation(launchPos, Quaternion.identity);
     torpedo.SetCoinBlastScaleMultiplier(rockCrabTorpedoCoinBlastScaleMultiplier);
     rockCrabTorpedoFiredCount++;
-    torpedo.InitToPosition(targetPos, OnRockCrabTorpedoHit);
+    // Fish are pooled: a torpedo still flying after this crab is gone must not count toward (or
+    // drop star coins for) whatever fish reuses this object.
+    string crabId = Id;
+    torpedo.InitToPosition(targetPos, pos =>
+    {
+      if (Id == crabId)
+        OnRockCrabTorpedoHit(pos);
+    });
     PlayRockCrabLaunchBlast(launchPos);
   }
 
@@ -646,7 +659,7 @@ internal class EffectFish : BaseFish
       rockCrabPendingTorpedos--;
 
     if (effectIsOwn)
-      FishManager.Instance?.PlayRockCrabTorpedoStarCoins(impactPosition);
+      FishManager.Instance?.PlayRockCrabTorpedoStarCoins(impactPosition, effectCoins);
   }
 
   private List<Vector3> GetRockCrabTorpedoTargets()
@@ -1061,9 +1074,9 @@ internal class EffectFish : BaseFish
 
     if (!blueFishCoinBlastPlayed)
     {
-      PlayCoinBlast(this);
       if (effectIsOwn)
-        FishManager.Instance?.PlayEffectFishStarCoins(this, validTargets.Count);
+        FishManager.Instance?.PlayEffectFishStarCoins(this, validTargets.Count, effectCoins);
+      PlayCoinBlast(this);
       foreach (var fish in validTargets)
         PlayCoinBlast(fish);
     }
@@ -1485,9 +1498,9 @@ internal class EffectFish : BaseFish
 
     if (blueFishEffectTargets != null)
     {
-      PlayCoinBlast(this);
       if (effectIsOwn)
-        FishManager.Instance?.PlayEffectFishStarCoins(this, blueFishEffectTargets.Count);
+        FishManager.Instance?.PlayEffectFishStarCoins(this, blueFishEffectTargets.Count, effectCoins);
+      PlayCoinBlast(this);
       foreach (var fish in blueFishEffectTargets)
         PlayCoinBlast(fish);
     }
@@ -1609,6 +1622,9 @@ internal class EffectFish : BaseFish
     float amount = pendingWinAmount;
     pendingWinAmount = 0f;
     RewardEffectsManager.Instance?.PlayRainbowWin(this, this.data, amount);
+    RewardEffectsManager.Instance?.PlayFishWinText(ColliderMidPoint, data, amount);
+    // Gun text once every coin set this effect launched has landed (torpedo impacts included).
+    (effectCoins ?? new CoinArrivalGroup()).SetWin(amount);
   }
 
   internal void SetPendingEffectBonusWins(List<float> bonusWins, float totalBet)

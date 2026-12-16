@@ -147,7 +147,8 @@ public class SocketIOManager : MonoBehaviour
   internal bool CanShoot =>
     IsConnected && IsInitialized && ServerClock.IsSynced && !string.IsNullOrEmpty(RoomId) &&
     Time.unscaledTime >= shotsPausedUntil &&
-    !(JackpotWheelManager.Instance != null && JackpotWheelManager.Instance.BlocksShots);
+    !(JackpotWheelManager.Instance != null && JackpotWheelManager.Instance.BlocksShots) &&
+    !(FishTideManager.Instance != null && FishTideManager.Instance.BlocksShots);
 
   internal Vector2 SeatOrigin =>
     seats != null && SeatIndex >= 0 && SeatIndex < seats.Count
@@ -564,6 +565,7 @@ public class SocketIOManager : MonoBehaviour
     BetBalanceManager.Instance.ResetBalance(init.player?.balance ?? 0);
     BetBalanceManager.Instance.ResetBet(); // each hall has its own bet list
     FishTideManager.Instance.Hide(); // new room: drop a tide from the old one
+    FishTideManager.Instance.ResetShotHold();
     FreezeManager.Instance.RefreshCost();
     PaytableManager.Instance.ApplyPaytable(init.gameData, init.halls);
     AutoFishManager.Instance?.ApplyFishPayouts(init.gameData?.fishes);
@@ -1166,12 +1168,9 @@ public class SocketIOManager : MonoBehaviour
       return;
     }
 
-    FishManager.Instance.PlayKillPayout(result.fishId, payout);
     if (payout > 0f && FishManager.Instance.TryGetFish(result.fishId, out var fish) && fish.data != null && (fish.data.fishType == FishType.Jackpot_Fish || fish.data.fishType == FishType.Jackpot_Dragon))
-    {
       GameLog.Info(LogCategory.Socket, WithJson($"Jackpot fish {result.fishId} ({result.type}) paid {payout:N2} directly (no wheel)", inboundJson));
-      RewardEffectsManager.Instance.PlayWinText(payout);
-    }
+    FishManager.Instance.PlayKillPayout(result.fishId, payout); // rainbow popup and both win texts
   }
 
   private bool IsOwnWheelFish(string fishId)
@@ -1209,7 +1208,7 @@ public class SocketIOManager : MonoBehaviour
     if (IsOwnWheelFish(win.fishId))
       GameLog.Info(LogCategory.Socket, $"jackpot_win {win.tier} {win.totalJackpotWin:N2} is our wheel's ({win.fishId}); text shown by the wheel");
     else
-      RewardEffectsManager.Instance.PlayWinText((float)(win.totalJackpotWin ?? 0));
+      RewardEffectsManager.Instance.PlayGunWinText((float)(win.totalJackpotWin ?? 0));
     if (win.balance.HasValue)
       BetBalanceManager.Instance.ApplyServerBalance(win.balance.Value);
   }
@@ -1383,6 +1382,7 @@ public class SocketIOManager : MonoBehaviour
     GameLog.Info(LogCategory.Fish, WithJson(
       $"Formation alert: {alert?.message} (overlay {(ms > 0 ? "startInMs " + ms.ToString("0") : "Inspector duration")})", inboundJson));
     FishManager.Instance?.OnFormationAlert(alert?.message, (float)(ms / 1000.0));
+    FishTideManager.Instance?.OnFormationAlert(); // holds shots if the keyframes didn't already
   }
 
   // Our own join is also broadcast; game:init already set up our seat, so skip it.

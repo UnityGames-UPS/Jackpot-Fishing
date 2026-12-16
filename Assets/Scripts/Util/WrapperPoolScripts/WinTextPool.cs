@@ -1,3 +1,11 @@
-// Floating "+amount" win text (jackpot wheel / jackpot win). Same component as the refund text,
-// on its own prefab so the label art differs.
-internal class WinTextPool : GenericObjectPool<RefundTextPopup> { }
+// "+amount" win text: on the fish that died, and at our gun rig (RewardEffectsManager).
+internal class WinTextPool : GenericObjectPool<WinTextPopup>
+{
+  internal static WinTextPool Instance;
+
+  internal override void Start()
+  {
+    Instance = this;
+    base.Start();
+  }
+}

@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using DG.Tweening;
 using Spine.Unity;
 using UnityEngine;
@@ -9,6 +10,9 @@ using UnityEngine.UI;
 // coming" banner fade in and hold, then a wave sweeps the screen right to left; once it covers the
 // banner, the banner and panel fade out under it. The wave is timed so that fade ends at the
 // tide's duration; the formation's fish follow.
+//
+// It also holds every gun during the rush (see "Shot hold" below): the server sends no warning,
+// but the rush is already in the old fish's keyframes, often 30 s ahead.
 internal class FishTideManager : MonoBehaviour
 {
   internal static FishTideManager Instance;
@@ -37,12 +41,27 @@ internal class FishTideManager : MonoBehaviour
   [Tooltip("Seconds into the wave when it covers the banner; the banner and panel start fading out then. The wave crosses the screen's middle at about 0.55 s.")]
   [SerializeField, Min(0f)] private float waveCoversBannerAt = 0.55f;
 
+  [Header("Shot Hold (tide rush)")]
+  [Tooltip("A fish is rushing off when one of its keyframe segments is at least this many times its normal speed. The server uses 6x today (more soon); normal fish stay around 1x.")]
+  [SerializeField, Min(1.5f)] private float rushSpeedRatio = 3f;
+  [Tooltip("How many fish must start rushing at the same moment before shots are held. With fewer, the formation alert starts the hold.")]
+  [SerializeField, Min(1)] private int rushMinFish = 5;
+  [Tooltip("Seconds before the rush starts that shooting stops.")]
+  [SerializeField, Min(0f)] private float rushLeadSeconds = 0.2f;
+  [Tooltip("Safety: shooting comes back after this many seconds of hold even if no formation fish shows up. Time while the room is frozen doesn't count.")]
+  [SerializeField, Min(1f)] private float maxHoldSeconds = 20f;
+
   private Coroutine waveRoutine;
   private Sequence fadeSequence;
 
   private void Awake()
   {
     Instance = this;
+  }
+
+  private void Update()
+  {
+    UpdateShotHold();
   }
 
   private void Start()
@@ -165,4 +184,191 @@ internal class FishTideManager : MonoBehaviour
       banner.gameObject.SetActive(false);
     }
   }
+
+  #region Shot hold
+  // The server rushes every fish on screen off at one moment (T), a few times faster, through their
+  // game:fish_spawned keyframes, then sends game:formation_alert at about T. Shots at rushing fish
+  // only get refunded, so every gun holds fire (SocketIOManager.CanShoot) from just before T until
+  // the first formation fish enters. Its fish_spawned arrives with the alert, but its spawnTime is
+  // about 10 s later, so the hold lasts until that spawnTime, not the event. Auto fishing pauses
+  // and the laser drops its beam; Target / Torpedo locks stay set and fire again after.
+
+  // Two fish rush "at the same moment" when their rush starts are this close (live: within 10 ms).
+  private const double RushGroupWindowMs = 300;
+  // Rushes this far in the past are forgotten.
+  private const double RushForgetMs = 60000;
+
+  private sealed class RushFish
+  {
+    internal string id;
+    internal ServerPath path;
+    internal double rushAfterMs; // ms after spawn
+    internal bool armed;         // part of a group of rushMinFish
+    internal double RushAt => path.SpawnTime + rushAfterMs; // server ms (shifts with a freeze)
+  }
+
+  private readonly List<RushFish> rushFish = new();
+  private readonly List<ServerPath> formationPaths = new();
+  private double holdRushAt = double.NaN; // T of the current hold; NaN = not holding
+  private float holdSeconds;
+
+  // Every gun holds fire while true (SocketIOManager.CanShoot).
+  internal bool BlocksShots { get; private set; }
+
+  // FishManager.SpawnFromServer, for every fish (init's too). live = a game:fish_spawned.
+  internal void OnFishSpawned(BaseFish fish, SpawnedFish dto, bool live)
+  {
+    if (fish == null || fish.Path == null || dto == null)
+      return;
+
+    ServerPath path = fish.Path;
+    double rushAfter = path.FindSpeedUpMs(dto.speed, rushSpeedRatio);
+    if (rushAfter < 0)
+    {
+      // The formation's fish: a fish without a rush, sent once the rush moment is known.
+      double rushAt = BlocksShots ? holdRushAt : ArmedRushAt();
+      if (live && !double.IsNaN(rushAt) && path.SpawnTime >= rushAt)
+        formationPaths.Add(path);
+      return;
+    }
+
+    var entry = new RushFish { id = dto.id, path = path, rushAfterMs = rushAfter };
+    rushFish.Add(entry);
+    if (CountGroup(entry) >= rushMinFish)
+    {
+      entry.armed = true;
+      bool firstArmed = true;
+      foreach (var other in rushFish)
+      {
+        if (other == entry || System.Math.Abs(other.RushAt - entry.RushAt) > RushGroupWindowMs)
+          continue;
+        firstArmed &= !other.armed;
+        other.armed = true;
+      }
+      if (firstArmed)
+        GameLog.Info(LogCategory.Fish,
+          $"Fish tide predicted: {rushMinFish} fish rush off at {entry.RushAt:F0} (in {(entry.RushAt - ServerClock.NowMs) / 1000.0:F1}s)");
+    }
+  }
+
+  // game:formation_alert (not the editor mock): the rush is now. Starts the hold if the keyframes
+  // didn't (fewer than rushMinFish fish on screen).
+  internal void OnFormationAlert()
+  {
+    if (BlocksShots)
+      return;
+    double armed = ArmedRushAt();
+    BeginHold(double.IsNaN(armed) ? ServerClock.NowMs : armed, "formation alert");
+  }
+
+  // Every init: a hold from the old room ends.
+  internal void ResetShotHold()
+  {
+    EndHold(null);
+    rushFish.Clear();
+    formationPaths.Clear();
+  }
+
+  private void UpdateShotHold()
+  {
+    if (!ServerClock.IsSynced)
+      return;
+    double now = ServerClock.NowMs;
+
+    if (BlocksShots)
+    {
+      if (!RoomFreeze.IsFrozen)
+        holdSeconds += Time.unscaledDeltaTime;
+      foreach (var path in formationPaths)
+      {
+        if (path.ElapsedAt(now) >= 0)
+        {
+          EndHold("first formation fish entered");
+          return;
+        }
+      }
+      if (holdSeconds >= maxHoldSeconds)
+        EndHold($"no formation fish after {maxHoldSeconds:F0}s");
+      return;
+    }
+
+    if (rushFish.Count == 0)
+      return;
+
+    rushFish.RemoveAll(e => now - e.RushAt > RushForgetMs);
+    if (RoomFreeze.IsFrozen)
+      return;
+
+    // The armed fish still on screen decide (their paths shift with a freeze). Only when all of
+    // them are gone (killed) do the dead ones' unshifted paths stand in.
+    RushFish due = FindDue(now, true, out bool anyAlive);
+    if (!anyAlive)
+      due = FindDue(now, false, out _);
+    if (due != null)
+      BeginHold(due.RushAt, "fish rush keyframes");
+  }
+
+  // The first armed fish (alive or not, as asked) whose rush is rushLeadSeconds away or less.
+  private RushFish FindDue(double now, bool alive, out bool anyMatched)
+  {
+    anyMatched = false;
+    double leadMs = rushLeadSeconds * 1000.0;
+    foreach (var entry in rushFish)
+    {
+      if (!entry.armed || IsAlive(entry) != alive)
+        continue;
+      anyMatched = true;
+      if (entry.path.ElapsedAt(now) >= entry.rushAfterMs - leadMs)
+        return entry;
+    }
+    return null;
+  }
+
+  private static bool IsAlive(RushFish entry) =>
+    FishManager.Instance != null && FishManager.Instance.TryGetFish(entry.id, out var fish) && fish.Path == entry.path;
+
+  private int CountGroup(RushFish entry)
+  {
+    int count = 0;
+    foreach (var other in rushFish)
+      if (System.Math.Abs(other.RushAt - entry.RushAt) <= RushGroupWindowMs)
+        count++;
+    return count;
+  }
+
+  // The rush moment of an armed group, or NaN.
+  private double ArmedRushAt()
+  {
+    double best = double.NaN;
+    foreach (var entry in rushFish)
+      if (entry.armed && (double.IsNaN(best) || entry.RushAt < best))
+        best = entry.RushAt;
+    return best;
+  }
+
+  private void BeginHold(double rushAt, string reason)
+  {
+    if (BlocksShots)
+      return;
+    BlocksShots = true;
+    holdRushAt = rushAt;
+    holdSeconds = 0f;
+    // Formation fish sent before the hold started (event order) still count.
+    rushFish.RemoveAll(e => e.armed);
+    AutoFishManager.Instance?.SetPaused(AutoFishPause.FishTide, true);
+    GameLog.Info(LogCategory.UI, $"Fish tide: shots held ({reason}), rush at {rushAt:F0}");
+  }
+
+  private void EndHold(string reason)
+  {
+    if (!BlocksShots)
+      return;
+    BlocksShots = false;
+    holdRushAt = double.NaN;
+    formationPaths.Clear();
+    AutoFishManager.Instance?.SetPaused(AutoFishPause.FishTide, false);
+    if (reason != null)
+      GameLog.Info(LogCategory.UI, $"Fish tide: shots back ({reason}, held {holdSeconds:F1}s)");
+  }
+  #endregion
 }

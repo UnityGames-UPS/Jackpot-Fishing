@@ -70,6 +70,27 @@ internal sealed class ServerPath
 
   internal Vector2 PositionAtTime(double nowMs) => PositionAt(ProgressAt(nowMs));
 
+  // Ms since spawn on the fish's own clock (held by a freeze like ProgressAt); < 0 before spawn.
+  internal double ElapsedAt(double nowMs) => FishTime(nowMs) - SpawnTime;
+
+  // Ms after spawn where the fish first moves at least ratio x baseSpeed (server px/s), or -1.
+  // A fish tide rushes the old fish off through a steep last keyframe segment (FishTideManager).
+  internal double FindSpeedUpMs(float baseSpeed, float ratio)
+  {
+    if (keyframes.Length < 2 || baseSpeed <= 0f)
+      return -1;
+    double threshold = baseSpeed / 1000.0 * ratio; // px per ms
+    for (int i = 0; i < keyframes.Length - 1; i++)
+    {
+      var a = keyframes[i];
+      var b = keyframes[i + 1];
+      double dt = b.t - a.t;
+      if (dt > 0 && (b.d - a.d) / dt >= threshold)
+        return a.t;
+    }
+    return -1;
+  }
+
   // Distance travelled along the path in px (may be < 0 or > the path length; extrapolated).
   internal double DistanceAt(double nowMs) => ProgressAt(nowMs) * totalLength;
 
