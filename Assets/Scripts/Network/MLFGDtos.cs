@@ -773,3 +773,12 @@ public class JackpotWheelSpinPayload
   public string roomId;
   public string wheelSpinId;
 }
+
+// Host page auth message (JS bridge ReceiveAuthToken). The token arrives as cookie.
+[Serializable]
+public class AuthTokenData
+{
+  public string socketURL;
+  public string cookie;
+  public string nameSpace;
+}
