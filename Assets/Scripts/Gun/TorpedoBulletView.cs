@@ -79,11 +79,11 @@ internal class TorpedoBulletView : MonoBehaviour
   [SerializeField] float pulseAmount = 0.8f;
 
   [Header("Phase 2")]
-  [Tooltip("Speed of the second part, flying to the target.")]
+  [Tooltip("Speed of the second part, flying to the target (world units per second).")]
   [SerializeField] float phase2Speed = 12f;
   [Tooltip("Safety limit: max seconds for the second part.")]
   [SerializeField] float maxLifetime = 0.6f;
-  [Tooltip("Counts as a hit when this close to the target.")]
+  [Tooltip("Counts as a hit when this close to the target (world units).")]
   [SerializeField] float hitDistance = 0.1f;
   [Tooltip("Part of the last flight where the torpedo shrinks back.")]
   [SerializeField, Range(0f, 1f)] float phase2ScaleDownDistanceFactor = 0.2f;
@@ -91,7 +91,7 @@ internal class TorpedoBulletView : MonoBehaviour
   [Header("Visuals")]
   [Tooltip("Back view frames, played while flying.")]
   [SerializeField] Sprite[] backAnim;
-  [Tooltip("Frames per second for the torpedo animation.")]
+  [Tooltip("Torpedo frame speed: 1 = the whole loop in frameCount/24 s; higher is faster.")]
   [SerializeField] float animSpeed = 19f;
   [Tooltip("How fast the torpedo turns to face the target (degrees per second).")]
   [SerializeField] float rotationSpeed = 720f;
@@ -119,7 +119,7 @@ internal class TorpedoBulletView : MonoBehaviour
   private bool finished;
   private TorpedoShot shot;
 
-  // ---------------- INIT ----------------
+  #region Init
 
   private void Awake()
   {
@@ -161,8 +161,9 @@ internal class TorpedoBulletView : MonoBehaviour
 
     gameObject.SetActive(true);
   }
+  #endregion
 
-  // ---------------- UPDATE ----------------
+  #region Update
 
   void Update()
   {
@@ -180,8 +181,9 @@ internal class TorpedoBulletView : MonoBehaviour
     else if (phase == Phase.Phase2)
       UpdatePhase2();
   }
+  #endregion
 
-  // ---------------- PHASE 1 ----------------
+  #region Phase 1
 
   void UpdatePhase1()
   {
@@ -232,8 +234,9 @@ internal class TorpedoBulletView : MonoBehaviour
     float height = Mathf.Lerp(0f, initialHeight, restoreProgress);
     SetHeight(height);
   }
+  #endregion
 
-  // ---------------- PHASE 2 ----------------
+  #region Phase 2
 
   void BeginPhase2()
   {
@@ -325,8 +328,9 @@ internal class TorpedoBulletView : MonoBehaviour
     float frameCount = backAnim.Length;
     return (idealFrameRate * frameCount * frameCount) / phase1Duration;
   }
+  #endregion
 
-  // ---------------- HELPERS ----------------
+  #region Helpers
 
   // Still the fish this torpedo was fired at (not a pooled object reused for a new spawn).
   bool IsSameFish() => target != null && target.Id == targetFishId;
@@ -401,4 +405,5 @@ internal class TorpedoBulletView : MonoBehaviour
     size.y = height;
     rectTransform.sizeDelta = size;
   }
+  #endregion
 }

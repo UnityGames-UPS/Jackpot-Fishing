@@ -137,9 +137,7 @@ internal class HallSwitcherManager : MonoBehaviour
     loadingSpinTween?.Kill();
   }
 
-  // --------------------------------------------------------
-  // INIT
-  // --------------------------------------------------------
+  #region Init
 
   // Every game:init: the first join, a reconnect, or the init that follows a JOIN_LEVEL.
   internal void OnInit(string hall, Dictionary<string, MLFGHall> hallList, List<string> levels)
@@ -204,10 +202,9 @@ internal class HallSwitcherManager : MonoBehaviour
       return hall.name;
     return hallId;
   }
+  #endregion
 
-  // --------------------------------------------------------
-  // PANEL
-  // --------------------------------------------------------
+  #region Panel
 
   private void OnClickToggle()
   {
@@ -301,10 +298,9 @@ internal class HallSwitcherManager : MonoBehaviour
         Close();
     });
   }
+  #endregion
 
-  // --------------------------------------------------------
-  // CONFIRM
-  // --------------------------------------------------------
+  #region Confirm
 
   private void OnClickHall(int index)
   {
@@ -346,10 +342,9 @@ internal class HallSwitcherManager : MonoBehaviour
     Close();
     BeginSwitch(hall);
   }
+  #endregion
 
-  // --------------------------------------------------------
-  // SWITCH
-  // --------------------------------------------------------
+  #region Switch
 
   private void BeginSwitch(string hall)
   {
@@ -439,4 +434,5 @@ internal class HallSwitcherManager : MonoBehaviour
       .SetEase(Ease.Linear)
       .SetLoops(-1, LoopType.Restart);
   }
+  #endregion
 }

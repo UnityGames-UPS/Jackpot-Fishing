@@ -120,7 +120,7 @@ internal partial class SocketIOManager
         EnergyBoostManager.Instance?.OnEnergyChanged();
         return;
       }
-      // The ack is the only source (game:energy_state_update from changes.md isn't sent).
+      // The ack is the only source of the charge (no energy_state_update event).
       // Accepts payload.energy or a flat payload.
       var payload = ack["payload"] as JObject;
       var energy = (payload?["energy"] ?? ack["energy"]) as JObject;

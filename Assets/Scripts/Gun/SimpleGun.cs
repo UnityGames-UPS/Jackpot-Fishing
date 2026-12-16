@@ -5,7 +5,7 @@ using DG.Tweening;
 internal class SimpleGun : BaseGun
 {
   [Header("Recoil")]
-  [Tooltip("How far the gun kicks back when firing.")]
+  [Tooltip("How far the gun kicks back when firing (local units).")]
   [SerializeField] private float recoilDistance = 0.15f;
   [Tooltip("Seconds for the kick back.")]
   [SerializeField] private float recoilDuration = 0.08f;

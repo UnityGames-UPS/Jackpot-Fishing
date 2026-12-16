@@ -5,18 +5,19 @@ using UnityEngine;
 using Newtonsoft.Json;
 using Spine.Unity;
 
+// Fish pools, spawns and removal by server id, kill / reward / effect payouts, the room freeze,
+// star coins and coin blasts. Editor test keys are at the end.
 internal class FishManager : MonoBehaviour
 {
-  internal static FishManager Instance;
+  private const float DefaultFishClearSeconds = 2f; // exitMs when the server leaves it out
+  private const float KilledDespawnGrace = 0.5f;     // seconds a killed despawn waits for its shot_result
+  // game:room_unfrozen this far before our EndMs means the clocks disagree: logged and ignored.
+  private const double UnfreezeToleranceMs = 250;
+  // Recently released fish, so a shot_result for a fish already gone pays out at the right spot.
+  private const float RecentlyRemovedTtl = 5f;
+  private const string MockSource = "mock"; // freeze source of the editor mock (F key)
 
-  [Header("Editor Mock (M spawns, K kills, F toggles a room freeze, Shift+F extends it, C plays a fish tide alert, Shift+C also clears every fish)")]
-  [Tooltip("Editor only: turn on the M / K / F test keys.")]
-  [SerializeField] private bool enableMockSpawning = true;
-  [Tooltip("Editor only: which entry in Fish Visual Definitions M spawns.")]
-  [SerializeField] private int mockFishIndex = 25;
-  [Tooltip("Optional: Config.json. Mock fish then use its hitboxRadius/segments per type (for tuning hitboxes).")]
-  [SerializeField] private TextAsset mockConfig;
-  private Dictionary<string, MockHitbox> mockHitboxes;
+  internal static FishManager Instance;
 
   [Header("Fish Visual Definitions")]
   [Tooltip("Art and settings for each fish kind. Variant must match the server's fish type.")]
@@ -25,22 +26,6 @@ internal class FishManager : MonoBehaviour
   [Header("Spine")]
   [Tooltip("UI material for Spine fish: SkeletonGraphicDefault (Spine/Runtime/spine-unity/Materials/UI-PMATexture).")]
   [SerializeField] private Material spineFishMaterial;
-  private bool spineMaterialMissingLogged;
-
-  // The UI material for Spine fish. Warns once if it isn't assigned (the atlases are PMA, so the
-  // default UI material would draw dark edges).
-  internal Material SpineFishMaterial
-  {
-    get
-    {
-      if (spineFishMaterial == null && !spineMaterialMissingLogged)
-      {
-        GameLog.Warn(LogCategory.Fish, "FishManager: Spine Fish Material not assigned; Spine fish use the default UI material");
-        spineMaterialMissingLogged = true;
-      }
-      return spineFishMaterial;
-    }
-  }
 
   [Header("Fish pools")]
   [Tooltip("Pool for normal fish.")]
@@ -49,7 +34,7 @@ internal class FishManager : MonoBehaviour
   [SerializeField] internal GenericObjectPool<GoldenFish> goldenFishPool;
   [Tooltip("Pool for special fish.")]
   [SerializeField] internal GenericObjectPool<SpecialFish> specialFishPool;
-  [Tooltip("Pool for effect fish (crabs, blue shark).")]
+  [Tooltip("Pool for effect fish: torpedo crab, sea anemone, thunder shark.")]
   [SerializeField] internal GenericObjectPool<EffectFish> effectFishPool;
   [Tooltip("Pool for immortal fish.")]
   [SerializeField] internal GenericObjectPool<ImmortalFish> immortalFishPool;
@@ -123,19 +108,24 @@ internal class FishManager : MonoBehaviour
   [SerializeField] private float effectStarCoinOffsetRadiusPerFishWidth = 0.4f;
   [Tooltip("Most distance star coins can appear from an effect fish (pixels).")]
   [SerializeField] private float effectStarCoinOffsetRadiusMax = 120f;
-  private bool starCoinTargetMissingLogged;
-  internal Transform AnimParent => animParent;
 
   [Header("Fish Clear (fish tide)")]
   [Tooltip("Cleared fish swim off at least this many times their normal speed (faster if needed to leave in time).")]
   [SerializeField, Min(1f)] private float fishClearSpeedMultiplier = 4f;
   [Tooltip("Cleared fish play their frames this many times faster while rushing off.")]
   [SerializeField, Min(0.1f)] private float fishClearAnimSpeedMultiplier = 2f;
-  private const float DefaultFishClearSeconds = 2f; // exitMs when the server leaves it out
 
   [Header("Playfield")]
   [Tooltip("Playfield rect (Parent1, centred pivot) that server coordinates map onto.")]
   [SerializeField] private RectTransform playfieldRect;
+
+  [Header("Editor Mock")]
+  [Tooltip("Editor only: test keys M K J F E R C (Shift variants too, see CLAUDE.md).")]
+  [SerializeField] private bool enableMockSpawning = true;
+  [Tooltip("Editor only: which entry in Fish Visual Definitions M spawns.")]
+  [SerializeField] private int mockFishIndex = 25;
+  [Tooltip("Optional: Config.json. Mock fish then use its hitboxRadius / segments per type.")]
+  [SerializeField] private TextAsset mockConfig;
 
   [Tooltip("Debug view: the fish alive right now. Do not edit.")]
   [SerializeField] private List<BaseFish> activeFishes = new();
@@ -143,11 +133,11 @@ internal class FishManager : MonoBehaviour
   private readonly Dictionary<BaseFish, Transform> cachedParents = new();
   private readonly Dictionary<BaseFish, int> cachedSiblingIndices = new();
   private readonly HashSet<string> warnedVariants = new();
-  private int mockCounter;
 
-  // Where recently released fish were, so a shot_result that arrives after the
-  // fish is gone can still play its payout at the right spot.
-  private const float RecentlyRemovedTtl = 5f;
+  private bool spineMaterialMissingLogged;
+  private bool starCoinTargetMissingLogged;
+
+  // Where recently released fish were (see RecentlyRemovedTtl).
   private readonly Dictionary<string, RemovedFish> recentlyRemoved = new();
   private readonly Queue<(string id, float time)> recentlyRemovedOrder = new();
 
@@ -157,10 +147,26 @@ internal class FishManager : MonoBehaviour
     internal FishData data;
   }
 
+  internal Transform AnimParent => animParent;
   internal Transform[] RockCrabTorpedoGridTargets => rockCrabTorpedoGridTargets;
   internal int RockCrabTorpedoGridColumns => rockCrabTorpedoGridColumns;
   internal Vector2 RockCrabTorpedoOffsetMin => rockCrabTorpedoOffsetMin;
   internal Vector2 RockCrabTorpedoOffsetMax => rockCrabTorpedoOffsetMax;
+
+  // The UI material for Spine fish. Warns once if it isn't assigned (the atlases are PMA, so the
+  // default UI material would draw dark edges).
+  internal Material SpineFishMaterial
+  {
+    get
+    {
+      if (spineFishMaterial == null && !spineMaterialMissingLogged)
+      {
+        GameLog.Warn(LogCategory.Fish, "FishManager: Spine Fish Material not assigned; Spine fish use the default UI material");
+        spineMaterialMissingLogged = true;
+      }
+      return spineFishMaterial;
+    }
+  }
 
   private void Awake()
   {
@@ -172,55 +178,7 @@ internal class FishManager : MonoBehaviour
       GameLog.Error(LogCategory.Fish, "FishManager.playfieldRect is not assigned. Server fish can't be positioned.");
   }
 
-#if UNITY_EDITOR
-  private void Update()
-  {
-    if (!enableMockSpawning)
-      return;
-
-    // No backend: the first mock key seats us, so coins and gun texts have a rig to go to.
-    if (Input.anyKeyDown && GunManager.Instance != null && GunManager.Instance.LocalRig == null)
-      GunManager.Instance.EnsureMockLocalSeat();
-
-    // R: the refund text at our rig (the current bet, or 1 with no bets).
-    if (Input.GetKeyDown(KeyCode.R))
-    {
-      float bet = BetBalanceManager.Instance != null ? BetBalanceManager.Instance.CurrentBet : 0f;
-      RewardEffectsManager.Instance?.PlayRefundText(bet > 0f ? bet : 1f);
-    }
-
-    if (Input.GetKeyDown(KeyCode.M))
-      SpawnMockFish();
-
-    if (Input.GetKeyDown(KeyCode.K))
-      MockKillRandomFish();
-
-    if (Input.GetKeyDown(KeyCode.J))
-      MockJackpotWheel();
-
-    if (Input.GetKeyDown(KeyCode.F))
-      MockToggleFreeze();
-
-    // Shift+E steps the cannon charge 0 -> 25 -> 50 -> 75 -> 100 -> 0 (bar, ball stages, ready button).
-    if (Input.GetKeyDown(KeyCode.E) && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)))
-      SocketIOManager.Instance?.MockStepEnergy(25.0);
-    else if (Input.GetKeyDown(KeyCode.E))
-      MockEnergyBoost();
-
-    // A fish tide alert (overlay and wave). Shift+C also runs the old game:fish_clear on every fish.
-    if (Input.GetKeyDown(KeyCode.C))
-    {
-      if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
-        ClearFish(activeFishes.ConvertAll(f => f.Id), 2000, "mock");
-      FishTideManager.Instance?.Play(0f);
-    }
-  }
-#endif
-
-  // --------------------------------------------------------
-  // SERVER-DRIVEN FISH (ML-FG)
-  // --------------------------------------------------------
-
+  #region Server-driven fish
   // live = a game:fish_spawned (or mock) spawn; false for a game:init snapshot, whose fish are
   // the server's state, so a freeze holds them even when they're queued past its start.
   internal BaseFish SpawnFromServer(SpawnedFish dto, bool live)
@@ -408,8 +366,6 @@ internal class FishManager : MonoBehaviour
     StartCoroutine(KillAfterDespawnGrace(fish, fishId));
   }
 
-  private const float KilledDespawnGrace = 0.5f; // seconds a killed despawn waits for its shot_result
-
   private IEnumerator KillAfterDespawnGrace(BaseFish fish, string fishId)
   {
     yield return new WaitForSecondsRealtime(KilledDespawnGrace);
@@ -422,14 +378,8 @@ internal class FishManager : MonoBehaviour
     fish.Kill();
   }
 
-  // game:fish_clear (old fish tide, no longer sent: the server now speeds the old fish up in their
-  // own fish_spawned keyframes before a formation). Kept in case it comes back; it no longer
-  // starts the tide overlay (game:formation_alert does). The server already removed these fish and sends no
-  // fish_despawned for them. Each one stops being hittable or pickable right away (State
-  // Leaving, so locks and lasers drop it like any fish that swims off) and rushes along the rest
-  // of its path like the escaping torpedo crab, reaching the end within exitMs. Fish already
-  // dying, or held by an effect (PendingVisualDeath), finish what they're doing.
-  // fishIds null = every fish on screen (the spec always sends the list).
+  // Paused: game:fish_clear (old fish tide, no longer sent). The listed fish leave right away and
+  // rush to their path end within exitMs; dying or effect-held fish finish first. null = every fish.
   internal void ClearFish(List<string> fishIds, double exitMs, string reason)
   {
     float exitSeconds = exitMs > 0 ? (float)(exitMs / 1000.0) : DefaultFishClearSeconds;
@@ -469,7 +419,9 @@ internal class FishManager : MonoBehaviour
       if (TryGetFish(id, out var fish))
         yield return fish;
   }
+  #endregion
 
+  #region Payouts
   // Own-shot KILL payout. Works whether the fish is alive, mid-death, or already released.
   // forceRainbow: show the win popup even for small normal fish (editor mock). skipRainbow: no
   // popup (a jackpot wheel kill: the wheel shows the win at its end).
@@ -541,14 +493,9 @@ internal class FishManager : MonoBehaviour
       PlayKillPayout(kill.fishId, payout);
     KillFish(kill.fishId);
   }
+  #endregion
 
-  // --------------------------------------------------------
-  // ROOM FREEZE
-  // --------------------------------------------------------
-
-  // game:room_unfrozen is sent once, when the room's (possibly extended) freeze ends. One this
-  // far before our EndMs means the clocks disagree; it's logged and ignored (endTime ends it).
-  private const double UnfreezeToleranceMs = 250;
+  #region Room freeze
 
   // FREEZE ack, game:room_frozen or init's activeFreeze: a new freeze or an extension (same
   // startTime, later endTime). own = we clicked it; cooldownEndMs = userCooldownExpiresAt.
@@ -683,7 +630,9 @@ internal class FishManager : MonoBehaviour
       GameLog.Info(LogCategory.Fish, WithEventJson(
         $"Room frozen ({source}): holding {queued} queued fish ({queuedTypes}) unspawned until the unfreeze"));
   }
+  #endregion
 
+  #region Tracking and templates
   // Releases every fish immediately (re-init after a reconnect).
   internal void ClearAllFish()
   {
@@ -782,199 +731,9 @@ internal class FishManager : MonoBehaviour
       fishId = fishId
     };
   }
+  #endregion
 
-  // --------------------------------------------------------
-  // EDITOR MOCK (no backend): same spawn path as the server.
-  // M spawns a fish, K kills a random one with a payout.
-  // --------------------------------------------------------
-
-  internal void SpawnMockFish()
-  {
-    if (fishesData == null || mockFishIndex < 0 || mockFishIndex >= fishesData.Count)
-    {
-      GameLog.Warn(LogCategory.Fish, "mockFishIndex is out of range");
-      return;
-    }
-
-    bool rightToLeft = UnityEngine.Random.value > 0.5f;
-    float baseY = UnityEngine.Random.Range(200f, Playfield.Height - 200f);
-    float amplitude = UnityEngine.Random.Range(40f, 140f);
-
-    var points = new List<MLFGVec3>();
-    const int pointCount = 5;
-    for (int i = 0; i < pointCount; i++)
-    {
-      float t = i / (float)(pointCount - 1);
-      float x = Mathf.Lerp(-100f, Playfield.Width + 100f, rightToLeft ? 1f - t : t);
-      float y = baseY + Mathf.Sin(t * Mathf.PI * 2f) * amplitude;
-      points.Add(new MLFGVec3(new Vector2(x, y)));
-    }
-
-    var dto = new SpawnedFish
-    {
-      id = "mock-" + (++mockCounter),
-      type = fishesData[mockFishIndex].variant,
-      pathType = "spline",
-      pathParams = new SplinePathParams { points = points },
-      spawnTime = (long)ServerClock.NowMs,
-      lifespan = 12000,
-      hitboxRadius = 50f
-    };
-
-    if (TryGetMockHitbox(dto.type, out MockHitbox hitbox))
-    {
-      dto.hitboxRadius = hitbox.hitboxRadius;
-      dto.segments = hitbox.segments;
-    }
-
-    // Half the mocks pause mid-path, like the server's crab/tortoise speed profiles.
-    if (UnityEngine.Random.value > 0.5f)
-    {
-      float total = 0f;
-      for (int i = 1; i < points.Count; i++)
-        total += Vector2.Distance(points[i - 1].ToVector2(), points[i].ToVector2());
-
-      dto.motionKeyframes = new List<MotionKeyframe>
-      {
-        new MotionKeyframe { t = 0, d = 0 },
-        new MotionKeyframe { t = 5000, d = total * 0.45 },
-        new MotionKeyframe { t = 6500, d = total * 0.45 + 10 },
-        new MotionKeyframe { t = 12000, d = total }
-      };
-    }
-
-    SpawnFromServer(dto, true);
-  }
-
-  [Serializable]
-  private class MockHitbox
-  {
-    public string type;
-    public float hitboxRadius;
-    public List<HitSegment> segments;
-  }
-
-  // Hitboxes are read from fishBehaviors (keyed by type); the old layout's fishes list is a fallback.
-  [Serializable]
-  private class MockConfigRoot
-  {
-    public Dictionary<string, MockHitbox> fishBehaviors;
-    public List<MockHitbox> fishes;
-  }
-
-  private bool TryGetMockHitbox(string type, out MockHitbox hitbox)
-  {
-    hitbox = null;
-    if (mockConfig == null || string.IsNullOrEmpty(type))
-      return false;
-
-    if (mockHitboxes == null)
-    {
-      mockHitboxes = new Dictionary<string, MockHitbox>();
-      try
-      {
-        var root = JsonConvert.DeserializeObject<MockConfigRoot>(mockConfig.text);
-        if (root?.fishBehaviors != null)
-        {
-          foreach (var pair in root.fishBehaviors)
-            if (pair.Value != null)
-              mockHitboxes[pair.Key] = pair.Value;
-        }
-        else if (root?.fishes != null)
-        {
-          foreach (var f in root.fishes)
-            if (f != null && !string.IsNullOrEmpty(f.type))
-              mockHitboxes[f.type] = f;
-        }
-      }
-      catch (Exception e)
-      {
-        GameLog.Warn(LogCategory.Fish, "mockConfig could not be parsed: " + e.Message);
-      }
-    }
-
-    return mockHitboxes.TryGetValue(type, out hitbox);
-  }
-
-  private const string MockSource = "mock";
-
-  // Counts as our own freeze, so the button timer runs too.
-  private void MockToggleFreeze()
-  {
-    double now = ServerClock.NowMs;
-    const double duration = 10000; // matches config freeze.durationMs
-
-    // Shift+F while frozen: an opponent's rolling extension (end = max(end, now + duration)).
-    if (RoomFreeze.IsFrozen && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)))
-    {
-      BeginRoomFreeze(new MLFGActiveFreeze { startTime = RoomFreeze.ServerStartMs, durationMs = duration, endTime = Math.Max(RoomFreeze.EndMs, now + duration), activatorUserId = "mock_opponent" }, MockSource, false, 0);
-      return;
-    }
-
-    if (RoomFreeze.IsFrozen)
-    {
-      EndRoomFreeze(now, MockSource);
-      return;
-    }
-
-    BeginRoomFreeze(new MLFGActiveFreeze { startTime = now, durationMs = duration, endTime = now + duration, activatorUserId = MockSource }, MockSource, true, now + duration);
-  }
-
-  // K: a random fish wins 10 and always shows the rainbow win popup (small normal fish too) and the
-  // win text on the fish, so each fish's popup and winFontSize can be checked. Immortal fish are paid and keep swimming, like the server.
-  private void MockKillRandomFish()
-  {
-    var alive = activeFishes.FindAll(f => f.State == FishState.Alive);
-    if (alive.Count == 0)
-      return;
-
-    BaseFish fish = alive[UnityEngine.Random.Range(0, alive.Count)];
-    string id = fish.Id;
-    if (fish is ImmortalFish)
-    {
-      PlayRewardPayout(id, 10f, true);
-      return;
-    }
-    fish.Kill();
-    PlayKillPayout(id, 10f, true);
-  }
-
-  // Editor mock of a jackpot wheel kill: a random alive fish dies with no payout and opens the
-  // wheel (9 mock segments, answered locally).
-  private void MockJackpotWheel()
-  {
-    var alive = activeFishes.FindAll(f => f.State == FishState.Alive && !(f is ImmortalFish));
-    if (alive.Count == 0 || JackpotWheelManager.Instance == null)
-      return;
-
-    BaseFish fish = alive[UnityEngine.Random.Range(0, alive.Count)];
-    string id = fish.Id;
-    JackpotWheelManager.Instance.MockTrigger(id, fish.data?.variant);
-    PlayKillPayout(id, 0f, skipRainbow: true);
-    fish.Kill();
-  }
-
-  // Editor mock of our own electric cannon: up to 5 random alive fish caught, immortal ones paid only.
-  private void MockEnergyBoost()
-  {
-    var alive = activeFishes.FindAll(f => f.State == FishState.Alive);
-    var kills = new List<EnergyBoostKill>();
-    for (int i = 0; i < 5 && alive.Count > 0; i++)
-    {
-      int pick = UnityEngine.Random.Range(0, alive.Count);
-      BaseFish fish = alive[pick];
-      alive.RemoveAt(pick);
-      kills.Add(new EnergyBoostKill
-      {
-        fishId = fish.Id,
-        type = fish.data?.variant,
-        payout = 10,
-        isDespawned = !(fish is ImmortalFish)
-      });
-    }
-    EnergyBoostManager.Instance?.PlayDischarge(kills, true);
-  }
-
+  #region Coin blast, laser impact and star coins
   // Every fish but normal ones shows the rainbow win popup; normal fish only if listed in
   // normalFishWithRainbowWin (the biggest ones).
   internal bool PlaysRainbowWin(FishData data)
@@ -1194,7 +953,9 @@ internal class FishManager : MonoBehaviour
 
     return Mathf.Min(radius, effectStarCoinOffsetRadiusMax);
   }
+  #endregion
 
+  #region Anim parent and pools
   internal void MoveToAnimParent(BaseFish fish)
   {
     if (fish == null || animParent == null)
@@ -1245,7 +1006,244 @@ internal class FishManager : MonoBehaviour
   {
     return activeFishes;
   }
+  #endregion
 
+  #region Editor mock
+#if UNITY_EDITOR
+  // No backend needed: M spawns on a mock server path, K kills, J opens a mock wheel, F freezes,
+  // E discharges the cannon, R shows the refund text, C plays the fish tide.
+  private Dictionary<string, MockHitbox> mockHitboxes;
+  private int mockCounter;
+
+  private void Update()
+  {
+    if (!enableMockSpawning)
+      return;
+
+    // No backend: the first mock key seats us, so coins and gun texts have a rig to go to.
+    if (Input.anyKeyDown && GunManager.Instance != null && GunManager.Instance.LocalRig == null)
+      GunManager.Instance.EnsureMockLocalSeat();
+
+    // R: the refund text at our rig (the current bet, or 1 with no bets).
+    if (Input.GetKeyDown(KeyCode.R))
+    {
+      float bet = BetBalanceManager.Instance != null ? BetBalanceManager.Instance.CurrentBet : 0f;
+      RewardEffectsManager.Instance?.PlayRefundText(bet > 0f ? bet : 1f);
+    }
+
+    if (Input.GetKeyDown(KeyCode.M))
+      SpawnMockFish();
+
+    if (Input.GetKeyDown(KeyCode.K))
+      MockKillRandomFish();
+
+    if (Input.GetKeyDown(KeyCode.J))
+      MockJackpotWheel();
+
+    if (Input.GetKeyDown(KeyCode.F))
+      MockToggleFreeze();
+
+    // Shift+E steps the cannon charge 0 -> 25 -> 50 -> 75 -> 100 -> 0 (bar, ball stages, ready button).
+    if (Input.GetKeyDown(KeyCode.E) && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)))
+      SocketIOManager.Instance?.MockStepEnergy(25.0);
+    else if (Input.GetKeyDown(KeyCode.E))
+      MockEnergyBoost();
+
+    // A fish tide alert (overlay and wave). Shift+C also runs the old game:fish_clear on every fish.
+    if (Input.GetKeyDown(KeyCode.C))
+    {
+      if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
+        ClearFish(activeFishes.ConvertAll(f => f.Id), 2000, "mock");
+      FishTideManager.Instance?.Play(0f);
+    }
+  }
+
+  internal void SpawnMockFish()
+  {
+    if (fishesData == null || mockFishIndex < 0 || mockFishIndex >= fishesData.Count)
+    {
+      GameLog.Warn(LogCategory.Fish, "mockFishIndex is out of range");
+      return;
+    }
+
+    bool rightToLeft = UnityEngine.Random.value > 0.5f;
+    float baseY = UnityEngine.Random.Range(200f, Playfield.Height - 200f);
+    float amplitude = UnityEngine.Random.Range(40f, 140f);
+
+    var points = new List<MLFGVec3>();
+    const int pointCount = 5;
+    for (int i = 0; i < pointCount; i++)
+    {
+      float t = i / (float)(pointCount - 1);
+      float x = Mathf.Lerp(-100f, Playfield.Width + 100f, rightToLeft ? 1f - t : t);
+      float y = baseY + Mathf.Sin(t * Mathf.PI * 2f) * amplitude;
+      points.Add(new MLFGVec3(new Vector2(x, y)));
+    }
+
+    var dto = new SpawnedFish
+    {
+      id = "mock-" + (++mockCounter),
+      type = fishesData[mockFishIndex].variant,
+      pathType = "spline",
+      pathParams = new SplinePathParams { points = points },
+      spawnTime = (long)ServerClock.NowMs,
+      lifespan = 12000,
+      hitboxRadius = 50f
+    };
+
+    if (TryGetMockHitbox(dto.type, out MockHitbox hitbox))
+    {
+      dto.hitboxRadius = hitbox.hitboxRadius;
+      dto.segments = hitbox.segments;
+    }
+
+    // Half the mocks pause mid-path, like the server's crab/tortoise speed profiles.
+    if (UnityEngine.Random.value > 0.5f)
+    {
+      float total = 0f;
+      for (int i = 1; i < points.Count; i++)
+        total += Vector2.Distance(points[i - 1].ToVector2(), points[i].ToVector2());
+
+      dto.motionKeyframes = new List<MotionKeyframe>
+      {
+        new MotionKeyframe { t = 0, d = 0 },
+        new MotionKeyframe { t = 5000, d = total * 0.45 },
+        new MotionKeyframe { t = 6500, d = total * 0.45 + 10 },
+        new MotionKeyframe { t = 12000, d = total }
+      };
+    }
+
+    SpawnFromServer(dto, true);
+  }
+
+  [Serializable]
+  private class MockHitbox
+  {
+    public string type;
+    public float hitboxRadius;
+    public List<HitSegment> segments;
+  }
+
+  // Hitboxes are read from fishBehaviors (keyed by type); the old layout's fishes list is a fallback.
+  [Serializable]
+  private class MockConfigRoot
+  {
+    public Dictionary<string, MockHitbox> fishBehaviors;
+    public List<MockHitbox> fishes;
+  }
+
+  private bool TryGetMockHitbox(string type, out MockHitbox hitbox)
+  {
+    hitbox = null;
+    if (mockConfig == null || string.IsNullOrEmpty(type))
+      return false;
+
+    if (mockHitboxes == null)
+    {
+      mockHitboxes = new Dictionary<string, MockHitbox>();
+      try
+      {
+        var root = JsonConvert.DeserializeObject<MockConfigRoot>(mockConfig.text);
+        if (root?.fishBehaviors != null)
+        {
+          foreach (var pair in root.fishBehaviors)
+            if (pair.Value != null)
+              mockHitboxes[pair.Key] = pair.Value;
+        }
+        else if (root?.fishes != null)
+        {
+          foreach (var f in root.fishes)
+            if (f != null && !string.IsNullOrEmpty(f.type))
+              mockHitboxes[f.type] = f;
+        }
+      }
+      catch (Exception e)
+      {
+        GameLog.Warn(LogCategory.Fish, "mockConfig could not be parsed: " + e.Message);
+      }
+    }
+
+    return mockHitboxes.TryGetValue(type, out hitbox);
+  }
+
+  // Counts as our own freeze, so the button timer runs too.
+  private void MockToggleFreeze()
+  {
+    double now = ServerClock.NowMs;
+    const double duration = 10000; // matches config freeze.durationMs
+
+    // Shift+F while frozen: an opponent's rolling extension (end = max(end, now + duration)).
+    if (RoomFreeze.IsFrozen && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)))
+    {
+      BeginRoomFreeze(new MLFGActiveFreeze { startTime = RoomFreeze.ServerStartMs, durationMs = duration, endTime = Math.Max(RoomFreeze.EndMs, now + duration), activatorUserId = "mock_opponent" }, MockSource, false, 0);
+      return;
+    }
+
+    if (RoomFreeze.IsFrozen)
+    {
+      EndRoomFreeze(now, MockSource);
+      return;
+    }
+
+    BeginRoomFreeze(new MLFGActiveFreeze { startTime = now, durationMs = duration, endTime = now + duration, activatorUserId = MockSource }, MockSource, true, now + duration);
+  }
+
+  // K: a random fish wins 10 and always shows the rainbow win popup (small normal fish too) and the
+  // win text on the fish, so each fish's popup and winFontSize can be checked. Immortal fish are paid and keep swimming, like the server.
+  private void MockKillRandomFish()
+  {
+    var alive = activeFishes.FindAll(f => f.State == FishState.Alive);
+    if (alive.Count == 0)
+      return;
+
+    BaseFish fish = alive[UnityEngine.Random.Range(0, alive.Count)];
+    string id = fish.Id;
+    if (fish is ImmortalFish)
+    {
+      PlayRewardPayout(id, 10f, true);
+      return;
+    }
+    fish.Kill();
+    PlayKillPayout(id, 10f, true);
+  }
+
+  // Editor mock of a jackpot wheel kill: a random alive fish dies with no payout and opens the
+  // wheel (9 mock segments, answered locally).
+  private void MockJackpotWheel()
+  {
+    var alive = activeFishes.FindAll(f => f.State == FishState.Alive && !(f is ImmortalFish));
+    if (alive.Count == 0 || JackpotWheelManager.Instance == null)
+      return;
+
+    BaseFish fish = alive[UnityEngine.Random.Range(0, alive.Count)];
+    string id = fish.Id;
+    JackpotWheelManager.Instance.MockTrigger(id, fish.data?.variant);
+    PlayKillPayout(id, 0f, skipRainbow: true);
+    fish.Kill();
+  }
+
+  // Editor mock of our own electric cannon: up to 5 random alive fish caught, immortal ones paid only.
+  private void MockEnergyBoost()
+  {
+    var alive = activeFishes.FindAll(f => f.State == FishState.Alive);
+    var kills = new List<EnergyBoostKill>();
+    for (int i = 0; i < 5 && alive.Count > 0; i++)
+    {
+      int pick = UnityEngine.Random.Range(0, alive.Count);
+      BaseFish fish = alive[pick];
+      alive.RemoveAt(pick);
+      kills.Add(new EnergyBoostKill
+      {
+        fishId = fish.Id,
+        type = fish.data?.variant,
+        payout = 10,
+        isDespawned = !(fish is ImmortalFish)
+      });
+    }
+    EnergyBoostManager.Instance?.PlayDischarge(kills, true);
+  }
+#endif
+  #endregion
 }
 
 [Serializable]
@@ -1257,7 +1255,7 @@ internal class FishData
   public string fishId;
   [Tooltip("The fish's swim frames.")]
   public Sprite[] animationFrames;
-  [Tooltip("Frames per second.")]
+  [Tooltip("Swim frame speed: 1 = the whole loop in frameCount/24 s; higher is faster.")]
   public float animationSpeed = 5f;
   [Tooltip("On = keep looping the swim frames.")]
   public bool loop = true;

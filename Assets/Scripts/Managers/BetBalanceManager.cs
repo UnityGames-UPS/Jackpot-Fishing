@@ -3,12 +3,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// The local player's bet and balance, shown on our seat's gun panel.
-//   Bet: an index into the hall's bet list (SocketIOManager.bets). It never loops: + stops at the
-//        last bet, - at the first. Every change goes through SetBetIndex, which tells everything
-//        that depends on the bet (gun art, torpedo cost, jackpot locks, energy charge).
-//   Balance: always the last value the server sent (init, acks, own shot_result, balance:sync,
-//        freeze / boost / wheel results). Never calculated here.
+// Our bet and balance on our seat's gun panel. The bet is an index into SocketIOManager.bets (no
+// wrap-around; every change goes through SetBetIndex). The balance is only ever the server's last value.
 internal class BetBalanceManager : MonoBehaviour
 {
   internal static BetBalanceManager Instance;

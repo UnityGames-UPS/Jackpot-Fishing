@@ -5,8 +5,15 @@ using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
+// The three effect fish, under their old internal names: torpedo_crab = RockCrab (back torpedoes,
+// then a dash off), sea_anemone = BubbleCrab (whirlpool), thunder_shark = BlueFish (chain lightning).
+// The server picks every victim (shot_result.splashHits); this only animates them.
 internal class EffectFish : BaseFish
 {
+  private const string RockCrabVariant = "torpedo_crab";
+  private const string BubbleCrabVariant = "sea_anemone";
+  private const string BlueFishVariant = "thunder_shark";
+
   [Tooltip("The bubble whirlpool shown when the bubble crab dies.")]
   [SerializeField] private BubbleWhirlpoolController bubbleWhirlpool;
   [Header("Effect Fish Shared")]
@@ -147,9 +154,6 @@ internal class EffectFish : BaseFish
   private bool rockCrabEscaping;
   private bool rockCrabFinishing;
   private int rockCrabPendingTorpedos;
-  private const string BubbleCrabVariant = "sea_anemone";
-  private const string BlueFishVariant = "thunder_shark";
-  private const string RockCrabVariant = "torpedo_crab";
   private bool blueFishDeathActive;
   private float pendingWinAmount;
   // This effect's star coin sets (own kills only); the gun win text waits for all of them.
@@ -393,7 +397,6 @@ internal class EffectFish : BaseFish
     MarkPendingDeath();
     StopPathMovement();
     FishManager.Instance?.MoveToAnimParent(this);
-
 
     if (bubbleCrabEffectRoutine != null)
       StopCoroutine(bubbleCrabEffectRoutine);
@@ -843,7 +846,6 @@ internal class EffectFish : BaseFish
 
     return bestRows[Random.Range(0, bestRows.Count)];
   }
-
 
   private IEnumerator RockCrabEscapeScaleRoutine()
   {

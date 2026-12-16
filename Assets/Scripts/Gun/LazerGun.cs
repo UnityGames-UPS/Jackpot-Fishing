@@ -1,12 +1,17 @@
 using System;
 using UnityEngine;
 
+// The laser weapon: a continuous beam on a locked fish. No FIRE; each tick sends a SHOOT, and one
+// LASER_STOP goes out when the beam stops. Also draws opponents' beams from their shot results.
 internal class LazerGun : BaseGun
 {
+  private const float RemoteBeamTimeout = 0.5f; // an opponent's beam goes away without a shot_result this long
+  private const float MinCanvasScale = 0.0001f;
+
   [Header("Beam")]
   [Tooltip("The beam image.")]
   [SerializeField] private RectTransform laserBeam;
-  [Tooltip("Longest the beam can be (screen pixels).")]
+  [Tooltip("Longest the beam can be (canvas px, before the canvas scale).")]
   [SerializeField] private float maxLength = 2500f;
   [Tooltip("Canvas the beam is on. Used to size the beam right.")]
   [SerializeField] private Canvas canvas;
@@ -32,9 +37,6 @@ internal class LazerGun : BaseGun
   [Tooltip("SHOOTs still waiting for an ack before the beam stops sending more.")]
   [SerializeField] private int maxPendingShots = 3;
 
-  // An opponent's beam goes away if no shot_result keeps it alive for this long.
-  private const float RemoteBeamTimeout = 0.5f;
-
   // Fish are pooled, so the lock is also checked by id: a released fish reused for a new spawn
   // reads as no lock.
   private BaseFish lockedFishRef;
@@ -59,7 +61,6 @@ internal class LazerGun : BaseGun
   private Vector2 impactInitSize;
   private Vector2 impactBgInitSize;
   private FishType? impactScaleType;
-  private const float MinCanvasScale = 0.0001f;
 
   internal void Awake()
   {

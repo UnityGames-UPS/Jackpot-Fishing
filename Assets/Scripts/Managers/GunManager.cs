@@ -7,7 +7,7 @@ internal class GunManager : MonoBehaviour
   private const float SeatMatchTolerance = 2f; // server px, when matching a shot origin to a seat
 
   internal static GunManager Instance;
-  [Tooltip("The play area. Taps outside it do not aim or fire. Empty = the playfield (Parent1).")]
+  [Tooltip("Area that turns taps into aim points (taps aim anywhere). Empty = the playfield (Parent1).")]
   [SerializeField] private RectTransform bgRect;
   [Tooltip("Camera used to turn taps into world positions.")]
   [SerializeField] private Camera worldCamera;
@@ -177,9 +177,7 @@ internal class GunManager : MonoBehaviour
       lazerGun.OnTargetLost(fishId, serverStoppedLaser);
   }
 
-  // --------------------------------------------------------
-  // SEATS
-  // --------------------------------------------------------
+  #region Seats
 
   // game:init (and every re-init): place all rigs, take over ours, show the room's opponents.
   internal void SetupSeats(List<MLFGVec3> seats, int localSeat, List<MLFGRoomPlayer> players, Dictionary<string, int> roomSeats, string userId, string username)
@@ -423,4 +421,5 @@ internal class GunManager : MonoBehaviour
     if (currentGun is SimpleGun)
       localRig.PlayGunSwitch();
   }
+  #endregion
 }

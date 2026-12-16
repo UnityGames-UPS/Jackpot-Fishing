@@ -3,11 +3,8 @@ using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
-// Generic screen UI: the popups (low balance, quit, reconnecting, disconnected, and opening and
-// closing the help popup), the left menu (help, sound, quit), the "your seat" marker, and the page
-// focus bridge. The help popup's content (tabs, pages, payout texts) is PaytableManager. Gameplay UI lives in its own managers: BetBalanceManager, GunModeManager,
-// FreezeManager, EnergyBoostManager, JackpotManager, JackpotWheelManager, FishTideManager,
-// RewardEffectsManager and PaytableManager.
+// Generic screen UI: popups (low balance, quit, reconnecting, disconnected, help open/close), the left
+// menu, the "your seat" marker and the page focus bridge. Gameplay UI has its own managers.
 internal class UIManager : MonoBehaviour
 {
   internal static UIManager Instance;

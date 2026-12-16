@@ -1,9 +1,11 @@
 using System.Collections;
 using UnityEngine;
 
+// Fish that are paid but never die: the king squid (bubble bursts) and the treasure bowl (win bucket).
 internal class ImmortalFish : BaseFish
 {
-  private Coroutine speedPulseRoutine;
+  private const string TreasureBowlVariant = "treasure_bowl";
+
   [Tooltip("Bubble burst played after the win.")]
   [SerializeField] private ImageAnimation bubbleSpreadAnim;
   [Header("Treasure Bowl Bucket")]
@@ -11,7 +13,7 @@ internal class ImmortalFish : BaseFish
     "Fish-local, so it follows the fish's turn and flip: +Y is the fish's back, +X is toward the tail.")]
   [SerializeField] private Vector2 bucketOrigin = new Vector2(0f, 40f);
 
-  private const string TreasureBowlVariant = "treasure_bowl";
+  private Coroutine speedPulseRoutine;
 
   internal bool BucketAnimPlaying { get; private set; }
 

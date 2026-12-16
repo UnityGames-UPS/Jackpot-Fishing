@@ -14,6 +14,7 @@ internal class AutoFishManager : MonoBehaviour
 {
   private const int DefaultShotCount = 3000;
   private const int MaxShotCount = 99999;
+  private const float LowOddsPriorityBase = -100000f;
 
   internal static AutoFishManager Instance;
 
@@ -28,7 +29,7 @@ internal class AutoFishManager : MonoBehaviour
   [SerializeField] private Button selectAllButton;
   [Tooltip("Starts auto fishing with these settings.")]
   [SerializeField] private Button confirmButton;
-  [Tooltip("The 16 fish cards.")]
+  [Tooltip("The fish cards, in priority order (last = shot first).")]
   [SerializeField] private AutoFishView[] fishViews;
   [Tooltip("Dark cover over the fish cards, shown while Directional shooting is on.")]
   [SerializeField] private GameObject fishViewsBlackOverlay;
@@ -105,8 +106,8 @@ internal class AutoFishManager : MonoBehaviour
   private readonly Dictionary<string, float> payouts = new();
   // Fish type -> targeting priority for this run (higher is shot first).
   private readonly Dictionary<string, float> poolPriority = new();
-  private const float LowOddsPriorityBase = -100000f;
   private float nextRetargetTime;
+  private AutoFishPause pauseReasons; // jackpot wheel, fish tide: the run stays on but nothing fires
   private string lockedFishId; // fish are pooled: track the lock by id
   private float lockedSince;
   private Sprite idleButtonSprite;
@@ -222,9 +223,7 @@ internal class AutoFishManager : MonoBehaviour
     hold.OnStep = onStep;
   }
 
-  // --------------------------------------------------------
-  // PANEL
-  // --------------------------------------------------------
+  #region Panel
 
   private void OnClickAutoShoot()
   {
@@ -331,10 +330,9 @@ internal class AutoFishManager : MonoBehaviour
       }
     }
   }
+  #endregion
 
-  // --------------------------------------------------------
-  // RUN
-  // --------------------------------------------------------
+  #region Run
 
   private void StartRun()
   {
@@ -395,7 +393,6 @@ internal class AutoFishManager : MonoBehaviour
   // Held while the jackpot wheel plays (JackpotWheelManager) or a fish tide rushes the fish off
   // (FishTideManager): the run stays on but nothing fires. Paused while any reason holds it.
   internal bool IsPaused => pauseReasons != 0;
-  private AutoFishPause pauseReasons;
 
   internal void SetPaused(AutoFishPause reason, bool paused)
   {
@@ -565,10 +562,9 @@ internal class AutoFishManager : MonoBehaviour
     nextRetargetTime = Time.unscaledTime + retargetInterval;
     Retarget(guns.currentGun);
   }
+  #endregion
 
-  // --------------------------------------------------------
-  // TARGETING
-  // --------------------------------------------------------
+  #region Targeting
 
   // The highest-priority fish in the pool (later fishViews card first, then the low-odds fish by payout);
   // ties go to the one closest to our gun. The current target is kept unless it's gone or a
@@ -655,10 +651,9 @@ internal class AutoFishManager : MonoBehaviour
       _ => false
     };
   }
+  #endregion
 
-  // --------------------------------------------------------
-  // DIRECTIONAL
-  // --------------------------------------------------------
+  #region Directional
 
   // A press or drag on the playfield while a directional run is going.
   internal void SetDirectionalPoint(Vector2 screenPos)
@@ -688,6 +683,7 @@ internal class AutoFishManager : MonoBehaviour
     if (IsDirectional)
       InputManagerView.Instance?.ShowCrosshairAtServer(directionalPoint);
   }
+  #endregion
 }
 
 // Why auto fishing is paused (AutoFishManager.SetPaused).

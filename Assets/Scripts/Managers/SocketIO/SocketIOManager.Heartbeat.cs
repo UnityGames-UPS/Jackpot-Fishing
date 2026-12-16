@@ -106,7 +106,6 @@ internal partial class SocketIOManager
       yield return new WaitForSecondsRealtime(pingInterval);
     }
   }
-
   #endregion
 
   #region Focus timeout

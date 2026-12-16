@@ -30,7 +30,7 @@ internal enum FishState
 //   OnKill, which DOTween also fires on completion, so it runs even if a tween is killed early.
 //   A watchdog in Update releases fish whose death animation never reported back.
 //
-// Server-driven fish (ML-FG) position themselves every frame from ServerClock.NowMs and their
+// Server-driven fish position themselves every frame from ServerClock.NowMs and their
 // ServerPath.
 internal class BaseFish : MonoBehaviour
 {
@@ -208,11 +208,9 @@ internal class BaseFish : MonoBehaviour
       GetComponents(hitColliders);
   }
 
-  // --------------------------------------------------------
-  // SPAWN
-  // --------------------------------------------------------
+  #region Spawn
 
-  // Server-driven spawn (ML-FG backend). The fish is placed on its path before its first frame.
+  // Server-driven spawn. The fish is placed on its path before its first frame.
   internal void InitializeFromServer(FishData visual, ServerPath path, float hitboxRadius, List<HitSegment> serverSegments)
   {
     Path = path;
@@ -262,10 +260,9 @@ internal class BaseFish : MonoBehaviour
     fishGraphic.color = new Color(1, 1, 1, 0);
     fadeInTween = fishGraphic.DOFade(restAlpha, 0.2f).SetUpdate(true);
   }
+  #endregion
 
-  // --------------------------------------------------------
-  // SPINE
-  // --------------------------------------------------------
+  #region Spine
 
   // Shows data.spine's skeleton playing its swim loop. False (sprite frames are used) when Spine
   // is off for this fish or its settings are incomplete.
@@ -366,10 +363,9 @@ internal class BaseFish : MonoBehaviour
       spineGraphic.AnimationState.ClearTracks();
     spineGraphic.gameObject.SetActive(false);
   }
+  #endregion
 
-  // --------------------------------------------------------
-  // PER FRAME
-  // --------------------------------------------------------
+  #region Per frame
 
   private void Update()
   {
@@ -500,10 +496,10 @@ internal class BaseFish : MonoBehaviour
       : Quaternion.RotateTowards(transform.localRotation, target, turnSpeed * Time.unscaledDeltaTime);
     hasPose = true;
   }
+  #endregion
 
-  // --------------------------------------------------------
-  // HIT TESTING (server space, same rule as the server)
-  // --------------------------------------------------------
+  #region Hit testing
+  // Server space, same rule as the server.
 
   internal bool IsHittable(double nowMs) =>
     State == FishState.Alive && IsServerDriven && !movementFrozen && !Path.IsBeforeSpawn(nowMs);
@@ -541,10 +537,10 @@ internal class BaseFish : MonoBehaviour
     }
     return false;
   }
+  #endregion
 
-  // --------------------------------------------------------
-  // HITBOX COLLIDERS (pointer picking / target lock)
-  // --------------------------------------------------------
+  #region Hitbox colliders
+  // Pointer picking / target lock.
 
   private void SetSegments(float hitboxRadius, List<HitSegment> serverSegments)
   {
@@ -621,10 +617,9 @@ internal class BaseFish : MonoBehaviour
         col.offset = transform.InverseTransformPoint(Playfield.ServerToWorld(circleScratch[i].center));
     }
   }
+  #endregion
 
-  // --------------------------------------------------------
-  // EXITS
-  // --------------------------------------------------------
+  #region Exits
 
   internal void Kill()
   {
@@ -775,10 +770,9 @@ internal class BaseFish : MonoBehaviour
   }
 
   protected virtual void OnReleased() { }
+  #endregion
 
-  // --------------------------------------------------------
-  // TORPEDO BOOKKEEPING
-  // --------------------------------------------------------
+  #region Torpedo bookkeeping
 
   internal virtual void OnTorpedoImpact() { }
 
@@ -796,10 +790,10 @@ internal class BaseFish : MonoBehaviour
   // Laser hit VFX on this fish. TODO(art): no impact effect yet; LazerGun already calls these.
   internal void PlayLaserImpact() { }
   internal void StopLaserImpact() { }
+  #endregion
 
-  // --------------------------------------------------------
-  // RESET (POOL SAFE)
-  // --------------------------------------------------------
+  #region Reset
+  // POOL SAFE.
 
   private void ResetDeathState()
   {
@@ -854,10 +848,9 @@ internal class BaseFish : MonoBehaviour
     movementFrozen = false;
     hasPose = false;
   }
+  #endregion
 
-  // --------------------------------------------------------
-  // VISUAL HELPERS
-  // --------------------------------------------------------
+  #region Visual helpers
 
   protected void FlipSprite(bool faceRight)
   {
@@ -1009,4 +1002,5 @@ internal class BaseFish : MonoBehaviour
 
   // World-space aim point for torpedo/laser visuals (same point the SHOOT reports).
   internal Vector3 GetAimPoint() => Playfield.ServerToWorld(AimServerPointAt(ServerClock.NowMs));
+  #endregion
 }

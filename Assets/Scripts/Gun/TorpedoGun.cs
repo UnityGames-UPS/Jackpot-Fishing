@@ -3,10 +3,14 @@ using UnityEngine;
 using UnityEngine.UI;
 using DG.Tweening;
 
+// The torpedo weapon. Lock mode: tap a fish to lock it and its kind, then fire until released.
+// No-lock mode: one torpedo per tap. FIRE goes out on launch, SHOOT on impact (TorpedoShot).
 internal class TorpedoGun : BaseGun
 {
+  private const float OwedShotGrace = 0.3f; // seconds past the cooldown an owed shot may still go out
+
   [Header("Recoil")]
-  [Tooltip("How far the gun kicks back when firing.")]
+  [Tooltip("How far the gun kicks back when firing (local units).")]
   [SerializeField] private float recoilDistance = 0.15f;
   [Tooltip("Seconds for the kick back.")]
   [SerializeField] private float recoilDuration = 0.08f;
@@ -23,37 +27,12 @@ internal class TorpedoGun : BaseGun
   [Tooltip("Seconds the muzzle flash stays fully on.")]
   [SerializeField] private float muzzleFadeInterval = 0.05f;
 
-  private bool isFiring;
-  // No-lock torpedo: one tap = one torpedo. A press that hasn't fired yet (e.g. tapped during the
-  // cooldown) still owes its torpedo after the finger lifts; firing it ends the press.
-  private bool pressShotOwed;
-  private bool stopAfterOwedShot;
-  private float owedShotDeadline;
-  private const float OwedShotGrace = 0.3f; // seconds past the cooldown an owed shot may still go out
-
-  // 🔑 Variant-level lock (gameplay)
-  private string lockedVariant;
-
-  // Instance-level lock (per shot). Fish are pooled, so the target is also checked by id:
-  // a released fish reused for a new spawn reads as no target.
-  private BaseFish target;
-  private string targetId;
-  private BaseFish CurrentTarget
-  {
-    get => target != null && target.Id == targetId ? target : null;
-    set { target = value; targetId = value != null ? value.Id : null; }
-  }
   [Header("Torpedo Fire Intervals")]
   [Tooltip("Seconds between torpedoes, used only until init sends the weapon's fireIntervalMs.")]
   [SerializeField] private float minFireCooldown = 0.25f;
   [Tooltip("Seconds before the lock can jump to another fish of the same kind.")]
   [SerializeField] private float variantSwitchCooldown = 0.35f;
-  private float nextAllowedFireTime;
-  private float nextAllowedVariantSwitchTime;
-  private Tween recoilTween;
-  private Tween muzzleTween;
-  private Image muzzleImage;
-  private Vector3 initialLocalPos;
+
   [Header("Torpedo Lock Visual")]
   [Tooltip("The lock-on ring shown on the target fish.")]
   [SerializeField] private RectTransform torpedoLockRect;
@@ -63,15 +42,57 @@ internal class TorpedoGun : BaseGun
   [SerializeField] private float torpedoLockScaleDuration = 0.2f;
   [Tooltip("Seconds for the lock ring to spin once.")]
   [SerializeField] private float torpedoLockRotateDuration = 1.25f;
+
   [Header("Torpedo Spawn Point")]
   [Tooltip("Where torpedoes start from.")]
   [SerializeField] private Transform torpedoSpawnPoint;
-  private LockRing lockRing;
+
+  private bool isFiring;
+  // No-lock torpedo: one tap = one torpedo. A press that hasn't fired yet (e.g. tapped during the
+  // cooldown) still owes its torpedo after the finger lifts; firing it ends the press.
+  private bool pressShotOwed;
+  private bool stopAfterOwedShot;
+  private float owedShotDeadline;
+
+  private string lockedVariant; // lock mode: the kind of fish the lock follows
+  // The fish being shot. Fish are pooled, so it's also checked by id: a released fish reused for
+  // a new spawn reads as no target.
+  private BaseFish target;
+  private string targetId;
   private Vector3 lastLockedPosition;
   private bool hasLastLockedPosition;
+  private LockRing lockRing;
 
+  private float nextAllowedFireTime;
+  private float nextAllowedVariantSwitchTime;
+  private Tween recoilTween;
+  private Tween muzzleTween;
+  private Image muzzleImage;
+  private Vector3 initialLocalPos;
 
-  // ---------------- INPUT ----------------
+  private BaseFish CurrentTarget
+  {
+    get => target != null && target.Id == targetId ? target : null;
+    set { target = value; targetId = value != null ? value.Id : null; }
+  }
+
+  internal void Awake()
+  {
+    initialLocalPos = transform.localPosition;
+    muzzleImage = muzzle.GetComponent<Image>();
+    if (muzzleImage != null)
+      muzzleImage.color = new Color(1f, 1f, 1f, 0f);
+    lockRing = new LockRing(torpedoLockRect, torpedoLockScaleMultiplier, torpedoLockScaleDuration, torpedoLockRotateDuration);
+  }
+
+  private void OnDisable()
+  {
+    StopAndClear();
+  }
+
+  internal override void Fire() { } // fires from Update while a target is held
+
+  #region Input
 
   // Lock mode: the lock is decided when the pointer is released. A valid fish becomes the new
   // lock (its variant too); empty space or an invalid fish clears the lock and stops firing.
@@ -140,8 +161,9 @@ internal class TorpedoGun : BaseGun
   {
     StopAndClear();
   }
+  #endregion
 
-  // ---------------- LOOP ----------------
+  #region Loop
 
   private void Update()
   {
@@ -162,7 +184,7 @@ internal class TorpedoGun : BaseGun
     if (IsFishValidForShot(CurrentTarget))
       RotateGun(CurrentTarget.GetAimPoint());
 
-    // 🆕 local cooldown (prevents machine gun)
+    // Local cooldown; the server also enforces fireIntervalMs.
     if (Time.time < nextAllowedFireTime)
       return;
 
@@ -178,13 +200,13 @@ internal class TorpedoGun : BaseGun
     FireAtCurrentTarget();
   }
 
-
   internal void StartFiring()
   {
     isFiring = true;
   }
+  #endregion
 
-  // ---------------- FIRE ----------------
+  #region Fire
 
   private void FireAtCurrentTarget()
   {
@@ -301,9 +323,9 @@ internal class TorpedoGun : BaseGun
       .AppendInterval(muzzleFadeInterval)
       .Append(muzzleImage.DOFade(0f, muzzleFadeOut));
   }
+  #endregion
 
-
-  // ---------------- TARGET RESOLUTION ----------------
+  #region Target resolution
 
   private BaseFish ResolveVariantTarget()
   {
@@ -350,8 +372,9 @@ internal class TorpedoGun : BaseGun
 
     return fish.IsVisibleInViewport;
   }
+  #endregion
 
-  // ---------------- BACKEND CALLBACK ----------------
+  #region Backend callback
 
   internal void OnFishKilled(BaseFish fish)
   {
@@ -411,21 +434,6 @@ internal class TorpedoGun : BaseGun
     ClearTorpedoLockVisual();
   }
 
-  internal void Awake()
-  {
-    initialLocalPos = transform.localPosition;
-    muzzleImage = muzzle.GetComponent<Image>();
-    if (muzzleImage != null)
-      muzzleImage.color = new Color(1f, 1f, 1f, 0f);
-    lockRing = new LockRing(torpedoLockRect, torpedoLockScaleMultiplier, torpedoLockScaleDuration, torpedoLockRotateDuration);
-  }
-
-  private void OnDisable()
-  {
-    StopAndClear();
-  }
-
-  internal override void Fire() { }
 
   private void MaintainLockTarget()
   {
@@ -468,4 +476,5 @@ internal class TorpedoGun : BaseGun
   private void UpdateTorpedoLockTarget(BaseFish target) => lockRing?.Track(target);
 
   private void ClearTorpedoLockVisual() => lockRing?.Clear();
+  #endregion
 }

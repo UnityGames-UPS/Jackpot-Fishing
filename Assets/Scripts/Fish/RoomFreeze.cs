@@ -1,13 +1,8 @@
 using System;
 
-// Room-wide fish freeze (ML-JF FREEZE, rolling: see MD/Frozenfeature.md). Only fish paths stop:
-// while frozen, held fish sample their path at HoldMs (ServerPath.IsHeldByFreeze). The server
-// stops its whole fish simulation, so that's every fish we have, including ones queued to spawn
-// later (a staggered formation wave): they stay unspawned until the unfreeze. ServerClock.NowMs
-// keeps running for bullets, SHOOT clientTs and everything else. On unfreeze FishManager shifts
-// the held fishes' spawnTime by the time they were held so they resume from the same spot.
-// Any player can extend a running freeze: the server keeps startTime and moves endTime later.
-// Not to be confused with BaseFish.movementFrozen, which holds a single fish during its death.
+// Room-wide fish freeze (FREEZE, rolling: any player can extend it). Every fish path holds at HoldMs,
+// queued spawns included; on unfreeze FishManager shifts their spawnTime so they resume in place.
+// ServerClock.NowMs keeps running for bullets and SHOOTs. Not BaseFish.movementFrozen (one dying fish).
 internal static class RoomFreeze
 {
   internal static bool IsFrozen { get; private set; }

@@ -165,7 +165,6 @@ internal class StarCoinSetView : MonoBehaviour
       onComplete?.Invoke(this);
   }
 
-
   private void SetCoinsScale(Vector3 scale)
   {
     for (int i = 0; i < coins.Count; i++)

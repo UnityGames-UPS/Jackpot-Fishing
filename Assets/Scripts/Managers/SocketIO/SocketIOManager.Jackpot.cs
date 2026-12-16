@@ -45,8 +45,7 @@ internal partial class SocketIOManager
     return false;
   }
 
-  // Payload shapes are unconfirmed (Bchanges.md / NewNewNewJFMD.md examples aren't exact), so every
-  // jackpot event logs its raw JSON at Info for capture.
+  // Every jackpot event logs its raw JSON at Info, so new payload shapes can be captured.
 
   private void OnJackpotPoolsUpdate(JObject payload)
   {

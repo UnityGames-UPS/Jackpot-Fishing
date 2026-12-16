@@ -17,11 +17,11 @@ internal class CrabTorpedoBulletView : MonoBehaviour
   [SerializeField] private float pulseAmount = 0.8f;
 
   [Header("Phase 2")]
-  [Tooltip("Speed of the second part, flying to the target.")]
+  [Tooltip("Speed of the second part, flying to the target (world units per second).")]
   [SerializeField] private float phase2Speed = 12f;
   [Tooltip("Safety limit: max seconds for the second part.")]
   [SerializeField] private float maxLifetime = 0.6f;
-  [Tooltip("Counts as a hit when this close to the target.")]
+  [Tooltip("Counts as a hit when this close to the target (world units).")]
   [SerializeField] private float hitDistance = 0.1f;
   [Tooltip("Part of the last flight where the torpedo shrinks back.")]
   [SerializeField, Range(0f, 1f)] private float phase2ScaleDownDistanceFactor = 0.2f;
@@ -29,7 +29,7 @@ internal class CrabTorpedoBulletView : MonoBehaviour
   [Header("Visuals")]
   [Tooltip("Back view frames, played while flying.")]
   [SerializeField] private Sprite[] backAnim;
-  [Tooltip("Frames per second for the torpedo animation.")]
+  [Tooltip("Torpedo frame speed: 1 = the whole loop in frameCount/24 s; higher is faster.")]
   [SerializeField] private float animSpeed = 19f;
   [Tooltip("How fast the torpedo turns to face the target (degrees per second).")]
   [SerializeField] private float rotationSpeed = 720f;

@@ -5,6 +5,8 @@ using UnityEngine;
 // coin blast where a fish died, and the rainbow win popup for big fish.
 internal class RewardEffectsManager : MonoBehaviour
 {
+  private const float DefaultFishWinTextSize = 100f;
+
   internal static RewardEffectsManager Instance;
 
   [Header("Win Text")]
@@ -16,9 +18,9 @@ internal class RewardEffectsManager : MonoBehaviour
   [SerializeField] private float gunWinTextSize = 75f;
 
   [Header("Floating Text")]
-  [Tooltip("Each text starts a random 0..this distance right of the anchor, so stacked texts don't overlap.")]
+  [Tooltip("Each text starts a random 0..this far right of the anchor (world units), so stacked texts don't overlap.")]
   [SerializeField] private float floatingTextJitterX = 0.5f;
-  [Tooltip("Each text starts a random 0..this distance above the anchor, so stacked texts don't overlap.")]
+  [Tooltip("Each text starts a random 0..this far above the anchor (world units), so stacked texts don't overlap.")]
   [SerializeField] private float floatingTextJitterY = 0.5f;
 
   [Header("Rainbow Win")]
@@ -29,8 +31,6 @@ internal class RewardEffectsManager : MonoBehaviour
   {
     Instance = this;
   }
-
-  private const float DefaultFishWinTextSize = 100f;
 
   private WinTextPool WinPool => winTextPool != null ? winTextPool : WinTextPool.Instance;
 

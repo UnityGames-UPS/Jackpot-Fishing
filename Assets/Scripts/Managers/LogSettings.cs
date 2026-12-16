@@ -6,31 +6,31 @@ using UnityEngine;
 internal class LogSettings : MonoBehaviour
 {
   [Header("Network")]
-  [Tooltip("Connect, disconnect, heartbeat, request failures")]
+  [Tooltip("Connect, disconnect, heartbeat, request failures.")]
   [SerializeField] private bool socket = true;
   [Tooltip("Raw inbound events and outbound requests. Verbose.")]
   [SerializeField] private bool payloads = false;
-  [Tooltip("time_sync samples and clock offset")]
+  [Tooltip("time_sync samples and clock offset.")]
   [SerializeField] private bool clock = false;
 
   [Header("Gameplay")]
-  [Tooltip("Fish spawn, kill, leave, release")]
+  [Tooltip("Fish spawn, kill, leave, release.")]
   [SerializeField] private bool fish = false;
-  [Tooltip("Bullet fire and SHOOT resolution")]
+  [Tooltip("Bullet fire and SHOOT resolution.")]
   [SerializeField] private bool bullets = false;
-  [Tooltip("Balance reservations, acks, server balance")]
+  [Tooltip("Server balance updates and acks.")]
   [SerializeField] private bool balance = false;
 
   [Header("UI & Lifecycle")]
   [Tooltip("Popups, buttons, panels.")]
   [SerializeField] private bool ui = true;
-  [Tooltip("Focus/visibility, orientation, JS bridge, exit")]
+  [Tooltip("Focus / visibility, orientation, JS bridge, exit.")]
   [SerializeField] private bool lifecycle = true;
 
   [Header("General")]
-  [Tooltip("Show warnings even when their category is off")]
+  [Tooltip("Show warnings even when their category is off.")]
   [SerializeField] private bool alwaysShowWarnings = true;
-  [Tooltip("Allow info logs in non-development builds. WebGL forwards every log to the host app, so keep this off for production.")]
+  [Tooltip("Info logs in non-development builds. Off for prod: each log costs time on phones.")]
   [SerializeField] private bool infoLogsInReleaseBuilds = false;
 
   private void Awake() => Apply();

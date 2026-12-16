@@ -6,18 +6,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// The jackpot wheel, for our own kills whose result carries killEffect.jackpotWheel (segments).
-// Flow: shots blocked and auto fishing paused at the trigger -> the rainbow ring pops in where the
-// fish died (when its coin blast plays), holds, flies to our seat's screen edge -> the ring shrinks
-// while the wheel grows there and spins -> "tap the screen" + countdown -> the first tap (or the
-// countdown running out) sends JACKPOT_WHEEL_SPIN -> the result stops the wheel on its slice ->
-// the slice pulses -> the wheel shrinks -> rainbow win popup + "+amount" text -> shots unblock a
-// moment later. A kill that pays a jackpot directly (no segments) never comes here.
-//
-// Stopping: only wheelSpinner (WheelInnerParts) turns, around its local z. The slots, the pointer
-// and the spinner all live in the wheel's local space, which OrientationChange never touches (it
-// turns the canvas wrappers above), so the same angles work in landscape and portrait-locked
-// layouts. Each slot's angle is read from its position at Awake; no colliders.
+// The jackpot wheel for our own wheel kills: ring intro, countdown, spin, stop on the server's slice,
+// then the win popup. Only WheelInnerParts turns; slot angles are read in the wheel's own space.
 internal class JackpotWheelManager : MonoBehaviour
 {
   internal static JackpotWheelManager Instance;
@@ -100,8 +90,9 @@ internal class JackpotWheelManager : MonoBehaviour
   [SerializeField] private float ringShrinkSeconds = 0.2f;
 
   [Header("Spin")]
-  [Tooltip("Seconds the wheel takes to grow in (and shrink away at the end).")]
+  [Tooltip("Seconds the wheel takes to grow in.")]
   [SerializeField] private float wheelShowSeconds = 0.25f;
+  [Tooltip("Seconds the wheel takes to shrink away at the end.")]
   [SerializeField] private float wheelHideSeconds = 0.3f;
   [Tooltip("Spin speed before the result (degrees per second, clockwise).")]
   [SerializeField] private float spinSpeed = 540f;

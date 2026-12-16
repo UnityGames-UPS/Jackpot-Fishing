@@ -5,16 +5,16 @@ using Spine.Unity;
 using UnityEngine;
 using UnityEngine.UI;
 
-// The fish tide overlay, started by game:formation_alert (game:fish_clear is gone: the server now
-// rushes the old fish off through their own spawn keyframes). A dim panel and the "school of fish
-// coming" banner fade in and hold, then a wave sweeps the screen right to left; once it covers the
-// banner, the banner and panel fade out under it. The wave is timed so that fade ends at the
-// tide's duration; the formation's fish follow.
-//
-// It also holds locked and auto fire during the rush (see "Shot hold" below): the server sends no warning,
-// but the rush is already in the old fish's keyframes, often 30 s ahead.
+// The fish tide (game:formation_alert): dim panel and banner, then a wave wipes them away; the
+// formation's fish follow. Also holds locked and auto fire while the old fish rush off, predicted
+// from their keyframes (the server sends no warning).
 internal class FishTideManager : MonoBehaviour
 {
+  // Two fish rush "at the same moment" when their rush starts are this close (live: within 10 ms).
+  private const double RushGroupWindowMs = 300;
+  // Rushes this far in the past are forgotten.
+  private const double RushForgetMs = 60000;
+
   internal static FishTideManager Instance;
 
   [Header("Dim Panel and Banner")]
@@ -59,11 +59,6 @@ internal class FishTideManager : MonoBehaviour
     Instance = this;
   }
 
-  private void Update()
-  {
-    UpdateShotHold();
-  }
-
   private void Start()
   {
     // The tide overlay must never swallow taps.
@@ -74,6 +69,11 @@ internal class FishTideManager : MonoBehaviour
       banner.blocksRaycasts = false;
     }
     Hide();
+  }
+
+  private void Update()
+  {
+    UpdateShotHold();
   }
 
   // durationSeconds <= 0: defaultDurationSeconds.
@@ -186,19 +186,8 @@ internal class FishTideManager : MonoBehaviour
   }
 
   #region Shot hold
-  // The server rushes every fish on screen off at one moment (T), a few times faster, through their
-  // game:fish_spawned keyframes, then sends game:formation_alert at about T. Shots at rushing fish
-  // only get refunded, so locked and auto fire holds from just before T until the first formation
-  // fish enters. Its fish_spawned arrives with the alert, but its spawnTime is about 10 s later,
-  // so the hold lasts until that spawnTime, not the event. Auto fishing pauses, the laser drops
-  // its beam and torpedo lock mode waits; their locks stay set and fire again after. Manual shots
-  // (normal gun, no-lock torpedo taps) are not held.
-
-  // Two fish rush "at the same moment" when their rush starts are this close (live: within 10 ms).
-  private const double RushGroupWindowMs = 300;
-  // Rushes this far in the past are forgotten.
-  private const double RushForgetMs = 60000;
-
+  // The server rushes every fish off at one moment (T) through their keyframes, then sends the alert.
+  // Locked and auto fire hold from just before T until the first formation fish's spawnTime.
   private sealed class RushFish
   {
     internal string id;

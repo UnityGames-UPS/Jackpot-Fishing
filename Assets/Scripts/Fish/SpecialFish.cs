@@ -15,7 +15,6 @@ internal class SpecialFish : BaseFish
     ReturnRingToPool();
   }
 
-
   private void AttachRing()
   {
     var pool = SpecialFishRingPool.Instance;

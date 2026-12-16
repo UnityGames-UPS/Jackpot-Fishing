@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using Newtonsoft.Json;
 using UnityEngine;
 
-// Wire contract for the ML-FG (server-authoritative fish game) backend.
-// Source of truth: the backend's reference client (Scripts/PHP/FishMock.php).
+// Wire contract for the ML-JF (server-authoritative fish game) backend. Live payloads win over any
+// doc: Scripts/JSONS holds the live config, a live game:init and a few captured samples.
 // All coordinates are server pixels: Playfield.Width (mapBounds, 1920) x 1080, origin top-left, y pointing down.
 
 internal static class MLFGEvents
@@ -19,7 +19,7 @@ internal static class MLFGEvents
   internal const string BalanceSync = "balance:sync";
   internal const string FishSpawned = "game:fish_spawned";
   internal const string FishDespawned = "game:fish_despawned";
-  // Fish tide: every listed fish is already gone server-side; no fish_despawned follows (School_Of_Fishes.md).
+  // Paused (no longer sent): old fish tide; the listed fish are gone server-side, no fish_despawned follows.
   internal const string FishClear = "game:fish_clear";
   internal const string ShotResult = "game:shot_result";
   internal const string BulletFired = "game:bullet_fired";
@@ -29,10 +29,10 @@ internal static class MLFGEvents
   internal const string LaserStopped = "game:laser_stopped";
   internal const string RoomFrozen = "game:room_frozen";
   internal const string RoomUnfrozen = "game:room_unfrozen";
-  // Electric cannon: any player's discharge (room broadcast). changes.md's game:energy_state_update
-  // isn't sent; the GET_ENERGY_STATE ack carries the charge.
+  // Electric cannon: any player's discharge (room broadcast). The charge comes in the GET_ENERGY_STATE
+  // ack (there is no energy_state_update event).
   internal const string EnergyBoostTriggered = "game:energy_boost_triggered";
-  // Jackpot (Bchanges.md §2, NewNewNewJFMD.md §3). Payload shapes unconfirmed: handlers log the raw JSON.
+  // Jackpot. Handlers log the raw JSON of each.
   internal const string JackpotPoolsUpdate = "game:jackpot_pools_update";
   internal const string JackpotWin = "game:jackpot_win";
   internal const string JackpotWheelTriggered = "game:jackpot_wheel_triggered";
@@ -510,7 +510,7 @@ public class LaserStoppedPayload
   public string targetFishId;
 }
 
-// game:fish_clear (School_Of_Fishes.md; no longer sent, see FishManager.ClearFish). reason is "formation_clear"; exitMs defaults to 2000.
+// game:fish_clear (paused, no longer sent; see FishManager.ClearFish). exitMs defaults to 2000.
 [Serializable]
 public class FishClearPayload
 {
@@ -638,7 +638,7 @@ public class JoinLevelAckPayload : MLFGInitData
   public string hall;
 }
 
-// ---------- Jackpot ----------
+// Jackpot
 
 // Tier ids: keys of jackpotConfig.tiers and jackpotPools, and jackpot_win's tier.
 internal static class MLFGJackpotTierIds
@@ -688,7 +688,7 @@ public class MLFGJackpotConfig
   public List<string> wheelEligibleFishes;
 }
 
-// game:jackpot_win, sent only to the winner. From NewNewNewJFMD.md §3, which may be outdated.
+// game:jackpot_win, sent only to the winner.
 [Serializable]
 public class JackpotWinPayload
 {

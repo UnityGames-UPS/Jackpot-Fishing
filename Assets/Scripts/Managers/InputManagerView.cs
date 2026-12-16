@@ -171,7 +171,6 @@ internal class InputManagerView : MonoBehaviour,
     GunManager.Instance.SetBulletFiring(true);
   }
 
-
   public void OnDrag(PointerEventData eventData)
   {
     if (!IsActivePointer(eventData))
@@ -201,7 +200,6 @@ internal class InputManagerView : MonoBehaviour,
     if (hitFish != null && hitFish != torpedoGun.GetLockedFish())
       torpedoGun.UpdateUnlockedFire(hitFish);
   }
-
 
   public void OnPointerUp(PointerEventData eventData)
   {
