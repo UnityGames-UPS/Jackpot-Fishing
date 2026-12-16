@@ -58,11 +58,6 @@ internal class BulletView : MonoBehaviour
   {
     if (bulletImage == null)
       bulletImage = GetComponent<Image>();
-    // Hits are tested in server space, not by physics.
-    if (TryGetComponent<Collider2D>(out var col))
-      col.enabled = false;
-    if (TryGetComponent<Rigidbody2D>(out var rb))
-      rb.bodyType = RigidbodyType2D.Kinematic;
   }
 
   internal void Fire(string id, Vector2 serverOrigin, Vector2 serverStart, Vector2 serverDirection, int maxBulletBounces, float? speed, int firedBetIndex)

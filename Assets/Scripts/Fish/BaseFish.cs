@@ -163,10 +163,6 @@ internal class BaseFish : MonoBehaviour
   protected virtual void Awake()
   {
     ResolveReferences();
-    // Picking uses the hit circles, so prefab colliders (the old hand-sized box) stay off: a
-    // moving static collider is physics' most expensive case.
-    foreach (var col in GetComponents<Collider2D>())
-      col.enabled = false;
   }
 
 #if UNITY_EDITOR
