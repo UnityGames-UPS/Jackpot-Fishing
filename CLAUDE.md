@@ -21,6 +21,8 @@ Backend sources, in `Assets/Scripts/`. The code and `Network/MLFGDtos.cs` are th
 - **Check with backend:** does `LASER_STOP` get an ack? The client waits for one; if none comes, each stop logs an ack timeout after 5 s.
 - No auto-reconnect, on purpose for now.
 
+**Decided against** (don't propose again): a null check on `ReceiveAuthToken`, changing the `AnimationSpeed` math, the Spine "invisible" update setting, moving `FishData` out of `FishManager.cs`, `FishTypes` name constants, profiler markers, template folders and asmdefs, ASTC/DXT build variants, splitting the canvas.
+
 ## Edit permissions
 
 | Area | Rule |

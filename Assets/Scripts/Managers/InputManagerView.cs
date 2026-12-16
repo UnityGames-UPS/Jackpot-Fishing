@@ -40,6 +40,8 @@ internal class InputManagerView : MonoBehaviour,
   private Vector2 moveAnchor;
 
   private static readonly List<HitCircle> circleScratch = new List<HitCircle>(8);
+  private static readonly List<int> orderA = new List<int>(16); // DrawnAbove scratch
+  private static readonly List<int> orderB = new List<int>(16);
   private static Camera cachedCamera;
   private static Camera MainCamera => cachedCamera != null ? cachedCamera : (cachedCamera = Camera.main);
 
@@ -365,10 +367,31 @@ internal class InputManagerView : MonoBehaviour,
       BaseFish fish = fishes[i];
       if (!fish.IsPickedAt(point, now))
         continue;
-      if (best == null || (fish.transform.parent == best.transform.parent && fish.transform.GetSiblingIndex() > best.transform.GetSiblingIndex()))
+      if (best == null || DrawnAbove(fish.transform, best.transform))
         best = fish;
     }
     return best;
+  }
+
+  // UI draws in hierarchy order, so the later one in the hierarchy is on top. Each fish type has
+  // its own pool parent, so compare the full sibling-index paths, not just the fish's own index.
+  private static bool DrawnAbove(Transform a, Transform b)
+  {
+    HierarchyOrder(a, orderA);
+    HierarchyOrder(b, orderB);
+    int n = Mathf.Min(orderA.Count, orderB.Count);
+    for (int i = 0; i < n; i++)
+      if (orderA[i] != orderB[i])
+        return orderA[i] > orderB[i];
+    return orderA.Count > orderB.Count;
+  }
+
+  private static void HierarchyOrder(Transform t, List<int> into)
+  {
+    into.Clear();
+    for (; t != null; t = t.parent)
+      into.Add(t.GetSiblingIndex());
+    into.Reverse();
   }
 
   private void UpdatePointer(Vector2 screenPos)

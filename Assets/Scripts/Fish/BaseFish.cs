@@ -649,10 +649,9 @@ internal class BaseFish : MonoBehaviour
   }
 
   // Runs the rest of the server path from where the fish is (stopped, swimming or already
-  // dashing), speedMultiplier times its average path speed, then releases it. maxSeconds > 0
-  // speeds it up further if needed so it reaches the path end within that time. Not hittable or
+  // dashing), speedMultiplier times its average path speed, then releases it. Not hittable or
   // pickable meanwhile (State Leaving).
-  internal void DashToPathEnd(float speedMultiplier, float maxSeconds = 0f)
+  internal void DashToPathEnd(float speedMultiplier)
   {
     if (State == FishState.Pooled || !IsServerDriven)
     {
@@ -663,8 +662,6 @@ internal class BaseFish : MonoBehaviour
     double start = Math.Max(0.0, dashProgress ?? frozenProgress ?? Path.ProgressAt(ServerClock.NowMs));
     double lifespanMs = Path.Lifespan > 0 ? Path.Lifespan : DefaultDashLifespanMs;
     double rate = Mathf.Max(0.01f, speedMultiplier) * 1000.0 / lifespanMs;
-    if (maxSeconds > 0f)
-      rate = Math.Max(rate, (1.0 - start) / maxSeconds);
 
     State = FishState.Leaving;
     exitStartedAt = Time.unscaledTime;
