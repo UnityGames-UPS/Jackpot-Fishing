@@ -60,7 +60,6 @@ public class SeatRig : MonoBehaviour
   internal int SeatIndex { get; private set; } = -1;
   internal string OccupantId { get; private set; }
   internal bool IsLocal { get; private set; }
-  internal bool IsOccupied => IsLocal || !string.IsNullOrEmpty(OccupantId);
   internal Vector2 ServerSeat { get; private set; }
 
   // Seats sit on the screen edge, but the rig's pivot is its center. Keep the gap to the edge

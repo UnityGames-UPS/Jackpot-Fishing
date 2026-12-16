@@ -1,15 +1,9 @@
 using UnityEngine;
 
-// SpecialFish class
+// A fish with a ring around it (SpecialFishRingPool), attached shortly after spawn.
 internal class SpecialFish : BaseFish
 {
   private SpecialFishRingView ringView;
-
-  internal override void Initialize(FishData data)
-  {
-    base.Initialize(data);
-    Invoke(nameof(AttachRing), 0.1f);
-  }
 
   protected override void OnServerSpawned()
   {

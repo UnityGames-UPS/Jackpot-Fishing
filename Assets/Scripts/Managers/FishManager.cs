@@ -212,7 +212,7 @@ internal class FishManager : MonoBehaviour
     {
       if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
         ClearFish(activeFishes.ConvertAll(f => f.Id), 2000, "mock");
-      OnFormationAlert("mock", 0f);
+      FishTideManager.Instance?.Play(0f);
     }
   }
 #endif
@@ -271,7 +271,7 @@ internal class FishManager : MonoBehaviour
       return null;
     }
 
-    fish.InitializeFromServer(CreateRuntimeData(template, dto.id, (int)dto.lifespan), path, dto.hitboxRadius, dto.segments);
+    fish.InitializeFromServer(CreateRuntimeData(template, dto.id, ), path, dto.hitboxRadius, dto.segments);
     Track(fish);
     FishTideManager.Instance?.OnFishSpawned(fish, dto, live); // fish tide rush in its keyframes
 
@@ -654,13 +654,6 @@ internal class FishManager : MonoBehaviour
     FreezeManager.Instance?.OnRoomFreezeEnded(true);
   }
 
-  // game:formation_alert: plays the tide overlay (dim, banner, wave wipe) over overlaySeconds
-  // (<= 0: FishTideManager.defaultDurationSeconds); the formation's fish arrive after it.
-  internal void OnFormationAlert(string message, float overlaySeconds)
-  {
-    FishTideManager.Instance?.Play(overlaySeconds);
-  }
-
   // A live spawn during the freeze (spawnTime at or after its start): not expected, so it's logged.
   private void WarnSpawnDuringFreeze(SpawnedFish dto, ServerPath path)
   {
@@ -771,7 +764,7 @@ internal class FishManager : MonoBehaviour
     return fishesData.Find(t => t != null && t.variant == variant);
   }
 
-  private FishData CreateRuntimeData(FishData template, string fishId, int duration)
+  private FishData CreateRuntimeData(FishData template, string fishId)
   {
     return new FishData
     {
@@ -786,8 +779,7 @@ internal class FishManager : MonoBehaviour
       coinBlastScaleMult = template.coinBlastScaleMult,
       winFontSize = template.winFontSize,
       fishType = template.fishType,
-      fishId = fishId,
-      duration = duration
+      fishId = fishId
     };
   }
 
@@ -1249,49 +1241,6 @@ internal class FishManager : MonoBehaviour
     };
   }
 
-  // --------------------------------------------------------
-  // OLD BACKEND (paused): spawns without a server path (fish do not move).
-  // --------------------------------------------------------
-
-  internal FishData ToFishData(Fish backendFish)
-  {
-    var baseData = FindTemplate(backendFish.variant);
-    return baseData != null ? CreateRuntimeData(baseData, backendFish.id, backendFish.lifespan) : null;
-  }
-
-  private FishType ParseFishType(string type)
-  {
-    return type.ToLower() switch
-    {
-      "normal" => FishType.Normal,
-      "special" => FishType.Special,
-      "golden" => FishType.Golden,
-      "effect" => FishType.Effect,
-      "immortal" => FishType.Immortal,
-      "jackpot_fish" => FishType.Jackpot_Fish,
-      "jackpot_dragon" => FishType.Jackpot_Dragon,
-      _ => FishType.Normal
-    };
-  }
-
-  internal BaseFish SpawnFishFromBackend(FishData data)
-  {
-    BaseFish fish = GetFishFromType(data.fishType);
-
-    if (fish == null)
-    {
-      GameLog.Error(LogCategory.Legacy, "Fish Not Found! " + data.variant);
-      return null;
-    }
-
-    fish.Initialize(data);
-
-    Track(fish);
-    return fish;
-  }
-
-
-
   internal IReadOnlyList<BaseFish> GetActiveFishes()
   {
     return activeFishes;
@@ -1322,8 +1271,6 @@ public class FishData
   public float coinBlastScaleMult = 1.8f;
   [Tooltip("Font size of the win text shown on this fish when it dies (0 = 100).")]
   public float winFontSize = 100f;
-  [Tooltip("Old backend: how long the fish lives (ms). Set by the server.")]
-  public int duration = 10000;
   [Tooltip("Which group the fish is in. Picks the pool and behavior.")]
   public FishType fishType = FishType.Normal;
   [Tooltip("Show a Spine animation instead of the swim frames.")]

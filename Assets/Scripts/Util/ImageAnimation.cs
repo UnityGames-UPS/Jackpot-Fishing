@@ -18,8 +18,6 @@ internal class ImageAnimation : MonoBehaviour
   public List<Sprite> textureArray;
   [Tooltip("The image that shows the frames. Empty = this object.")]
   public Image rendererDelegate;
-  [Tooltip("On = share the material with other images (faster).")]
-  public bool useSharedMaterial = true;
   [Tooltip("On = play again from the start when done.")]
   public bool doLoopAnimation = true;
   private int indexOfTexture;
@@ -213,13 +211,6 @@ internal class ImageAnimation : MonoBehaviour
   private void SetTextureOfIndex()
   {
     if (textureArray.Count == 0) return;
-    if (useSharedMaterial)
-    {
-      rendererDelegate.sprite = textureArray[indexOfTexture];
-    }
-    else
-    {
-      rendererDelegate.sprite = textureArray[indexOfTexture];
-    }
+    rendererDelegate.sprite = textureArray[indexOfTexture];
   }
 }

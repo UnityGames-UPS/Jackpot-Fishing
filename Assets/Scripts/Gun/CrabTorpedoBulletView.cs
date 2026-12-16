@@ -27,8 +27,6 @@ public class CrabTorpedoBulletView : MonoBehaviour
   [SerializeField, Range(0f, 1f)] private float phase2ScaleDownDistanceFactor = 0.2f;
 
   [Header("Visuals")]
-  [Tooltip("Side view frames. Not used right now.")]
-  [SerializeField] private Sprite[] sideAnim;
   [Tooltip("Back view frames, played while flying.")]
   [SerializeField] private Sprite[] backAnim;
   [Tooltip("Frames per second for the torpedo animation.")]
@@ -169,9 +167,6 @@ public class CrabTorpedoBulletView : MonoBehaviour
   {
     phase2StartPos = transform.position;
     phase2TotalDistance = Vector3.Distance(phase2StartPos, lastKnownTargetPos);
-
-    // anim.SetAnimationData(sideAnim, animSpeed, true);
-    // anim.StartAnimation();
 
     phase = Phase.Phase2;
     timer = 0f;

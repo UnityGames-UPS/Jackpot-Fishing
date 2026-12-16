@@ -31,7 +31,6 @@ public class BulletView : MonoBehaviour
   [SerializeField] private Color fishDamageColor;
 
   internal static int InFlight { get; private set; } // own bullets only
-  internal static int RemoteInFlight { get; private set; }
 
   // Opponent bullets in flight, so the server's shot_result can end them by bulletId.
   private static readonly Dictionary<string, BulletView> remoteById = new();
@@ -85,7 +84,6 @@ public class BulletView : MonoBehaviour
     SetTier(firedTier);
     origin = serverStart;
     Launch(id, serverStart, serverDirection, maxBulletBounces, speed);
-    RemoteInFlight++;
     if (!string.IsNullOrEmpty(id))
       remoteById[id] = this;
 
@@ -282,9 +280,7 @@ public class BulletView : MonoBehaviour
     if (remote && bulletId != null && remoteById.TryGetValue(bulletId, out var tracked) && tracked == this)
       remoteById.Remove(bulletId);
 
-    if (remote)
-      RemoteInFlight = Mathf.Max(0, RemoteInFlight - 1);
-    else
+    if (!remote)
       InFlight = Mathf.Max(0, InFlight - 1);
   }
 
@@ -306,16 +302,5 @@ public class BulletView : MonoBehaviour
       GameLog.Warn(LogCategory.Bullet, $"{bulletId} disabled before resolving; no SHOOT was sent");
     active = false;
     ReleaseCount();
-  }
-
-  // Old-backend physics hit (legacy-spawned fish only). Server-driven fish never reach this.
-  internal void OnFishHit(BaseFish fish)
-  {
-    if (!active)
-      return;
-
-    HitMarkerPool.Instance.GetFromPool().Play(transform.position, tier);
-    StartCoroutine(fish.DamageAnimation(fishDamageColor));
-    Finish();
   }
 }

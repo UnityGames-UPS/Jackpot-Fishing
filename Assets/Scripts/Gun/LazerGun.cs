@@ -319,7 +319,6 @@ public class LazerGun : BaseGun
     laserImpactBGAnimation.sizeDelta = impactBgInitSize * typeScale * fishScale;
     laserImpactAnimation.sizeDelta = impactInitSize * typeScale * fishScale * impactScaleFactor;
     impactScaleType = LockedFish.data.fishType;
-    // Debug.Log($"Lazer Impact Scale updated for {LockedFish.data.fishType}: type={typeScale} fish={fishScale}");
   }
 
   internal bool IsFishValidForBeam(BaseFish fish)
@@ -509,7 +508,4 @@ public class LazerGun : BaseGun
     LockedFish = null;
     lockedFishRect = null;
   }
-
-  // Old-backend hit result (LegacyHitResultHandler). ML-FG shots are paced by fireIntervalMs.
-  internal void OnHitResult() { }
 }

@@ -115,8 +115,6 @@ public class TorpedoGun : BaseGun
     StartFiring();
   }
 
-  internal bool IsFiring => isFiring;
-
   // Pointer released. A press that hasn't fired yet still sends its one torpedo, as soon as the
   // cooldown allows (or gives up shortly after, if it can't: no balance, rate-limit pause).
   internal void StopFiring()

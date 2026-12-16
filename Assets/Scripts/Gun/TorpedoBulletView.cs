@@ -89,8 +89,6 @@ public class TorpedoBulletView : MonoBehaviour
   [SerializeField, Range(0f, 1f)] float phase2ScaleDownDistanceFactor = 0.2f;
 
   [Header("Visuals")]
-  [Tooltip("Side view frames. Not used right now.")]
-  [SerializeField] Sprite[] sideAnim;
   [Tooltip("Back view frames, played while flying.")]
   [SerializeField] Sprite[] backAnim;
   [Tooltip("Frames per second for the torpedo animation.")]

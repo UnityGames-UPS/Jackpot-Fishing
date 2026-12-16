@@ -89,7 +89,6 @@ internal class BaseFish : MonoBehaviour
   private float pendingDeathSince;
   // Torpedoes still flying at this fish.
   internal int ActiveTorpedoCount { get; private set; }
-  private readonly List<Action> onNextTorpedoImpact = new List<Action>();
 
   // Shorthands for State checks.
   internal bool isDespawning => State != FishState.Alive;
@@ -781,16 +780,7 @@ internal class BaseFish : MonoBehaviour
   // TORPEDO BOOKKEEPING
   // --------------------------------------------------------
 
-  internal virtual void OnTorpedoImpact()
-  {
-    if (onNextTorpedoImpact.Count == 0)
-      return;
-
-    var callbacks = onNextTorpedoImpact.ToArray();
-    onNextTorpedoImpact.Clear();
-    for (int i = 0; i < callbacks.Length; i++)
-      callbacks[i]?.Invoke();
-  }
+  internal virtual void OnTorpedoImpact() { }
 
   internal void RegisterIncomingTorpedo()
   {
@@ -814,9 +804,7 @@ internal class BaseFish : MonoBehaviour
   private void ResetDeathState()
   {
     PendingVisualDeath = false;
-    deathCause = DeathCause.None;
     ActiveTorpedoCount = 0;
-    onNextTorpedoImpact.Clear();
   }
 
   internal virtual void ResetFish()
@@ -1021,56 +1009,4 @@ internal class BaseFish : MonoBehaviour
 
   // World-space aim point for torpedo/laser visuals (same point the SHOOT reports).
   internal Vector3 GetAimPoint() => Playfield.ServerToWorld(AimServerPointAt(ServerClock.NowMs));
-
-  // --------------------------------------------------------
-  // OLD BACKEND (used only by LegacyHitResultHandler, which nothing calls; kept so it compiles)
-  // --------------------------------------------------------
-
-  internal enum DeathCause
-  {
-    None,
-    Torpedo,
-    Bullet,
-    Lazer,
-    ServerCleanup
-  }
-
-  internal DeathCause deathCause = DeathCause.None;
-
-  // Old name for the release callback. Assigning replaces any callbacks already registered.
-  internal Action OnFishDespawned
-  {
-    get => released;
-    set => released = value;
-  }
-
-  // Old-backend spawn: visuals only, no path, so the fish doesn't move. ML-JF spawns use
-  // InitializeFromServer.
-  internal virtual void Initialize(FishData data)
-  {
-    Path = null;
-    SetSegments(0f, null); // default circle so the fish stays pickable
-    BeginLife(data);
-  }
-
-  internal void Die()
-  {
-    PendingVisualDeath = false;
-    Kill();
-  }
-
-  // Runs onReady now, or at the next torpedo impact if torpedoes are still flying at this fish.
-  internal void WaitForLastTorpedo(Action onReady, float timeout)
-  {
-    if (onReady == null)
-      return;
-
-    if (ActiveTorpedoCount <= 0)
-    {
-      onReady.Invoke();
-      return;
-    }
-
-    onNextTorpedoImpact.Add(onReady);
-  }
 }

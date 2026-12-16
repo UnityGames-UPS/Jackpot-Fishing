@@ -7,10 +7,9 @@ internal enum LogCategory
   Clock,     // time_sync samples and offset
   Fish,      // spawn, kill, leave, release
   Bullet,    // fire and SHOOT resolution (hit / miss)
-  Balance,   // ledger reservations, acks, server balance updates
+  Balance,   // server balance updates and acks
   UI,        // popups, sound, buttons
-  Lifecycle, // focus / visibility, orientation, JS bridge, exit
-  Legacy     // paused old-backend features
+  Lifecycle  // focus / visibility, orientation, JS bridge, exit
 }
 
 // Category-filtered logging. Toggle categories in one place with the LogSettings component.

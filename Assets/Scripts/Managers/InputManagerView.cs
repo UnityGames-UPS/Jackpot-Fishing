@@ -118,7 +118,7 @@ public class InputManagerView : MonoBehaviour,
       return false;
 
     pointerHeld = true;
-    lastPointerScreenPos = AdjustScreenPos(eventData.position);
+    lastPointerScreenPos = eventData.position;
     if (auto.IsDirectional)
     {
       UpdatePointer(eventData.position);
@@ -208,7 +208,7 @@ public class InputManagerView : MonoBehaviour,
     if (!IsActivePointer(eventData))
       return;
 
-    EndPress(AdjustScreenPos(eventData.position));
+    EndPress(eventData.position);
   }
 
   // Ends the press as if released, but leaves any lock as it is. Also used when the page loses
@@ -381,34 +381,13 @@ public class InputManagerView : MonoBehaviour,
 
   private void UpdatePointer(Vector2 screenPos)
   {
-    lastPointerScreenPos = AdjustScreenPos(screenPos);
+    lastPointerScreenPos = screenPos;
     // Only the normal gun follows the pointer; the torpedo and laser turn toward their target
     // while they are actually shooting.
     if (GunManager.Instance.currentGun is SimpleGun)
       GunManager.Instance.UpdateAim(lastPointerScreenPos);
     SetCrosshairActive(true);
     UpdateCrosshairPosition(lastPointerScreenPos);
-  }
-
-  private Vector2 AdjustScreenPos(Vector2 screenPos)
-  {
-    if (OrientationChange.Instance == null || OrientationChange.Instance.IsLandscape)
-      return screenPos;
-
-    Camera mainCamera = Camera.main;
-    if (mainCamera == null)
-      return screenPos;
-
-    Vector3 viewportPos = mainCamera.ScreenToViewportPoint(screenPos);
-
-    // Keep axes aligned with touch; just map into the camera's pixel rect.
-    float rotatedX = viewportPos.x;
-    float rotatedY = viewportPos.y;
-
-    return new Vector2(
-      rotatedX * mainCamera.pixelWidth,
-      rotatedY * mainCamera.pixelHeight
-    );
   }
 
   // Auto fishing's directional aim point (server px) shown with the tap crosshair.

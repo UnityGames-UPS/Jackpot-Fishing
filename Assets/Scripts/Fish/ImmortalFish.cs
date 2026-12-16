@@ -18,11 +18,6 @@ internal class ImmortalFish : BaseFish
   // World position of the bucket origin, on the fish's back.
   internal Vector3 BucketOriginWorld => transform.TransformPoint(bucketOrigin);
 
-  internal void SetBucketAnimPlaying(bool isPlaying)
-  {
-    BucketAnimPlaying = isPlaying;
-  }
-
   // Treasure bowl win: the bucket jumps out of the turtle's back. One at a time per fish.
   internal void PlayTreasureBucket()
   {
@@ -46,13 +41,6 @@ internal class ImmortalFish : BaseFish
         BucketAnimPlaying = false;
     });
   }
-  internal override void Initialize(FishData data)
-  {
-    base.Initialize(data);
-    StartSquidPulse();
-  }
-
-  // ML-JF spawns go through InitializeFromServer, which never calls Initialize.
   protected override void OnServerSpawned()
   {
     StartSquidPulse();

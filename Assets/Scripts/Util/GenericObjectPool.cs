@@ -41,7 +41,6 @@ public class GenericObjectPool<T> : MonoBehaviour where T : MonoBehaviour
 
   internal virtual T CreateNewPooledItem()
   {
-    // print("Creating new pooled item as pool is empty.");
     T newItem = Instantiate(PrefabToPool, this.transform);
     newItem.transform.SetParent(ParentTransform, false);
     ItemsInUse.Add(newItem);

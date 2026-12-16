@@ -27,10 +27,6 @@ internal class LogSettings : MonoBehaviour
   [Tooltip("Focus/visibility, orientation, JS bridge, exit")]
   [SerializeField] private bool lifecycle = true;
 
-  [Header("Paused Features")]
-  [Tooltip("Logs from the old backend code.")]
-  [SerializeField] private bool legacy = false;
-
   [Header("General")]
   [Tooltip("Show warnings even when their category is off")]
   [SerializeField] private bool alwaysShowWarnings = true;
@@ -52,7 +48,6 @@ internal class LogSettings : MonoBehaviour
     toggles[(int)LogCategory.Balance] = balance;
     toggles[(int)LogCategory.UI] = ui;
     toggles[(int)LogCategory.Lifecycle] = lifecycle;
-    toggles[(int)LogCategory.Legacy] = legacy;
 
     bool allowInfo = Debug.isDebugBuild || infoLogsInReleaseBuilds;
     GameLog.Configure(toggles, alwaysShowWarnings, allowInfo);

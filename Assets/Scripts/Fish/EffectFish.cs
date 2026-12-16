@@ -183,12 +183,9 @@ internal class EffectFish : BaseFish
   private bool blueFishCoinBlastPlayed;
   private BaseFish blueFishLastTarget;
   private List<BaseFish> blueFishEffectTargets = new List<BaseFish>();
-  private readonly List<float> pendingEffectBonusWins = new List<float>();
-  private float pendingEffectTotalBet;
-  private int rockCrabBonusWinIndex;
   private int rockCrabTorpedoFiredCount;
 
-  // Set per kill by PlayServerKillEffect. Defaults suit the legacy callers (own kill, no extras).
+  // Set per kill by PlayServerKillEffect.
   private bool effectIsOwn = true;                                  // coins and win only for our kills
   private readonly List<BaseFish> damagedFishes = new List<BaseFish>(); // MISS_GATE splash fish
   // Fish this effect kills, with their ids (fish are pooled). If the effect ends early (this fish
@@ -238,13 +235,6 @@ internal class EffectFish : BaseFish
     damagedFishes.Clear();
   }
 
-  internal override void Initialize(FishData data)
-  {
-    base.Initialize(data);
-    SetupEffectVisuals();
-  }
-
-  // ML-JF spawns go through InitializeFromServer, which never calls Initialize.
   protected override void OnServerSpawned()
   {
     SetupEffectVisuals();
@@ -254,9 +244,6 @@ internal class EffectFish : BaseFish
   {
     pendingWinAmount = 0f;
     effectCoins = null;
-    pendingEffectBonusWins.Clear();
-    pendingEffectTotalBet = 0f;
-    rockCrabBonusWinIndex = 0;
     rockCrabTorpedoFiredCount = 0;
     UpdateRockCrabTorpedoVisual(data.variant == RockCrabVariant);
     StartBubbleCrabWhirlpool();
@@ -311,9 +298,6 @@ internal class EffectFish : BaseFish
     UpdateRockCrabTorpedoVisual(false);
     pendingWinAmount = 0f;
     effectCoins = null;
-    pendingEffectBonusWins.Clear();
-    pendingEffectTotalBet = 0f;
-    rockCrabBonusWinIndex = 0;
     rockCrabTorpedoFiredCount = 0;
     effectIsOwn = true;
     damagedFishes.Clear();
@@ -903,14 +887,6 @@ internal class EffectFish : BaseFish
 
   internal bool IsTorpedoTargetable =>
     !rockCrabDeathActive && !rockCrabFinishing && !rockCrabEscaping;
-    
-  internal bool IgnoreExpiredCleanup =>
-    PendingVisualDeath ||
-    bubbleCrabDeathActive ||
-    blueFishDeathActive ||
-    rockCrabDeathActive ||
-    rockCrabFinishing ||
-    rockCrabEscaping;
 
   private IEnumerator WaitForIncomingTorpedos()
   {
@@ -1625,28 +1601,6 @@ internal class EffectFish : BaseFish
     RewardEffectsManager.Instance?.PlayFishWinText(ColliderMidPoint, data, amount);
     // Gun text once every coin set this effect launched has landed (torpedo impacts included).
     (effectCoins ?? new CoinArrivalGroup()).SetWin(amount);
-  }
-
-  internal void SetPendingEffectBonusWins(List<float> bonusWins, float totalBet)
-  {
-    pendingEffectBonusWins.Clear();
-    if (bonusWins != null)
-      pendingEffectBonusWins.AddRange(bonusWins);
-    pendingEffectTotalBet = totalBet;
-    rockCrabBonusWinIndex = 0;
-  }
-
-  private float GetNextRockCrabBonusWin()
-  {
-    if (pendingEffectBonusWins.Count == 0)
-      return 0f;
-
-    if (rockCrabBonusWinIndex >= pendingEffectBonusWins.Count)
-      return 0f;
-
-    float amount = pendingEffectBonusWins[rockCrabBonusWinIndex];
-    rockCrabBonusWinIndex++;
-    return amount;
   }
 
   private void StartBubbleCrabWhirlpoolImage()

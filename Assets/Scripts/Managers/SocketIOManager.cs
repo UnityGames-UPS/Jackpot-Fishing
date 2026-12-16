@@ -37,11 +37,9 @@ public class SocketIOManager : MonoBehaviour
   [Tooltip("Max seconds to wait for the first clock sync before showing fish.")]
   [SerializeField] private float clockSyncWait = 2f; // max wait for the first clock sync before processing fish events
 
-  [Header("Paused features (old backend)")]
+  [Header("Session")]
   [Tooltip("Bet values for this hall. Filled from the server on init.")]
   [SerializeField] internal List<float> bets = new();
-  [Tooltip("Old backend fish payout data. Paused.")]
-  [SerializeField] internal List<InitFishGroup> initFishes;
 
   // Bet multipliers per gun (0: normal 1: torpedo 2: laser), from init's weapons.*.cost.
   // Defaults apply until init sends a cost for that weapon.
@@ -1380,7 +1378,8 @@ public class SocketIOManager : MonoBehaviour
     double ms = alert?.startInMs ?? 0;
     GameLog.Info(LogCategory.Fish, WithJson(
       $"Formation alert: {alert?.message} (overlay {(ms > 0 ? "startInMs " + ms.ToString("0") : "Inspector duration")})", inboundJson));
-    FishManager.Instance?.OnFormationAlert(alert?.message, (float)(ms / 1000.0));
+    // The tide overlay (dim, banner, wave) over startInMs (0 = its Inspector duration); the formation's fish arrive after it.
+    FishTideManager.Instance?.Play((float)(ms / 1000.0));
     FishTideManager.Instance?.OnFormationAlert(); // holds shots if the keyframes didn't already
   }
 
@@ -1752,12 +1751,6 @@ public class SocketIOManager : MonoBehaviour
       catch (JsonException) { return null; }
     }
     return token as JObject;
-  }
-
-  // Old-backend HIT request, still called by legacy fish code. Not supported by ML-FG.
-  internal void SendHitEvent(string FishId, string WeaponType, string variant = "")
-  {
-    GameLog.Warn(LogCategory.Legacy, $"SendHitEvent ignored: '{WeaponType}' is not supported by the ML-FG backend yet");
   }
 
   // --------------------------------------------------------
