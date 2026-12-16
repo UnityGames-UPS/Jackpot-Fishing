@@ -19,15 +19,12 @@ internal partial class SocketIOManager : MonoBehaviour
   internal static SocketIOManager Instance;
   [Tooltip("Full-screen cover that blocks taps while connecting.")]
   [SerializeField] private GameObject blocker;
-  private SocketManager mainSocketManager;
-  private Socket gameSocket;
   [Tooltip("Talks to the web page / app that hosts the game.")]
   [FormerlySerializedAs("JSManager")]
   [SerializeField] internal JSFunctCalls jsManager;
   [Tooltip("Editor only: server address to connect to.")]
   [FormerlySerializedAs("TestSocketURI")]
   [SerializeField] private string testSocketURI = "https://devrealtime.dingdinghouse.com/";
-  private string socketURI;
   [Tooltip("Editor only: login token for the test server.")]
   [SerializeField] private string testToken;
 
@@ -58,7 +55,10 @@ internal partial class SocketIOManager : MonoBehaviour
   };
   internal HashSet<string> TorpedoIneligibleFishes { get; private set; } = new(DefaultTorpedoIneligibleFishes);
 
-  protected string gameNamespace = "playground-multiplayer";
+  private SocketManager mainSocketManager;
+  private Socket gameSocket;
+  private string socketURI;
+  private string gameNamespace = "playground-multiplayer";
   private string myAuth = null;
   internal bool isLoaded = false;
   private bool isExiting = false;

@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using DG.Tweening;
 using TMPro;
@@ -118,7 +119,7 @@ internal class WinTextPopup : MonoBehaviour
       pool.StartCoroutine(ReturnNextFrame(pool));
   }
 
-  private System.Collections.IEnumerator ReturnNextFrame(WinTextPool pool)
+  private IEnumerator ReturnNextFrame(WinTextPool pool)
   {
     yield return null;
     if (this != null && tween == null)

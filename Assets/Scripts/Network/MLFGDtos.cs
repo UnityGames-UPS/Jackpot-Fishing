@@ -19,7 +19,6 @@ internal static class MLFGEvents
   internal const string BalanceSync = "balance:sync";
   internal const string FishSpawned = "game:fish_spawned";
   internal const string FishDespawned = "game:fish_despawned";
-  // Paused (no longer sent): old fish tide; the listed fish are gone server-side, no fish_despawned follows.
   internal const string ShotResult = "game:shot_result";
   internal const string BulletFired = "game:bullet_fired";
   internal const string FormationAlert = "game:formation_alert";

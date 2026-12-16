@@ -2,6 +2,8 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 
+// Seat rigs (one SeatRig per server seat), the local rig's guns and fire loop, aiming, and
+// opponents' joins, leaves and shots.
 internal class GunManager : MonoBehaviour
 {
   private const float SeatMatchTolerance = 2f; // server px, when matching a shot origin to a seat

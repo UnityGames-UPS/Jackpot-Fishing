@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
+// Pool for any spawnable MonoBehaviour. Unity can't serialize generics, so each type gets a
+// one-line wrapper in WrapperPoolScripts. Return items with ReturnToPool, never Destroy.
 internal class GenericObjectPool<T> : MonoBehaviour where T : MonoBehaviour
 {
   [Header("Object Pool Settings")]

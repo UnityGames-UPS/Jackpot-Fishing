@@ -1,5 +1,6 @@
 using UnityEngine;
 
+// Log categories, toggled on the LogSettings component (see GameLog below).
 internal enum LogCategory
 {
   Socket,    // connect / disconnect / heartbeat / request failures

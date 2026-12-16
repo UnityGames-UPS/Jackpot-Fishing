@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
+// A torpedo fired by the torpedo crab (torpedo_crab) at a position: launch, then fly to it.
 [RequireComponent(typeof(ImageAnimation))]
 internal class CrabTorpedoBulletView : MonoBehaviour
 {

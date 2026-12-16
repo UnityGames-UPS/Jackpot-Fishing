@@ -5,6 +5,7 @@ using UnityEngine.UI;
 using System;
 using DG.Tweening;
 
+// Sprite-frame animation on a UI Image (fish, torpedoes, effects).
 internal class ImageAnimation : MonoBehaviour
 {
   internal enum ImageState

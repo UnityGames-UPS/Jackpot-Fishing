@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using DG.Tweening;
 
+// One bubble of the bubble crab's whirlpool: spirals in to the center, then goes back to its pool.
 internal class BubbleWhirlpoolBubble : MonoBehaviour
 {
   [Tooltip("How big the bubble gets at its largest (x its normal size).")]

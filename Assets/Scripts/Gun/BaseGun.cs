@@ -1,5 +1,6 @@
 using UnityEngine;
 
+// Base for every gun: muzzle lookup and clamped aiming. Each gun fires its own way (Fire).
 internal abstract class BaseGun : MonoBehaviour
 {
   // The gun's first child, looked up once (the laser reads it every frame).

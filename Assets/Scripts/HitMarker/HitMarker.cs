@@ -2,6 +2,7 @@ using UnityEngine;
 using DG.Tweening;
 using UnityEngine.UI;
 
+// The marker shown where a bullet hits a fish, coloured by the bullet's bet tier.
 internal class HitMarker : MonoBehaviour
 {
   [Tooltip("The hit marker image.")]

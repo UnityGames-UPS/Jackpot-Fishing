@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
+// The bubble crab's (sea_anemone) whirlpool: spawns bubbles around the fish that spiral inward.
 internal class BubbleWhirlpoolController : MonoBehaviour
 {
   [Header("Pool")]

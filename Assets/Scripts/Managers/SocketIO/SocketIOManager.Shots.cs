@@ -76,8 +76,9 @@ internal partial class SocketIOManager
         RewardEffectsManager.Instance.PlayRefundText((float)(result.payout ?? result.amount ?? 0));
         GunManager.Instance?.OnTargetLost(result.targetFishId ?? result.fishId);
       }
-      GameLog.Info(LogCategory.Balance, WithJson(
-        $"REFUND {result.weaponType} {result.bulletId} -> {result.targetFishId ?? result.fishId} payout {result.payout ?? 0:N2} (own={ownShot})", inboundJson));
+      if (GameLog.IsOn(LogCategory.Balance))
+        GameLog.Info(LogCategory.Balance, WithJson(
+          $"REFUND {result.weaponType} {result.bulletId} -> {result.targetFishId ?? result.fishId} payout {result.payout ?? 0:N2} (own={ownShot})", inboundJson));
     }
     // Immortal and special fish are paid but keep swimming.
     else if (result.outcome == MLFGShotOutcome.Reward || (result.outcome == MLFGShotOutcome.Kill && result.isDespawned == false))
@@ -120,7 +121,7 @@ internal partial class SocketIOManager
     double? shooterBalance = result.ShooterBalance;
     if (ownShot && shooterBalance.HasValue)
       BetBalanceManager.Instance.ApplyServerBalance(shooterBalance.Value);
-    else if (shooterBalance.HasValue)
+    else if (shooterBalance.HasValue && GameLog.IsOn(LogCategory.Balance)) // every opponent shot: skip the JSON when it won't print
       GameLog.Info(LogCategory.Balance, WithJson($"Ignored balance {shooterBalance.Value:N2} from shooter {result.shooterId} (we are {UserId})", inboundJson));
   }
 

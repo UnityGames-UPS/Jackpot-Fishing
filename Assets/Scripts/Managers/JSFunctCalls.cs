@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using UnityEngine;
 
+// C# side of the JS bridge (CustomJsLib.jslib): messages to the host page and the visibility listener.
 internal class JSFunctCalls : MonoBehaviour
 {
   [DllImport("__Internal")] private static extern void SendPostMessage(string message);

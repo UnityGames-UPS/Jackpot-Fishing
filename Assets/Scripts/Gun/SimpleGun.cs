@@ -2,6 +2,9 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 using DG.Tweening;
+
+// The normal gun: bouncing bullets (BulletView), FIRE on launch and SHOOT on hit, with recoil
+// and a muzzle flash. Its art follows the bet tier.
 internal class SimpleGun : BaseGun
 {
   [Header("Recoil")]

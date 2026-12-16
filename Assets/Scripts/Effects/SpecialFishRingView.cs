@@ -1,4 +1,6 @@
 using UnityEngine;
+
+// The spinning ring that follows a special fish.
 internal class SpecialFishRingView : MonoBehaviour
 {
   [Tooltip("Seconds for the ring to spin once.")]

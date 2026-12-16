@@ -1,5 +1,6 @@
 using System;
 
+// The jackpot dragon (FishType.Jackpot_Dragon).
 internal class JackpotDragon : BaseFish
 {
   // The rig's death animation (FishData.spine.deathAnimation), then the fade. Without Spine it

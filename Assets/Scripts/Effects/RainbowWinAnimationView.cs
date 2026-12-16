@@ -5,6 +5,7 @@ using Spine.Unity;
 using TMPro;
 using UnityEngine;
 
+// The rainbow win popup: the killed fish (sprite or Spine) on a spinning rainbow, with the win amount.
 internal class RainbowWinAnimationView : MonoBehaviour
 {
   [Header("Animations")]

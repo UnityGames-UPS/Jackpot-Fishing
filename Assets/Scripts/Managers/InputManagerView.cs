@@ -1,31 +1,38 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+
+// Pointer input on the playfield: aims and fires the current gun, and applies the tap / drag rules
+// for picking and locking fish (torpedo, laser). One pointer drives the guns at a time.
 internal class InputManagerView : MonoBehaviour,
     IPointerDownHandler,
     IDragHandler,
     IPointerUpHandler
 {
+  private const int NoPointer = int.MinValue;
+  private const float GhostMouseWindow = 0.5f; // seconds after a touch ends in which mouse events are ignored
+
   internal static InputManagerView Instance;
-  private Vector2 lastPointerScreenPos;
-  private bool pointerHeld;
+
   [Tooltip("The aim crosshair.")]
   [SerializeField] private RectTransform crosshairRect;
   [Tooltip("Canvas the crosshair is on. Empty = found from the crosshair.")]
   [SerializeField] private Canvas crosshairCanvas;
 
+  // Fractions of the screen's short side, so the feel is the same on desktop and high-DPI phones.
   [Header("Tap / Drag")]
-  [Tooltip("Laser / locked torpedo: a press shorter than this (seconds) counts as a tap, and locks the fish that was under the pointer when it was pressed.")]
+  [Tooltip("Laser / locked torpedo: a press shorter than this (seconds) is a tap and locks the fish pressed.")]
   [SerializeField] private float tapMaxDuration = 0.25f;
-  [Tooltip("How far the pointer must move to count as a deliberate move, as a fraction of the screen's short side (so it's the same physical feel on desktop and on high-DPI phones). Below it: still a tap, and the no-lock torpedo won't retarget.")]
+  [Tooltip("Move needed to count as deliberate (part of the short side). Below it: a tap, no torpedo retarget.")]
   [SerializeField] private float moveThreshold = 0.03f;
-  [Tooltip("Touch only: a finger that just misses a fish still picks the nearest one within this distance, as a fraction of the screen's short side. 0 = exact picking, like the mouse.")]
+  [Tooltip("Touch only: a near miss picks the nearest fish within this (part of the short side). 0 = exact.")]
   [SerializeField] private float touchPickSlack = 0.035f;
+
+  private Vector2 lastPointerScreenPos;
+  private bool pointerHeld;
 
   // Only one pointer drives the guns. Other fingers (a second touch, a palm) are ignored until it
   // lifts, and so are emulated mouse events that some mobile browsers send right after a touch.
-  private const int NoPointer = int.MinValue;
-  private const float GhostMouseWindow = 0.5f; // seconds after a touch ends in which mouse events are ignored
   private int activePointerId = NoPointer;
   private float lastTouchEndTime = -10f;
 

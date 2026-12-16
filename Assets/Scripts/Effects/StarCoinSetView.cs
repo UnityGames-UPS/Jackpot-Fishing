@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 
+// A set of star coins: pop in, then fly to the end point, one after another.
 internal class StarCoinSetView : MonoBehaviour
 {
   [Tooltip("The coins in this set.")]
