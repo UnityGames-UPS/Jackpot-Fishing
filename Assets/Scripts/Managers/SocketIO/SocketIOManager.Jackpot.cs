@@ -64,7 +64,7 @@ internal partial class SocketIOManager
     if (win == null)
       return;
 
-    // Sent only to the winner (backend, 2026-11-27). TODO(art): win celebration modal.
+    // Sent only to the winner.
     // A wheel's JACKPOT slice also sends this (live): the wheel result already shows that win, so
     // only a jackpot won outside the wheel plays the text here.
     if (IsOwnWheelFish(win.fishId))

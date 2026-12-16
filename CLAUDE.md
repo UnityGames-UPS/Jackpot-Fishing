@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is **Jackpot Fishing**, a multiplayer fish-shooting game built in Unity **6000.3.24f1**. It ships as a WebGL build that runs inside a React Native WebView or a web iframe.
 
-The client was first written against an **old backend** and is being ported to the new **ML-JF** backend (server-authoritative: the server owns fish paths, hit resolution and balance). Most of the core game is ported. Features the backend doesn't support yet are paused (disabled or stubbed, not deleted). Some art and animation assets are still **pending**, so work with what exists and leave clear `TODO(art)` hooks where assets are missing.
+The client was first written against an **old backend** and is being ported to the new **ML-JF** backend (server-authoritative: the server owns fish paths, hit resolution and balance). Most of the core game is ported. Features the backend doesn't support yet are paused (disabled or stubbed, not deleted).
 
 Backend sources, in `Assets/Scripts/`. The code and `Network/MLFGDtos.cs` are the protocol reference (the old backend docs and tracker were retired on 2026-12-16). When sources disagree, live payloads and the config win, but treat whatever the user provides as authoritative:
 - `JSONS/Config.json`: the server's live config, in the backend's sectioned layout since 2026-12-15 (`fishPayouts`, `fishBehaviors` with hitboxes, `weaponEconomy` / `weaponPhysics`, `halls`, `jackpotConfig`, `arena`, `enabled` flags). The client never reads it at runtime; only the editor mock reads `fishBehaviors` hitboxes.
@@ -15,11 +15,10 @@ Backend sources, in `Assets/Scripts/`. The code and `Network/MLFGDtos.cs` are th
 **Config changes:** the user owns the backend (dev CRM) config and updates it themselves. When you change `Config.json`, just tell them which values to copy over; don't ask whether they can or warn that it's needed.
 
 **Still open** (paused or waiting, not tracked anywhere else):
-- `game:fish_clear` is paused, not dead: still handled (`FishManager.ClearFish`) in case the backend sends it again. Delete it once they confirm it's gone.
-- Waiting on art: jackpot win modal and badges, electric cannon / freeze sounds and VFX, `rewardLabel` / `criticalLabel` win banners, laser impact on fish (`BaseFish.PlayLaserImpact` is empty). Look for `TODO(art)`.
-- Not built: freeze rejection messages to the player, "frozen by {username}" for opponents, `MISS_GATE` bubble hit effect, coins and wins for opponents' kills.
+- Rejection messages: every backend rejection gets a player-facing message, from the backend dev's rejection list (not shared yet). Only low balance and the freeze cooldown are handled now.
+- Not built: "frozen by {username}" for opponents, `MISS_GATE` bubble hit effect, coins and wins for opponents' kills.
 - The host's `nameSpace` from `ReceiveAuthToken` is ignored; builds always join `/playground-multiplayer`.
-- `LASER_STOP` expects an ack; if the server never acks it, each stop logs an ack timeout after 5 s.
+- **Check with backend:** does `LASER_STOP` get an ack? The client waits for one; if none comes, each stop logs an ack timeout after 5 s.
 - No auto-reconnect, on purpose for now.
 
 ## Edit permissions
@@ -44,7 +43,7 @@ This is a Unity project with no CLI build scripts, linter or test suite. Builds 
 
 Editor-only testing paths:
 - In the Editor, `SocketIOManager` connects to `TestSocketURI` with the `testToken` serialized field. In a WebGL build it requests the URL and token from the host page instead (see below).
-- `FishManager` mocks (`#if UNITY_EDITOR`, no backend needed): **M** spawns `fishesData[mockFishIndex]` on a mock server path (hitboxes from `mockConfig`, normally `Config.json`), **K** kills a random fish (immortal fish are paid instead) and always shows the rainbow win popup and the win text on the fish, for checking each fish's popup and `winFontSize`, **J** kills a random fish into a mock jackpot wheel (9 segments, answered locally), **F** toggles our own 10 s freeze, **Shift+F** while frozen is an opponent's extension, **E** plays an energy-boost discharge on up to 5 fish, **Shift+E** steps the electric cannon charge by 25%, **C** plays the fish tide overlay (**Shift+C** also runs the paused `game:fish_clear` on every fish), **R** shows the refund text. **Space** (`OrientationChange`) re-applies the screen layout. With no backend (no `game:init`), the first mock key seats us on seat 0 (`GunManager.EnsureMockLocalSeat`), so coins and the gun / refund texts have a rig.
+- `FishManager` mocks (`#if UNITY_EDITOR`, no backend needed): **M** spawns `fishesData[mockFishIndex]` on a mock server path (hitboxes from `mockConfig`, normally `Config.json`), **K** kills a random fish (immortal fish are paid instead) and always shows the rainbow win popup and the win text on the fish, for checking each fish's popup and `winFontSize`, **J** kills a random fish into a mock jackpot wheel (9 segments, answered locally), **F** toggles our own 10 s freeze, **Shift+F** while frozen is an opponent's extension, **E** plays an energy-boost discharge on up to 5 fish, **Shift+E** steps the electric cannon charge by 25%, **C** plays the fish tide overlay, **R** shows the refund text. **Space** (`OrientationChange`) re-applies the screen layout. With no backend (no `game:init`), the first mock key seats us on seat 0 (`GunManager.EnsureMockLocalSeat`), so coins and the gun / refund texts have a rig.
 - `BaseFish` draws its hit circles as Scene-view gizmos (green alive, red doomed, yellow leaving).
 - Logging goes through `GameLog` (`Socket`, `Payload`, `Clock`, `Fish`, `Bullet`, `Balance`, `UI`, `Lifecycle`), toggled on the `LogSettings` component. Use `GameLog`, not `Debug.Log`. Every socket-driven log appends the raw JSON it came from (`SocketIOManager.WithInboundJson`, built only when the log prints; guard hot-path logs with `GameLog.IsOn`); long payloads are cut in the Console, so read them in `Editor.log`. Info logs are off in release builds.
 

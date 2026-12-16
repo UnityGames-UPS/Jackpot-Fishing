@@ -338,7 +338,6 @@ internal class EnergyBoostManager : MonoBehaviour
   // is playing restarts the blast and joins the queue.
   internal void PlayDischarge(List<EnergyBoostKill> kills, bool own)
   {
-    // TODO(art): electric discharge sound.
     float duration = StartBlast();
     float now = Time.unscaledTime;
     if (kills != null)

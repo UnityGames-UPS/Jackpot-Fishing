@@ -199,7 +199,6 @@ internal partial class SocketIOManager : MonoBehaviour
     Subscribe(MLFGEvents.BalanceSync, OnBalanceSync);
     Subscribe(MLFGEvents.FishSpawned, p => RunWhenClockReady(() => OnFishSpawned(p)));
     Subscribe(MLFGEvents.FishDespawned, p => RunWhenClockReady(() => OnFishDespawned(p)));
-    Subscribe(MLFGEvents.FishClear, p => RunWhenClockReady(() => OnFishClear(p)));
     Subscribe(MLFGEvents.ShotResult, p => RunWhenClockReady(() => OnShotResult(p)));
     Subscribe(MLFGEvents.BulletFired, OnBulletFired);
     // Queued like the spawns that follow it, so the formation phase starts before its first fish.

@@ -756,10 +756,6 @@ internal class BaseFish : MonoBehaviour
     if (ActiveTorpedoCount > 0)
       ActiveTorpedoCount--;
   }
-
-  // Laser hit VFX on this fish. TODO(art): no impact effect yet; LazerGun already calls these.
-  internal void PlayLaserImpact() { }
-  internal void StopLaserImpact() { }
   #endregion
 
   #region Reset

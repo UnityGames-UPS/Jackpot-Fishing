@@ -153,7 +153,6 @@ internal class RewardEffectsManager : MonoBehaviour
     if (popup == null)
       return;
 
-    // TODO(art): pick a popup variant per reward label (e.g. Super Win, Critical Hit Jackpot) once that art exists.
     RectTransform area = GunManager.Instance?.LocalRig?.winPopupArea;
     popup.Play(fishPoint, fishData, winAmount, area);
   }

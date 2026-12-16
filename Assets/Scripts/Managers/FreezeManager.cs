@@ -92,13 +92,13 @@ internal class FreezeManager : MonoBehaviour
       UIManager.Instance?.ShowLowBalancePopup();
     if (cooldownExpiresAt > ServerClock.NowMs)
       StartOwnCooldown(cooldownExpiresAt);
-    // TODO: show other rejection messages to the player.
+    // TODO: show the other rejection messages, per the backend's rejection list.
   }
 
   // Room frozen or extended, by anyone (ack, game:room_frozen, init / JOIN_LEVEL ack).
   internal void OnRoomFrozen()
   {
-    // TODO(art): freeze sound, and show "frozen by {username}" for opponents.
+    // TODO: show "frozen by {username}" for opponents.
     ShowFrozenScreen();
   }
 

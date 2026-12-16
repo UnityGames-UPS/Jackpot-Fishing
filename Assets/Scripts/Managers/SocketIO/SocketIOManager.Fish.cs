@@ -28,16 +28,6 @@ internal partial class SocketIOManager
       FishManager.Instance.RemoveFish(id, despawn.reason);
   }
 
-  // Fish tide incoming: the listed fish are already removed server-side and rush off their paths.
-  private void OnFishClear(JObject payload)
-  {
-    var clear = payload.ToObject<FishClearPayload>();
-    if (clear == null)
-      return;
-
-    FishManager.Instance.ClearFish(clear.fishIds, clear.exitMs ?? 0, clear.reason);
-  }
-
   private void OnFormationAlert(JObject payload)
   {
     var alert = payload.ToObject<FormationAlertPayload>();

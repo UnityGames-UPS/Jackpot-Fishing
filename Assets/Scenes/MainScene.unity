@@ -375,10 +375,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 357ad7e3b88cd4f52aa2036170eafa84, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  InitialCount: 5
-  PrefabToPool: {fileID: -1757012668278800336, guid: beafed5593b8a4522acfc2556b393083, type: 3}
-  ParentTransform: {fileID: 891788671}
-  ItemsInUse: []
+  initialCount: 5
+  prefabToPool: {fileID: -1757012668278800336, guid: beafed5593b8a4522acfc2556b393083, type: 3}
+  parentTransform: {fileID: 891788671}
+  itemsInUse: []
 --- !u!1 &12206549
 GameObject:
   m_ObjectHideFlags: 0
@@ -487,11 +487,10 @@ MonoBehaviour:
   - {fileID: -281730449, guid: 2dae69595ad3f4423b3350e4f66ac24e, type: 3}
   - {fileID: 1105381805, guid: 2dae69595ad3f4423b3350e4f66ac24e, type: 3}
   rendererDelegate: {fileID: 12206551}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 9
+  animationSpeed: 9
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!1 &13742896
 GameObject:
   m_ObjectHideFlags: 0
@@ -645,10 +644,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 51172093a039b4cc5be51bcea77bea34, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  InitialCount: 2
-  PrefabToPool: {fileID: 3449882538719050289, guid: cd2b4d81e26c84a8abb82ff17a1263e6, type: 3}
-  ParentTransform: {fileID: 568694153}
-  ItemsInUse: []
+  initialCount: 2
+  prefabToPool: {fileID: 3449882538719050289, guid: cd2b4d81e26c84a8abb82ff17a1263e6, type: 3}
+  parentTransform: {fileID: 568694153}
+  itemsInUse: []
 --- !u!1 &18859360
 GameObject:
   m_ObjectHideFlags: 0
@@ -2371,10 +2370,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 097a639c79fdd4d1faca2436d504e26e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  InitialCount: 2
-  PrefabToPool: {fileID: 3249407928266929876, guid: 9fcb57cd195664748b5988125756b98c, type: 3}
-  ParentTransform: {fileID: 643535076}
-  ItemsInUse: []
+  initialCount: 2
+  prefabToPool: {fileID: 3249407928266929876, guid: 9fcb57cd195664748b5988125756b98c, type: 3}
+  parentTransform: {fileID: 643535076}
+  itemsInUse: []
 --- !u!1 &82565601
 GameObject:
   m_ObjectHideFlags: 0
@@ -2480,14 +2479,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   blocker: {fileID: 1574267015}
-  JSManager: {fileID: 65143892}
-  TestSocketURI: https://devrealtime.dingdinghouse.com/
-  testToken: 6d89c0f6be884386bcecb06498456bb1
+  jsManager: {fileID: 65143892}
+  testSocketURI: https://devrealtime.dingdinghouse.com/
+  testToken: ea906528f3c74085b54e5e5929f62224
   focusTimeoutEnabled: 0
   requestAckTimeout: 5
   clockSyncWait: 2
   bets: []
-  initFishes: []
 --- !u!4 &84247399
 Transform:
   m_ObjectHideFlags: 0
@@ -2792,10 +2790,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f9b90da12cc2b40d39bd6a802644cdea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  InitialCount: 10
-  PrefabToPool: {fileID: 8140693115509680596, guid: adefcaf1132a54789a7b0937f9496e59, type: 3}
-  ParentTransform: {fileID: 1436336230}
-  ItemsInUse: []
+  initialCount: 10
+  prefabToPool: {fileID: 8140693115509680596, guid: adefcaf1132a54789a7b0937f9496e59, type: 3}
+  parentTransform: {fileID: 1436336230}
+  itemsInUse: []
 --- !u!1 &119028987
 GameObject:
   m_ObjectHideFlags: 0
@@ -2915,10 +2913,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b991fd9875cd84297883c5db91b7ceee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  UIWrapperPrimary: {fileID: 469943435}
-  UIWrapperSecondary: {fileID: 1177030584}
-  CanvasScalerPrimary: {fileID: 425042028}
-  CanvasScalerSecondary: {fileID: 44676259}
+  playfieldWrapper: {fileID: 469943435}
+  uiWrapper: {fileID: 1177030584}
+  playfieldScaler: {fileID: 425042028}
+  uiScaler: {fileID: 44676259}
   playfieldWidth: 1920
   transitionDuration: 0.1
   waitForRotation: 0
@@ -3432,11 +3430,10 @@ MonoBehaviour:
   - {fileID: 1070233611, guid: 4342626b50a12438997d6b285cab766f, type: 3}
   - {fileID: -1688113339, guid: 4342626b50a12438997d6b285cab766f, type: 3}
   rendererDelegate: {fileID: 142810232}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 16
+  animationSpeed: 16
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!1 &144515461
 GameObject:
   m_ObjectHideFlags: 0
@@ -3872,11 +3869,10 @@ MonoBehaviour:
   - {fileID: -701873613, guid: 4e0291356f7ae408589e8f98ec24efe9, type: 3}
   - {fileID: -1041689488, guid: 4e0291356f7ae408589e8f98ec24efe9, type: 3}
   rendererDelegate: {fileID: 152928751}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 10
+  animationSpeed: 10
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!1 &153988844
 GameObject:
   m_ObjectHideFlags: 0
@@ -3906,10 +3902,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0b9f1dc6fc116467cba93fd80230bdd8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  InitialCount: 15
-  PrefabToPool: {fileID: 5532265270703622877, guid: 9801ee6e4624e41d39113360ae8b1dad, type: 3}
-  ParentTransform: {fileID: 1334794351}
-  ItemsInUse: []
+  initialCount: 15
+  prefabToPool: {fileID: 5532265270703622877, guid: 9801ee6e4624e41d39113360ae8b1dad, type: 3}
+  parentTransform: {fileID: 1334794351}
+  itemsInUse: []
 --- !u!4 &153988846
 Transform:
   m_ObjectHideFlags: 0
@@ -5099,10 +5095,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cc6b24c6cd7714f939ea62511e72d8d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  InitialCount: 5
-  PrefabToPool: {fileID: 2685932790664071423, guid: 6ddc690b8bd234b7aa1b9f7ebab9e15c, type: 3}
-  ParentTransform: {fileID: 1366155040}
-  ItemsInUse: []
+  initialCount: 5
+  prefabToPool: {fileID: 2685932790664071423, guid: 6ddc690b8bd234b7aa1b9f7ebab9e15c, type: 3}
+  parentTransform: {fileID: 1366155040}
+  itemsInUse: []
 --- !u!1 &205534046
 GameObject:
   m_ObjectHideFlags: 0
@@ -5362,11 +5358,10 @@ MonoBehaviour:
   - {fileID: 1500422040, guid: a62f42cc93fd242f88d1cac2ee364e9c, type: 3}
   - {fileID: 1951969508, guid: a62f42cc93fd242f88d1cac2ee364e9c, type: 3}
   rendererDelegate: {fileID: 211605846}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 7
+  animationSpeed: 7
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!114 &211605846
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5717,11 +5712,10 @@ MonoBehaviour:
   - {fileID: 2145580037, guid: 5ede1451bb6ff4e8c94e9e201660bbbb, type: 3}
   - {fileID: 541477705, guid: 5ede1451bb6ff4e8c94e9e201660bbbb, type: 3}
   rendererDelegate: {fileID: 223672137}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 20
+  animationSpeed: 20
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!114 &223672137
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6057,10 +6051,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 46e3a0dd7a20d4ed8a5a90e1976be0db, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  InitialCount: 5
-  PrefabToPool: {fileID: -390706643056268409, guid: 4af5a5135437e41a694e891731866a84, type: 3}
-  ParentTransform: {fileID: 2030419597}
-  ItemsInUse: []
+  initialCount: 5
+  prefabToPool: {fileID: -390706643056268409, guid: 4af5a5135437e41a694e891731866a84, type: 3}
+  parentTransform: {fileID: 2030419597}
+  itemsInUse: []
 --- !u!1 &231533731
 GameObject:
   m_ObjectHideFlags: 0
@@ -8165,11 +8159,10 @@ MonoBehaviour:
   - {fileID: -95601218, guid: 6066e70ca53bd446885a6ed837c63fb4, type: 3}
   - {fileID: 1864038016, guid: 6066e70ca53bd446885a6ed837c63fb4, type: 3}
   rendererDelegate: {fileID: 342900975}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 22
+  animationSpeed: 22
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!114 &342900975
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8798,10 +8791,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 50b6201a213324196bdd86aa513ca191, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  InitialCount: 3
-  PrefabToPool: {fileID: 9092469641772283415, guid: bc271fe9a0f2d4b289f3801d90283842, type: 3}
-  ParentTransform: {fileID: 440706535}
-  ItemsInUse: []
+  initialCount: 3
+  prefabToPool: {fileID: 9092469641772283415, guid: bc271fe9a0f2d4b289f3801d90283842, type: 3}
+  parentTransform: {fileID: 440706535}
+  itemsInUse: []
 --- !u!1 &366140852
 GameObject:
   m_ObjectHideFlags: 0
@@ -11111,11 +11104,10 @@ MonoBehaviour:
   - {fileID: -770013625, guid: 74c730be5ed3c44349f8371435a9f494, type: 3}
   - {fileID: 1245399704, guid: 74c730be5ed3c44349f8371435a9f494, type: 3}
   rendererDelegate: {fileID: 426597398}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 10
+  animationSpeed: 10
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!1 &426616138
 GameObject:
   m_ObjectHideFlags: 0
@@ -12118,11 +12110,10 @@ MonoBehaviour:
   - {fileID: 1341123492, guid: b95f3b7a6c1ce447abe74f1f699b0394, type: 3}
   - {fileID: -851027506, guid: b95f3b7a6c1ce447abe74f1f699b0394, type: 3}
   rendererDelegate: {fileID: 451360131}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 13
+  animationSpeed: 13
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!114 &451360131
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13324,11 +13315,10 @@ MonoBehaviour:
   - {fileID: 23205836, guid: 54c31613db7db460c8be6a7849118141, type: 3}
   - {fileID: 1216297723, guid: 54c31613db7db460c8be6a7849118141, type: 3}
   rendererDelegate: {fileID: 514413925}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 11
+  animationSpeed: 11
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -13529,11 +13519,10 @@ MonoBehaviour:
   - {fileID: 1716546836, guid: ea1afd9ea23c544798ccfb0174354944, type: 3}
   - {fileID: -1370503636, guid: ea1afd9ea23c544798ccfb0174354944, type: 3}
   rendererDelegate: {fileID: 523948419}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 10
+  animationSpeed: 10
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!1 &529870891
 GameObject:
   m_ObjectHideFlags: 0
@@ -15734,10 +15723,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e414cc8b9505246569532e9dde6c2939, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  InitialCount: 3
-  PrefabToPool: {fileID: 8560470318313027747, guid: db1b21513682048df893018dbb95aed8, type: 3}
-  ParentTransform: {fileID: 772656346}
-  ItemsInUse: []
+  initialCount: 3
+  prefabToPool: {fileID: 8560470318313027747, guid: db1b21513682048df893018dbb95aed8, type: 3}
+  parentTransform: {fileID: 772656346}
+  itemsInUse: []
 --- !u!1 &640616448
 GameObject:
   m_ObjectHideFlags: 0
@@ -16473,9 +16462,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: de6ed34ec82de4b6dad074f2164d38ed, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  enableMockSpawning: 0
-  mockFishIndex: 0
-  mockConfig: {fileID: 4900000, guid: 983a5ed27297d4e04aa1838f0f38513b, type: 3}
   fishesData:
   - variant: flying_fish
     fishId: flying_fish
@@ -16504,7 +16490,6 @@ MonoBehaviour:
     pivot: {x: 0.45, y: 0.5}
     coinBlastScaleMult: 1.8
     winFontSize: 100
-    duration: 10000
     fishType: 0
     spine:
       enabled: 0
@@ -16557,7 +16542,6 @@ MonoBehaviour:
     pivot: {x: 0.45, y: 0.5}
     coinBlastScaleMult: 1.8
     winFontSize: 100
-    duration: 10000
     fishType: 0
     spine:
       enabled: 0
@@ -16608,7 +16592,6 @@ MonoBehaviour:
     pivot: {x: 0.4, y: 0.5}
     coinBlastScaleMult: 1.8
     winFontSize: 100
-    duration: 10000
     fishType: 0
     spine:
       enabled: 0
@@ -16655,7 +16638,6 @@ MonoBehaviour:
     pivot: {x: 0.45, y: 0.5}
     coinBlastScaleMult: 1.8
     winFontSize: 100
-    duration: 10000
     fishType: 0
     spine:
       enabled: 0
@@ -16702,7 +16684,6 @@ MonoBehaviour:
     pivot: {x: 0.4, y: 0.5}
     coinBlastScaleMult: 1.8
     winFontSize: 100
-    duration: 10000
     fishType: 0
     spine:
       enabled: 0
@@ -16753,7 +16734,6 @@ MonoBehaviour:
     pivot: {x: 0.5, y: 0.55}
     coinBlastScaleMult: 1.8
     winFontSize: 100
-    duration: 10000
     fishType: 0
     spine:
       enabled: 0
@@ -16802,7 +16782,6 @@ MonoBehaviour:
     pivot: {x: 0.4, y: 0.5}
     coinBlastScaleMult: 1.8
     winFontSize: 100
-    duration: 10000
     fishType: 0
     spine:
       enabled: 0
@@ -16849,7 +16828,6 @@ MonoBehaviour:
     pivot: {x: 0.6, y: 0.55}
     coinBlastScaleMult: 1.8
     winFontSize: 100
-    duration: 10000
     fishType: 0
     spine:
       enabled: 0
@@ -16896,7 +16874,6 @@ MonoBehaviour:
     pivot: {x: 0.5, y: 0.53}
     coinBlastScaleMult: 1.8
     winFontSize: 100
-    duration: 10000
     fishType: 0
     spine:
       enabled: 0
@@ -16943,7 +16920,6 @@ MonoBehaviour:
     pivot: {x: 0.4, y: 0.5}
     coinBlastScaleMult: 1.8
     winFontSize: 100
-    duration: 10000
     fishType: 0
     spine:
       enabled: 0
@@ -16987,7 +16963,6 @@ MonoBehaviour:
     pivot: {x: 0.25, y: 0.6}
     coinBlastScaleMult: 1.8
     winFontSize: 110
-    duration: 10000
     fishType: 0
     spine:
       enabled: 0
@@ -17046,7 +17021,6 @@ MonoBehaviour:
     pivot: {x: 0.35, y: 0.5}
     coinBlastScaleMult: 1.8
     winFontSize: 110
-    duration: 10000
     fishType: 0
     spine:
       enabled: 0
@@ -17091,7 +17065,6 @@ MonoBehaviour:
     pivot: {x: 0.2, y: 0.65}
     coinBlastScaleMult: 1.8
     winFontSize: 115
-    duration: 10000
     fishType: 0
     spine:
       enabled: 0
@@ -17143,7 +17116,6 @@ MonoBehaviour:
     pivot: {x: 0.2, y: 0.5}
     coinBlastScaleMult: 1.8
     winFontSize: 130
-    duration: 10000
     fishType: 1
     spine:
       enabled: 0
@@ -17188,7 +17160,6 @@ MonoBehaviour:
     pivot: {x: 0.45, y: 0.45}
     coinBlastScaleMult: 1.8
     winFontSize: 130
-    duration: 10000
     fishType: 1
     spine:
       enabled: 0
@@ -17247,7 +17218,6 @@ MonoBehaviour:
     pivot: {x: 0.35, y: 0.5}
     coinBlastScaleMult: 1.8
     winFontSize: 130
-    duration: 10000
     fishType: 1
     spine:
       enabled: 0
@@ -17302,7 +17272,6 @@ MonoBehaviour:
     pivot: {x: 0.3, y: 0.5}
     coinBlastScaleMult: 1.8
     winFontSize: 130
-    duration: 10000
     fishType: 2
     spine:
       enabled: 0
@@ -17351,7 +17320,6 @@ MonoBehaviour:
     pivot: {x: 0.5, y: 0.5}
     coinBlastScaleMult: 1.8
     winFontSize: 130
-    duration: 10000
     fishType: 2
     spine:
       enabled: 0
@@ -17401,7 +17369,6 @@ MonoBehaviour:
     pivot: {x: 0.6, y: 0.5}
     coinBlastScaleMult: 1.8
     winFontSize: 125
-    duration: 10000
     fishType: 2
     spine:
       enabled: 0
@@ -17438,7 +17405,6 @@ MonoBehaviour:
     pivot: {x: 0.25, y: 0.6}
     coinBlastScaleMult: 1.8
     winFontSize: 125
-    duration: 10000
     fishType: 3
     spine:
       enabled: 0
@@ -17496,7 +17462,6 @@ MonoBehaviour:
     pivot: {x: 0.5, y: 0.45}
     coinBlastScaleMult: 1.8
     winFontSize: 125
-    duration: 10000
     fishType: 3
     spine:
       enabled: 0
@@ -17525,7 +17490,6 @@ MonoBehaviour:
     pivot: {x: 0.5, y: 0.45}
     coinBlastScaleMult: 1.8
     winFontSize: 125
-    duration: 10000
     fishType: 3
     spine:
       enabled: 1
@@ -17554,7 +17518,6 @@ MonoBehaviour:
     pivot: {x: 0.2, y: 0.5}
     coinBlastScaleMult: 1.8
     winFontSize: 100
-    duration: 15000
     fishType: 4
     spine:
       enabled: 1
@@ -17583,7 +17546,6 @@ MonoBehaviour:
     pivot: {x: 0.2, y: 0.55}
     coinBlastScaleMult: 1.8
     winFontSize: 100
-    duration: 10000
     fishType: 4
     spine:
       enabled: 1
@@ -17612,7 +17574,6 @@ MonoBehaviour:
     pivot: {x: 0.5, y: 0.55}
     coinBlastScaleMult: 1.8
     winFontSize: 150
-    duration: 20000
     fishType: 4
     spine:
       enabled: 1
@@ -17641,7 +17602,6 @@ MonoBehaviour:
     pivot: {x: 0.1, y: 0.55}
     coinBlastScaleMult: 1.8
     winFontSize: 150
-    duration: 10000
     fishType: 6
     spine:
       enabled: 1
@@ -17686,7 +17646,6 @@ MonoBehaviour:
     pivot: {x: 0.4, y: 0.45}
     coinBlastScaleMult: 1.8
     winFontSize: 150
-    duration: 10000
     fishType: 5
     spine:
       enabled: 0
@@ -17757,9 +17716,10 @@ MonoBehaviour:
   effectStarCoinOffsetRadius: 2
   effectStarCoinOffsetRadiusPerFishWidth: 1
   effectStarCoinOffsetRadiusMax: 3
-  fishClearSpeedMultiplier: 3
-  fishClearAnimSpeedMultiplier: 2
   playfieldRect: {fileID: 469943435}
+  enableMockSpawning: 0
+  mockFishIndex: 0
+  mockConfig: {fileID: 4900000, guid: 983a5ed27297d4e04aa1838f0f38513b, type: 3}
   activeFishes: []
 --- !u!4 &690078718
 Transform:
@@ -19177,7 +19137,6 @@ MonoBehaviour:
   balance: 0
   ui: 0
   lifecycle: 0
-  legacy: 0
   alwaysShowWarnings: 0
   infoLogsInReleaseBuilds: 0
 --- !u!4 &761553752
@@ -20699,11 +20658,10 @@ MonoBehaviour:
   - {fileID: 2145580037, guid: 5ede1451bb6ff4e8c94e9e201660bbbb, type: 3}
   - {fileID: 541477705, guid: 5ede1451bb6ff4e8c94e9e201660bbbb, type: 3}
   rendererDelegate: {fileID: 869325849}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 20
+  animationSpeed: 20
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!114 &869325849
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23272,10 +23230,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 50b6201a213324196bdd86aa513ca191, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  InitialCount: 3
-  PrefabToPool: {fileID: 1007338924654744188, guid: 866b37782194949fa80d56207e4951b9, type: 3}
-  ParentTransform: {fileID: 982022724}
-  ItemsInUse: []
+  initialCount: 3
+  prefabToPool: {fileID: 1007338924654744188, guid: 866b37782194949fa80d56207e4951b9, type: 3}
+  parentTransform: {fileID: 982022724}
+  itemsInUse: []
 --- !u!1 &958953267
 GameObject:
   m_ObjectHideFlags: 0
@@ -23556,11 +23514,10 @@ MonoBehaviour:
   - {fileID: -1262465277, guid: 6dea35fb98b5846dea41943d175c8e81, type: 3}
   - {fileID: -1234650890, guid: 6dea35fb98b5846dea41943d175c8e81, type: 3}
   rendererDelegate: {fileID: 963954578}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 8
+  animationSpeed: 8
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!114 &963954578
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23643,10 +23600,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2814f9dcdd7fb418494543a8036f8b37, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  InitialCount: 2
-  PrefabToPool: {fileID: 3249407928266929876, guid: ebe6cd7016bdc4e109ee782c0f99e0f6, type: 3}
-  ParentTransform: {fileID: 1656726108}
-  ItemsInUse: []
+  initialCount: 2
+  prefabToPool: {fileID: 3249407928266929876, guid: ebe6cd7016bdc4e109ee782c0f99e0f6, type: 3}
+  parentTransform: {fileID: 1656726108}
+  itemsInUse: []
 --- !u!1 &976510378
 GameObject:
   m_ObjectHideFlags: 0
@@ -23691,10 +23648,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dbb40313494d143b9a7b8ab69d68014e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  InitialCount: 2
-  PrefabToPool: {fileID: 5571194169662512566, guid: 1add713cf64474dc5a989d5c7fe6d428, type: 3}
-  ParentTransform: {fileID: 1849505252}
-  ItemsInUse: []
+  initialCount: 2
+  prefabToPool: {fileID: 5571194169662512566, guid: 1add713cf64474dc5a989d5c7fe6d428, type: 3}
+  parentTransform: {fileID: 1849505252}
+  itemsInUse: []
 --- !u!1 &978189260
 GameObject:
   m_ObjectHideFlags: 0
@@ -23948,11 +23905,10 @@ MonoBehaviour:
   - {fileID: 1525630027, guid: df51d79d2f8f14e4383d725bf1d74e88, type: 3}
   - {fileID: -392738146, guid: df51d79d2f8f14e4383d725bf1d74e88, type: 3}
   rendererDelegate: {fileID: 989647888}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 10.5
+  animationSpeed: 10.5
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!1 &990261845
 GameObject:
   m_ObjectHideFlags: 0
@@ -23997,10 +23953,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c68dbd67e6ca343aab5cb1d8d99e7967, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  InitialCount: 5
-  PrefabToPool: {fileID: 1340241751870478945, guid: 2bf06828e90d74b2b8097cd9ce6068fa, type: 3}
-  ParentTransform: {fileID: 1288656715}
-  ItemsInUse: []
+  initialCount: 5
+  prefabToPool: {fileID: 1340241751870478945, guid: 2bf06828e90d74b2b8097cd9ce6068fa, type: 3}
+  parentTransform: {fileID: 1288656715}
+  itemsInUse: []
 --- !u!1 &993425103
 GameObject:
   m_ObjectHideFlags: 0
@@ -24123,10 +24079,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0232444c190a547bba4b86540c9a6c8e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JackpotRingPool
-  InitialCount: 2
-  PrefabToPool: {fileID: 255965771043403178, guid: 27f4296d4b34d47289be2492f84211b2, type: 3}
-  ParentTransform: {fileID: 1416302367}
-  ItemsInUse: []
+  initialCount: 2
+  prefabToPool: {fileID: 255965771043403178, guid: 27f4296d4b34d47289be2492f84211b2, type: 3}
+  parentTransform: {fileID: 1416302367}
+  itemsInUse: []
 --- !u!1 &1009617011
 GameObject:
   m_ObjectHideFlags: 0
@@ -25730,11 +25686,10 @@ MonoBehaviour:
   - {fileID: 915826805, guid: 200bb4fa782964e409b78775e8c4bdd8, type: 3}
   - {fileID: -141921734, guid: 200bb4fa782964e409b78775e8c4bdd8, type: 3}
   rendererDelegate: {fileID: 1112551098}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 12
+  animationSpeed: 12
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!114 &1112551098
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -25964,11 +25919,10 @@ MonoBehaviour:
   - {fileID: -688080930, guid: c95d4cc6d48c849498799c11c5c8233d, type: 3}
   - {fileID: 546413781, guid: c95d4cc6d48c849498799c11c5c8233d, type: 3}
   rendererDelegate: {fileID: 1120958475}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 9
+  animationSpeed: 9
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!114 &1120958475
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -27961,10 +27915,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 50b6201a213324196bdd86aa513ca191, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  InitialCount: 3
-  PrefabToPool: {fileID: 5346161017780547175, guid: 0ed44d6802ff44485a747185df6ecc74, type: 3}
-  ParentTransform: {fileID: 640616449}
-  ItemsInUse: []
+  initialCount: 3
+  prefabToPool: {fileID: 5346161017780547175, guid: 0ed44d6802ff44485a747185df6ecc74, type: 3}
+  parentTransform: {fileID: 640616449}
+  itemsInUse: []
 --- !u!1 &1213546948
 GameObject:
   m_ObjectHideFlags: 0
@@ -28009,10 +27963,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 11da0c74850464e9aa38723693bb9334, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  InitialCount: 5
-  PrefabToPool: {fileID: 1250418551276246728, guid: 966956f4f463c40cfbfa627eae04d5fa, type: 3}
-  ParentTransform: {fileID: 476027353}
-  ItemsInUse: []
+  initialCount: 5
+  prefabToPool: {fileID: 1250418551276246728, guid: 966956f4f463c40cfbfa627eae04d5fa, type: 3}
+  parentTransform: {fileID: 476027353}
+  itemsInUse: []
 --- !u!1 &1222537569
 GameObject:
   m_ObjectHideFlags: 0
@@ -28803,11 +28757,10 @@ MonoBehaviour:
   - {fileID: 915826805, guid: 200bb4fa782964e409b78775e8c4bdd8, type: 3}
   - {fileID: -141921734, guid: 200bb4fa782964e409b78775e8c4bdd8, type: 3}
   rendererDelegate: {fileID: 1249457067}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 12
+  animationSpeed: 12
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!114 &1249457067
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -29223,11 +29176,10 @@ MonoBehaviour:
   - {fileID: 2145580037, guid: 5ede1451bb6ff4e8c94e9e201660bbbb, type: 3}
   - {fileID: 541477705, guid: 5ede1451bb6ff4e8c94e9e201660bbbb, type: 3}
   rendererDelegate: {fileID: 1277831729}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 20
+  animationSpeed: 20
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!114 &1277831729
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -30127,11 +30079,10 @@ MonoBehaviour:
   - {fileID: -494980885, guid: 4d9a31596027f4d9bafcfc48fad5d0fe, type: 3}
   - {fileID: -681077876, guid: 4d9a31596027f4d9bafcfc48fad5d0fe, type: 3}
   rendererDelegate: {fileID: 1295712281}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 12
+  animationSpeed: 12
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!1 &1297360680
 GameObject:
   m_ObjectHideFlags: 0
@@ -30929,11 +30880,10 @@ MonoBehaviour:
   - {fileID: 492680405, guid: fe6d6cda070c14c6ebceae2a731bdbf6, type: 3}
   - {fileID: 1852134362, guid: fe6d6cda070c14c6ebceae2a731bdbf6, type: 3}
   rendererDelegate: {fileID: 1329040998}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 8.9
+  animationSpeed: 8.9
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!1 &1331294807
 GameObject:
   m_ObjectHideFlags: 0
@@ -31292,10 +31242,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 34ab1c23dcc604b398fd15cb93780460, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  InitialCount: 5
-  PrefabToPool: {fileID: 8144276284928121197, guid: 3fbf914cc16d54a5a8e284ec2e0b144e, type: 3}
-  ParentTransform: {fileID: 671263521}
-  ItemsInUse: []
+  initialCount: 5
+  prefabToPool: {fileID: 8144276284928121197, guid: 3fbf914cc16d54a5a8e284ec2e0b144e, type: 3}
+  parentTransform: {fileID: 671263521}
+  itemsInUse: []
 --- !u!1 &1380972871
 GameObject:
   m_ObjectHideFlags: 0
@@ -31939,10 +31889,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6714bf74c8be40ceb896b036c3cbdf4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  InitialCount: 5
-  PrefabToPool: {fileID: -1651895487331998687, guid: 650754af977464e78890d551edbe9625, type: 3}
-  ParentTransform: {fileID: 665419655}
-  ItemsInUse: []
+  initialCount: 5
+  prefabToPool: {fileID: -1651895487331998687, guid: 650754af977464e78890d551edbe9625, type: 3}
+  parentTransform: {fileID: 665419655}
+  itemsInUse: []
 --- !u!1 &1413783064
 GameObject:
   m_ObjectHideFlags: 0
@@ -33719,11 +33669,10 @@ MonoBehaviour:
   - {fileID: -907976734, guid: 651e82269e9f24305b6b4f075b8650c8, type: 3}
   - {fileID: 591502937, guid: 651e82269e9f24305b6b4f075b8650c8, type: 3}
   rendererDelegate: {fileID: 1483601283}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 11
+  animationSpeed: 11
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!1 &1495631319
 GameObject:
   m_ObjectHideFlags: 0
@@ -34261,11 +34210,10 @@ MonoBehaviour:
   - {fileID: -357464201, guid: f4694c35a30f34a3dae42b311cfa7a42, type: 3}
   - {fileID: -280210151, guid: f4694c35a30f34a3dae42b311cfa7a42, type: 3}
   rendererDelegate: {fileID: 1523213340}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 22
+  animationSpeed: 22
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!1 &1524940522
 GameObject:
   m_ObjectHideFlags: 0
@@ -35890,11 +35838,10 @@ MonoBehaviour:
   - {fileID: -923619600, guid: 276964043af3040dabcbfa798d9d48a5, type: 3}
   - {fileID: 664200919, guid: 276964043af3040dabcbfa798d9d48a5, type: 3}
   rendererDelegate: {fileID: 1580464079}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 23
+  animationSpeed: 23
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!1 &1581130182
 GameObject:
   m_ObjectHideFlags: 0
@@ -37617,10 +37564,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46589abb22a14348a72a42a82edd089, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  InitialCount: 5
-  PrefabToPool: {fileID: 4235566113254205612, guid: 353ac5be60cfa41ae88e8841360b755e, type: 3}
-  ParentTransform: {fileID: 1415497199}
-  ItemsInUse: []
+  initialCount: 5
+  prefabToPool: {fileID: 4235566113254205612, guid: 353ac5be60cfa41ae88e8841360b755e, type: 3}
+  parentTransform: {fileID: 1415497199}
+  itemsInUse: []
 --- !u!1 &1672659430
 GameObject:
   m_ObjectHideFlags: 0
@@ -38523,10 +38470,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 50b6201a213324196bdd86aa513ca191, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  InitialCount: 3
-  PrefabToPool: {fileID: 6384013456899899485, guid: 863bf9ebbf10f4f9aabed136380d3d6d, type: 3}
-  ParentTransform: {fileID: 1094801774}
-  ItemsInUse: []
+  initialCount: 3
+  prefabToPool: {fileID: 6384013456899899485, guid: 863bf9ebbf10f4f9aabed136380d3d6d, type: 3}
+  parentTransform: {fileID: 1094801774}
+  itemsInUse: []
 --- !u!1 &1715843024
 GameObject:
   m_ObjectHideFlags: 0
@@ -39793,10 +39740,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9cee4ba160a69445da669b82f112751f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  InitialCount: 5
-  PrefabToPool: {fileID: 4924334765494890974, guid: b7a0bb6a1a0b34b849019b7bea9db9eb, type: 3}
-  ParentTransform: {fileID: 304763159}
-  ItemsInUse: []
+  initialCount: 5
+  prefabToPool: {fileID: 4924334765494890974, guid: b7a0bb6a1a0b34b849019b7bea9db9eb, type: 3}
+  parentTransform: {fileID: 304763159}
+  itemsInUse: []
 --- !u!1 &1787908977
 GameObject:
   m_ObjectHideFlags: 0
@@ -42137,11 +42084,10 @@ MonoBehaviour:
   - {fileID: -566949522, guid: f066166c5c7f849a5a4b8580fc8ee2f2, type: 3}
   - {fileID: 1962218656, guid: f066166c5c7f849a5a4b8580fc8ee2f2, type: 3}
   rendererDelegate: {fileID: 1876513684}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 3.4
+  animationSpeed: 3.4
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!114 &1876513684
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -42255,11 +42201,10 @@ MonoBehaviour:
   - {fileID: -1510030201, guid: 75d4383beb38d469f94b399fdcd71277, type: 3}
   - {fileID: -2023996313, guid: 75d4383beb38d469f94b399fdcd71277, type: 3}
   rendererDelegate: {fileID: 1878524272}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 15
+  animationSpeed: 15
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!114 &1878524272
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -43671,11 +43616,10 @@ MonoBehaviour:
   - {fileID: 229166843, guid: a9819d74958944bb69de9038aee217c3, type: 3}
   - {fileID: 789260980, guid: a9819d74958944bb69de9038aee217c3, type: 3}
   rendererDelegate: {fileID: 1938666864}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 9
+  animationSpeed: 9
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!1 &1954845962
 GameObject:
   m_ObjectHideFlags: 0
@@ -43895,10 +43839,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e2431c5174514e0eb23af35a8edeb9f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  InitialCount: 3
-  PrefabToPool: {fileID: 6614088737424238344, guid: b79bdf895ddfc4441b049849452d0fdf, type: 3}
-  ParentTransform: {fileID: 1427873154}
-  ItemsInUse: []
+  initialCount: 3
+  prefabToPool: {fileID: 6614088737424238344, guid: b79bdf895ddfc4441b049849452d0fdf, type: 3}
+  parentTransform: {fileID: 1427873154}
+  itemsInUse: []
 --- !u!1 &1959532510
 GameObject:
   m_ObjectHideFlags: 0
@@ -44300,11 +44244,10 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 0e30f6f2e248a459189d8140a39e1313, type: 3}
   - {fileID: 21300000, guid: 087942918b7e840fd9ee672d8a748280, type: 3}
   rendererDelegate: {fileID: 1968006757}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 0.08
+  animationSpeed: 0.08
   delayBetweenLoop: 0
-  PlayOnAwake: 0
+  playOnAwake: 0
 --- !u!1 &1970174667
 GameObject:
   m_ObjectHideFlags: 0
@@ -44383,11 +44326,10 @@ MonoBehaviour:
   - {fileID: 1631006009, guid: 950915e46db0741bd96e84d30392445f, type: 3}
   - {fileID: 1906941370, guid: 950915e46db0741bd96e84d30392445f, type: 3}
   rendererDelegate: {fileID: 1970174670}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 19
+  animationSpeed: 19
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!114 &1970174670
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -44636,11 +44578,10 @@ MonoBehaviour:
   - {fileID: 1341123492, guid: b95f3b7a6c1ce447abe74f1f699b0394, type: 3}
   - {fileID: -851027506, guid: b95f3b7a6c1ce447abe74f1f699b0394, type: 3}
   rendererDelegate: {fileID: 1972596328}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 13
+  animationSpeed: 13
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!114 &1972596328
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -44852,11 +44793,10 @@ MonoBehaviour:
   - {fileID: -566949522, guid: f066166c5c7f849a5a4b8580fc8ee2f2, type: 3}
   - {fileID: 1962218656, guid: f066166c5c7f849a5a4b8580fc8ee2f2, type: 3}
   rendererDelegate: {fileID: 1986628985}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 3.4
+  animationSpeed: 3.4
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!1 &1992078439
 GameObject:
   m_ObjectHideFlags: 0
@@ -44901,10 +44841,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dd2b130f4cc9540b290c8a4b119f5834, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  InitialCount: 3
-  PrefabToPool: {fileID: -9103202110985112223, guid: 46187ce883ca24a14ba508e24611b7fb, type: 3}
-  ParentTransform: {fileID: 1778599369}
-  ItemsInUse: []
+  initialCount: 3
+  prefabToPool: {fileID: -9103202110985112223, guid: 46187ce883ca24a14ba508e24611b7fb, type: 3}
+  parentTransform: {fileID: 1778599369}
+  itemsInUse: []
 --- !u!1 &1994374099
 GameObject:
   m_ObjectHideFlags: 0
@@ -44949,10 +44889,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ec64ddb86f99843cdabbf6e94d9907ba, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  InitialCount: 15
-  PrefabToPool: {fileID: 6956865711151574178, guid: 870c34bb8fb414fef8ec349763c46860, type: 3}
-  ParentTransform: {fileID: 2080007030}
-  ItemsInUse: []
+  initialCount: 15
+  prefabToPool: {fileID: 6956865711151574178, guid: 870c34bb8fb414fef8ec349763c46860, type: 3}
+  parentTransform: {fileID: 2080007030}
+  itemsInUse: []
 --- !u!1 &1997109779
 GameObject:
   m_ObjectHideFlags: 0
@@ -45762,11 +45702,10 @@ MonoBehaviour:
   - {fileID: 1631006009, guid: 950915e46db0741bd96e84d30392445f, type: 3}
   - {fileID: 1906941370, guid: 950915e46db0741bd96e84d30392445f, type: 3}
   rendererDelegate: {fileID: 2032224471}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 19
+  animationSpeed: 19
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!114 &2032224471
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -46255,11 +46194,10 @@ MonoBehaviour:
   - {fileID: 2011586025, guid: 76ccd892b8bb046399385a7f61685374, type: 3}
   - {fileID: -395867705, guid: 76ccd892b8bb046399385a7f61685374, type: 3}
   rendererDelegate: {fileID: 2051876302}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 13
+  animationSpeed: 13
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!1 &2056728967
 GameObject:
   m_ObjectHideFlags: 0
@@ -47810,11 +47748,10 @@ MonoBehaviour:
   - {fileID: -923619600, guid: 276964043af3040dabcbfa798d9d48a5, type: 3}
   - {fileID: 664200919, guid: 276964043af3040dabcbfa798d9d48a5, type: 3}
   rendererDelegate: {fileID: 2095279883}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 23
+  animationSpeed: 23
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!114 &2095279883
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -47897,10 +47834,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b26260091c9a49af8009055cf800909, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  InitialCount: 5
-  PrefabToPool: {fileID: 7820005601838698923, guid: e9ecea28c02204735b81c97a7e4c32c3, type: 3}
-  ParentTransform: {fileID: 2105880314}
-  ItemsInUse: []
+  initialCount: 5
+  prefabToPool: {fileID: 7820005601838698923, guid: e9ecea28c02204735b81c97a7e4c32c3, type: 3}
+  parentTransform: {fileID: 2105880314}
+  itemsInUse: []
 --- !u!1 &2101700724
 GameObject:
   m_ObjectHideFlags: 0
@@ -48542,10 +48479,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b1e0f8ebc6d2c47738b19712d557f5df, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  InitialCount: 5
-  PrefabToPool: {fileID: 1912547416451926941, guid: ff5e38a9a36f44999b9bd234f9eb1a71, type: 3}
-  ParentTransform: {fileID: 1787908978}
-  ItemsInUse: []
+  initialCount: 5
+  prefabToPool: {fileID: 1912547416451926941, guid: ff5e38a9a36f44999b9bd234f9eb1a71, type: 3}
+  parentTransform: {fileID: 1787908978}
+  itemsInUse: []
 --- !u!1 &2134526109
 GameObject:
   m_ObjectHideFlags: 0
@@ -48590,10 +48527,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18b529589f7bc4ea5a313502341aed1c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WinTextPool
-  InitialCount: 20
-  PrefabToPool: {fileID: 2331534351175985355, guid: fd6b21e56ba91402ab92d015f6647f2e, type: 3}
-  ParentTransform: {fileID: 1778599369}
-  ItemsInUse: []
+  initialCount: 20
+  prefabToPool: {fileID: 2331534351175985355, guid: fd6b21e56ba91402ab92d015f6647f2e, type: 3}
+  parentTransform: {fileID: 1778599369}
+  itemsInUse: []
 --- !u!1 &2144646725
 GameObject:
   m_ObjectHideFlags: 0
@@ -49433,11 +49370,10 @@ MonoBehaviour:
   - {fileID: 21300000, guid: d4688ce21a1dd4d65ad52317d9bc0f99, type: 3}
   - {fileID: 21300000, guid: 7c3ccb20c2bf94a09999fd1e6a5829de, type: 3}
   rendererDelegate: {fileID: 5387567720639108779}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 4
+  animationSpeed: 4
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!1 &551172066992636047
 GameObject:
   m_ObjectHideFlags: 0
@@ -51703,11 +51639,10 @@ MonoBehaviour:
   - {fileID: 21300000, guid: c4f0d34a41ee14969bb28c77d7b7da83, type: 3}
   - {fileID: 21300000, guid: 85770cedda6554f6cbe59be89c25a613, type: 3}
   rendererDelegate: {fileID: 3811413712095319306}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 3
+  animationSpeed: 3
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!114 &1211547842932076394
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -55804,11 +55739,10 @@ MonoBehaviour:
   - {fileID: 1848069147, guid: 5d45c72fac0c446eaaeb6c74caa79d59, type: 3}
   - {fileID: -433084933, guid: 5d45c72fac0c446eaaeb6c74caa79d59, type: 3}
   rendererDelegate: {fileID: 7270531033346164176}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 7
+  animationSpeed: 7
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!114 &3688490050173863418
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -58227,11 +58161,10 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 42d4c6f97d2cb44ef94c31febfc50dae, type: 3}
   - {fileID: 21300000, guid: 3f3748db8978143879058459dcb178d0, type: 3}
   rendererDelegate: {fileID: 4328264621564866890}
-  useSharedMaterial: 1
   doLoopAnimation: 1
-  AnimationSpeed: 5.6
+  animationSpeed: 5.6
   delayBetweenLoop: 0
-  PlayOnAwake: 1
+  playOnAwake: 1
 --- !u!1 &4841225885935202857
 GameObject:
   m_ObjectHideFlags: 0
@@ -60461,11 +60394,10 @@ MonoBehaviour:
   - {fileID: 3905161220448656092, guid: b13312f3aaa43439e8203b8ee61918c3, type: 3}
   - {fileID: -5663023080896948058, guid: bd30e5dbafd0a47e085fbfa60d626292, type: 3}
   rendererDelegate: {fileID: 5324429596406987443}
-  useSharedMaterial: 1
   doLoopAnimation: 0
-  AnimationSpeed: 16
+  animationSpeed: 16
   delayBetweenLoop: 0
-  PlayOnAwake: 0
+  playOnAwake: 0
 --- !u!224 &5899850210037703129
 RectTransform:
   m_ObjectHideFlags: 0

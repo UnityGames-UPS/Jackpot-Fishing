@@ -20,7 +20,6 @@ internal static class MLFGEvents
   internal const string FishSpawned = "game:fish_spawned";
   internal const string FishDespawned = "game:fish_despawned";
   // Paused (no longer sent): old fish tide; the listed fish are gone server-side, no fish_despawned follows.
-  internal const string FishClear = "game:fish_clear";
   internal const string ShotResult = "game:shot_result";
   internal const string BulletFired = "game:bullet_fired";
   internal const string FormationAlert = "game:formation_alert";
@@ -508,15 +507,6 @@ public class LaserStoppedPayload
   public string shooterId;
   public string roomId;
   public string targetFishId;
-}
-
-// game:fish_clear (paused, no longer sent; see FishManager.ClearFish). exitMs defaults to 2000.
-[Serializable]
-public class FishClearPayload
-{
-  public List<string> fishIds;
-  public string reason;
-  public double? exitMs;
 }
 
 [Serializable]

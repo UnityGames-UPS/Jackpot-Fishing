@@ -84,7 +84,6 @@ internal partial class SocketIOManager
     {
       if (ownShot)
         FishManager.Instance.PlayRewardPayout(result.fishId, payout);
-      // TODO: show result.rewardLabel in a win banner (UI pending).
     }
     else if (result.outcome == MLFGShotOutcome.Kill)
     {

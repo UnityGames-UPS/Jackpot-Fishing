@@ -154,7 +154,6 @@ internal class LazerGun : BaseGun
     lockedVariant = hitFish.data.variant;
     if (LockedFish != hitFish)
     {
-      LockedFish?.StopLaserImpact();
       LockedFish = hitFish;
       lockedFishRect = null;
       laserActive = false; // EnsureLaserActive restarts the impact on the new fish
@@ -181,9 +180,6 @@ internal class LazerGun : BaseGun
     laserActive = false;
 
     ToggleLaserImpact(false);
-
-    if (LockedFish != null)
-      LockedFish.StopLaserImpact();
 
     // Also runs from OnDisable while exiting Play mode, when the beam may already be destroyed.
     if (laserBeam != null)
@@ -375,15 +371,10 @@ internal class LazerGun : BaseGun
   {
     if (LockedFish != fish || !laserActive)
     {
-      LockedFish?.StopLaserImpact();
-
       LockedFish = fish;
       lockedFishRect = LockedFish.Rect;
       lastLockedPosition = LockedFish.HitMidPoint;
       hasLastLockedPosition = true;
-
-      LockedFish.PlayLaserImpact();
-
       laserActive = true;
       laserBeam.gameObject.SetActive(true);
       ToggleLaserImpact(true);
@@ -506,7 +497,6 @@ internal class LazerGun : BaseGun
 
     lastLockedPosition = LockedFish.HitMidPoint;
     hasLastLockedPosition = true;
-    LockedFish.StopLaserImpact();
     LockedFish = null;
     lockedFishRect = null;
   }

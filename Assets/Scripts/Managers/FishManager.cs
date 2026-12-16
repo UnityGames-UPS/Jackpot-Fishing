@@ -9,7 +9,6 @@ using Spine.Unity;
 // star coins and coin blasts. Editor test keys are at the end.
 internal class FishManager : MonoBehaviour
 {
-  private const float DefaultFishClearSeconds = 2f; // exitMs when the server leaves it out
   private const float KilledDespawnGrace = 0.5f;     // seconds a killed despawn waits for its shot_result
   // game:room_unfrozen this far before our EndMs means the clocks disagree: logged and ignored.
   private const double UnfreezeToleranceMs = 250;
@@ -108,12 +107,6 @@ internal class FishManager : MonoBehaviour
   [SerializeField] private float effectStarCoinOffsetRadiusPerFishWidth = 0.4f;
   [Tooltip("Most distance star coins can appear from an effect fish (pixels).")]
   [SerializeField] private float effectStarCoinOffsetRadiusMax = 120f;
-
-  [Header("Fish Clear (fish tide)")]
-  [Tooltip("Cleared fish swim off at least this many times their normal speed (faster if needed to leave in time).")]
-  [SerializeField, Min(1f)] private float fishClearSpeedMultiplier = 4f;
-  [Tooltip("Cleared fish play their frames this many times faster while rushing off.")]
-  [SerializeField, Min(0.1f)] private float fishClearAnimSpeedMultiplier = 2f;
 
   [Header("Playfield")]
   [Tooltip("Playfield rect (Parent1, centred pivot) that server coordinates map onto.")]
@@ -378,48 +371,6 @@ internal class FishManager : MonoBehaviour
 
     GameLog.Info(LogCategory.Fish, $"Despawn {fishId} ({fish.data?.variant}): no shot_result in {KilledDespawnGrace:F1}s, killing");
     fish.Kill();
-  }
-
-  // Paused: game:fish_clear (old fish tide, no longer sent). The listed fish leave right away and
-  // rush to their path end within exitMs; dying or effect-held fish finish first. null = every fish.
-  internal void ClearFish(List<string> fishIds, double exitMs, string reason)
-  {
-    float exitSeconds = exitMs > 0 ? (float)(exitMs / 1000.0) : DefaultFishClearSeconds;
-    IEnumerable<BaseFish> targets = fishIds != null ? ResolveFish(fishIds) : activeFishes.ToArray();
-
-    int rushed = 0, skipped = 0, dropped = 0;
-    foreach (var fish in targets)
-    {
-      if (fish == null || fish.State == FishState.Pooled || fish.State == FishState.Dying || fish.PendingVisualDeath)
-      {
-        skipped++;
-        continue;
-      }
-
-      // Not on its path yet (still queued off-screen): nothing to animate.
-      if (!fish.IsServerDriven || fish.Path.ProgressAt(ServerClock.NowMs) <= 0.0)
-      {
-        fish.Release();
-        dropped++;
-        continue;
-      }
-
-      fish.SetAnimationSpeedMultiplier(fishClearAnimSpeedMultiplier);
-      fish.DashToPathEnd(fishClearSpeedMultiplier, exitSeconds);
-      rushed++;
-    }
-
-    int missing = fishIds != null ? fishIds.Count - rushed - skipped - dropped : 0;
-    GameLog.Info(LogCategory.Fish, WithEventJson(
-      $"Fish clear ({reason ?? "no reason"}, {exitSeconds:F1}s): {rushed} rushed off, {dropped} dropped, " +
-      $"{skipped} left to finish, {missing} not on screen{(fishIds == null ? " (no fishIds: cleared all)" : "")}"));
-  }
-
-  private IEnumerable<BaseFish> ResolveFish(List<string> fishIds)
-  {
-    foreach (var id in fishIds)
-      if (TryGetFish(id, out var fish))
-        yield return fish;
   }
   #endregion
 
@@ -1051,13 +1002,9 @@ internal class FishManager : MonoBehaviour
     else if (Input.GetKeyDown(KeyCode.E))
       MockEnergyBoost();
 
-    // A fish tide alert (overlay and wave). Shift+C also runs the old game:fish_clear on every fish.
+    // A fish tide alert (overlay and wave).
     if (Input.GetKeyDown(KeyCode.C))
-    {
-      if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
-        ClearFish(activeFishes.ConvertAll(f => f.Id), 2000, "mock");
       FishTideManager.Instance?.Play(0f);
-    }
   }
 
   internal void SpawnMockFish()
