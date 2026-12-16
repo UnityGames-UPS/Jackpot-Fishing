@@ -4594,7 +4594,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -146.00003, y: 77}
+  m_AnchoredPosition: {x: -148, y: 115}
   m_SizeDelta: {x: 10, y: 10}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &186207579
@@ -19178,8 +19178,8 @@ MonoBehaviour:
   ui: 0
   lifecycle: 0
   legacy: 0
-  alwaysShowWarnings: 1
-  infoLogsInReleaseBuilds: 1
+  alwaysShowWarnings: 0
+  infoLogsInReleaseBuilds: 0
 --- !u!4 &761553752
 Transform:
   m_ObjectHideFlags: 0
@@ -24439,6 +24439,10 @@ MonoBehaviour:
   waveSpine: {fileID: 680966990}
   waveAnimation: animation
   waveCoversBannerAt: 0.55
+  rushSpeedRatio: 3
+  rushMinFish: 5
+  rushLeadSeconds: 0.2
+  maxHoldSeconds: 20
 --- !u!1 &1049746491
 GameObject:
   m_ObjectHideFlags: 0
