@@ -105,9 +105,23 @@ internal class WinTextPopup : MonoBehaviour
       gameObject.SetActive(false);
   }
 
+  // Disabled mid-animation (a parent turned off): the tween's OnComplete won't run, so give the
+  // popup back a frame later (Unity refuses reparenting while a parent is deactivating).
   private void OnDisable()
   {
-    tween?.Kill();
+    if (tween == null)
+      return;
+    tween.Kill();
     tween = null;
+    var pool = WinTextPool.Instance;
+    if (pool != null && pool.isActiveAndEnabled)
+      pool.StartCoroutine(ReturnNextFrame(pool));
+  }
+
+  private System.Collections.IEnumerator ReturnNextFrame(WinTextPool pool)
+  {
+    yield return null;
+    if (this != null && tween == null)
+      pool.ReturnToPool(this);
   }
 }

@@ -35,7 +35,15 @@ public class LazerGun : BaseGun
   // An opponent's beam goes away if no shot_result keeps it alive for this long.
   private const float RemoteBeamTimeout = 0.5f;
 
-  private BaseFish lockedFish;
+  // Fish are pooled, so the lock is also checked by id: a released fish reused for a new spawn
+  // reads as no lock.
+  private BaseFish lockedFishRef;
+  private string lockedFishId;
+  internal BaseFish LockedFish
+  {
+    get => lockedFishRef != null && lockedFishRef.Id == lockedFishId ? lockedFishRef : null;
+    private set { lockedFishRef = value; lockedFishId = value != null ? value.Id : null; }
+  }
   private RectTransform lockedFishRect;
   private bool laserActive;
   private bool isFiring;
@@ -96,17 +104,17 @@ public class LazerGun : BaseGun
       return;
     }
 
-    if (!IsFishValidForBeam(lockedFish))
+    if (!IsFishValidForBeam(LockedFish))
     {
-      if (lockedFish != null)
+      if (LockedFish != null)
       {
-        lastLockedPosition = lockedFish.ColliderMidPoint;
+        lastLockedPosition = LockedFish.ColliderMidPoint;
         hasLastLockedPosition = true;
       }
 
-      lockedFish = ResolveVariantTarget();
+      LockedFish = ResolveVariantTarget();
 
-      if (lockedFish == null)
+      if (LockedFish == null)
       {
         if (lockedVariant != null)
         {
@@ -119,12 +127,10 @@ public class LazerGun : BaseGun
       }
     }
 
-    EnsureLaserActive(lockedFish);
+    EnsureLaserActive(LockedFish);
     UpdateBeam();
     TrySendHit();
   }
-
-  internal BaseFish LockedFish => lockedFish;
 
   internal override void Fire()
   {
@@ -145,10 +151,10 @@ public class LazerGun : BaseGun
 
     remote = false;
     lockedVariant = hitFish.data.variant;
-    if (lockedFish != hitFish)
+    if (LockedFish != hitFish)
     {
-      lockedFish?.StopLaserImpact();
-      lockedFish = hitFish;
+      LockedFish?.StopLaserImpact();
+      LockedFish = hitFish;
       lockedFishRect = null;
       laserActive = false; // EnsureLaserActive restarts the impact on the new fish
     }
@@ -175,8 +181,8 @@ public class LazerGun : BaseGun
 
     ToggleLaserImpact(false);
 
-    if (lockedFish != null)
-      lockedFish.StopLaserImpact();
+    if (LockedFish != null)
+      LockedFish.StopLaserImpact();
 
     // Also runs from OnDisable while exiting Play mode, when the beam may already be destroyed.
     if (laserBeam != null)
@@ -186,11 +192,11 @@ public class LazerGun : BaseGun
 
   private void UpdateBeam()
   {
-    if (lockedFish == null)
+    if (LockedFish == null)
       return;
 
     Vector3 worldStart = muzzle.position;
-    Vector3 worldEnd = lockedFish.GetAimPoint();
+    Vector3 worldEnd = LockedFish.GetAimPoint();
 
     // Rotate gun
     UpdateAim(worldEnd);
@@ -293,15 +299,15 @@ public class LazerGun : BaseGun
   {
     if (!laserImpactBGAnimation.gameObject.activeInHierarchy ||
         !laserImpactAnimation.gameObject.activeInHierarchy ||
-        lockedFish == null ||
-        lockedFish.data == null)
+        LockedFish == null ||
+        LockedFish.data == null)
       return;
 
-    if (impactScaleType.HasValue && impactScaleType.Value == lockedFish.data.fishType)
+    if (impactScaleType.HasValue && impactScaleType.Value == LockedFish.data.fishType)
       return;
 
     float typeScale = FishManager.Instance != null
-      ? FishManager.Instance.GetLaserImpactScale(lockedFish.data.fishType)
+      ? FishManager.Instance.GetLaserImpactScale(LockedFish.data.fishType)
       : 1f;
     float fishScale = 1f;
     if (lockedFishRect != null)
@@ -312,8 +318,8 @@ public class LazerGun : BaseGun
     }
     laserImpactBGAnimation.sizeDelta = impactBgInitSize * typeScale * fishScale;
     laserImpactAnimation.sizeDelta = impactInitSize * typeScale * fishScale * impactScaleFactor;
-    impactScaleType = lockedFish.data.fishType;
-    // Debug.Log($"Lazer Impact Scale updated for {lockedFish.data.fishType}: type={typeScale} fish={fishScale}");
+    impactScaleType = LockedFish.data.fishType;
+    // Debug.Log($"Lazer Impact Scale updated for {LockedFish.data.fishType}: type={typeScale} fish={fishScale}");
   }
 
   internal bool IsFishValidForBeam(BaseFish fish)
@@ -366,24 +372,24 @@ public class LazerGun : BaseGun
 
   private void EnsureLaserActive(BaseFish fish)
   {
-    if (lockedFish != fish || !laserActive)
+    if (LockedFish != fish || !laserActive)
     {
-      lockedFish?.StopLaserImpact();
+      LockedFish?.StopLaserImpact();
 
-      lockedFish = fish;
-      lockedFishRect = lockedFish.GetComponent<RectTransform>();
-      lastLockedPosition = lockedFish.ColliderMidPoint;
+      LockedFish = fish;
+      lockedFishRect = LockedFish.GetComponent<RectTransform>();
+      lastLockedPosition = LockedFish.ColliderMidPoint;
       hasLastLockedPosition = true;
 
-      lockedFish.PlayLaserImpact();
+      LockedFish.PlayLaserImpact();
 
       laserActive = true;
       laserBeam.gameObject.SetActive(true);
       ToggleLaserImpact(true);
     }
-    else if (lockedFishRect == null || lockedFishRect.gameObject != lockedFish.gameObject)
+    else if (lockedFishRect == null || lockedFishRect.gameObject != LockedFish.gameObject)
     {
-      lockedFishRect = lockedFish.GetComponent<RectTransform>();
+      lockedFishRect = LockedFish.GetComponent<RectTransform>();
     }
 
     UpdateLaserImpactScale();
@@ -391,12 +397,12 @@ public class LazerGun : BaseGun
 
   private void TrySendHit()
   {
-    if (lockedFish == null)
+    if (LockedFish == null)
       return;
 
     if (Time.time >= nextAllowedDamageAnimationTime)
     {
-      StartCoroutine(lockedFish.DamageAnimation(fishDamageColor));
+      StartCoroutine(LockedFish.DamageAnimation(fishDamageColor));
       nextAllowedDamageAnimationTime = Time.time + minDamageAnimationInterval;
     }
 
@@ -408,7 +414,7 @@ public class LazerGun : BaseGun
       return;
 
     double now = ServerClock.NowMs;
-    if (!lockedFish.IsHittable(now))
+    if (!LockedFish.IsHittable(now))
       return;
 
     if (!BetBalanceManager.Instance.CanAffordShot())
@@ -419,17 +425,17 @@ public class LazerGun : BaseGun
 
     // The laser sends no FIRE: the server charges each SHOOT directly (a FIRE would charge twice).
     string bulletId = "laser_" + Guid.NewGuid().ToString("N").Substring(0, 12);
-    string fishId = lockedFish.Id;
+    string fishId = LockedFish.Id;
     int betIndex = BetBalanceManager.Instance.BetIndex;
     Vector2 origin = socket.SeatOrigin;
-    Vector2 aimTarget = lockedFish.AimServerPointAt(now);
+    Vector2 aimTarget = LockedFish.AimServerPointAt(now);
 
     pendingShots++;
     streamFishId = fishId;
     nextAllowedHitTime = Time.time + socket.FireIntervalFor(MLFGWeaponIds.Laser, fallbackHitInterval);
 
     if (GameLog.IsOn(LogCategory.Bullet))
-      GameLog.Info(LogCategory.Bullet, $"Laser {bulletId} -> {fishId} ({lockedFish.data?.variant}) at ({aimTarget.x:F0},{aimTarget.y:F0})");
+      GameLog.Info(LogCategory.Bullet, $"Laser {bulletId} -> {fishId} ({LockedFish.data?.variant}) at ({aimTarget.x:F0},{aimTarget.y:F0})");
 
     socket.SendShoot(MLFGWeaponIds.Laser, bulletId, origin, origin, aimTarget, 0, betIndex, fishId, now,
       _ => pendingShots = Mathf.Max(0, pendingShots - 1));
@@ -481,7 +487,7 @@ public class LazerGun : BaseGun
     isFiring = false;
     remote = false;
     StopLaser();
-    lockedFish = null;
+    LockedFish = null;
     lockedFishRect = null;
     lockedVariant = null;
     hasLastLockedPosition = false;
@@ -494,13 +500,13 @@ public class LazerGun : BaseGun
     if (serverStopped && streamFishId == fishId)
       streamFishId = null;
 
-    if (lockedFish == null || lockedFish.Id != fishId)
+    if (LockedFish == null || LockedFish.Id != fishId)
       return;
 
-    lastLockedPosition = lockedFish.ColliderMidPoint;
+    lastLockedPosition = LockedFish.ColliderMidPoint;
     hasLastLockedPosition = true;
-    lockedFish.StopLaserImpact();
-    lockedFish = null;
+    LockedFish.StopLaserImpact();
+    LockedFish = null;
     lockedFishRect = null;
   }
 

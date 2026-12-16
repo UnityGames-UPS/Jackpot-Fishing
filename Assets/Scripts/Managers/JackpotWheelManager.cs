@@ -485,11 +485,13 @@ internal class JackpotWheelManager : MonoBehaviour
     if (run.spinSent)
       return;
     run.spinSent = true;
+#if UNITY_EDITOR
     if (run.mock)
     {
       StartCoroutine(MockResult(run));
       return;
     }
+#endif
     SocketIOManager.Instance?.SendJackpotWheelSpin(run.trigger.wheelSpinId);
   }
 
@@ -901,6 +903,7 @@ internal class JackpotWheelManager : MonoBehaviour
   #endregion
 
   #region Editor mock
+#if UNITY_EDITOR
   // FishManager's J key: a wheel on fishId with 9 segments (a jackpot per tier unlocked at the
   // current bet), answered locally.
   internal void MockTrigger(string fishId, string fishType)
@@ -945,5 +948,6 @@ internal class JackpotWheelManager : MonoBehaviour
       },
     });
   }
+#endif
   #endregion
 }

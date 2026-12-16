@@ -34,8 +34,15 @@ public class TorpedoGun : BaseGun
   // 🔑 Variant-level lock (gameplay)
   private string lockedVariant;
 
-  // 🔑 Instance-level lock (per shot)
-  private BaseFish currentTarget;
+  // Instance-level lock (per shot). Fish are pooled, so the target is also checked by id:
+  // a released fish reused for a new spawn reads as no target.
+  private BaseFish target;
+  private string targetId;
+  private BaseFish CurrentTarget
+  {
+    get => target != null && target.Id == targetId ? target : null;
+    set { target = value; targetId = value != null ? value.Id : null; }
+  }
   [Header("Torpedo Fire Intervals")]
   [Tooltip("Seconds between torpedoes, used only until init sends the weapon's fireIntervalMs.")]
   [SerializeField] private float minFireCooldown = 0.25f;
@@ -76,15 +83,15 @@ public class TorpedoGun : BaseGun
       return;
     }
 
-    if (hitFish != currentTarget)
+    if (hitFish != CurrentTarget)
       ClearLock(); // re-tapping the locked fish keeps its ring animation going
     ClearOwedShot();
     lockedVariant = hitFish.data.variant;
-    currentTarget = hitFish;
+    CurrentTarget = hitFish;
     lastLockedPosition = hitFish.ColliderMidPoint;
     hasLastLockedPosition = true;
     nextAllowedVariantSwitchTime = Time.time + variantSwitchCooldown;
-    UpdateTorpedoLockTarget(currentTarget);
+    UpdateTorpedoLockTarget(CurrentTarget);
 
     StartFiring();
   }
@@ -98,7 +105,7 @@ public class TorpedoGun : BaseGun
 
     // unlocked = no variant lock
     lockedVariant = null;
-    currentTarget = hitFish;
+    CurrentTarget = hitFish;
     lastLockedPosition = hitFish.ColliderMidPoint;
     hasLastLockedPosition = true;
     ClearTorpedoLockVisual();
@@ -114,7 +121,7 @@ public class TorpedoGun : BaseGun
   // cooldown allows (or gives up shortly after, if it can't: no balance, rate-limit pause).
   internal void StopFiring()
   {
-    if (isFiring && pressShotOwed && lockedVariant == null && IsFishValidForShot(currentTarget))
+    if (isFiring && pressShotOwed && lockedVariant == null && IsFishValidForShot(CurrentTarget))
     {
       stopAfterOwedShot = true;
       owedShotDeadline = Mathf.Max(Time.time, nextAllowedFireTime) + OwedShotGrace;
@@ -154,14 +161,14 @@ public class TorpedoGun : BaseGun
     }
 
     // The gun turns only while shooting, and tracks the target between shots.
-    if (IsFishValidForShot(currentTarget))
-      RotateGun(currentTarget.GetAimPoint());
+    if (IsFishValidForShot(CurrentTarget))
+      RotateGun(CurrentTarget.GetAimPoint());
 
     // 🆕 local cooldown (prevents machine gun)
     if (Time.time < nextAllowedFireTime)
       return;
 
-    if (!IsFishValidForShot(currentTarget))
+    if (!IsFishValidForShot(CurrentTarget))
     {
       if (lockedVariant != null)
         return;
@@ -183,10 +190,10 @@ public class TorpedoGun : BaseGun
 
   private void FireAtCurrentTarget()
   {
-    if (!IsFishValidForShot(currentTarget))
+    if (!IsFishValidForShot(CurrentTarget))
     {
-      BaseFish invalidTarget = currentTarget;
-      currentTarget = null;
+      BaseFish invalidTarget = CurrentTarget;
+      CurrentTarget = null;
       if (lockRing?.Target == invalidTarget)
         ClearTorpedoLockVisual();
       if (lockedVariant != null)
@@ -209,7 +216,7 @@ public class TorpedoGun : BaseGun
     PlayMuzzleFlash();
     PlayRecoil();
 
-    BaseFish fish = currentTarget;
+    BaseFish fish = CurrentTarget;
     string bulletId = "torpedo_" + Guid.NewGuid().ToString("N").Substring(0, 12);
     int betIndex = BetBalanceManager.Instance.BetIndex;
     Vector2 origin = socket.SeatOrigin;
@@ -350,11 +357,11 @@ public class TorpedoGun : BaseGun
 
   internal void OnFishKilled(BaseFish fish)
   {
-    if (currentTarget == fish)
+    if (CurrentTarget == fish)
     {
       lastLockedPosition = fish.ColliderMidPoint;
       hasLastLockedPosition = true;
-      currentTarget = null;
+      CurrentTarget = null;
       if (Time.time < nextAllowedVariantSwitchTime)
       {
         if (lockRing?.Target == fish)
@@ -365,9 +372,9 @@ public class TorpedoGun : BaseGun
       BaseFish resolved = ResolveVariantTarget();
       if (resolved != null)
       {
-        currentTarget = resolved;
+        CurrentTarget = resolved;
         nextAllowedVariantSwitchTime = Time.time + variantSwitchCooldown;
-        UpdateTorpedoLockTarget(currentTarget);
+        UpdateTorpedoLockTarget(CurrentTarget);
         return;
       }
 
@@ -379,20 +386,20 @@ public class TorpedoGun : BaseGun
   // Server: this fish is gone. Same as a kill (moves to the next fish of the locked variant).
   internal void OnTargetLost(string fishId)
   {
-    if (currentTarget != null && currentTarget.Id == fishId)
-      OnFishKilled(currentTarget);
+    if (CurrentTarget != null && CurrentTarget.Id == fishId)
+      OnFishKilled(CurrentTarget);
   }
 
   internal BaseFish GetLockedFish()
   {
-    return currentTarget;
+    return CurrentTarget;
   }
 
   private void StopAndClear()
   {
     isFiring = false;
     ClearOwedShot();
-    currentTarget = null;
+    CurrentTarget = null;
     lockedVariant = null;
     hasLastLockedPosition = false;
     ClearTorpedoLockVisual();
@@ -400,7 +407,7 @@ public class TorpedoGun : BaseGun
 
   private void ClearLock()
   {
-    currentTarget = null;
+    CurrentTarget = null;
     lockedVariant = null;
     hasLastLockedPosition = false;
     ClearTorpedoLockVisual();
@@ -430,20 +437,20 @@ public class TorpedoGun : BaseGun
       return;
     }
 
-    if (IsFishValidForShot(currentTarget))
+    if (IsFishValidForShot(CurrentTarget))
     {
-      lastLockedPosition = currentTarget.ColliderMidPoint;
+      lastLockedPosition = CurrentTarget.ColliderMidPoint;
       hasLastLockedPosition = true;
-      UpdateTorpedoLockTarget(currentTarget);
+      UpdateTorpedoLockTarget(CurrentTarget);
       return;
     }
 
-    if (currentTarget != null)
+    if (CurrentTarget != null)
     {
-      lastLockedPosition = currentTarget.ColliderMidPoint;
+      lastLockedPosition = CurrentTarget.ColliderMidPoint;
       hasLastLockedPosition = true;
     }
-    currentTarget = null;
+    CurrentTarget = null;
     UpdateTorpedoLockTarget(null);
 
     if (Time.time < nextAllowedVariantSwitchTime)
@@ -453,11 +460,11 @@ public class TorpedoGun : BaseGun
     if (resolved == null)
       return;
 
-    if (resolved != currentTarget)
+    if (resolved != CurrentTarget)
       nextAllowedVariantSwitchTime = Time.time + variantSwitchCooldown;
 
-    currentTarget = resolved;
-    UpdateTorpedoLockTarget(currentTarget);
+    CurrentTarget = resolved;
+    UpdateTorpedoLockTarget(CurrentTarget);
   }
 
   private void UpdateTorpedoLockTarget(BaseFish target) => lockRing?.Track(target);

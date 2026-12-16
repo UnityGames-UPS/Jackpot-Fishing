@@ -813,7 +813,7 @@ public class SocketIOManager : MonoBehaviour
 
     if (!ownShot && !refund) // no beam tick on a fish that is already gone
       GunManager.Instance?.HandleRemoteShot(result);
-    else if (result.energy != null)
+    else if (ownShot && result.energy != null) // an opponent's refund carries their charge, not ours
       ApplyEnergy(result.energy, "shot_result", result.betIndex);
 
     double? shooterBalance = result.ShooterBalance;
