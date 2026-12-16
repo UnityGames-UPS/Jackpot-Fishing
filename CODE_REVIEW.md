@@ -1,6 +1,33 @@
 # Jackpot Fishing: Code Review and Cleanup Plan (2026-12-16)
 
-This was the code review. After your answers it is now **the plan for this cleanup pass**. Nothing has been implemented yet; work starts when you say so.
+This was the code review. After your answers it became **the plan for this cleanup pass**, and the pass is now done (status below).
+
+## Status: done (2026-12-16)
+
+The pass is implemented, one commit per step on `FISH-JF`. Nothing in the scene or prefabs was edited.
+
+| Step | Commit | Notes |
+|---|---|---|
+| Backup point | `5f9fd4c7` | Plan, scene log settings, Physics 2D Script mode |
+| 1. Bug fixes | `40912ac8` | #2, #3, #4, #5 as planned |
+| 2. Legacy and dead code | `bef5129a` | −861 lines |
+| 3. Docs and JSONs | `cd2b596d` | |
+| 4. Convention fixes | `6f492cf4` | |
+| 5. SocketIOManager split | `7dc26f1e` | Plus a `.Freeze` partial (not in the table below). Script GUID kept. |
+| 6. Organize | `189901db` | FishManager's mock code moved inside `#if UNITY_EDITOR` too (it calls the wheel mock from step 1, which would otherwise break a WebGL build) |
+| 7. Performance | `1e89e7b9`, `e61f309f`, `ee633500`, `a3b78b44` | 8.1, 8.2, the bullet early-out from 8.3, 8.4. BaseFish's reorder was done here, after its collider rewrite. |
+| 8. CLAUDE.md | last commit | |
+
+**Changed from the plan:**
+- 8.3: per-frame circle caching and the keyframe search from the last index were **not** done. The cache could hand back one-frame-old circles right after a freeze or unfreeze in the same frame, and paths only have a few keyframes. The bullet early-out (the big one) is in, plus single-circle fish no longer sample their path a second time each frame.
+- `ColliderMidPoint` is renamed `HitMidPoint` (there are no colliders any more).
+
+**Check in the Editor** (all should be unchanged):
+- Values kept by `[FormerlySerializedAs]`: `OrientationChange` (the 4 wrapper / scaler refs), every pool's Initial Count / Prefab / Parent, `SocketIOManager` (JS Manager, Test Socket URI), `ImageAnimation` (Animation Speed, Play On Awake), `EffectFish` bubble crab angular speed lerp.
+- Torpedo and laser lock by tap and by click, including overlapping fish (picking now uses hit circles).
+- Mock keys M K J F E R C.
+
+---
 
 **Ground rules for the pass**
 - Nothing may change how the game looks or plays. Every step is a refactor, a deletion or a small bug fix.
