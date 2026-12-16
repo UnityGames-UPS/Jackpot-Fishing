@@ -3,8 +3,8 @@ using UnityEngine;
 using UnityEngine.UI;
 using DG.Tweening;
 
-// The normal gun: bouncing bullets (BulletView), FIRE on launch and SHOOT on hit, with recoil
-// and a muzzle flash. Its art follows the bet tier.
+// The normal gun: bouncing bullets (BulletView) that launch once FIRE is accepted and send SHOOT
+// on hit, with recoil and a muzzle flash. Its art follows the bet tier.
 internal class SimpleGun : BaseGun
 {
   [Header("Recoil")]
@@ -46,6 +46,8 @@ internal class SimpleGun : BaseGun
   private Tween muzzleTween;
   private Vector3 initialLocalPos;
   private float nextAllowedFireTime;
+  // The FIRE waiting for its ack. One at a time, so a lagging server can't get FIREs bunched up.
+  private string pendingFireId;
 
   void OnValidate()
   {
@@ -78,7 +80,7 @@ internal class SimpleGun : BaseGun
 
   internal void TryFire()
   {
-    if (Time.time < nextAllowedFireTime)
+    if (pendingFireId != null || Time.time < nextAllowedFireTime)
       return;
 
     var socket = SocketIOManager.Instance;
@@ -93,24 +95,61 @@ internal class SimpleGun : BaseGun
 
     string bulletId = "bullet_" + Guid.NewGuid().ToString("N").Substring(0, 12);
     int betIndex = BetBalanceManager.Instance.BetIndex;
+    string weapon = socket.NormalWeaponId;
 
     Vector2 origin = socket.SeatOrigin;
     Vector2 start = Playfield.WorldToServer(muzzle.position);
     Vector2 direction = Playfield.WorldDirToServer(muzzle.up).normalized;
     float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+    Vector3 muzzlePosition = muzzle.position;
+    Quaternion muzzleRotation = muzzle.rotation;
 
     if (GameLog.IsOn(LogCategory.Bullet))
-      GameLog.Info(LogCategory.Bullet, $"Fire {bulletId} from ({start.x:F0},{start.y:F0}) angle {angle:F1}, {BulletView.InFlight + 1} in flight");
+      GameLog.Info(LogCategory.Bullet, $"FIRE {bulletId} from ({start.x:F0},{start.y:F0}) angle {angle:F1}, waiting for ack");
 
-    PlayMuzzleFlash();
-    PlayRecoil();
-    BulletView bullet = BulletPool.Instance.GetFromPool();
-    bullet.transform.SetPositionAndRotation(muzzle.position, muzzle.rotation);
-    string weapon = socket.NormalWeaponId;
-    bullet.Fire(bulletId, origin, start, direction, socket.BouncesFor(weapon), socket.BulletSpeedFor(weapon), betIndex);
-    socket.SendFire(weapon, bulletId, origin, angle, betIndex, null, () => bullet.CancelShot(bulletId));
-    nextAllowedFireTime = Time.time + FireInterval;
+    // The bullet only leaves once the server has charged it, so a refused or lost FIRE shows
+    // nothing (no bullet vanishing mid-flight, no hit on a fish that didn't count).
+    pendingFireId = bulletId;
+    socket.SendFire(weapon, bulletId, origin, angle, betIndex,
+      () =>
+      {
+        if (!EndPendingFire(bulletId))
+          return;
+        LaunchBullet(bulletId, weapon, origin, start, direction, betIndex, muzzlePosition, muzzleRotation);
+      },
+      () => EndPendingFire(bulletId));
     AutoFishManager.Instance?.OnLocalShot();
+  }
+
+  // False if this ack is no longer the one we wait for (a late ack after its timeout).
+  // The interval counts from the ack, so the next FIRE can't reach the server early even under lag.
+  private bool EndPendingFire(string bulletId)
+  {
+    if (pendingFireId != bulletId)
+      return false;
+    pendingFireId = null;
+    nextAllowedFireTime = Time.time + FireInterval;
+    return true;
+  }
+
+  // Flies along the aim sent with FIRE, even if the gun has turned since.
+  private void LaunchBullet(string bulletId, string weapon, Vector2 origin, Vector2 start, Vector2 direction, int betIndex, Vector3 muzzlePosition, Quaternion muzzleRotation)
+  {
+    var socket = SocketIOManager.Instance;
+    if (socket == null || BulletPool.Instance == null || !Playfield.IsReady)
+      return;
+
+    if (GameLog.IsOn(LogCategory.Bullet))
+      GameLog.Info(LogCategory.Bullet, $"Launch {bulletId}, {BulletView.InFlight + 1} in flight");
+
+    if (isActiveAndEnabled)
+    {
+      PlayMuzzleFlash();
+      PlayRecoil();
+    }
+    BulletView bullet = BulletPool.Instance.GetFromPool();
+    bullet.transform.SetPositionAndRotation(muzzlePosition, muzzleRotation);
+    bullet.Fire(bulletId, origin, start, direction, socket.BouncesFor(weapon), socket.BulletSpeedFor(weapon), betIndex);
   }
 
   // Opponent's bullet_fired: visual only. No balance reservation, FIRE or SHOOT.

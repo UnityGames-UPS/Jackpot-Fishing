@@ -258,13 +258,6 @@ internal class BulletView : MonoBehaviour
     Finish();
   }
 
-  // FIRE was refused. The pooled bullet may already be flying as a different shot, so match the id.
-  internal void CancelShot(string id)
-  {
-    if (active && !remote && bulletId == id)
-      Finish();
-  }
-
   private void Finish()
   {
     if (!active)
