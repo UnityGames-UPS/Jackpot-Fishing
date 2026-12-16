@@ -348,8 +348,10 @@ internal class LazerGun : BaseGun
     BaseFish closestFish = null;
     float closestSqrDistance = float.MaxValue;
 
-    foreach (var fish in FishManager.Instance.GetActiveFishes())
+    var fishes = FishManager.Instance.GetActiveFishes();
+    for (int f = 0; f < fishes.Count; f++)
     {
+      BaseFish fish = fishes[f];
       if (!IsFishValidForBeam(fish))
         continue;
       if (fish.data.variant != lockedVariant)

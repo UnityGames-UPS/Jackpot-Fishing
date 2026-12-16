@@ -14,6 +14,7 @@ internal class LockRing
   private bool scaleCached;
   private Tween scaleTween;
   private Tween rotateTween;
+  private Camera worldCamera; // Camera.main, looked up once
 
   internal BaseFish Target { get; private set; }
 
@@ -97,7 +98,9 @@ internal class LockRing
 
   private void SetPosition(Vector3 worldPos)
   {
-    Camera cam = Camera.main;
+    if (worldCamera == null)
+      worldCamera = Camera.main;
+    Camera cam = worldCamera;
     if (cam == null)
       return;
 

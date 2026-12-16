@@ -285,7 +285,9 @@ internal class FishTideManager : MonoBehaviour
     if (rushFish.Count == 0)
       return;
 
-    rushFish.RemoveAll(e => now - e.RushAt > RushForgetMs);
+    for (int i = rushFish.Count - 1; i >= 0; i--) // no lambda: this runs every frame
+      if (now - rushFish[i].RushAt > RushForgetMs)
+        rushFish.RemoveAt(i);
     if (RoomFreeze.IsFrozen)
       return;
 

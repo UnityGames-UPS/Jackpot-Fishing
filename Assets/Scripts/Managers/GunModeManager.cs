@@ -165,8 +165,10 @@ internal class GunModeManager : MonoBehaviour
     if (FishManager.Instance == null)
       return;
     bool torpedoOut = ActiveMode == GunMode.Torpedo;
-    foreach (var fish in FishManager.Instance.GetActiveFishes())
+    var fishes = FishManager.Instance.GetActiveFishes();
+    for (int f = 0; f < fishes.Count; f++)
     {
+      BaseFish fish = fishes[f];
       if (fish == null || fish.data == null)
         continue;
       if (fish.PendingVisualDeath)

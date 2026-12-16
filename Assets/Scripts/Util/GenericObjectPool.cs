@@ -17,7 +17,8 @@ internal class GenericObjectPool<T> : MonoBehaviour where T : MonoBehaviour
   protected Queue<T> poolQueue = new Queue<T>();
   [Tooltip("Debug view: the copies in use right now. Do not edit.")]
   [FormerlySerializedAs("ItemsInUse")]
-  [SerializeField] protected List<T> itemsInUse = new List<T>();
+  [SerializeField] private List<T> itemsInUse = new List<T>();
+  private readonly HashSet<T> inUse = new HashSet<T>(); // membership checks without scanning the list
 
   internal virtual void Start() => InitializePool(initialCount);
 
@@ -38,7 +39,7 @@ internal class GenericObjectPool<T> : MonoBehaviour where T : MonoBehaviour
     {
       T item = poolQueue.Dequeue();
       item.gameObject.SetActive(true);
-      itemsInUse.Add(item);
+      TrackInUse(item);
       return item;
     }
     return CreateNewPooledItem();
@@ -48,13 +49,13 @@ internal class GenericObjectPool<T> : MonoBehaviour where T : MonoBehaviour
   {
     T newItem = Instantiate(prefabToPool, this.transform);
     newItem.transform.SetParent(parentTransform, false);
-    itemsInUse.Add(newItem);
+    TrackInUse(newItem);
     return newItem;
   }
 
   internal virtual void ReturnToPool(T item)
   {
-    if (!itemsInUse.Contains(item))
+    if (!UntrackInUse(item))
     {
       GameLog.Error(LogCategory.Lifecycle, $"Pool {name}: returned {item.name}, which is not in use");
       return;
@@ -67,12 +68,17 @@ internal class GenericObjectPool<T> : MonoBehaviour where T : MonoBehaviour
     item.transform.localRotation = Quaternion.identity;
     item.transform.localScale = Vector3.one;
     poolQueue.Enqueue(item);
-    itemsInUse.Remove(item);
   }
 
   internal virtual void ReturnAllItemsToPool()
   {
-    foreach (T item in itemsInUse)
+    var items = new T[inUse.Count]; // copied: disabling an item may run its own return
+    inUse.CopyTo(items);
+    inUse.Clear();
+#if UNITY_EDITOR
+    itemsInUse.Clear();
+#endif
+    foreach (T item in items)
     {
       if (parentTransform != null)
         item.transform.SetParent(parentTransform, false);
@@ -82,6 +88,24 @@ internal class GenericObjectPool<T> : MonoBehaviour where T : MonoBehaviour
       item.gameObject.SetActive(false);
       poolQueue.Enqueue(item);
     }
-    itemsInUse.Clear();
+  }
+
+  // The Inspector list is a debug view only, so it's kept in the Editor alone.
+  protected void TrackInUse(T item)
+  {
+    inUse.Add(item);
+#if UNITY_EDITOR
+    itemsInUse.Add(item);
+#endif
+  }
+
+  private bool UntrackInUse(T item)
+  {
+    if (!inUse.Remove(item))
+      return false;
+#if UNITY_EDITOR
+    itemsInUse.Remove(item);
+#endif
+    return true;
   }
 }

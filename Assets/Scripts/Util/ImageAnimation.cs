@@ -174,7 +174,14 @@ internal class ImageAnimation : MonoBehaviour
 
   internal void SetAnimationData(Sprite[] frames, float speed, bool loop)
   {
-    textureArray = new List<Sprite>(frames);
+    // Reuses the list: called on every fish spawn and torpedo launch.
+    if (textureArray == null)
+      textureArray = new List<Sprite>(frames);
+    else
+    {
+      textureArray.Clear();
+      textureArray.AddRange(frames);
+    }
     animationSpeed = speed;
     doLoopAnimation = loop;
   }

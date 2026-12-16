@@ -101,6 +101,7 @@ internal class TorpedoBulletView : MonoBehaviour
   [SerializeField] private Color fishDamageColor = new Color(1f, 0.35f, 0.35f, 1f);
 
   private ImageAnimation anim;
+  private Camera worldCamera; // Camera.main, looked up once
   private RectTransform rectTransform;
   private float initialHeight;
   private BaseFish target;
@@ -353,7 +354,9 @@ internal class TorpedoBulletView : MonoBehaviour
 
   Vector3 GetEdgeClampedTargetPos(BaseFish fish)
   {
-    Camera cam = Camera.main;
+    if (worldCamera == null)
+      worldCamera = Camera.main;
+    Camera cam = worldCamera;
     Vector3 vp = cam.WorldToViewportPoint(fish.GetAimPoint());
 
     vp.x = Mathf.Clamp(vp.x, 0.01f, 0.99f);

@@ -146,6 +146,8 @@ internal class BaseFish : MonoBehaviour
   // Hitboxes come from the spawn (hitboxRadius, or segments on multi-circle fish). Bullets, picking
   // and aiming all test them in server space (GetHitCircles); no physics colliders.
   private const float DefaultHitboxRadius = 40f; // mock client's fallback
+  // How far the head may move between this frame's sample and a hit test later in the frame (px).
+  private const float HeadSampleSlackPx = 120f;
   private static readonly List<HitCircle> circleScratch = new List<HitCircle>(8);
   private HitSegment[] segments;
   // Each circle's center in this fish's local space as last placed (the head is the pivot), so a
@@ -153,6 +155,11 @@ internal class BaseFish : MonoBehaviour
   private Vector2[] circleLocal = new Vector2[1];
   private int activeCircleCount;
   private bool pickable;
+  // Every circle lies within reach (offset + radius) of the head; with this frame's head position
+  // a hit test can skip fish that are clearly too far away.
+  private float reach;
+  private Vector2 headServerPos;
+  private int headSampleFrame = -1;
 
   protected virtual void Awake()
   {
@@ -451,6 +458,11 @@ internal class BaseFish : MonoBehaviour
       progress = Path.ProgressAt(ServerClock.NowMs);
     }
     Vector2 pos = Path.PositionAt(progress);
+    if (!dashProgress.HasValue)
+    {
+      headServerPos = pos;
+      headSampleFrame = Time.frameCount;
+    }
 
     transform.position = Playfield.ServerToWorld(pos);
 
@@ -527,6 +539,13 @@ internal class BaseFish : MonoBehaviour
   // Point-in-circle against every hit circle, like the server.
   internal bool ContainsServerPoint(Vector2 point, double nowMs)
   {
+    if (headSampleFrame == Time.frameCount)
+    {
+      float limit = reach + HeadSampleSlackPx;
+      if ((point - headServerPos).sqrMagnitude > limit * limit)
+        return false;
+    }
+
     int count = GetHitCircles(nowMs, circleScratch);
     for (int i = 0; i < count; i++)
     {
@@ -563,6 +582,11 @@ internal class BaseFish : MonoBehaviour
       segments = new[] { new HitSegment { offset = 0f, radius = headRadius } };
       HitboxRadius = headRadius;
     }
+
+    reach = 0f;
+    foreach (var seg in segments)
+      reach = Mathf.Max(reach, Mathf.Abs(seg.offset) + seg.radius);
+    headSampleFrame = -1;
   }
 
   private void PrepareCircles()
@@ -580,7 +604,7 @@ internal class BaseFish : MonoBehaviour
   // trailing segments need an offset.
   private void PlaceCircles()
   {
-    if (activeCircleCount == 0 || segments == null)
+    if (activeCircleCount == 0 || segments == null || (activeCircleCount == 1 && segments[0].offset == 0f))
       return;
 
     int count = GetHitCircles(ServerClock.NowMs, circleScratch);
@@ -818,6 +842,7 @@ internal class BaseFish : MonoBehaviour
       circleLocal[i] = Vector2.zero;
     activeCircleCount = 0;
     pickable = false;
+    headSampleFrame = -1;
     IsVisibleInViewport = false;
     movementFrozen = false;
     hasPose = false;

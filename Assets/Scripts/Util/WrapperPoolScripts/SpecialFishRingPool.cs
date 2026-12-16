@@ -15,7 +15,7 @@ internal class SpecialFishRingPool : GenericObjectPool<SpecialFishRingView>
     if (poolQueue.Count > 0)
     {
       var ring = poolQueue.Dequeue();
-      itemsInUse.Add(ring);
+      TrackInUse(ring);
       return ring;
     }
     return CreateNewPooledItem();
@@ -27,7 +27,7 @@ internal class SpecialFishRingPool : GenericObjectPool<SpecialFishRingView>
     if (parentTransform != null)
       ring.transform.SetParent(parentTransform, false);
     ring.gameObject.SetActive(false);
-    itemsInUse.Add(ring);
+    TrackInUse(ring);
     return ring;
   }
 }
