@@ -109,7 +109,7 @@ internal class LazerGun : BaseGun
     {
       if (LockedFish != null)
       {
-        lastLockedPosition = LockedFish.ColliderMidPoint;
+        lastLockedPosition = LockedFish.HitMidPoint;
         hasLastLockedPosition = true;
       }
 
@@ -159,7 +159,7 @@ internal class LazerGun : BaseGun
       lockedFishRect = null;
       laserActive = false; // EnsureLaserActive restarts the impact on the new fish
     }
-    lastLockedPosition = hitFish.ColliderMidPoint;
+    lastLockedPosition = hitFish.HitMidPoint;
     hasLastLockedPosition = true;
     StartFiring();
   }
@@ -333,8 +333,7 @@ internal class LazerGun : BaseGun
     if (!fish.gameObject.activeInHierarchy)
       return false;
 
-    // Not GetComponent<Collider2D>(): that returns the prefab's disabled BoxCollider2D (hit circles
-    // are added at runtime), so every fish failed. Kill/Leave leave Alive and turn picking off together.
+    // Kill / Leave end Alive and turn picking off together.
     if (fish.State != FishState.Alive)
       return false;
 
@@ -359,7 +358,7 @@ internal class LazerGun : BaseGun
       if (!hasLastLockedPosition)
         return fish;
 
-      float sqrDistance = (fish.ColliderMidPoint - lastLockedPosition).sqrMagnitude;
+      float sqrDistance = (fish.HitMidPoint - lastLockedPosition).sqrMagnitude;
       if (sqrDistance < closestSqrDistance)
       {
         closestSqrDistance = sqrDistance;
@@ -378,7 +377,7 @@ internal class LazerGun : BaseGun
 
       LockedFish = fish;
       lockedFishRect = LockedFish.Rect;
-      lastLockedPosition = LockedFish.ColliderMidPoint;
+      lastLockedPosition = LockedFish.HitMidPoint;
       hasLastLockedPosition = true;
 
       LockedFish.PlayLaserImpact();
@@ -503,7 +502,7 @@ internal class LazerGun : BaseGun
     if (LockedFish == null || LockedFish.Id != fishId)
       return;
 
-    lastLockedPosition = LockedFish.ColliderMidPoint;
+    lastLockedPosition = LockedFish.HitMidPoint;
     hasLastLockedPosition = true;
     LockedFish.StopLaserImpact();
     LockedFish = null;

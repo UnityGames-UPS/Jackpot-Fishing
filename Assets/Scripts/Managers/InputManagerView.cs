@@ -40,6 +40,8 @@ internal class InputManagerView : MonoBehaviour,
   private Vector2 moveAnchor;
 
   private static readonly List<HitCircle> circleScratch = new List<HitCircle>(8);
+  private static Camera cachedCamera;
+  private static Camera MainCamera => cachedCamera != null ? cachedCamera : (cachedCamera = Camera.main);
 
   private float MoveThresholdPx => moveThreshold * Mathf.Min(Screen.width, Screen.height);
 
@@ -302,7 +304,7 @@ internal class InputManagerView : MonoBehaviour,
   // pixels of screenPos that this gun can shoot.
   private static BaseFish NearestShootableFish(BaseGun gun, Vector2 screenPos, float radiusPx)
   {
-    Camera cam = Camera.main;
+    Camera cam = MainCamera;
     if (cam == null || !Playfield.IsReady || FishManager.Instance == null)
       return null;
 
@@ -346,35 +348,27 @@ internal class InputManagerView : MonoBehaviour,
     return Playfield.WorldToServer(cam.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, z)));
   }
 
+  // The fish whose hit circles contain the tap (same circles bullets use). With fish overlapping,
+  // the one drawn on top (highest sibling) wins.
   private BaseFish RaycastFish(Vector2 screenPos)
   {
-    Ray ray = Camera.main.ScreenPointToRay(screenPos);
-    RaycastHit2D hit = Physics2D.GetRayIntersection(ray);
-
-    if (hit.collider == null)
-      return RaycastFishAtPoint(screenPos);
-
-    BaseFish fish = hit.collider.GetComponent<BaseFish>();
-    return fish != null ? fish : RaycastFishAtPoint(screenPos);
-  }
-
-  private BaseFish RaycastFishAtPoint(Vector2 screenPos)
-  {
-    Camera cam = Camera.main;
-    if (cam == null)
+    Camera cam = MainCamera;
+    if (cam == null || !Playfield.IsReady || FishManager.Instance == null)
       return null;
 
-    float z = Mathf.Abs(cam.transform.position.z);
-    Vector3 worldPoint = cam.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, z));
-    Collider2D[] hits = Physics2D.OverlapPointAll(worldPoint);
-    for (int i = 0; i < hits.Length; i++)
+    Vector2 point = ScreenToServer(cam, screenPos);
+    double now = ServerClock.NowMs;
+    BaseFish best = null;
+    var fishes = FishManager.Instance.GetActiveFishes();
+    for (int i = 0; i < fishes.Count; i++)
     {
-      BaseFish fish = hits[i].GetComponent<BaseFish>();
-      if (fish != null)
-        return fish;
+      BaseFish fish = fishes[i];
+      if (!fish.IsPickedAt(point, now))
+        continue;
+      if (best == null || (fish.transform.parent == best.transform.parent && fish.transform.GetSiblingIndex() > best.transform.GetSiblingIndex()))
+        best = fish;
     }
-
-    return null;
+    return best;
   }
 
   private void UpdatePointer(Vector2 screenPos)
@@ -391,7 +385,7 @@ internal class InputManagerView : MonoBehaviour,
   // Auto fishing's directional aim point (server px) shown with the tap crosshair.
   internal void ShowCrosshairAtServer(Vector2 server)
   {
-    Camera cam = Camera.main;
+    Camera cam = MainCamera;
     if (cam == null || !Playfield.IsReady)
       return;
     SetCrosshairActive(true);

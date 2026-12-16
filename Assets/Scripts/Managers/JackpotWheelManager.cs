@@ -273,7 +273,7 @@ internal class JackpotWheelManager : MonoBehaviour
         fish.AddReleaseCallback(() =>
         {
           if (fish.Id == fishId)
-            run.fishPoint = fish.ColliderMidPoint;
+            run.fishPoint = fish.HitMidPoint;
           run.fishReleased = true;
         });
       }

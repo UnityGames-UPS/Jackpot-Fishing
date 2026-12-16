@@ -49,8 +49,6 @@ internal class BaseFish : MonoBehaviour
   [SerializeField] private SkeletonGraphic spineGraphic;
   [Tooltip("This fish's RectTransform.")]
   [SerializeField] private RectTransform rect;
-  [Tooltip("Hit circles, one per server segment. Missing ones are added at spawn.")]
-  [SerializeField] private List<CircleCollider2D> hitColliders = new List<CircleCollider2D>();
   [FormerlySerializedAs("torpedoViewportPadding")]
   [Tooltip("Extra space around the screen edge for counting the fish as on screen (part of the screen, tiny number).")]
   [SerializeField] private float viewportPadding = 0.0005f;
@@ -94,18 +92,18 @@ internal class BaseFish : MonoBehaviour
   internal bool isDespawning => State != FishState.Alive;
   internal bool finalized => State == FishState.Pooled;
 
-  // Center of the hit circles as last placed (the pivot for single-circle fish). Uses the
-  // colliders, not the path, so it stays put once the fish is frozen by a kill.
-  internal Vector3 ColliderMidPoint
+  // Center of the hit circles as last placed (the pivot for single-circle fish). Uses the placed
+  // circles, not the path, so it stays put once the fish is frozen by a kill.
+  internal Vector3 HitMidPoint
   {
     get
     {
-      if (activeColliderCount <= 1)
+      if (activeCircleCount <= 1)
         return transform.position;
       Vector3 sum = Vector3.zero;
-      for (int i = 0; i < activeColliderCount; i++)
-        sum += transform.TransformPoint(hitColliders[i].offset);
-      return sum / activeColliderCount;
+      for (int i = 0; i < activeCircleCount; i++)
+        sum += transform.TransformPoint(circleLocal[i]);
+      return sum / activeCircleCount;
     }
   }
 
@@ -145,20 +143,24 @@ internal class BaseFish : MonoBehaviour
   // Held in place by a room freeze. Its swim animation keeps playing, but effects (bubbles) stop.
   protected bool IsRoomFrozen => IsServerDriven && Path.IsHeldByFreeze;
 
-  // Hitboxes come from the spawn (hitboxRadius, or segments on multi-circle fish). One
-  // CircleCollider2D per circle, used for pointer picking and target lock; bullets test
-  // the same circles in server space via GetHitCircles.
+  // Hitboxes come from the spawn (hitboxRadius, or segments on multi-circle fish). Bullets, picking
+  // and aiming all test them in server space (GetHitCircles); no physics colliders.
   private const float DefaultHitboxRadius = 40f; // mock client's fallback
   private static readonly List<HitCircle> circleScratch = new List<HitCircle>(8);
   private HitSegment[] segments;
-  private int activeColliderCount;
+  // Each circle's center in this fish's local space as last placed (the head is the pivot), so a
+  // fish frozen by a kill or an effect keeps its circles where it stopped.
+  private Vector2[] circleLocal = new Vector2[1];
+  private int activeCircleCount;
+  private bool pickable;
 
   protected virtual void Awake()
   {
     ResolveReferences();
-    // The old hand-sized box doesn't match the server hitbox; keep it out of picking.
-    if (TryGetComponent<BoxCollider2D>(out var legacyBox))
-      legacyBox.enabled = false;
+    // Picking uses the hit circles, so prefab colliders (the old hand-sized box) stay off: a
+    // moving static collider is physics' most expensive case.
+    foreach (var col in GetComponents<Collider2D>())
+      col.enabled = false;
   }
 
 #if UNITY_EDITOR
@@ -180,14 +182,13 @@ internal class BaseFish : MonoBehaviour
       : State == FishState.Leaving ? GizmoLeaving
       : GizmoAlive;
 
-    float scale = Mathf.Max(Mathf.Abs(transform.lossyScale.x), Mathf.Abs(transform.lossyScale.y));
-    for (int i = 0; i < activeColliderCount && i < hitColliders.Count; i++)
+    if (segments == null || !Playfield.IsReady)
+      return;
+    float worldPerPx = (Playfield.ServerToWorld(Vector2.right) - Playfield.ServerToWorld(Vector2.zero)).magnitude;
+    for (int i = 0; i < activeCircleCount && i < segments.Length; i++)
     {
-      var col = hitColliders[i];
-      if (col == null)
-        continue;
-      Vector3 center = transform.TransformPoint(col.offset);
-      float radius = col.radius * scale;
+      Vector3 center = transform.TransformPoint(circleLocal[i]);
+      float radius = segments[i].radius * worldPerPx;
       Gizmos.DrawWireSphere(center, radius);
       if (Gizmos.color == GizmoDoomed)
         Gizmos.DrawWireSphere(center, radius * 0.85f); // thicker ring so doomed fish stand out
@@ -204,8 +205,6 @@ internal class BaseFish : MonoBehaviour
       imageAnimation = GetComponent<ImageAnimation>();
     if (rect == null)
       rect = GetComponent<RectTransform>();
-    if (hitColliders.Count == 0)
-      GetComponents(hitColliders);
   }
 
   #region Spawn
@@ -231,7 +230,7 @@ internal class BaseFish : MonoBehaviour
     movementFrozen = false;
     hasPose = false;
     IsVisibleInViewport = false;
-    PrepareColliders();
+    PrepareCircles();
     ResetDeathState();
     SetupVisuals();
   }
@@ -463,8 +462,8 @@ internal class BaseFish : MonoBehaviour
     if (dir.sqrMagnitude > 0.0001f)
       ApplyHeading(Playfield.ServerDirToLocal(dir.normalized));
 
-    // After the pose is applied, so the collider offsets account for rotation and flip.
-    PlaceColliders();
+    // After the pose is applied, so the local offsets account for rotation and flip.
+    PlaceCircles();
 
     if (State == FishState.Alive && progress >= 1.0)
       Leave();
@@ -539,8 +538,7 @@ internal class BaseFish : MonoBehaviour
   }
   #endregion
 
-  #region Hitbox colliders
-  // Pointer picking / target lock.
+  #region Hit circle setup
 
   private void SetSegments(float hitboxRadius, List<HitSegment> serverSegments)
   {
@@ -567,56 +565,34 @@ internal class BaseFish : MonoBehaviour
     }
   }
 
-  private void PrepareColliders()
+  private void PrepareCircles()
   {
-    hitColliders.RemoveAll(c => c == null);
-
-    // Only fish with more circles than the prefab holds (segmented fish) add any, once per instance.
     int needed = segments?.Length ?? 0;
-    while (hitColliders.Count < needed)
-    {
-      var col = gameObject.AddComponent<CircleCollider2D>();
-      col.isTrigger = true;
-      hitColliders.Add(col);
-    }
-
-    activeColliderCount = needed;
-    for (int i = 0; i < hitColliders.Count; i++)
-    {
-      hitColliders[i].enabled = i < needed;
-      hitColliders[i].offset = Vector2.zero;
-    }
+    if (circleLocal.Length < needed)
+      circleLocal = new Vector2[needed]; // segmented fish, once per instance
+    for (int i = 0; i < circleLocal.Length; i++)
+      circleLocal[i] = Vector2.zero;
+    activeCircleCount = needed;
+    pickable = needed > 0;
   }
 
-  // Server px -> this fish's collider units. Goes through the playfield and the fish's own
-  // scale, so canvas scaling, portrait rotation and the facing flip can't distort it.
-  private float PxToColliderUnits()
+  // Records where each circle sits this frame, in local space. The head sits on the pivot; only
+  // trailing segments need an offset.
+  private void PlaceCircles()
   {
-    float worldPerPx = (Playfield.ServerToWorld(Vector2.right) - Playfield.ServerToWorld(Vector2.zero)).magnitude;
-    Vector3 s = transform.lossyScale;
-    float scale = Mathf.Max(Mathf.Abs(s.x), Mathf.Abs(s.y)); // CircleCollider2D scales by the larger axis
-    return scale > 0f ? worldPerPx / scale : worldPerPx;
-  }
-
-  private void PlaceColliders()
-  {
-    if (activeColliderCount == 0)
+    if (activeCircleCount == 0 || segments == null)
       return;
 
-    float pxToUnits = PxToColliderUnits();
     int count = GetHitCircles(ServerClock.NowMs, circleScratch);
-    for (int i = 0; i < count && i < activeColliderCount; i++)
-    {
-      CircleCollider2D col = hitColliders[i];
-      float radius = circleScratch[i].radius * pxToUnits;
-      if (!Mathf.Approximately(col.radius, radius))
-        col.radius = radius;
-
-      // The head sits on the pivot; only trailing segments need an offset.
+    for (int i = 0; i < count && i < activeCircleCount; i++)
       if (segments[i].offset != 0f)
-        col.offset = transform.InverseTransformPoint(Playfield.ServerToWorld(circleScratch[i].center));
-    }
+        circleLocal[i] = transform.InverseTransformPoint(Playfield.ServerToWorld(circleScratch[i].center));
   }
+
+  // A tap at this server point picks this fish (torpedo / laser lock). Off once it dies, leaves
+  // or is held by an effect.
+  internal bool IsPickedAt(Vector2 serverPoint, double nowMs) =>
+    pickable && State == FishState.Alive && ContainsServerPoint(serverPoint, nowMs);
   #endregion
 
   #region Exits
@@ -838,12 +814,10 @@ internal class BaseFish : MonoBehaviour
     Path = null;
     HitboxRadius = 0f;
     segments = null;
-    for (int i = 0; i < hitColliders.Count; i++)
-    {
-      hitColliders[i].enabled = false;
-      hitColliders[i].offset = Vector2.zero;
-    }
-    activeColliderCount = 0;
+    for (int i = 0; i < circleLocal.Length; i++)
+      circleLocal[i] = Vector2.zero;
+    activeCircleCount = 0;
+    pickable = false;
     IsVisibleInViewport = false;
     movementFrozen = false;
     hasPose = false;
@@ -859,11 +833,7 @@ internal class BaseFish : MonoBehaviour
     transform.localScale = scale;
   }
 
-  private void SetPickable(bool pickable)
-  {
-    for (int i = 0; i < activeColliderCount; i++)
-      hitColliders[i].enabled = pickable;
-  }
+  private void SetPickable(bool on) => pickable = on && activeCircleCount > 0;
 
   internal virtual IEnumerator DamageAnimation(Color damageColor)
   {
@@ -960,8 +930,8 @@ internal class BaseFish : MonoBehaviour
     else
     {
       circleScratch.Clear();
-      for (int i = 0; i < activeColliderCount; i++)
-        circleScratch.Add(new HitCircle { center = Playfield.WorldToServer(transform.TransformPoint(hitColliders[i].offset)) });
+      for (int i = 0; i < activeCircleCount; i++)
+        circleScratch.Add(new HitCircle { center = Playfield.WorldToServer(transform.TransformPoint(circleLocal[i])) });
       count = circleScratch.Count;
     }
 

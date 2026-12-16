@@ -120,7 +120,7 @@ internal class RewardEffectsManager : MonoBehaviour
       return;
 
     var coinBlast = CoinBlastAnimPool.Instance.GetFromPool();
-    coinBlast.transform.SetPositionAndRotation(fish.ColliderMidPoint, Quaternion.identity);
+    coinBlast.transform.SetPositionAndRotation(fish.HitMidPoint, Quaternion.identity);
     float scale = fishManager.GetCoinBlastScale(fish.data.fishType);
     coinBlast.transform.localScale = Vector3.one * (scale > 0f ? scale : 1f);
   }
@@ -133,7 +133,7 @@ internal class RewardEffectsManager : MonoBehaviour
     if (!force && (FishManager.Instance == null || !FishManager.Instance.PlaysRainbowWin(fishData)))
       return;
 
-    PlayRainbowWinAt(fish.ColliderMidPoint, fishData, winAmount);
+    PlayRainbowWinAt(fish.HitMidPoint, fishData, winAmount);
   }
 
   // The rainbow win popup for a fish that may be gone (jackpot wheel). fishPoint: where it was.

@@ -260,7 +260,7 @@ internal class FishManager : MonoBehaviour
   {
     if (TryGetFish(fishId, out var fish) && fish.State != FishState.Pooled)
     {
-      position = fish.ColliderMidPoint;
+      position = fish.HitMidPoint;
       data = fish.data;
       return true;
     }
@@ -438,7 +438,7 @@ internal class FishManager : MonoBehaviour
       if (!skipRainbow)
       {
         RewardEffectsManager.Instance?.PlayRainbowWin(fish, fish.data, payout, forceRainbow);
-        RewardEffectsManager.Instance?.PlayFishWinText(fish.ColliderMidPoint, fish.data, payout);
+        RewardEffectsManager.Instance?.PlayFishWinText(fish.HitMidPoint, fish.data, payout);
         coins.SetWin(payout);
       }
       fish.AddReleaseCallback(() => RewardEffectsManager.Instance?.PlayCoinBlast(fish));
@@ -465,7 +465,7 @@ internal class FishManager : MonoBehaviour
       return;
 
     var coins = new CoinArrivalGroup();
-    PlayStarCoinsAtPosition(fish.data, fish.ColliderMidPoint, coins.Track());
+    PlayStarCoinsAtPosition(fish.data, fish.HitMidPoint, coins.Track());
     // Treasure bowl: the bucket jumps out of its back (no-op for the other immortal fish).
     if (fish is ImmortalFish immortal && payout > 0f)
       immortal.PlayTreasureBucket();
@@ -683,7 +683,7 @@ internal class FishManager : MonoBehaviour
     while (recentlyRemovedOrder.Count > 0 && now - recentlyRemovedOrder.Peek().time > RecentlyRemovedTtl)
       recentlyRemoved.Remove(recentlyRemovedOrder.Dequeue().id);
 
-    recentlyRemoved[id] = new RemovedFish { position = fish.ColliderMidPoint, data = fish.data };
+    recentlyRemoved[id] = new RemovedFish { position = fish.HitMidPoint, data = fish.data };
     recentlyRemovedOrder.Enqueue((id, now));
   }
 
@@ -800,7 +800,7 @@ internal class FishManager : MonoBehaviour
     if (fish.data.fishType == FishType.Immortal || fish.data.fishType == FishType.Effect)
       return;
 
-    PlayStarCoinsAtPosition(fish.data, fish.ColliderMidPoint, coins?.Track());
+    PlayStarCoinsAtPosition(fish.data, fish.HitMidPoint, coins?.Track());
   }
 
   internal void PlayStarCoinsAtPosition(FishData fishData, Vector3 position, Action landed = null)
@@ -817,14 +817,14 @@ internal class FishManager : MonoBehaviour
     if (effectFish.data.fishType != FishType.Effect)
       return;
 
-    PlayStarCoinsFromPool(starCoinBigPool, effectFish.ColliderMidPoint, coins?.Track());
+    PlayStarCoinsFromPool(starCoinBigPool, effectFish.HitMidPoint, coins?.Track());
 
     int extraCount = Mathf.Clamp(affectedCount, 0, 3);
     float radius = GetEffectStarCoinOffsetRadius(effectFish);
     for (int i = 0; i < extraCount; i++)
     {
       Vector2 offset2D = UnityEngine.Random.insideUnitCircle * radius;
-      Vector3 pos = effectFish.ColliderMidPoint + new Vector3(offset2D.x, offset2D.y, 0f);
+      Vector3 pos = effectFish.HitMidPoint + new Vector3(offset2D.x, offset2D.y, 0f);
       PlayStarCoinsFromPool(starCoinBigPool, pos, coins?.Track());
     }
   }

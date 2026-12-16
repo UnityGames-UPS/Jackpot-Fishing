@@ -17,7 +17,7 @@ internal class SpecialFishRingView : MonoBehaviour
       return;
     }
 
-    transform.position = targetFish.ColliderMidPoint;
+    transform.position = targetFish.HitMidPoint;
     spinAngle = GetNextSpinAngle();
     transform.localRotation = Quaternion.Euler(0f, 0f, GetOrientationZ() + spinAngle);
   }
@@ -32,7 +32,7 @@ internal class SpecialFishRingView : MonoBehaviour
   {
     targetFish = fish;
 
-    transform.position = targetFish.ColliderMidPoint;
+    transform.position = targetFish.HitMidPoint;
     transform.localRotation = Quaternion.Euler(0f, 0f, GetOrientationZ() + spinAngle);
 
     StartRotation();

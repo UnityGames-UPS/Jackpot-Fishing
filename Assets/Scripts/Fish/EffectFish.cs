@@ -1208,8 +1208,8 @@ internal class EffectFish : BaseFish
     while (timer < duration && from != null && to != null)
     {
       timer += Time.deltaTime;
-      Vector3 start = from.ColliderMidPoint;
-      Vector3 end = to.ColliderMidPoint;
+      Vector3 start = from.HitMidPoint;
+      Vector3 end = to.HitMidPoint;
       linkView.UpdateLink(start, end, electricLinkHeight);
 
       yield return null;
@@ -1561,7 +1561,7 @@ internal class EffectFish : BaseFish
       return;
     }
 
-    Vector3 pos = fish.ColliderMidPoint;
+    Vector3 pos = fish.HitMidPoint;
     coinAnimation.transform.SetPositionAndRotation(pos, Quaternion.identity);
     coinAnimation.transform.localScale = Vector3.one * Mathf.Max(0.01f, scaleMultiplier);
     TryPlayPendingWin();
@@ -1580,7 +1580,7 @@ internal class EffectFish : BaseFish
     float amount = pendingWinAmount;
     pendingWinAmount = 0f;
     RewardEffectsManager.Instance?.PlayRainbowWin(this, this.data, amount);
-    RewardEffectsManager.Instance?.PlayFishWinText(ColliderMidPoint, data, amount);
+    RewardEffectsManager.Instance?.PlayFishWinText(HitMidPoint, data, amount);
     // Gun text once every coin set this effect launched has landed (torpedo impacts included).
     (effectCoins ?? new CoinArrivalGroup()).SetWin(amount);
   }

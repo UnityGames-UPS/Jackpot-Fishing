@@ -109,7 +109,7 @@ internal class TorpedoGun : BaseGun
     ClearOwedShot();
     lockedVariant = hitFish.data.variant;
     CurrentTarget = hitFish;
-    lastLockedPosition = hitFish.ColliderMidPoint;
+    lastLockedPosition = hitFish.HitMidPoint;
     hasLastLockedPosition = true;
     nextAllowedVariantSwitchTime = Time.time + variantSwitchCooldown;
     UpdateTorpedoLockTarget(CurrentTarget);
@@ -127,7 +127,7 @@ internal class TorpedoGun : BaseGun
     // unlocked = no variant lock
     lockedVariant = null;
     CurrentTarget = hitFish;
-    lastLockedPosition = hitFish.ColliderMidPoint;
+    lastLockedPosition = hitFish.HitMidPoint;
     hasLastLockedPosition = true;
     ClearTorpedoLockVisual();
 
@@ -345,7 +345,7 @@ internal class TorpedoGun : BaseGun
       if (!hasLastLockedPosition)
         return fish;
 
-      float sqrDistance = (fish.ColliderMidPoint - lastLockedPosition).sqrMagnitude;
+      float sqrDistance = (fish.HitMidPoint - lastLockedPosition).sqrMagnitude;
       if (sqrDistance < closestSqrDistance)
       {
         closestSqrDistance = sqrDistance;
@@ -380,7 +380,7 @@ internal class TorpedoGun : BaseGun
   {
     if (CurrentTarget == fish)
     {
-      lastLockedPosition = fish.ColliderMidPoint;
+      lastLockedPosition = fish.HitMidPoint;
       hasLastLockedPosition = true;
       CurrentTarget = null;
       if (Time.time < nextAllowedVariantSwitchTime)
@@ -445,7 +445,7 @@ internal class TorpedoGun : BaseGun
 
     if (IsFishValidForShot(CurrentTarget))
     {
-      lastLockedPosition = CurrentTarget.ColliderMidPoint;
+      lastLockedPosition = CurrentTarget.HitMidPoint;
       hasLastLockedPosition = true;
       UpdateTorpedoLockTarget(CurrentTarget);
       return;
@@ -453,7 +453,7 @@ internal class TorpedoGun : BaseGun
 
     if (CurrentTarget != null)
     {
-      lastLockedPosition = CurrentTarget.ColliderMidPoint;
+      lastLockedPosition = CurrentTarget.HitMidPoint;
       hasLastLockedPosition = true;
     }
     CurrentTarget = null;

@@ -85,7 +85,7 @@ internal class RainbowWinAnimationView : MonoBehaviour
   {
     if (fish == null)
       return;
-    Play(fish.ColliderMidPoint, fishData, winAmount, area);
+    Play(fish.HitMidPoint, fishData, winAmount, area);
   }
 
   // Same, for a fish that may be gone already (jackpot wheel): fishPoint is where it was.
