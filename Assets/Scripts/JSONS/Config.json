@@ -1183,8 +1183,8 @@
   },
   "jackpotConfig": {
     "tiers": {
-      "jili": {
-        "name": "JILI Jackpot",
+      "prize": {
+        "name": "Prize Jackpot",
         "seed": 1000,
         "minBet": 5,
         "winWeight": 5,

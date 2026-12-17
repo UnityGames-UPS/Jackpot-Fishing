@@ -3841,9 +3841,9 @@ TextureImporter:
       name: text_2_177
       rect:
         serializedVersion: 2
-        x: 811
+        x: 812
         y: 113
-        width: 58
+        width: 57
         height: 24
       alignment: 0
       pivot: {x: 0.5, y: 0.5}

@@ -2100,9 +2100,9 @@ TextureImporter:
       name: text_3_69
       rect:
         serializedVersion: 2
-        x: 1124
+        x: 1191
         y: 1435
-        width: 220
+        width: 153
         height: 40
       alignment: 0
       pivot: {x: 0.5, y: 0.5}

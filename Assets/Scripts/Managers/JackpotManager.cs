@@ -5,7 +5,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// The jackpot bar on the top of the screen (art pending): one view per tier (speed, lucky, jili)
+// The jackpot bar on the top of the screen (art pending): one view per tier (speed, lucky, prize)
 // with its pool amount, a lock overlay while the bet is below the tier's minBet, and an info box
 // ("Bet 0.6 Double") that slides down when the top panel opens.
 // The tiers come from init (jackpotConfig); until then, or for a tier init leaves out, the
@@ -18,7 +18,7 @@ internal class JackpotManager : MonoBehaviour
   [Serializable]
   internal class JackpotTierView
   {
-    [Tooltip("speed, lucky or jili.")]
+    [Tooltip("speed, lucky or prize.")]
     public string tierId;
     [Tooltip("Shows this tier's pool amount.")]
     public TMP_Text poolText;
@@ -38,7 +38,7 @@ internal class JackpotManager : MonoBehaviour
     public TMP_Text unlockText;
     [Tooltip("Row \"Bet X Double\" (X = multipliedBet). Hidden if the tier has none.")]
     public TMP_Text multipliedText;
-    [Tooltip("Row \"Bet X Quadruple\" (X = reMultipliedBet). Hidden if the tier has none (JILI only today).")]
+    [Tooltip("Row \"Bet X Quadruple\" (X = reMultipliedBet). Hidden if the tier has none (Prize only today).")]
     public TMP_Text reMultipliedText;
     [Tooltip("multipliedBet when init doesn't send jackpotTiers. 0 = no row.")]
     public float fallbackMultipliedBet;
@@ -51,12 +51,12 @@ internal class JackpotManager : MonoBehaviour
   }
 
   [Header("Tiers")]
-  [Tooltip("One entry per jackpot tier on the top bar. Tier id: speed, lucky or jili.")]
+  [Tooltip("One entry per jackpot tier on the top bar. Tier id: speed, lucky or prize.")]
   [SerializeField] private JackpotTierView[] tiers =
   {
     new() { tierId = MLFGJackpotTierIds.Speed, fallbackMinBet = 0.2f },
     new() { tierId = MLFGJackpotTierIds.Lucky, fallbackMinBet = 0.8f },
-    new() { tierId = MLFGJackpotTierIds.Jili, fallbackMinBet = 5f },
+    new() { tierId = MLFGJackpotTierIds.Prize, fallbackMinBet = 5f },
   };
   [Tooltip("Seconds a pool amount takes to roll to a new value.")]
   [SerializeField] private float poolRollSeconds = 0.6f;
@@ -153,7 +153,7 @@ internal class JackpotManager : MonoBehaviour
     }
   }
 
-  // Whether the current bet unlocks this tier (speed | lucky | jili). Unknown tier: false.
+  // Whether the current bet unlocks this tier (speed | lucky | prize). Unknown tier: false.
   internal bool IsTierUnlocked(string tierId)
   {
     var tier = FindTierView(tierId);
@@ -259,7 +259,7 @@ internal class JackpotManager : MonoBehaviour
   #region Top panel
   internal void CloseTopPanel() => SetTopPanelOpen(false);
 
-  // Each tier's info box slides to its own open Y (JILI's differs) and fades with its CanvasGroup.
+  // Each tier's info box slides to its own open Y (Prize's differs) and fades with its CanvasGroup.
   // A new tap replaces the running slide and fade, so fast taps never stack tweens.
   private void SetTopPanelOpen(bool open)
   {

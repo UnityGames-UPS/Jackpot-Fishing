@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using DG.Tweening;
+using Newtonsoft.Json;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -21,6 +22,11 @@ internal class JackpotWheelManager : MonoBehaviour
     public TMP_Text label;
     [Tooltip("Jackpot tier image ('Image'). Only the special slots have one.")]
     public Image tierImage;
+    [Tooltip("Word image over the tier image ('PrizeImage' on the red slot). Copied to special slots left empty.")]
+    public Image tierTextImage;
+    [Tooltip("Tier that always sits on this special slot when the wheel has it: speed, lucky or prize.")]
+    public string homeTier;
+    [NonSerialized] internal TierImageLayout tierImageLayout; // its scene layout, for tiers without a home slot
     [Tooltip("Inner highlight ('InnerBluePart'). Off until this slot wins.")]
     public RectTransform inner;
     [Tooltip("Border highlight ('BorderImage'). Off until this slot wins.")]
@@ -30,10 +36,12 @@ internal class JackpotWheelManager : MonoBehaviour
   [Serializable]
   internal class TierSprite
   {
-    [Tooltip("speed, lucky or jili.")]
+    [Tooltip("speed, lucky or prize.")]
     public string tierId;
     [Tooltip("Shown on a special slot holding this tier's jackpot.")]
     public Sprite sprite;
+    [Tooltip("Word shown over the sprite on the slot's tier text image (e.g. \"Prize\"). Empty: none.")]
+    public Sprite textSprite;
   }
 
   [Header("Wheel")]
@@ -54,7 +62,7 @@ internal class JackpotWheelManager : MonoBehaviour
   {
     new() { tierId = MLFGJackpotTierIds.Speed },
     new() { tierId = MLFGJackpotTierIds.Lucky },
-    new() { tierId = MLFGJackpotTierIds.Jili },
+    new() { tierId = MLFGJackpotTierIds.Prize },
   };
   [Tooltip("Multiplier slot text. {0} = the multiplier.")]
   [SerializeField] private string multiplierFormat = "{0}X";
@@ -128,6 +136,7 @@ internal class JackpotWheelManager : MonoBehaviour
     internal bool spinSent;
     internal JackpotWheelResultPayload result;
     internal readonly Dictionary<int, int> slotBySegment = new();
+    internal WheelSegment[] slotSegments; // what each slot shows
   }
 
   // One piece of the winning slot, lifted into the win layer; restored afterwards.
@@ -159,6 +168,9 @@ internal class JackpotWheelManager : MonoBehaviour
   private Vector3 promptOffset;
   private Vector3 timerOffset;
   private bool tapOpen;
+  // Each tier's image size and position, read from its home slot: art cut to a different width
+  // (Prize) keeps its layout on whichever special slot shows it.
+  private readonly Dictionary<string, TierImageLayout> tierImageLayouts = new();
 
   // Every gun holds fire while true (SocketIOManager.CanShoot).
   internal bool BlocksShots { get; private set; }
@@ -168,6 +180,7 @@ internal class JackpotWheelManager : MonoBehaviour
     Instance = this;
     FillSlotRefs();
     CacheLayout();
+    CacheTierImages();
   }
 
   private void OnValidate() => FillSlotRefs();
@@ -242,6 +255,37 @@ internal class JackpotWheelManager : MonoBehaviour
       Transform space = wheelRoot.parent;
       if (tapPrompt) promptOffset = space.InverseTransformPoint(tapPrompt.position) - wheelRoot.localPosition;
       if (timerText) timerOffset = space.InverseTransformPoint(timerText.transform.position) - wheelRoot.localPosition;
+    }
+  }
+
+  // Tier image layouts from their home slots, and the tier text image (set up on one slot) copied to the
+  // special slots without one, at the same local layout, so a tier repeated off home looks the same.
+  private void CacheTierImages()
+  {
+    if (slots == null)
+      return;
+    Image textTemplate = null;
+    foreach (var slot in slots)
+    {
+      if (slot?.tierImage == null)
+        continue;
+      var rect = slot.tierImage.rectTransform;
+      slot.tierImageLayout = new TierImageLayout { size = rect.sizeDelta, position = rect.anchoredPosition };
+      if (!string.IsNullOrEmpty(slot.homeTier))
+        tierImageLayouts[slot.homeTier] = slot.tierImageLayout;
+      if (textTemplate == null && slot.tierTextImage != null)
+        textTemplate = slot.tierTextImage;
+    }
+    if (textTemplate == null)
+      return;
+    foreach (var slot in slots)
+    {
+      if (slot?.tierImage == null || slot.tierTextImage != null)
+        continue;
+      var copy = Instantiate(textTemplate, slot.tierImage.transform, false);
+      copy.name = textTemplate.name;
+      copy.gameObject.SetActive(false);
+      slot.tierTextImage = copy;
     }
   }
   #endregion
@@ -408,9 +452,7 @@ internal class JackpotWheelManager : MonoBehaviour
       yield return null;
 
     // 5. Slow down onto the slot.
-    int slot = SlotFor(run, run.result.targetSegmentIndex);
-    if (slot < 0)
-      GameLog.Warn(LogCategory.UI, $"Jackpot wheel {trigger.wheelSpinId}: segment {run.result.targetSegmentIndex?.ToString() ?? "-"} is on no slot; stopping anywhere");
+    int slot = StopSlotFor(run);
     bool stopped = false;
     StopOn(slot, () => stopped = true);
     while (!stopped)
@@ -546,7 +588,9 @@ internal class JackpotWheelManager : MonoBehaviour
     var jackpots = segments.FindAll(s => s != null && s.IsJackpot);
     var multipliers = segments.FindAll(s => s != null && !s.IsJackpot);
 
-    foreach (var segment in jackpots)
+    // Each tier's first jackpot sits on its own colored slot; repeats take any free special slot.
+    var awayFromHome = jackpots.FindAll(s => !AssignHome(run, slotSegment, s));
+    foreach (var segment in awayFromHome)
       if (!Assign(run, slotSegment, segment, true) && !Assign(run, slotSegment, segment, false))
         GameLog.Warn(LogCategory.UI, $"Jackpot wheel: no slot left for jackpot segment {segment.index} ({segment.tier})");
     foreach (var segment in multipliers)
@@ -562,6 +606,7 @@ internal class JackpotWheelManager : MonoBehaviour
         slotSegment[i] = multipliers[filler++ % multipliers.Count];
       ShowSegment(slots[i], slotSegment[i]);
     }
+    run.slotSegments = slotSegment;
   }
 
   private bool Assign(WheelRun run, WheelSegment[] slotSegment, WheelSegment segment, bool special)
@@ -577,11 +622,29 @@ internal class JackpotWheelManager : MonoBehaviour
     return false;
   }
 
+  private bool AssignHome(WheelRun run, WheelSegment[] slotSegment, WheelSegment segment)
+  {
+    if (string.IsNullOrEmpty(segment.tier))
+      return false;
+    for (int i = 0; i < slots.Length; i++)
+    {
+      var slot = slots[i];
+      if (slotSegment[i] != null || slot?.part == null || slot.tierImage == null || slot.homeTier != segment.tier)
+        continue;
+      slotSegment[i] = segment;
+      run.slotBySegment.TryAdd(segment.index, i);
+      return true;
+    }
+    return false;
+  }
+
   private void ShowSegment(WheelSlot slot, WheelSegment segment)
   {
     if (slot == null)
       return;
-    Sprite tierSprite = segment != null && segment.IsJackpot ? TierSpriteFor(segment.tier) : null;
+    var tierEntry = segment != null && segment.IsJackpot ? TierEntryFor(segment.tier) : null;
+    Sprite tierSprite = tierEntry?.sprite;
+    Sprite textSprite = tierEntry?.textSprite;
     bool showImage = slot.tierImage != null && tierSprite != null;
     if (segment != null && segment.IsJackpot && slot.tierImage != null && tierSprite == null)
       GameLog.Warn(LogCategory.UI, $"Jackpot wheel: no tier sprite for '{segment.tier}'; showing its label");
@@ -590,8 +653,22 @@ internal class JackpotWheelManager : MonoBehaviour
     {
       slot.tierImage.gameObject.SetActive(showImage);
       if (showImage)
+      {
         slot.tierImage.sprite = tierSprite;
+        var layout = tierImageLayouts.TryGetValue(segment.tier ?? "", out var home) ? home : slot.tierImageLayout;
+        slot.tierImage.rectTransform.sizeDelta = layout.size;
+        slot.tierImage.rectTransform.anchoredPosition = layout.position;
+      }
     }
+    if (slot.tierTextImage)
+    {
+      bool showText = showImage && textSprite != null;
+      slot.tierTextImage.gameObject.SetActive(showText);
+      if (showText)
+        slot.tierTextImage.sprite = textSprite;
+    }
+    else if (showImage && textSprite != null)
+      GameLog.Warn(LogCategory.UI, $"Jackpot wheel: {slot.part.name} has no tier text image for '{segment.tier}'");
     if (slot.label)
     {
       slot.label.gameObject.SetActive(!showImage);
@@ -606,18 +683,59 @@ internal class JackpotWheelManager : MonoBehaviour
     return segment.label ?? "";
   }
 
-  private Sprite TierSpriteFor(string tierId)
+  private TierSprite TierEntryFor(string tierId)
   {
     if (tierSprites == null || string.IsNullOrEmpty(tierId))
       return null;
     foreach (var entry in tierSprites)
       if (entry != null && entry.tierId == tierId)
-        return entry.sprite;
+        return entry;
     return null;
   }
 
   private int SlotFor(WheelRun run, int? segmentIndex) =>
     segmentIndex.HasValue && run.slotBySegment.TryGetValue(segmentIndex.Value, out int slot) ? slot : -1;
+
+  // The slot for targetSegmentIndex, checked against the outcome (what is paid). On a mismatch the
+  // error is logged and the wheel stops on a slot showing the outcome, so it matches the win text.
+  private int StopSlotFor(WheelRun run)
+  {
+    var result = run.result;
+    string id = run.trigger.wheelSpinId;
+    int slot = SlotFor(run, result.targetSegmentIndex);
+    var shown = slot >= 0 && run.slotSegments != null ? run.slotSegments[slot] : null;
+    var outcome = result.outcome;
+    if (outcome == null)
+    {
+      GameLog.Warn(LogCategory.UI, $"Jackpot wheel {id}: result has no outcome; stopping on segment {result.targetSegmentIndex?.ToString() ?? "-"} unchecked");
+      return slot;
+    }
+    if (shown != null && Matches(shown, outcome))
+      return slot;
+
+    int match = run.slotSegments == null ? -1 : Array.FindIndex(run.slotSegments, s => s != null && Matches(s, outcome));
+    GameLog.Error(LogCategory.UI,
+      $"Jackpot wheel {id}: stop mismatch. Segment {result.targetSegmentIndex?.ToString() ?? "-"} shows {Describe(shown)}, " +
+      $"outcome is {Describe(outcome)} (win {outcome.winAmount}). " +
+      (match >= 0 ? $"Stopping on slot {match}, which shows the outcome." : "No slot shows the outcome; stopping on the index.") +
+      $"\n{JsonConvert.SerializeObject(result)}");
+    return match >= 0 ? match : slot;
+  }
+
+  // A jackpot outcome carries tier (multiplier null), a multiplier one carries multiplier (tier null).
+  private static bool OutcomeIsJackpot(WheelOutcome outcome) =>
+    outcome.IsJackpot || (string.IsNullOrEmpty(outcome.type) && !string.IsNullOrEmpty(outcome.tier));
+
+  private static bool Matches(WheelSegment segment, WheelOutcome outcome) => OutcomeIsJackpot(outcome)
+    ? segment.IsJackpot && segment.tier == outcome.tier
+    : !segment.IsJackpot && segment.value.HasValue && outcome.multiplier.HasValue
+      && Math.Abs(segment.value.Value - outcome.multiplier.Value) < 0.001;
+
+  private static string Describe(WheelSegment segment) => segment == null ? "nothing"
+    : segment.IsJackpot ? $"jackpot '{segment.tier}'" : $"multiplier {segment.value?.ToString() ?? "-"}";
+
+  private static string Describe(WheelOutcome outcome) => OutcomeIsJackpot(outcome)
+    ? $"jackpot '{outcome.tier}'" : $"multiplier {outcome.multiplier?.ToString() ?? "-"}";
   #endregion
 
   #region Wheel motion
@@ -901,7 +1019,7 @@ internal class JackpotWheelManager : MonoBehaviour
   {
     var segments = new List<WheelSegment>();
     int index = 0;
-    foreach (string tier in new[] { MLFGJackpotTierIds.Speed, MLFGJackpotTierIds.Lucky, MLFGJackpotTierIds.Jili })
+    foreach (string tier in new[] { MLFGJackpotTierIds.Speed, MLFGJackpotTierIds.Lucky, MLFGJackpotTierIds.Prize })
       if (JackpotManager.Instance == null || JackpotManager.Instance.IsTierUnlocked(tier))
         segments.Add(new WheelSegment { index = index++, type = MLFGWheelSliceType.Jackpot, tier = tier, label = tier + " Jackpot" });
     int[] values = { 66, 88, 168, 99, 128, 188, 66, 88, 108 };
@@ -941,4 +1059,11 @@ internal class JackpotWheelManager : MonoBehaviour
   }
 #endif
   #endregion
+}
+
+// A wheel tier image's size and position in its slot.
+internal struct TierImageLayout
+{
+  internal Vector2 size;
+  internal Vector2 position;
 }

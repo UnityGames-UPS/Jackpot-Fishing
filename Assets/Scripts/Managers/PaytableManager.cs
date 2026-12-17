@@ -112,7 +112,7 @@ internal class PaytableManager : MonoBehaviour
   private const string JackpotFishType = "jackpot_fish";
   private const string JackpotDragonType = "jackpot_dragon";
   // Jackpot rules page order (top to bottom).
-  private static readonly string[] JackpotRulesOrder = { MLFGJackpotTierIds.Jili, MLFGJackpotTierIds.Lucky, MLFGJackpotTierIds.Speed };
+  private static readonly string[] JackpotRulesOrder = { MLFGJackpotTierIds.Prize, MLFGJackpotTierIds.Lucky, MLFGJackpotTierIds.Speed };
 
   private const string HighlightColor = "yellow";
   private static readonly Regex FactorInLabel = new(@"(\d+(?:\.\d+)?)\s*x", RegexOptions.IgnoreCase);
@@ -383,7 +383,7 @@ internal class PaytableManager : MonoBehaviour
       sb.Append($"\n{++number}. {name}: Place a bet of {Hi($"more than {Num(minBet)}")}");
       if (reMultiplied > 0)
       {
-        // JILI layout: each step on its own indented line.
+        // Prize tier layout: each step on its own indented line.
         sb.Append('.');
         if (multiplied > 0)
           sb.Append($"\n\t\t{Hi($"more than {Num(multiplied)}")} for {Hi("multiplied")} Jackpots,");
@@ -399,7 +399,7 @@ internal class PaytableManager : MonoBehaviour
 
   private static string DefaultTierName(string tierId) => tierId switch
   {
-    MLFGJackpotTierIds.Jili => "JILI Jackpot",
+    MLFGJackpotTierIds.Prize => "Prize Jackpot",
     MLFGJackpotTierIds.Lucky => "Lucky Jackpot",
     MLFGJackpotTierIds.Speed => "Speed Jackpot",
     _ => tierId

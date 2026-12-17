@@ -488,11 +488,11 @@
   "jackpotPools": {
     "speed": 50.7488,
     "lucky": 215.68759999999997,
-    "jili": 1015.6876000000001
+    "prize": 1015.6876000000001
   },
   "jackpotTiers": {
-    "jili": {
-      "name": "JILI Jackpot",
+    "prize": {
+      "name": "Prize Jackpot",
       "minBet": 5,
       "multipliedBet": 10,
       "multipliedFactor": 2,

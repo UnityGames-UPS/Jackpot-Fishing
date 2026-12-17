@@ -636,7 +636,7 @@ internal static class MLFGJackpotTierIds
 {
   internal const string Speed = "speed";
   internal const string Lucky = "lucky";
-  internal const string Jili = "jili";
+  internal const string Prize = "prize";
 }
 
 // init's jackpotPools and the game:jackpot_pools_update payload. Missing tiers stay null.
@@ -645,13 +645,13 @@ public class MLFGJackpotPools
 {
   public double? speed;
   public double? lucky;
-  public double? jili;
+  public double? prize;
 
   internal double? For(string tierId) => tierId switch
   {
     MLFGJackpotTierIds.Speed => speed,
     MLFGJackpotTierIds.Lucky => lucky,
-    MLFGJackpotTierIds.Jili => jili,
+    MLFGJackpotTierIds.Prize => prize,
     _ => null
   };
 }
@@ -712,7 +712,7 @@ public class WheelSegment
   public string label; // "66X", "Speed Jackpot": shown as sent
   public string type; // MLFGWheelSliceType
   public double? value; // the multiplier, on MULTIPLIER slices
-  public string tier; // speed | lucky | jili, on JACKPOT slices
+  public string tier; // speed | lucky | prize, on JACKPOT slices
 
   internal bool IsJackpot => type == MLFGWheelSliceType.Jackpot;
 }
@@ -736,7 +736,7 @@ public class WheelOutcome
 {
   public string type; // MLFGWheelSliceType
   public double? multiplier; // MULTIPLIER only
-  public string tier; // JACKPOT only (speed | lucky | jili)
+  public string tier; // JACKPOT only (speed | lucky | prize)
   public string tierName;
   public double? winAmount;
   public string multiplierType; // normal | multiplied | re-multiplied

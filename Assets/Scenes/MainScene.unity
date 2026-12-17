@@ -2472,8 +2472,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -1, y: 30.3}
-  m_SizeDelta: {x: 325.96, y: 86.86}
+  m_AnchoredPosition: {x: 51.770004, y: 30.3}
+  m_SizeDelta: {x: 245.66, y: 86.86}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &82565603
 MonoBehaviour:
@@ -2545,7 +2545,7 @@ MonoBehaviour:
   blocker: {fileID: 1574267015}
   jsManager: {fileID: 65143892}
   testSocketURI: https://devrealtime.dingdinghouse.com/
-  testToken: a64803dbf5294beab05ba350b52edf71
+  testToken: 04646184b5fa429ea3a66de4a84aa619
   focusTimeoutEnabled: 0
   requestAckTimeout: 5
   clockSyncWait: 2
@@ -6984,7 +6984,7 @@ MonoBehaviour:
     fallbackMultipliedFactor: 0
     fallbackReMultipliedBet: 0
     fallbackReMultipliedFactor: 0
-  - tierId: jili
+  - tierId: prize
     poolText: {fileID: 610834579}
     lockedOverlay: {fileID: 597668596}
     fallbackMinBet: 5
@@ -8810,6 +8810,81 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 357386295}
+  m_CullTransparentMesh: 1
+--- !u!1 &359626491
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 359626492}
+  - component: {fileID: 359626494}
+  - component: {fileID: 359626493}
+  m_Layer: 5
+  m_Name: PrizeTextImg
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &359626492
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 359626491}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 507403597}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -114, y: 33}
+  m_SizeDelta: {x: 129.79, y: 86.86}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &359626493
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 359626491}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 8115771261298532065, guid: 59257c338832b4829ba7c27f13d74098, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &359626494
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 359626491}
   m_CullTransparentMesh: 1
 --- !u!1 &363964676
 GameObject:
@@ -13252,6 +13327,7 @@ RectTransform:
   - {fileID: 1873728893}
   - {fileID: 928680349}
   - {fileID: 82565602}
+  - {fileID: 359626492}
   - {fileID: 610834578}
   - {fileID: 597668597}
   - {fileID: 1971513212}
@@ -15035,7 +15111,7 @@ GameObject:
   - component: {fileID: 597668601}
   - component: {fileID: 597668600}
   m_Layer: 5
-  m_Name: JiliJackpotOverlay
+  m_Name: PrizeJackpotOverlay
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22446,6 +22522,81 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 917474848}
   m_CullTransparentMesh: 1
+--- !u!1 &918985744
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 918985745}
+  - component: {fileID: 918985747}
+  - component: {fileID: 918985746}
+  m_Layer: 5
+  m_Name: PrizeImage
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &918985745
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 918985744}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1435089030}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -127, y: 0}
+  m_SizeDelta: {x: 88.35, y: 90}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &918985746
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 918985744}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 8115771261298532065, guid: 59257c338832b4829ba7c27f13d74098, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &918985747
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 918985744}
+  m_CullTransparentMesh: 1
 --- !u!1 &922872499
 GameObject:
   m_ObjectHideFlags: 0
@@ -22750,7 +22901,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: JILI Jackpot
+  m_text: Prize Jackpot
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 2c8d321e465024b4594446f7136a30a0, type: 2}
   m_sharedMaterial: {fileID: 3605543034717596214, guid: 2c8d321e465024b4594446f7136a30a0, type: 2}
@@ -27678,7 +27829,7 @@ MonoBehaviour:
       m_Calls: []
   m_text: 'Rules for getting Jackpots :
 
-    1. JILI Jackpot: Place a bet of <color=yellow>more
+    1. Prize Jackpot: Place a bet of <color=yellow>more
     than 5</color=yellow>. \n\t\t<color=yellow>more than 10</color=yellow> for <color=yellow>multiplied</color=yellow>
     Jackpots, \n\t\t<color=yellow>more than 80</color=yellow> for <color=yellow>re-multiplied</color=yellow>
     Jackpots.
@@ -31638,55 +31789,76 @@ MonoBehaviour:
   - part: {fileID: 229917780}
     label: {fileID: 147777375}
     tierImage: {fileID: 0}
+    tierTextImage: {fileID: 0}
+    homeTier: 
     inner: {fileID: 1466645295}
     border: {fileID: 382917624}
   - part: {fileID: 1676042520}
     label: {fileID: 379082032}
     tierImage: {fileID: 119028989}
+    tierTextImage: {fileID: 0}
+    homeTier: lucky
     inner: {fileID: 1234913633}
     border: {fileID: 203575400}
   - part: {fileID: 152145355}
     label: {fileID: 181154305}
     tierImage: {fileID: 0}
+    tierTextImage: {fileID: 0}
+    homeTier: 
     inner: {fileID: 454956080}
     border: {fileID: 265851065}
   - part: {fileID: 1495631320}
     label: {fileID: 1873680155}
     tierImage: {fileID: 0}
+    tierTextImage: {fileID: 0}
+    homeTier: 
     inner: {fileID: 382405323}
     border: {fileID: 2078884895}
   - part: {fileID: 394435472}
     label: {fileID: 1104301323}
     tierImage: {fileID: 1297360682}
+    tierTextImage: {fileID: 0}
+    homeTier: speed
     inner: {fileID: 1650586841}
     border: {fileID: 1693110921}
   - part: {fileID: 2045377162}
     label: {fileID: 1963043502}
     tierImage: {fileID: 0}
+    tierTextImage: {fileID: 0}
+    homeTier: 
     inner: {fileID: 562679285}
     border: {fileID: 752576473}
   - part: {fileID: 2101700725}
     label: {fileID: 1624972056}
     tierImage: {fileID: 0}
+    tierTextImage: {fileID: 0}
+    homeTier: 
     inner: {fileID: 1399039585}
     border: {fileID: 2129557883}
   - part: {fileID: 41009856}
     label: {fileID: 268634611}
     tierImage: {fileID: 1435089031}
+    tierTextImage: {fileID: 918985746}
+    homeTier: prize
     inner: {fileID: 960550565}
     border: {fileID: 434287924}
   - part: {fileID: 52675606}
     label: {fileID: 2067997048}
     tierImage: {fileID: 0}
+    tierTextImage: {fileID: 0}
+    homeTier: 
     inner: {fileID: 602003496}
     border: {fileID: 1151367480}
   tierSprites:
   - tierId: speed
     sprite: {fileID: -6386425300882960516, guid: 59257c338832b4829ba7c27f13d74098, type: 3}
+    textSprite: {fileID: 0}
   - tierId: lucky
     sprite: {fileID: 4032694363763724848, guid: 59257c338832b4829ba7c27f13d74098, type: 3}
-  - tierId: jili
+    textSprite: {fileID: 0}
+  - tierId: prize
     sprite: {fileID: -5487420616732347989, guid: 66e23017156f640988f23e09514b45ae, type: 3}
+    textSprite: {fileID: 8115771261298532065, guid: 59257c338832b4829ba7c27f13d74098, type: 3}
   multiplierFormat: '{0}  X'
   tapCatcher: {fileID: 243473555}
   tapPrompt: {fileID: 746278317}
@@ -33154,13 +33326,14 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 918985745}
   m_Father: {fileID: 41009856}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 250, y: 90}
+  m_AnchoredPosition: {x: 37.01, y: 0}
+  m_SizeDelta: {x: 175.98, y: 90}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1435089031
 MonoBehaviour:
@@ -62883,8 +63056,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 24.03, y: -17.6}
-  m_SizeDelta: {x: 258.64, y: 79.25}
+  m_AnchoredPosition: {x: 24.86, y: -17.6}
+  m_SizeDelta: {x: 258.19, y: 79.25}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &8317710727697458062
 MonoBehaviour:
