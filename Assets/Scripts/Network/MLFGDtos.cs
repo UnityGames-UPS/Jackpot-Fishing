@@ -35,6 +35,8 @@ internal static class MLFGEvents
   internal const string JackpotWin = "game:jackpot_win";
   internal const string JackpotWheelTriggered = "game:jackpot_wheel_triggered";
   internal const string JackpotWheelResult = "game:jackpot_wheel_result";
+  // Any player's big win (critical hit or multiplier over the threshold), broadcast to every room of this game.
+  internal const string BigWinNotification = "game:big_win_notification";
   // May arrive as its own event or only as the JOIN_LEVEL ack callback (unconfirmed); both are handled.
   internal const string JoinLevelAck = "JOIN_LEVEL_ACK";
   // The server's "error" event is delivered by Best.SocketIO as SocketIOEventTypes.Error.
@@ -761,6 +763,22 @@ public class JackpotWheelSpinPayload
 {
   public string roomId;
   public string wheelSpinId;
+}
+
+// game:big_win_notification. The documented payload names no fish; fishType is read in case it's
+// added (the server's fish type, e.g. king_squid), and the popup shows no fish without it.
+[Serializable]
+public class BigWinNotificationPayload
+{
+  public string shooterId;
+  public string shooterUsername;
+  public string gameId;
+  public double? multiplier;
+  public double? payout;
+  public bool? isCriticalHit;
+  public string rewardLabel;
+  public long? timestamp;
+  public string fishType;
 }
 
 // Host page auth message (JS bridge ReceiveAuthToken). The token arrives as cookie.

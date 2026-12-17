@@ -214,6 +214,7 @@ internal partial class SocketIOManager : MonoBehaviour
     Subscribe(MLFGEvents.JackpotWin, OnJackpotWin);
     Subscribe(MLFGEvents.JackpotWheelTriggered, OnJackpotWheelTriggered);
     Subscribe(MLFGEvents.JackpotWheelResult, OnJackpotWheelResult);
+    Subscribe(MLFGEvents.BigWinNotification, OnBigWinNotification);
 
     mainSocketManager.Open();
   }

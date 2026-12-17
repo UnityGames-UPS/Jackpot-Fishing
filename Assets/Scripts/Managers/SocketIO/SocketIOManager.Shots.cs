@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using Newtonsoft.Json.Linq;
 
-// Shot results (ours from the SHOOT ack or shot_result, deduped by shotId), opponent bullets
-// and laser stops.
+// Shot results (ours from the SHOOT ack or shot_result, deduped by shotId), opponent bullets,
+// laser stops and big win notifications.
 internal partial class SocketIOManager
 {
   // A shot's result can arrive twice (SHOOT ack and shot_result); only the first is played.
@@ -146,5 +146,17 @@ internal partial class SocketIOManager
       return;
     }
     GunManager.Instance?.StopRemoteLaser(stopped.shooterId);
+  }
+
+  // Anyone's big win, ours included. Purely visual: the shooter's balance comes with their shot_result.
+  private void OnBigWinNotification(JObject payload)
+  {
+    var win = payload.ToObject<BigWinNotificationPayload>();
+    if (win == null)
+      return;
+    // Accept the fish under the shot_result name too, in case that's how it gets added.
+    if (string.IsNullOrEmpty(win.fishType))
+      win.fishType = (string)payload["type"];
+    BigWinNotificationManager.Instance?.Enqueue(win);
   }
 }

@@ -659,7 +659,8 @@ internal class FishManager : MonoBehaviour
     return size > 0f ? size : DefaultSize;
   }
 
-  private FishData FindTemplate(string variant)
+  // The fish's template by server type (variant). Null when there is none.
+  internal FishData FindTemplate(string variant)
   {
     if (string.IsNullOrEmpty(variant))
       return null;
@@ -678,6 +679,7 @@ internal class FishManager : MonoBehaviour
       pivot = template.pivot,
       spine = template.spine, // shared on purpose: Play-mode edits to the template reach live fish
       rainbow = template.rainbow, // shared too, so Play-mode tuning shows on the next win popup
+      bigWin = template.bigWin,
       coinBlastScaleMult = template.coinBlastScaleMult,
       winFontSize = template.winFontSize,
       fishType = template.fishType,
@@ -1224,6 +1226,8 @@ internal class FishData
   public FishSpineSettings spine = new FishSpineSettings();
   [Tooltip("How this fish looks in the rainbow win popup.")]
   public FishRainbowSettings rainbow = new FishRainbowSettings();
+  [Tooltip("How this fish looks in the big win notification.")]
+  public FishBigWinSettings bigWin = new FishBigWinSettings();
 }
 
 // How a fish is drawn in the middle of the rainbow win popup (RainbowWinAnimationView). The fish
@@ -1241,6 +1245,17 @@ internal class FishRainbowSettings
   public float rotation;
   [Tooltip("How fast the fish animates in the win popup, compared to in the game (1 = same, 2 = twice as fast).")]
   public float animationSpeed = 1f;
+}
+
+// The fish's size in the big win notification (centered on its FishPos). Its speed comes from
+// rainbow.animationSpeed. In the Editor, press B (mock big win) to see one.
+[Serializable]
+internal class FishBigWinSettings
+{
+  [Tooltip("Spine fish: the skeleton's local scale in the big win popup (0 = 1).")]
+  public float scale = 1f;
+  [Tooltip("Sprite fish: width and height in the big win popup (px). 0 = its spriteSize.")]
+  public Vector2 size;
 }
 
 // Spine art for a fish. The skeleton is drawn by a SkeletonGraphic child of the fish, placed
