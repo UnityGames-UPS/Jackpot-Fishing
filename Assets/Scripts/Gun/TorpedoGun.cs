@@ -269,14 +269,23 @@ internal class TorpedoGun : BaseGun
     AutoFishManager.Instance?.OnLocalShot();
   }
 
-  // Opponent's torpedo (bullet_fired): visual only, never sends FIRE or SHOOT. With no live target
-  // (already dead or off screen) it just turns and flashes.
-  internal void PlayRemoteShot(BaseFish fish, float serverAngle)
+  // Opponent's torpedo (bullet_fired): visual only, never sends FIRE or SHOOT. The server already
+  // accepted it, so it flies even at a fish that's dying or at the map edge here, unlike our own
+  // shots; at a fish already released, it flies to where that fish was. Unknown fish: turn and flash.
+  internal void PlayRemoteShot(BaseFish fish, string fishId, float serverAngle)
   {
-    bool hasTarget = IsFishValidForShot(fish);
+    if (fish != null && (fish.finalized || fish.Id != fishId))
+      fish = null;
+
+    Vector3 aimPoint = default;
+    bool hasTarget = fish != null
+      || (FishManager.Instance != null && FishManager.Instance.TryGetFishSnapshot(fishId, null, out aimPoint, out _));
+    if (fish != null)
+      aimPoint = fish.GetAimPoint();
+
     if (hasTarget)
     {
-      RotateGun(fish.GetAimPoint());
+      RotateGun(aimPoint);
     }
     else if (Playfield.IsReady)
     {
@@ -287,11 +296,14 @@ internal class TorpedoGun : BaseGun
     PlayMuzzleFlash();
     PlayRecoil();
     if (!hasTarget)
+    {
+      GameLog.Warn(LogCategory.Bullet, $"Opponent torpedo at unknown fish '{fishId}': no torpedo shown");
       return;
+    }
 
     TorpedoBulletView torpedo = TorpedoPool.Instance.GetFromPool();
     torpedo.transform.SetPositionAndRotation(torpedoSpawnPoint.position, Quaternion.identity);
-    torpedo.Init(fish, null); // no TorpedoShot, so no SHOOT on impact
+    torpedo.Init(fish, null, aimPoint); // no TorpedoShot, so no SHOOT on impact
   }
 
   private void PlayRecoil()

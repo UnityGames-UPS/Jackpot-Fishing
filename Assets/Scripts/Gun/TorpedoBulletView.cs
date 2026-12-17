@@ -130,7 +130,8 @@ internal class TorpedoBulletView : MonoBehaviour
       initialHeight = rectTransform.sizeDelta.y;
   }
 
-  internal void Init(BaseFish fish, TorpedoShot torpedoShot)
+  // aimPoint: where to fly when there's no fish (an opponent's target already released here).
+  internal void Init(BaseFish fish, TorpedoShot torpedoShot, Vector3? aimPoint = null)
   {
     anim = GetComponent<ImageAnimation>();
     anim.OnAnimationComplete = null;
@@ -143,7 +144,7 @@ internal class TorpedoBulletView : MonoBehaviour
     target?.RegisterIncomingTorpedo();
     startPos = transform.position;
 
-    lastKnownTargetPos = fish != null ? fish.GetAimPoint() : startPos;
+    lastKnownTargetPos = fish != null ? fish.GetAimPoint() : aimPoint ?? startPos;
     fireDir = (lastKnownTargetPos - startPos).normalized;
     if (fireDir.sqrMagnitude <= 0.0001f)
       fireDir = Vector3.up; // target right on the muzzle: a zero direction would break transform.up

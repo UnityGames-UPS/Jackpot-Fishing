@@ -270,11 +270,7 @@ internal class SeatRig : MonoBehaviour
     }
 
     if (seatLocationText)
-    {
       seatLocationText.SetActive(true);
-      // Top seats are turned 180°; keep the label readable.
-      seatLocationText.transform.rotation = Quaternion.identity;
-    }
   }
 
   internal void HideSeatMarker()
@@ -342,7 +338,7 @@ internal class SeatRig : MonoBehaviour
     {
       case MLFGWeaponIds.Torpedo when GunOf<TorpedoGun>() is TorpedoGun torpedoGun:
         ShowOnly(torpedoGun);
-        torpedoGun.PlayRemoteShot(target, fired.angle);
+        torpedoGun.PlayRemoteShot(target, fired.targetFishId, fired.angle);
         break;
       case MLFGWeaponIds.Laser when GunOf<LazerGun>() is LazerGun lazerGun:
         ShowOnly(lazerGun);

@@ -154,9 +154,6 @@ internal partial class SocketIOManager
     var win = payload.ToObject<BigWinNotificationPayload>();
     if (win == null)
       return;
-    // Accept the fish under the shot_result name too, in case that's how it gets added.
-    if (string.IsNullOrEmpty(win.fishType))
-      win.fishType = (string)payload["type"];
     BigWinNotificationManager.Instance?.Enqueue(win);
   }
 }

@@ -765,8 +765,8 @@ public class JackpotWheelSpinPayload
   public string wheelSpinId;
 }
 
-// game:big_win_notification. The documented payload names no fish; fishType is read in case it's
-// added (the server's fish type, e.g. king_squid), and the popup shows no fish without it.
+// game:big_win_notification. fishType (the server's fish type, e.g. king_squid) is being added by
+// the backend; until it's sent, the popup shows no fish.
 [Serializable]
 public class BigWinNotificationPayload
 {
