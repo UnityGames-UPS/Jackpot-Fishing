@@ -2529,7 +2529,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &84247398
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18036,7 +18036,7 @@ MonoBehaviour:
   effectStarCoinOffsetRadiusPerFishWidth: 1
   effectStarCoinOffsetRadiusMax: 3
   playfieldRect: {fileID: 469943435}
-  enableMockSpawning: 1
+  enableMockSpawning: 0
   mockFishIndex: 0
   mockConfig: {fileID: 4900000, guid: 983a5ed27297d4e04aa1838f0f38513b, type: 3}
   activeFishes: []
