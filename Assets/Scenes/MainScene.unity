@@ -17930,7 +17930,7 @@ MonoBehaviour:
       randomStartTime: 1
       cueTime: -1
     rainbow:
-      scale: 2.3
+      scale: 2
       offset: {x: 0, y: -20}
       rotation: 0
       animationSpeed: 2.3
@@ -18006,7 +18006,7 @@ MonoBehaviour:
   rockCrabTorpedoOffsetMin: {x: 0.5, y: 0.5}
   rockCrabTorpedoOffsetMax: {x: 0.5, y: 0.5}
   animParent: {fileID: 259187806}
-  normalFishWithRainbowWin:
+  normalFishInRainbowWin:
   - hammerhead_shark
   - manta_ray
   normalFishWithCoinBlast:
@@ -18036,7 +18036,7 @@ MonoBehaviour:
   effectStarCoinOffsetRadiusPerFishWidth: 1
   effectStarCoinOffsetRadiusMax: 3
   playfieldRect: {fileID: 469943435}
-  enableMockSpawning: 0
+  enableMockSpawning: 1
   mockFishIndex: 0
   mockConfig: {fileID: 4900000, guid: 983a5ed27297d4e04aa1838f0f38513b, type: 3}
   activeFishes: []

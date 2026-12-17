@@ -17,6 +17,8 @@ internal class RainbowWinAnimationView : MonoBehaviour
   [SerializeField] private ImageAnimation fishAnimation;
   [Tooltip("Shows Spine fish in the middle instead (Layout Scale Mode: None). Drawn at scale 1, centered on its rect.")]
   [SerializeField] private SkeletonGraphic fishSpine;
+  [Tooltip("Panel behind the fish. Hidden for normal fish. Empty = none.")]
+  [SerializeField] private GameObject bgPanel;
   [Tooltip("Largest the fish may be drawn (pixels). A fish is shown at its in-game size, shrunk to fit this if bigger. " +
     "Per-fish tweaks: FishManager > Fishes Data > Rainbow.")]
   [SerializeField] private Vector2 fishMaxSize = new Vector2(180f, 120f);
@@ -24,20 +26,16 @@ internal class RainbowWinAnimationView : MonoBehaviour
   [Header("Win Text")]
   [Tooltip("Text that shows how much was won.")]
   [SerializeField] private TMP_Text winAmountLabel;
+  [Tooltip("Win text position (px from the popup's center) when the fish art isn't shown (small normal fish).")]
+  [SerializeField] private Vector2 textPositionWithoutFish = Vector2.zero;
+  [Tooltip("Win text scale when the fish art isn't shown (× the prefab's text scale, which is used with the fish).")]
+  [SerializeField, Min(0.01f)] private float textScaleWithoutFish = 1f;
 
   [Header("Timing")]
   [Tooltip("Seconds for the circle to pop in.")]
   [SerializeField] private float appearDuration = 0.18f;
   [Tooltip("How the circle pop-in moves.")]
   [SerializeField] private Ease appearEase = Ease.OutBack;
-  [Tooltip("Seconds for the win text to pop in.")]
-  [SerializeField] private float textAppearDuration = 0.22f;
-  [Tooltip("How the win text pop-in moves.")]
-  [SerializeField] private Ease textAppearEase = Ease.OutBack;
-  [Tooltip("How much the win text grows when it pulses (0.12 = 12% bigger).")]
-  [SerializeField] private float pulseScale = 0.12f;
-  [Tooltip("Seconds for one text pulse.")]
-  [SerializeField] private float pulseDuration = 0.55f;
   [Tooltip("Seconds the whole thing stays on screen. 0 = never hides by itself.")]
   [SerializeField] private float ttl = 2.5f;
 
@@ -57,12 +55,11 @@ internal class RainbowWinAnimationView : MonoBehaviour
   private Vector2 fishSpineInitPosition;
   private float[] spineBoundsBuffer = new float[8];
   private Vector3 textInitScale;
+  private Vector2 textInitPosition;
   private Tween rainbowTween;
   private Tween blastTween;
   private Tween fishTween;
   private Tween fishSpineTween;
-  private Tween textTween;
-  private Tween pulseTween;
   private Coroutine ttlRoutine;
   private bool scalesCached;
   private bool lastLandscape;
@@ -81,16 +78,10 @@ internal class RainbowWinAnimationView : MonoBehaviour
     StopTtlRoutine();
   }
 
-  // area: where the popup may appear (the local seat rig's winPopupArea). Null = the pool's parent rect.
-  internal void Play(BaseFish fish, FishData fishData, float winAmount, RectTransform area)
-  {
-    if (fish == null)
-      return;
-    Play(fish.HitMidPoint, fishData, winAmount, area);
-  }
-
-  // Same, for a fish that may be gone already (jackpot wheel): fishPoint is where it was.
-  internal void Play(Vector3 fishPoint, FishData fishData, float winAmount, RectTransform area)
+  // fishPoint: where the fish is or was (it may be gone: jackpot wheel). area: where the popup may
+  // appear (the local seat rig's winPopupArea); null = the pool's parent rect. showFish false: no
+  // fish art (small normal fish), the win text moves to textPositionWithoutFish.
+  internal void Play(Vector3 fishPoint, FishData fishData, float winAmount, RectTransform area, bool showFish = true)
   {
     if (fishData == null || winAmount <= 0)
       return;
@@ -107,25 +98,32 @@ internal class RainbowWinAnimationView : MonoBehaviour
     showing.Add(this);
 
     if (winAmountLabel != null)
+    {
       winAmountLabel.text = winAmount.ToString("0.##");
+      winAmountLabel.rectTransform.anchoredPosition = showFish ? textInitPosition : textPositionWithoutFish;
+      // Shown at once at full size, no pop-in.
+      winAmountLabel.transform.localScale = showFish ? textInitScale : textInitScale * textScaleWithoutFish;
+      winAmountLabel.gameObject.SetActive(true);
+    }
+    if (bgPanel != null)
+      bgPanel.SetActive(fishData.fishType != FishType.Normal);
 
     // Spine fish show their skeleton; the rest (or a Spine fish that can't load) show their frames.
-    FishRainbowSettings look = fishData.rainbow ?? new FishRainbowSettings();
-    bool showSpine = PlayFishSpine(fishData, look);
-    if (!showSpine)
-      PlayFishFrames(fishData, look);
+    bool showSpine = false;
+    if (showFish)
+    {
+      FishRainbowSettings look = fishData.rainbow ?? new FishRainbowSettings();
+      showSpine = PlayFishSpine(fishData, look);
+      if (!showSpine)
+        PlayFishFrames(fishData, look);
+    }
 
     PlayRainbowSpine();
 
     if (blastAnimation != null)
     {
       blastAnimation.doLoopAnimation = false;
-      blastAnimation.OnAnimationComplete = HandleBlastComplete;
       blastAnimation.StartAnimation();
-    }
-    else
-    {
-      HandleBlastComplete();
     }
 
     rainbowTween = ScaleUp(rainbowCircleSpine, rainbowInitScale);
@@ -133,7 +131,7 @@ internal class RainbowWinAnimationView : MonoBehaviour
     // The fish are sized by their rect (frames) or skeleton (Spine), so they pop in to scale 1.
     if (showSpine)
       fishSpineTween = ScaleUp(fishSpine, Vector3.one);
-    else
+    else if (showFish)
       fishTween = ScaleUp(fishAnimation, Vector3.one);
 
     if (ttl > 0f)
@@ -232,33 +230,6 @@ internal class RainbowWinAnimationView : MonoBehaviour
     gameObject.SetActive(false);
   }
 
-  private void HandleBlastComplete()
-  {
-    if (winAmountLabel == null)
-      return;
-
-    winAmountLabel.gameObject.SetActive(true);
-    winAmountLabel.transform.localScale = Vector3.zero;
-
-    textTween = winAmountLabel.transform
-      .DOScale(textInitScale, textAppearDuration)
-      .SetEase(textAppearEase)
-      .OnComplete(StartPulse);
-  }
-
-  private void StartPulse()
-  {
-    if (winAmountLabel == null)
-      return;
-
-    pulseTween?.Kill();
-    Vector3 pulseTarget = textInitScale * (1f + Mathf.Max(0f, pulseScale));
-    pulseTween = winAmountLabel.transform
-      .DOScale(pulseTarget, pulseDuration)
-      .SetEase(Ease.InOutSine)
-      .SetLoops(-1, LoopType.Yoyo);
-  }
-
   private Tween ScaleUp(Component target, Vector3 targetScale)
   {
     if (target == null)
@@ -288,7 +259,10 @@ internal class RainbowWinAnimationView : MonoBehaviour
     if (fishSpine != null)
       fishSpineInitPosition = fishSpine.rectTransform.anchoredPosition;
     if (winAmountLabel != null)
+    {
       textInitScale = winAmountLabel.transform.localScale;
+      textInitPosition = winAmountLabel.rectTransform.anchoredPosition;
+    }
 
     scalesCached = true;
   }
@@ -471,14 +445,10 @@ internal class RainbowWinAnimationView : MonoBehaviour
     blastTween?.Kill();
     fishTween?.Kill();
     fishSpineTween?.Kill();
-    textTween?.Kill();
-    pulseTween?.Kill();
     rainbowTween = null;
     blastTween = null;
     fishTween = null;
     fishSpineTween = null;
-    textTween = null;
-    pulseTween = null;
   }
 
   private void StopTtlRoutine()

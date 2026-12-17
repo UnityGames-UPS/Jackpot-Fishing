@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Newtonsoft.Json;
 using Spine.Unity;
+using UnityEngine.Serialization;
 
 // Fish pools, spawns and removal by server id, kill / reward / effect payouts, the room freeze,
 // star coins and coin blasts. Editor test keys are at the end.
@@ -54,8 +55,9 @@ internal class FishManager : MonoBehaviour
   [Tooltip("Dying fish are moved here so their effects draw on top.")]
   [SerializeField] private Transform animParent;
   [Header("Rainbow Win Popup")]
-  [Tooltip("Normal fish that show the rainbow win popup (server fish type). Other normal fish don't; every other kind of fish does.")]
-  [SerializeField] private List<string> normalFishWithRainbowWin = new List<string> { "hammerhead_shark", "manta_ray" };
+  [Tooltip("Normal fish whose art shows in the rainbow win popup (server fish type). Other normal fish show only the win text, centered.")]
+  [FormerlySerializedAs("normalFishWithRainbowWin")]
+  [SerializeField] private List<string> normalFishInRainbowWin = new List<string> { "hammerhead_shark", "manta_ray" };
   [Header("Coin Blast Scales")]
   [Tooltip("Normal fish that still play a coin blast when killed (server fish type). Other normal fish don't.")]
   [SerializeField] private List<string> normalFishWithCoinBlast = new List<string> { "hammerhead_shark", "manta_ray" };
@@ -376,9 +378,8 @@ internal class FishManager : MonoBehaviour
 
   #region Payouts
   // Own-shot KILL payout. Works whether the fish is alive, mid-death, or already released.
-  // forceRainbow: show the win popup even for small normal fish (editor mock). skipRainbow: no
-  // popup (a jackpot wheel kill: the wheel shows the win at its end).
-  internal void PlayKillPayout(string fishId, float payout, bool forceRainbow = false, bool skipRainbow = false)
+  // skipRainbow: no popup (a jackpot wheel kill: the wheel shows the win at its end).
+  internal void PlayKillPayout(string fishId, float payout, bool skipRainbow = false)
   {
     // The gun win text plays once this kill's star coins have landed at our gun.
     var coins = new CoinArrivalGroup();
@@ -388,7 +389,7 @@ internal class FishManager : MonoBehaviour
       // skipRainbow: a jackpot wheel kill, where the wheel shows its own win at its end.
       if (!skipRainbow)
       {
-        RewardEffectsManager.Instance?.PlayRainbowWin(fish, fish.data, payout, forceRainbow);
+        RewardEffectsManager.Instance?.PlayRainbowWin(fish, fish.data, payout);
         RewardEffectsManager.Instance?.PlayFishWinText(fish.HitMidPoint, fish.data, payout);
         coins.SetWin(payout);
       }
@@ -410,7 +411,7 @@ internal class FishManager : MonoBehaviour
 
   // Own-shot REWARD: the fish stays alive and keeps its normal speed. Star coins and the rainbow
   // win popup on every paid hit (no popup for zero payouts), plus the treasure bowl's bucket.
-  internal void PlayRewardPayout(string fishId, float payout, bool forceRainbow = false)
+  internal void PlayRewardPayout(string fishId, float payout)
   {
     if (!TryGetFish(fishId, out var fish))
       return;
@@ -420,7 +421,7 @@ internal class FishManager : MonoBehaviour
     // Treasure bowl: the bucket jumps out of its back (no-op for the other immortal fish).
     if (fish is ImmortalFish immortal && payout > 0f)
       immortal.PlayTreasureBucket();
-    RewardEffectsManager.Instance?.PlayRainbowWin(fish, fish.data, payout, forceRainbow);
+    RewardEffectsManager.Instance?.PlayRainbowWin(fish, fish.data, payout);
     coins.SetWin(payout); // gun text only (none on a fish that stays alive), once the coins land
   }
 
@@ -689,15 +690,15 @@ internal class FishManager : MonoBehaviour
   #endregion
 
   #region Coin blast, laser impact and star coins
-  // Every fish but normal ones shows the rainbow win popup; normal fish only if listed in
-  // normalFishWithRainbowWin (the biggest ones).
-  internal bool PlaysRainbowWin(FishData data)
+  // Every fish shows the rainbow win popup, but most normal fish are too small to show in it:
+  // only the ones in normalFishInRainbowWin do.
+  internal bool ShowsFishInRainbowWin(FishData data)
   {
     if (data == null)
       return false;
     if (data.fishType != FishType.Normal)
       return true;
-    return normalFishWithRainbowWin != null && normalFishWithRainbowWin.Contains(data.variant);
+    return normalFishInRainbowWin != null && normalFishInRainbowWin.Contains(data.variant);
   }
 
   // Normal and immortal fish skip the coin blast, except the normal fish listed in normalFishWithCoinBlast.
@@ -1151,11 +1152,11 @@ internal class FishManager : MonoBehaviour
     string id = fish.Id;
     if (fish is ImmortalFish)
     {
-      PlayRewardPayout(id, 10f, true);
+      PlayRewardPayout(id, 10f);
       return;
     }
     fish.Kill();
-    PlayKillPayout(id, 10f, true);
+    PlayKillPayout(id, 10f);
   }
 
   // Editor mock of a jackpot wheel kill: a random alive fish dies with no payout and opens the
