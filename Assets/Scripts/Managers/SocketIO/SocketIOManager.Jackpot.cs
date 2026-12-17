@@ -167,8 +167,6 @@ internal partial class SocketIOManager
       string json = ack.ToString(Formatting.None);
       if (IsRejected(ack))
       {
-        string message = (string)(ack.SelectToken("payload.message") ?? ack["message"]);
-        GameLog.Warn(LogCategory.Socket, WithJson($"JACKPOT_WHEEL_SPIN {wheelSpinId} rejected: {message}", json));
         if (!wheel.resultHandled)
         {
           wheel.resultHandled = true;

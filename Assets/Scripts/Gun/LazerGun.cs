@@ -62,6 +62,10 @@ internal class LazerGun : BaseGun
   private Vector2 impactBgInitSize;
   private FishType? impactScaleType;
 
+  // On the beam and both impact effects, so the opponent opacity covers their children and Spine.
+  private CanvasGroup[] fadeGroups;
+  private float appliedAlpha = -1f;
+
   internal void Awake()
   {
     if (worldCamera == null)
@@ -78,6 +82,8 @@ internal class LazerGun : BaseGun
     laserBeam.gameObject.SetActive(false);
     laserImpactAnimation.gameObject.SetActive(false);
     laserImpactBGAnimation.gameObject.SetActive(false);
+
+    fadeGroups = new[] { FadeGroupOf(laserBeam), FadeGroupOf(laserImpactAnimation), FadeGroupOf(laserImpactBGAnimation) };
   }
 
   private void OnDisable()
@@ -385,6 +391,27 @@ internal class LazerGun : BaseGun
     }
 
     UpdateLaserImpactScale();
+    ApplyAlpha(GunManager.ShotAlpha(remote));
+  }
+
+  private void ApplyAlpha(float alpha)
+  {
+    if (alpha == appliedAlpha || fadeGroups == null)
+      return;
+    appliedAlpha = alpha;
+    foreach (var group in fadeGroups)
+      group.alpha = alpha;
+  }
+
+  private static CanvasGroup FadeGroupOf(RectTransform rect)
+  {
+    if (!rect.TryGetComponent(out CanvasGroup group))
+    {
+      group = rect.gameObject.AddComponent<CanvasGroup>();
+      group.interactable = false;
+      group.blocksRaycasts = false;
+    }
+    return group;
   }
 
   private void TrySendHit()

@@ -10,18 +10,17 @@ The client was first written against an **old backend** and is being ported to t
 
 Backend sources, in `Assets/Scripts/`. The code and `Network/MLFGDtos.cs` are the protocol reference (the old backend docs and tracker were retired on 2026-12-16). When sources disagree, live payloads and the config win, but treat whatever the user provides as authoritative:
 - `JSONS/Config.json`: the server's live config, in the backend's sectioned layout since 2026-12-15 (`fishPayouts`, `fishBehaviors` with hitboxes, `weaponEconomy` / `weaponPhysics`, `halls`, `jackpotConfig`, `arena`, `enabled` flags). The client never reads it at runtime; only the editor mock reads `fishBehaviors` hitboxes.
+- `FISH-JF-EVENTS.md`: every request, ack, rejection message and `game:*` broadcast, written from the backend source.
 - `JSONS/InitJson.json`: a live `game:init`. `JSONS/Samples/`: captured `fish_spawned`, effect-fish kill and `JOIN_LEVEL` ack payloads.
 
 **Config changes:** the user owns the backend (dev CRM) config and updates it themselves. When you change `Config.json`, just tell them which values to copy over; don't ask whether they can or warn that it's needed.
 
 **Still open** (paused or waiting, not tracked anywhere else):
-- Rejection messages: every backend rejection gets a player-facing message, from the backend dev's rejection list (not shared yet). Only low balance and the freeze cooldown are handled now.
 - Not built: "frozen by {username}" for opponents, `MISS_GATE` bubble hit effect, coins and wins for opponents' kills.
 - The host's `nameSpace` from `ReceiveAuthToken` is ignored; builds always join `/playground-multiplayer`.
-- **Check with backend:** does `LASER_STOP` get an ack? The client waits for one; if none comes, each stop logs an ack timeout after 5 s.
 - No auto-reconnect, on purpose for now.
 
-**Decided against** (don't propose again): a null check on `ReceiveAuthToken`, changing the `AnimationSpeed` math, the Spine "invisible" update setting, moving `FishData` out of `FishManager.cs`, `FishTypes` name constants, profiler markers, template folders and asmdefs, ASTC/DXT build variants, splitting the canvas.
+**Decided against** (don't propose again): player-facing messages or tracked codes for other rejections (they're only logged), a null check on `ReceiveAuthToken`, changing the `AnimationSpeed` math, the Spine "invisible" update setting, moving `FishData` out of `FishManager.cs`, `FishTypes` name constants, profiler markers, template folders and asmdefs, ASTC/DXT build variants, splitting the canvas.
 
 ## Edit permissions
 
@@ -74,7 +73,7 @@ Plain static state: `ServerClock` (server time from `time_sync` samples), `RoomF
 ### Network flow (ML-JF)
 `SocketIOManager` (a partial class in `Managers/SocketIO/`: `SocketIOManager.cs` holds every serialized field, the connection, `Subscribe` and exit; `.Heartbeat`, `.Init`, `.Fish`, `.Shots`, `.Freeze`, `.Energy`, `.Jackpot` and `.Requests` hold the rest) + `Network/MLFGDtos.cs` (event names in `MLFGEvents`, request types in `MLFGRequestTypes`, DTOs, all Newtonsoft JSON). Best.SocketIO over WebSocket on namespace `/playground-multiplayer` (hardcoded `gameNamespace`; the host's `nameSpace` is ignored), auth `{ token }`, `Reconnection = false`.
 - **Inbound:** each event is registered with `Subscribe`, which accepts an object or a JSON string, unwraps an optional `{ payload }` envelope, logs the raw JSON and catches handler exceptions. Fish, shot, freeze and boost events go through `RunWhenClockReady`, which queues them in order until the clock is synced (max `clockSyncWait`).
-- **Outbound:** every request is `request` with `{ type, payload }` and an ack callback (`SendRequest`, `requestAckTimeout` 5 s; a timeout calls the callback with `null`). Rejections are `{ success: false, payload: { message, code } }`.
+- **Outbound:** every request is `request` with `{ type, payload }` and an ack callback (`SendRequest`, `requestAckTimeout` 5 s; a timeout calls the callback with `null`). Rejections are `{ success: false, payload: { message, code } }` (energy and wheel ones use a top-level `error`). `SendRequest` logs every rejection once as an error; the only player-facing reactions are the low balance popup, the freeze cooldown and `TARGET_NOT_FOUND` dropping the lock.
 - **Join:** the server puts us in a room on connect and pushes `game:init` (`ApplyInit`: bets, weapons, seats, players, balance, capabilities, jackpot config, active fish and freeze). A `JOIN_LEVEL` ack carries the same snapshot and goes through `ApplyInit` too.
 - **Shots:** FIRE charges, SHOOT settles (see Guns). The shooter's result arrives in the SHOOT ack and may also come as `game:shot_result`; `OnShotResult` plays it once, deduped by `shotId`.
 - **Balance** is only ever the last value the server sent (init, acks, own `shot_result`, `balance:sync`, freeze / boost / wheel results). Never compute it locally.

@@ -119,6 +119,7 @@ internal class TorpedoBulletView : MonoBehaviour
   private Phase phase;
   private bool finished;
   private TorpedoShot shot;
+  private bool opponent;
 
   #region Init
 
@@ -135,6 +136,8 @@ internal class TorpedoBulletView : MonoBehaviour
     anim.OnAnimationComplete = null;
 
     shot = torpedoShot;
+    opponent = torpedoShot == null; // only opponents' torpedoes fly without a shot to settle
+    SetAlpha(anim.rendererDelegate, GunManager.ShotAlpha(opponent));
     target = fish;
     targetFishId = fish != null ? fish.Id : null;
     target?.RegisterIncomingTorpedo();
@@ -369,8 +372,11 @@ internal class TorpedoBulletView : MonoBehaviour
   {
     var blast = BlastAnimationPool.Instance.GetFromPool();
     blast.transform.SetPositionAndRotation(pos, Quaternion.identity);
+    SetAlpha(blast.rendererDelegate, GunManager.ShotAlpha(opponent));
     blast.PlayOnce(() =>
     {
+      // The pool is shared with the crab's torpedoes, which never set the opacity.
+      SetAlpha(blast.rendererDelegate, 1f);
       if (BlastAnimationPool.Instance != null)
         BlastAnimationPool.Instance.ReturnToPool(blast);
     });
@@ -407,6 +413,15 @@ internal class TorpedoBulletView : MonoBehaviour
     Vector2 size = rectTransform.sizeDelta;
     size.y = height;
     rectTransform.sizeDelta = size;
+  }
+
+  private static void SetAlpha(UnityEngine.UI.Graphic graphic, float alpha)
+  {
+    if (graphic == null)
+      return;
+    Color color = graphic.color;
+    color.a = alpha;
+    graphic.color = color;
   }
   #endregion
 }

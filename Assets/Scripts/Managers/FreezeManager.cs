@@ -10,8 +10,8 @@ using UnityEngine.UI;
 // script owns what the player sees:
 //   - the freeze button: sends FREEZE, then stays off during our own cooldown while its radial
 //     overlay counts the cooldown down (other players' freezes don't touch it);
-//   - the full-screen frozen_bg Spine: 'in', 'loop' while the room is frozen (by anyone), then 'out'
-//     timed to finish exactly as the freeze ends.
+//   - the full-screen frozen_bg Spine: 'in', 'loop' while the room is frozen (by anyone), 'in'
+//     again on each extension, then 'out' timed to finish exactly as the freeze ends.
 internal class FreezeManager : MonoBehaviour
 {
   internal static FreezeManager Instance;
@@ -25,17 +25,23 @@ internal class FreezeManager : MonoBehaviour
   [SerializeField] private Image cooldownOverlay;
 
   [Header("Frozen Screen")]
-  [Tooltip("Full-screen freeze Spine (frozen_bg) above the fish: 'in', then 'loop' while the room is frozen, 'out' so it finishes as the freeze ends. Raycast Target off.")]
+  [Tooltip("Full-screen freeze Spine (frozen_bg) above the fish: 'in', 'loop' while frozen, 'out' ending with the freeze. Raycast Target off.")]
   [SerializeField] private SkeletonGraphic frozenScreenSpine;
 
   // Animation names in frozen_bg.
   private const string FrozenAnimationIn = "in";
   private const string FrozenAnimationLoop = "loop";
   private const string FrozenAnimationOut = "out";
+  private const float FrozenReplayMix = 0.2f;      // s, crossfade into a replayed 'in'
+  private const double FrozenLoopMaxStretch = 1.5; // × normal speed, at most, to end a loop on time
+  private const double FrozenLoopEndSlack = 0.05;  // s of loop left at which a queued 'out' is let run
 
-  private enum FrozenScreenState { Hidden, Showing, Out }
-  private FrozenScreenState frozenScreenState;
+  private bool frozenScreenVisible;
   private Coroutine frozenScreenRoutine;
+  // Our own entries on track 0. Spine pools entries, so both are reset whenever the track is
+  // rebuilt, and only compared against the track's current entry.
+  private Spine.TrackEntry frozenLoopEntry;
+  private Spine.TrackEntry frozenOutEntry;
 
   private Coroutine cooldownRoutine;
   private double ownCooldownEndMs; // server ms when our cooldown ends (userCooldownExpiresAt)
@@ -92,7 +98,6 @@ internal class FreezeManager : MonoBehaviour
       UIManager.Instance?.ShowLowBalancePopup();
     if (cooldownExpiresAt > ServerClock.NowMs)
       StartOwnCooldown(cooldownExpiresAt);
-    // TODO: show the other rejection messages, per the backend's rejection list.
   }
 
   // Room frozen or extended, by anyone (ack, game:room_frozen, init / JOIN_LEVEL ack).
@@ -182,75 +187,125 @@ internal class FreezeManager : MonoBehaviour
   #endregion
 
   #region Frozen screen
-  // Freeze begun, extended, or found running on init: 'in' then 'loop'. Already showing: keep
-  // looping (an extension only moves EndMs). During 'out' (a late extension arrived): back to 'loop'.
+  // Freeze begun, extended, or found running on init: 'in' then 'loop'. An extension replays
+  // 'in' over whatever is showing (loop or a late 'out') and carries on looping.
   private void ShowFrozenScreen()
   {
     if (frozenScreenSpine == null)
       return;
 
-    if (frozenScreenState != FrozenScreenState.Showing)
+    bool fromHidden = !frozenScreenVisible;
+    if (fromHidden)
     {
-      bool fromHidden = frozenScreenState == FrozenScreenState.Hidden;
-      if (fromHidden)
-      {
-        frozenScreenSpine.gameObject.SetActive(true);
-        if (!frozenScreenSpine.IsValid)
-          frozenScreenSpine.Initialize(false);
-      }
-      if (!frozenScreenSpine.IsValid || frozenScreenSpine.AnimationState == null)
-      {
-        GameLog.Warn(LogCategory.UI, "Freeze Spine isn't valid (SkeletonDataAsset missing?)");
-        HideFrozenScreen();
-        return;
-      }
-
-      var state = frozenScreenSpine.AnimationState;
-      frozenScreenSpine.freeze = false;
-      if (fromHidden)
-      {
-        state.ClearTracks();
-        frozenScreenSpine.Skeleton.SetToSetupPose();
-        if (FindFrozenAnimation(FrozenAnimationIn) != null)
-        {
-          state.SetAnimation(0, FrozenAnimationIn, false);
-          state.AddAnimation(0, FrozenAnimationLoop, true, 0f);
-        }
-        else
-          state.SetAnimation(0, FrozenAnimationLoop, true);
-        // Draw the first frame now so the setup pose doesn't flash for one frame.
-        frozenScreenSpine.Update(0f);
-      }
-      else
-        state.SetAnimation(0, FrozenAnimationLoop, true);
-      frozenScreenState = FrozenScreenState.Showing;
+      frozenScreenSpine.gameObject.SetActive(true);
+      if (!frozenScreenSpine.IsValid)
+        frozenScreenSpine.Initialize(false);
     }
+    var loopAnimation = FindFrozenAnimation(FrozenAnimationLoop);
+    if (!frozenScreenSpine.IsValid || frozenScreenSpine.AnimationState == null || loopAnimation == null)
+    {
+      GameLog.Warn(LogCategory.UI, "Freeze Spine isn't valid (SkeletonDataAsset or 'loop' missing?)");
+      HideFrozenScreen();
+      return;
+    }
+
+    var state = frozenScreenSpine.AnimationState;
+    frozenScreenSpine.freeze = false;
+    if (fromHidden)
+    {
+      state.ClearTracks();
+      frozenScreenSpine.Skeleton.SetToSetupPose();
+    }
+
+    frozenOutEntry = null;
+    var inAnimation = FindFrozenAnimation(FrozenAnimationIn);
+    if (inAnimation != null)
+    {
+      var inEntry = state.SetAnimation(0, inAnimation, false);
+      inEntry.MixDuration = fromHidden ? 0f : FrozenReplayMix;
+      // 'in' ends on the loop's first pose, so cut exactly there. The data's default mix would
+      // start 'loop' early and blend the two, which reads as a stutter.
+      frozenLoopEntry = state.AddAnimation(0, loopAnimation, true, 0f);
+      frozenLoopEntry.SetMixDuration(0f, inAnimation.Duration);
+    }
+    else
+    {
+      frozenLoopEntry = state.SetAnimation(0, loopAnimation, true);
+      frozenLoopEntry.MixDuration = fromHidden ? 0f : FrozenReplayMix;
+    }
+    // Draw the first frame now so the setup pose doesn't flash for one frame.
+    if (fromHidden)
+      frozenScreenSpine.Update(0f);
+    frozenScreenVisible = true;
 
     if (frozenScreenRoutine != null)
       StopCoroutine(frozenScreenRoutine);
     frozenScreenRoutine = StartCoroutine(FrozenScreenRoutine());
   }
 
-  // Waits until 'out' would end right at RoomFreeze.EndMs (read every frame, so extensions count),
-  // or until the freeze ends early, then plays 'out' and hides. If the remaining freeze is
-  // shorter than 'out' (joined near the end), 'out' cuts 'in' short.
+  // Ends 'out' right at RoomFreeze.EndMs (read every frame, so extensions count), then hides.
+  // 'out' starts on the loop's end pose, so the loop is fitted to end exactly when 'out' must
+  // start. Joined near the end, or the freeze ended early: 'out' cuts in with a short mix.
   private IEnumerator FrozenScreenRoutine()
   {
+    var state = frozenScreenSpine.AnimationState;
     var outAnimation = FindFrozenAnimation(FrozenAnimationOut);
-    float timeScale = Mathf.Max(0.01f, frozenScreenSpine.timeScale);
-    double outMs = outAnimation != null ? outAnimation.Duration / timeScale * 1000.0 : 0;
+    float speed = Mathf.Max(0.01f, frozenScreenSpine.timeScale);
+    double outMs = outAnimation != null ? outAnimation.Duration / speed * 1000.0 : 0;
 
-    while (RoomFreeze.IsFrozen && ServerClock.NowMs < RoomFreeze.EndMs - outMs)
-      yield return null;
-
-    frozenScreenState = FrozenScreenState.Out;
-    if (outAnimation != null)
+    while (frozenOutEntry == null || state.GetCurrent(0) != frozenOutEntry)
     {
-      frozenScreenSpine.AnimationState.SetAnimation(0, outAnimation, false);
-      yield return new WaitForSecondsRealtime((float)(outMs / 1000.0));
+      double untilOutSec = (RoomFreeze.EndMs - outMs - ServerClock.NowMs) / 1000.0;
+      if (outAnimation == null)
+      {
+        if (!RoomFreeze.IsFrozen || untilOutSec <= 0)
+          break;
+      }
+      else if (!RoomFreeze.IsFrozen
+        || (state.GetCurrent(0) == frozenLoopEntry ? !FitLoopToOut(untilOutSec * speed, outAnimation) : untilOutSec <= 0))
+      {
+        frozenOutEntry = state.SetAnimation(0, outAnimation, false);
+        break;
+      }
+      yield return null;
     }
+
+    while (frozenOutEntry != null && !frozenOutEntry.IsComplete)
+      yield return null;
     frozenScreenRoutine = null;
     HideFrozenScreen();
+  }
+
+  // Sets the loop's speed so a loop ends in untilOut (animation seconds), and queues 'out' on
+  // that end once it's the last one. False if it would need more than FrozenLoopMaxStretch.
+  private bool FitLoopToOut(double untilOut, Spine.Animation outAnimation)
+  {
+    var loop = frozenLoopEntry;
+    float loopDuration = loop.Animation.Duration;
+    double thisLoopLeft = loop.TrackComplete - loop.TrackTime;
+    // 'out' already queued and about to start: let it, rather than divide by ~0.
+    if (frozenOutEntry != null && thisLoopLeft < FrozenLoopEndSlack)
+      return true;
+    if (untilOut <= 0 || loopDuration <= 0)
+      return false;
+
+    int moreLoops = Math.Max(0, (int)Math.Round((untilOut - thisLoopLeft) / loopDuration));
+    double stretch = (thisLoopLeft + moreLoops * loopDuration) / untilOut;
+    if (stretch > FrozenLoopMaxStretch)
+      return false;
+    loop.TimeScale = (float)stretch;
+
+    if (moreLoops == 0 && frozenOutEntry == null)
+    {
+      frozenOutEntry = frozenScreenSpine.AnimationState.AddAnimation(0, outAnimation, false, 0f);
+      frozenOutEntry.SetMixDuration(0f, loop.TrackComplete);
+    }
+    else if (moreLoops > 0 && frozenOutEntry != null)
+    {
+      frozenScreenSpine.AnimationState.ClearNext(loop);
+      frozenOutEntry = null;
+    }
+    return true;
   }
 
   private Spine.Animation FindFrozenAnimation(string animationName)
@@ -270,7 +325,9 @@ internal class FreezeManager : MonoBehaviour
       StopCoroutine(frozenScreenRoutine);
       frozenScreenRoutine = null;
     }
-    frozenScreenState = FrozenScreenState.Hidden;
+    frozenScreenVisible = false;
+    frozenLoopEntry = null;
+    frozenOutEntry = null;
     if (frozenScreenSpine == null)
       return;
     if (frozenScreenSpine.AnimationState != null)

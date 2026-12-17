@@ -108,15 +108,21 @@ internal class BulletView : MonoBehaviour
       return;
 
     if (hit && serverAimTarget.HasValue)
-      HitMarkerPool.Instance.GetFromPool().Play(Playfield.ServerToWorld(serverAimTarget.Value), bullet.tier);
+      HitMarkerPool.Instance.GetFromPool().Play(Playfield.ServerToWorld(serverAimTarget.Value), bullet.tier, true);
     bullet.Finish();
   }
 
-  // Pooled bullets are shared by every rig, so the art is set on each fire.
+  // Pooled bullets are shared by every rig, so the art and opacity are set on each fire.
   private void SetTier(GunTier firedTier)
   {
     tier = firedTier;
     bulletSprites.ApplyTo(bulletImage, firedTier);
+    if (bulletImage)
+    {
+      Color color = bulletImage.color;
+      color.a = GunManager.ShotAlpha(remote);
+      bulletImage.color = color;
+    }
   }
 
   // speed: the weapon's server px/s, or null for the serialized default.
@@ -234,7 +240,7 @@ internal class BulletView : MonoBehaviour
     }
 
     Vector3 world = Playfield.ServerToWorld(position);
-    HitMarkerPool.Instance.GetFromPool().Play(world, tier);
+    HitMarkerPool.Instance.GetFromPool().Play(world, tier, remote);
     fish.StartCoroutine(fish.DamageAnimation(fishDamageColor));
     Finish();
   }

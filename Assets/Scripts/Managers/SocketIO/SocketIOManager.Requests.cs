@@ -49,11 +49,9 @@ internal partial class SocketIOManager
 
       if (IsRejected(ack))
       {
-        string message = (string)(ack.SelectToken("payload.message") ?? ack["message"]);
-        GameLog.Warn(LogCategory.Balance, WithJson($"FIRE {weaponType} {bulletId} rejected by server: {message}", ack.ToString(Formatting.None)));
         onRejected?.Invoke();
         if (!HandleTargetNotFound(ack, targetFishId))
-          BetBalanceManager.Instance.OnFireRejected(message);
+          BetBalanceManager.Instance.OnFireRejected(RejectionMessage(ack));
         return;
       }
 
@@ -96,10 +94,8 @@ internal partial class SocketIOManager
 
       if (IsRejected(ack))
       {
-        string message = (string)(ack.SelectToken("payload.message") ?? ack["message"]);
-        GameLog.Warn(LogCategory.Balance, WithJson($"SHOOT {weaponType} {bulletId} rejected by server: {message}", ack.ToString(Formatting.None)));
         if (!HandleTargetNotFound(ack, targetFishId) && weaponType == MLFGWeaponIds.Laser)
-          BetBalanceManager.Instance.OnFireRejected(message); // the laser's SHOOT is the charge
+          BetBalanceManager.Instance.OnFireRejected(RejectionMessage(ack)); // the laser's SHOOT is the charge
         onSettled?.Invoke(false);
         return;
       }
@@ -184,15 +180,13 @@ internal partial class SocketIOManager
         return;
       }
 
-      string json = ack.ToString(Formatting.None);
       if (IsRejected(ack))
       {
-        GameLog.Warn(LogCategory.Socket, WithJson($"JOIN_LEVEL '{level}' rejected", json));
         SettleJoinLevel(false);
         return;
       }
 
-      HandleJoinLevelAck(ack["payload"] as JObject ?? ack, json, "callback");
+      HandleJoinLevelAck(ack["payload"] as JObject ?? ack, ack.ToString(Formatting.None), "callback");
     });
 
     if (!sent)
@@ -251,6 +245,10 @@ internal partial class SocketIOManager
   private static bool IsRejected(JObject ack) =>
     ack["success"] is JValue success && success.Type == JTokenType.Boolean && !(bool)success;
 
+  // Most rejections carry payload.message; energy and wheel ones put a top-level error instead.
+  private static string RejectionMessage(JObject ack) =>
+    (string)(ack.SelectToken("payload.message") ?? ack["message"] ?? ack.SelectToken("payload.error") ?? ack["error"]);
+
   // A locked shot refused because its fish is already gone (nothing charged): drop the lock.
   private bool HandleTargetNotFound(JObject ack, string targetFishId)
   {
@@ -298,7 +296,11 @@ internal partial class SocketIOManager
         requestLimitStrikes = 0; // the server is answering again
         if (GameLog.IsOn(LogCategory.Payload))
           GameLog.Info(LogCategory.Payload, WithJson($"⬇ ack {type}", RawJson(token)));
-        onAck(ToAck(token));
+        JObject ack = ToAck(token);
+        // Every refusal reaches the Console (errors print in release builds too); callers only react.
+        if (ack != null && IsRejected(ack))
+          GameLog.Error(LogCategory.Socket, $"{type} rejected: {RejectionMessage(ack)}\nAck: {RawJson(token)}\nSent: {json}");
+        onAck(ack);
       })
       .Timeout(TimeSpan.FromSeconds(requestAckTimeout), _ =>
       {

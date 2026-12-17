@@ -21,7 +21,8 @@ internal class HitMarker : MonoBehaviour
   private Tween tween;
   
   // tier: the bet tier of the bullet that hit, which picks the marker's colour.
-  internal void Play(Vector3 worldPos, GunTier tier = GunTier.Base)
+  // opponent: an opponent's bullet, drawn at GunManager's opponent opacity.
+  internal void Play(Vector3 worldPos, GunTier tier = GunTier.Base, bool opponent = false)
   {
     tween?.Kill();
     markerSprites.ApplyTo(image, tier);
@@ -29,7 +30,7 @@ internal class HitMarker : MonoBehaviour
     transform.position = worldPos;
     transform.localScale = Vector3.zero;
 
-    image.color = Color.white;
+    image.color = new Color(1f, 1f, 1f, GunManager.ShotAlpha(opponent));
     gameObject.SetActive(true);
 
     tween = DOTween.Sequence()

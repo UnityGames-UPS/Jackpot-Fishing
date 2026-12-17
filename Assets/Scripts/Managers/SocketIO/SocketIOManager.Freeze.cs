@@ -85,8 +85,7 @@ internal partial class SocketIOManager
       if (IsRejected(ack))
       {
         // { success: false, payload: { message, cooldownExpiresAt? } }
-        GameLog.Warn(LogCategory.Socket, WithJson($"FREEZE {requestId} rejected: {result?.message}", json));
-        FreezeManager.Instance.OnFreezeRejected(result?.message, result?.cooldownExpiresAt ?? 0);
+        FreezeManager.Instance.OnFreezeRejected(RejectionMessage(ack), result?.cooldownExpiresAt ?? 0);
         onSettled?.Invoke(false);
         return;
       }

@@ -115,8 +115,6 @@ internal partial class SocketIOManager
       string json = ack.ToString(Formatting.None);
       if (IsRejected(ack))
       {
-        string message = (string)(ack.SelectToken("payload.message") ?? ack["message"]);
-        GameLog.Warn(LogCategory.Socket, WithJson($"GET_ENERGY_STATE at bet {betIndex} rejected: {message}", json));
         EnergyBoostManager.Instance?.OnEnergyChanged();
         return;
       }
@@ -172,8 +170,6 @@ internal partial class SocketIOManager
       if (IsRejected(ack))
       {
         ownBoostPlayed = true; // a late broadcast for a rejected request is not ours to play
-        string message = (string)(ack.SelectToken("payload.message") ?? ack["message"]);
-        GameLog.Warn(LogCategory.Socket, WithJson($"ENERGY_BOOST {requestId} at bet {betIndex} rejected: {message}", json));
         onSettled?.Invoke(false);
         return;
       }

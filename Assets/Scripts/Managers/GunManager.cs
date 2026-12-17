@@ -22,6 +22,10 @@ internal class GunManager : MonoBehaviour
   [Tooltip("Rigs cloned on Awake. More are made if an init has more seats.")]
   [SerializeField] private int prewarmSeats = 4;
 
+  [Header("Opponents")]
+  [Tooltip("Opacity of opponents' bullets, torpedoes, laser beams and hit markers (0–1). 1 = same as ours.")]
+  [SerializeField, Range(0f, 1f)] private float opponentShotAlpha = 0.5f;
+
   // Pooled rigs, index = seatIndex. Rigs past the room's seat count stay inactive.
   private readonly List<SeatRig> seatRigs = new();
 
@@ -32,6 +36,10 @@ internal class GunManager : MonoBehaviour
   private Coroutine bulletFiringRoutine;
   private SeatRig localRig;
   internal SeatRig LocalRig => localRig;
+
+  // Read on every shot, so an Inspector change applies from the next one.
+  internal static float ShotAlpha(bool opponent) =>
+    opponent && Instance != null ? Instance.opponentShotAlpha : 1f;
 
   void Awake()
   {
