@@ -73,20 +73,20 @@ internal class FishManager : MonoBehaviour
   [SerializeField] private float jackpotFishCoinBlastScale = 1f;
   [Tooltip("Coin blast size for the jackpot dragon.")]
   [SerializeField] private float jackpotDragonCoinBlastScale = 1f;
-  [Header("Laser Impact Scales")]
-  [Tooltip("Laser hit effect size on normal fish.")]
+  [Header("Laser Impact Defaults")]
+  [Tooltip("Laser hit effect size on normal fish with no laserImpact.size of their own (× fish art size).")]
   [SerializeField] private float normalLaserImpactScale = 1f;
-  [Tooltip("Laser hit effect size on special fish.")]
+  [Tooltip("Laser hit effect size on special fish with no laserImpact.size of their own (× fish art size).")]
   [SerializeField] private float specialLaserImpactScale = 1f;
-  [Tooltip("Laser hit effect size on golden fish.")]
+  [Tooltip("Laser hit effect size on golden fish with no laserImpact.size of their own (× fish art size).")]
   [SerializeField] private float goldenLaserImpactScale = 1f;
-  [Tooltip("Laser hit effect size on effect fish.")]
+  [Tooltip("Laser hit effect size on effect fish with no laserImpact.size of their own (× fish art size).")]
   [SerializeField] private float effectLaserImpactScale = 1f;
-  [Tooltip("Laser hit effect size on immortal fish.")]
+  [Tooltip("Laser hit effect size on immortal fish with no laserImpact.size of their own (× fish art size).")]
   [SerializeField] private float immortalLaserImpactScale = 1f;
-  [Tooltip("Laser hit effect size on jackpot fish.")]
+  [Tooltip("Laser hit effect size on jackpot fish with no laserImpact.size of their own (× fish art size).")]
   [SerializeField] private float jackpotFishLaserImpactScale = 1f;
-  [Tooltip("Laser hit effect size on the jackpot dragon.")]
+  [Tooltip("Laser hit effect size on the jackpot dragon with no laserImpact.size of their own (× fish art size).")]
   [SerializeField] private float jackpotDragonLaserImpactScale = 1f;
   [Header("Star Coins")]
   [Tooltip("Big star coin set. Used for big fish and non-normal fish.")]
@@ -681,6 +681,7 @@ internal class FishManager : MonoBehaviour
       spine = template.spine, // shared on purpose: Play-mode edits to the template reach live fish
       rainbow = template.rainbow, // shared too, so Play-mode tuning shows on the next win popup
       bigWin = template.bigWin,
+      laserImpact = template.laserImpact,
       coinBlastScaleMult = template.coinBlastScaleMult,
       winFontSize = template.winFontSize,
       fishType = template.fishType,
@@ -1229,6 +1230,8 @@ internal class FishData
   public FishRainbowSettings rainbow = new FishRainbowSettings();
   [Tooltip("How this fish looks in the big win notification.")]
   public FishBigWinSettings bigWin = new FishBigWinSettings();
+  [Tooltip("How the laser's hit effect looks on this fish.")]
+  public FishLaserImpactSettings laserImpact = new FishLaserImpactSettings();
 }
 
 // How a fish is drawn in the middle of the rainbow win popup (RainbowWinAnimationView). The fish
@@ -1257,6 +1260,17 @@ internal class FishBigWinSettings
   public float scale = 1f;
   [Tooltip("Sprite fish: width and height in the big win popup (px). 0 = its spriteSize.")]
   public Vector2 size;
+}
+
+// The laser's hit effect (glow + impact) at the end of the beam on this fish. Size is set per fish,
+// so big fish don't get a glow scaled up to their whole art.
+[Serializable]
+internal class FishLaserImpactSettings
+{
+  [Tooltip("Glow size on this fish (px). The impact is this × Impact Scale Factor. 0 = type default × art size.")]
+  public float size;
+  [Tooltip("Opacity of the glow and impact on this fish (0-1). 0 = 1.")]
+  public float alpha = 1f;
 }
 
 // Spine art for a fish. The skeleton is drawn by a SkeletonGraphic child of the fish, placed

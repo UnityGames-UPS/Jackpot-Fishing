@@ -28,8 +28,8 @@ internal class LazerGun : BaseGun
   [Header("Hit")]
   [Tooltip("Flash color on a fish hit by the beam.")]
   [SerializeField] private Color fishDamageColor = new Color(1f, 0.35f, 0.35f, 1f);
-  [Tooltip("Shortest time between hit flashes on a fish (seconds).")]
-  [SerializeField] private float minDamageAnimationInterval = 0.2f;
+  [Tooltip("Time between red hit flashes on the beamed fish (seconds). One flash lasts 0.22 s.")]
+  [SerializeField] private float minDamageAnimationInterval = 0.5f;
 
   [Header("Firing")]
   [Tooltip("Seconds between laser ticks, used only until init sends the weapon's fireIntervalMs.")]
@@ -60,11 +60,14 @@ internal class LazerGun : BaseGun
   private bool hasLastLockedPosition;
   private Vector2 impactInitSize;
   private Vector2 impactBgInitSize;
-  private FishType? impactScaleType;
+  private string impactSizedFishId; // fish the impact was last sized for
 
   // On the beam and both impact effects, so the opponent opacity covers their children and Spine.
-  private CanvasGroup[] fadeGroups;
-  private float appliedAlpha = -1f;
+  private CanvasGroup beamFade;
+  private CanvasGroup impactFade;
+  private CanvasGroup impactBgFade;
+  private float appliedBeamAlpha = -1f;
+  private float appliedImpactAlpha = -1f;
 
   internal void Awake()
   {
@@ -73,7 +76,7 @@ internal class LazerGun : BaseGun
 
     impactInitSize = laserImpactAnimation.sizeDelta;
     impactBgInitSize = laserImpactBGAnimation.sizeDelta;
-    impactScaleType = null;
+    impactSizedFishId = null;
 
     // The beam mask grows from the muzzle: its bottom edge stays on the gun mouth and only its
     // height changes, so the fixed-size laser strip inside is revealed, never stretched.
@@ -83,7 +86,9 @@ internal class LazerGun : BaseGun
     laserImpactAnimation.gameObject.SetActive(false);
     laserImpactBGAnimation.gameObject.SetActive(false);
 
-    fadeGroups = new[] { FadeGroupOf(laserBeam), FadeGroupOf(laserImpactAnimation), FadeGroupOf(laserImpactBGAnimation) };
+    beamFade = FadeGroupOf(laserBeam);
+    impactFade = FadeGroupOf(laserImpactAnimation);
+    impactBgFade = FadeGroupOf(laserImpactBGAnimation);
   }
 
   private void OnDisable()
@@ -190,7 +195,7 @@ internal class LazerGun : BaseGun
     // Also runs from OnDisable while exiting Play mode, when the beam may already be destroyed.
     if (laserBeam != null)
       laserBeam.gameObject.SetActive(false);
-    impactScaleType = null;
+    impactSizedFishId = null;
   }
 
   private void UpdateBeam()
@@ -298,6 +303,7 @@ internal class LazerGun : BaseGun
       laserImpactAnimation.gameObject.SetActive(enable);
   }
 
+  // Sized once per locked fish: its own laserImpact.size, else the type default × its art size.
   private void UpdateLaserImpactScale()
   {
     if (!laserImpactBGAnimation.gameObject.activeInHierarchy ||
@@ -306,22 +312,36 @@ internal class LazerGun : BaseGun
         LockedFish.data == null)
       return;
 
-    if (impactScaleType.HasValue && impactScaleType.Value == LockedFish.data.fishType)
+    if (impactSizedFishId == LockedFish.Id)
       return;
 
-    float typeScale = FishManager.Instance != null
-      ? FishManager.Instance.GetLaserImpactScale(LockedFish.data.fishType)
-      : 1f;
-    float fishScale = 1f;
-    if (lockedFishRect != null)
+    float bgSize = LockedFish.data.laserImpact != null ? LockedFish.data.laserImpact.size : 0f;
+    Vector2 bgSizeDelta;
+    if (bgSize > 0f)
     {
-      float refSize = Mathf.Max(impactBgInitSize.x, impactBgInitSize.y);
-      if (refSize > 0f)
-        fishScale = Mathf.Max(lockedFishRect.sizeDelta.x, lockedFishRect.sizeDelta.y) / refSize;
+      bgSizeDelta = new Vector2(bgSize, bgSize);
     }
-    laserImpactBGAnimation.sizeDelta = impactBgInitSize * typeScale * fishScale;
-    laserImpactAnimation.sizeDelta = impactInitSize * typeScale * fishScale * impactScaleFactor;
-    impactScaleType = LockedFish.data.fishType;
+    else
+    {
+      float typeScale = FishManager.Instance != null
+        ? FishManager.Instance.GetLaserImpactScale(LockedFish.data.fishType)
+        : 1f;
+      float fishScale = 1f;
+      if (lockedFishRect != null)
+      {
+        float refSize = Mathf.Max(impactBgInitSize.x, impactBgInitSize.y);
+        if (refSize > 0f)
+          fishScale = Mathf.Max(lockedFishRect.sizeDelta.x, lockedFishRect.sizeDelta.y) / refSize;
+      }
+      bgSizeDelta = impactBgInitSize * typeScale * fishScale;
+    }
+
+    // The impact keeps its own aspect, scaled with the glow.
+    float bgRef = Mathf.Max(impactBgInitSize.x, impactBgInitSize.y);
+    float ratio = bgRef > 0f ? Mathf.Max(bgSizeDelta.x, bgSizeDelta.y) / bgRef : 1f;
+    laserImpactBGAnimation.sizeDelta = bgSizeDelta;
+    laserImpactAnimation.sizeDelta = impactInitSize * ratio * impactScaleFactor;
+    impactSizedFishId = LockedFish.Id;
   }
 
   internal bool IsFishValidForBeam(BaseFish fish)
@@ -391,16 +411,29 @@ internal class LazerGun : BaseGun
     }
 
     UpdateLaserImpactScale();
-    ApplyAlpha(GunManager.ShotAlpha(remote));
+    float shotAlpha = GunManager.ShotAlpha(remote);
+    float fishAlpha = LockedFish.data?.laserImpact != null && LockedFish.data.laserImpact.alpha > 0f
+      ? Mathf.Clamp01(LockedFish.data.laserImpact.alpha)
+      : 1f;
+    ApplyAlpha(shotAlpha, shotAlpha * fishAlpha);
   }
 
-  private void ApplyAlpha(float alpha)
+  // The fish's laserImpact.alpha only touches the glow and impact, never the beam.
+  private void ApplyAlpha(float beamAlpha, float impactAlpha)
   {
-    if (alpha == appliedAlpha || fadeGroups == null)
+    if (beamFade == null)
       return;
-    appliedAlpha = alpha;
-    foreach (var group in fadeGroups)
-      group.alpha = alpha;
+    if (beamAlpha != appliedBeamAlpha)
+    {
+      appliedBeamAlpha = beamAlpha;
+      beamFade.alpha = beamAlpha;
+    }
+    if (impactAlpha != appliedImpactAlpha)
+    {
+      appliedImpactAlpha = impactAlpha;
+      impactFade.alpha = impactAlpha;
+      impactBgFade.alpha = impactAlpha;
+    }
   }
 
   private static CanvasGroup FadeGroupOf(RectTransform rect)
