@@ -1269,7 +1269,7 @@ internal class FishLaserImpactSettings
 {
   [Tooltip("Glow size on this fish (px). The impact is this × Impact Scale Factor. 0 = type default × art size.")]
   public float size;
-  [Tooltip("Opacity of the glow and impact on this fish (0-1). 0 = 1.")]
+  [Tooltip("Opacity of the glow on this fish (0-1); the impact is always full. 0 = 1.")]
   public float alpha = 1f;
 }
 

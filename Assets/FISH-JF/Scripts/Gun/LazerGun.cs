@@ -6,7 +6,7 @@ using UnityEngine;
 internal class LazerGun : BaseGun
 {
   private const float RemoteBeamTimeout = 0.5f; // an opponent's beam goes away without a shot_result this long
-  private const float RemoteKillHold = 0.25f; // longest an opponent's beam stays on the fish its tick killed (s)
+  private const float RemoteKillHold = 0.12f; // longest an opponent's beam stays on the fish its tick killed (s)
   private const float MinCanvasScale = 0.0001f;
 
   [Header("Beam")]
@@ -65,12 +65,12 @@ internal class LazerGun : BaseGun
   private Vector2 impactBgInitSize;
   private string impactSizedFishId; // fish the impact was last sized for
 
-  // On the beam and both impact effects, so the opponent opacity covers their children and Spine.
+  // On the beam and the glow, so the opacity covers their children and Spine. The impact itself is
+  // never faded: a faded impact shows the beam's top edge through it.
   private CanvasGroup beamFade;
-  private CanvasGroup impactFade;
   private CanvasGroup impactBgFade;
   private float appliedBeamAlpha = -1f;
-  private float appliedImpactAlpha = -1f;
+  private float appliedGlowAlpha = -1f;
 
   internal void Awake()
   {
@@ -90,7 +90,6 @@ internal class LazerGun : BaseGun
     laserImpactBGAnimation.gameObject.SetActive(false);
 
     beamFade = FadeGroupOf(laserBeam);
-    impactFade = FadeGroupOf(laserImpactAnimation);
     impactBgFade = FadeGroupOf(laserImpactBGAnimation);
   }
 
@@ -437,8 +436,8 @@ internal class LazerGun : BaseGun
     ApplyAlpha(shotAlpha, shotAlpha * fishAlpha);
   }
 
-  // The fish's laserImpact.alpha only touches the glow and impact, never the beam.
-  private void ApplyAlpha(float beamAlpha, float impactAlpha)
+  // The fish's laserImpact.alpha only touches the glow, never the beam.
+  private void ApplyAlpha(float beamAlpha, float glowAlpha)
   {
     if (beamFade == null)
       return;
@@ -447,11 +446,10 @@ internal class LazerGun : BaseGun
       appliedBeamAlpha = beamAlpha;
       beamFade.alpha = beamAlpha;
     }
-    if (impactAlpha != appliedImpactAlpha)
+    if (glowAlpha != appliedGlowAlpha)
     {
-      appliedImpactAlpha = impactAlpha;
-      impactFade.alpha = impactAlpha;
-      impactBgFade.alpha = impactAlpha;
+      appliedGlowAlpha = glowAlpha;
+      impactBgFade.alpha = glowAlpha;
     }
   }
 
@@ -565,8 +563,12 @@ internal class LazerGun : BaseGun
   // game:laser_stopped from the opponent on this rig.
   internal void StopRemote()
   {
-    if (remote)
-      StopAndClear();
+    if (!remote)
+      return;
+    // A kill with nothing left to beam is followed at once by laser_stopped; the hold ends the beam itself.
+    if (remoteKillHoldUntil > 0f && Time.time < remoteKillHoldUntil)
+      return;
+    StopAndClear();
   }
 
   private void StopAndClear()
