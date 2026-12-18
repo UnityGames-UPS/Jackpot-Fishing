@@ -8,7 +8,7 @@ This is **Jackpot Fishing**, a multiplayer fish-shooting game built in Unity **6
 
 The client was first written against an **old backend** and is being ported to the new **ML-JF** backend (server-authoritative: the server owns fish paths, hit resolution and balance). Most of the core game is ported. Features the backend doesn't support yet are paused (disabled or stubbed, not deleted).
 
-Backend sources, in `Assets/Scripts/`. The code and `Network/MLFGDtos.cs` are the protocol reference (the old backend docs and tracker were retired on 2026-12-16). When sources disagree, live payloads and the config win, but treat whatever the user provides as authoritative:
+Backend sources, in `Assets/FISH-JF/Scripts/`. The code and `Network/MLFGDtos.cs` are the protocol reference (the old backend docs and tracker were retired on 2026-12-16). When sources disagree, live payloads and the config win, but treat whatever the user provides as authoritative:
 - `JSONS/Config.json`: the server's live config, in the backend's sectioned layout since 2026-12-15 (`fishPayouts`, `fishBehaviors` with hitboxes, `weaponEconomy` / `weaponPhysics`, `halls`, `jackpotConfig`, `arena`, `enabled` flags). The client never reads it at runtime; only the editor mock reads `fishBehaviors` hitboxes.
 - `JSONS/InitJson.json`: a live `game:init`. `JSONS/Samples/`: captured `fish_spawned`, effect-fish kill and `JOIN_LEVEL` ack payloads.
 
@@ -25,9 +25,9 @@ Backend sources, in `Assets/Scripts/`. The code and `Network/MLFGDtos.cs` are th
 
 | Area | Rule |
 |---|---|
-| `Assets/Scripts/**` | Free to read and edit |
+| `Assets/FISH-JF/Scripts/**` | Free to read and edit |
 | `Assets/Plugins/WebGL/CustomJsLib.jslib`, `Assets/WebGLTemplates/**` | Free to read and edit |
-| Prefabs (`Assets/Prefabs/**`) and `Assets/Scenes/MainScene.unity` | **Read only. Ask before modifying** |
+| Prefabs (`Assets/FISH-JF/Prefabs/**`) and `Assets/FISH-JF/Scenes/MainScene.unity` | **Read only. Ask before modifying** |
 | `Assets/Plugins/**` (DOTween), `Packages/com.tivadar.best.*` (Best HTTP / WebSockets / SocketIO) | Read only |
 | Everything else (folders, ProjectSettings, Packages) | Read to understand structure; ask before changing |
 
@@ -102,7 +102,7 @@ Spine fish: tick `FishData.spine.enabled` and set its skeleton and swim animatio
 Each seat is a `SeatRig` with its own guns and gun panel. The local rig's panel is bound to `BetBalanceManager` on init (`BindGunPanel`). Opponent shots are visual only: `game:bullet_fired` → `SeatRig.PlayRemoteFire` (normal bullets fast-forwarded by `firedAt`, torpedoes at `targetFishId`), and `shot_result` ends the opponent bullet by `bulletId`. Opponent lasers come from laser `shot_result`s and stop on `game:laser_stopped`.
 
 ### Pooling
-Every spawnable thing (fish of each type, bullets, VFX, popups) goes through `GenericObjectPool<T>`. Because Unity can't serialize generic MonoBehaviours, each type has a one-line concrete wrapper in `Assets/Scripts/Util/WrapperPoolScripts/`, for example `internal class NormalFishPool : GenericObjectPool<NormalFish> { }`. Add a new wrapper for each new pooled type, and return objects with `ReturnToPool` rather than `Destroy`. Fish are pooled, so a held `BaseFish` reference can become a different fish: compare by id (`fish.Id`) across frames.
+Every spawnable thing (fish of each type, bullets, VFX, popups) goes through `GenericObjectPool<T>`. Because Unity can't serialize generic MonoBehaviours, each type has a one-line concrete wrapper in `Assets/FISH-JF/Scripts/Util/WrapperPoolScripts/`, for example `internal class NormalFishPool : GenericObjectPool<NormalFish> { }`. Add a new wrapper for each new pooled type, and return objects with `ReturnToPool` rather than `Destroy`. Fish are pooled, so a held `BaseFish` reference can become a different fish: compare by id (`fish.Id`) across frames.
 
 ### Conventions
 - Two-space indentation.
