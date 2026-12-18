@@ -2529,7 +2529,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &84247398
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2545,7 +2545,7 @@ MonoBehaviour:
   blocker: {fileID: 1574267015}
   jsManager: {fileID: 65143892}
   testSocketURI: https://devrealtime.dingdinghouse.com/
-  testToken: 04646184b5fa429ea3a66de4a84aa619
+  testToken: 7b624213091f45e1a5c2b83f609550b3
   focusTimeoutEnabled: 0
   requestAckTimeout: 5
   clockSyncWait: 2
@@ -12627,7 +12627,6 @@ RectTransform:
   - {fileID: 1849505252}
   - {fileID: 568694153}
   - {fileID: 1436336230}
-  - {fileID: 772656346}
   - {fileID: 1334794351}
   - {fileID: 144515462}
   - {fileID: 891788671}
@@ -12641,6 +12640,7 @@ RectTransform:
   - {fileID: 1928356501}
   - {fileID: 671263521}
   - {fileID: 1778599369}
+  - {fileID: 772656346}
   - {fileID: 1954845963}
   - {fileID: 1416302367}
   - {fileID: 650137791}
@@ -18112,7 +18112,7 @@ MonoBehaviour:
   effectStarCoinOffsetRadiusPerFishWidth: 1
   effectStarCoinOffsetRadiusMax: 3
   playfieldRect: {fileID: 469943435}
-  enableMockSpawning: 0
+  enableMockSpawning: 1
   mockFishIndex: 0
   mockConfig: {fileID: 4900000, guid: 983a5ed27297d4e04aa1838f0f38513b, type: 3}
   activeFishes: []
