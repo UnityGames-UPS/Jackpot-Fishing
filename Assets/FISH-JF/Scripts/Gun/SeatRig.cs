@@ -342,7 +342,7 @@ internal class SeatRig : MonoBehaviour
         break;
       case MLFGWeaponIds.Laser when GunOf<LazerGun>() is LazerGun lazerGun:
         ShowOnly(lazerGun);
-        lazerGun.PlayRemoteTick(target);
+        lazerGun.PlayRemoteTick(target, false);
         break;
       default:
         ShowOnly(defaultGun);
@@ -352,8 +352,8 @@ internal class SeatRig : MonoBehaviour
     }
   }
 
-  // Opponent laser tick, from their shot_result.
-  internal void PlayRemoteLaser(string fishId)
+  // Opponent laser tick, from their shot_result. killed: this tick killed the fish.
+  internal void PlayRemoteLaser(string fishId, bool killed)
   {
     if (GunOf<LazerGun>() is not LazerGun lazerGun)
       return;
@@ -361,7 +361,7 @@ internal class SeatRig : MonoBehaviour
     BaseFish target = null;
     FishManager.Instance?.TryGetFish(fishId, out target);
     ShowOnly(lazerGun);
-    lazerGun.PlayRemoteTick(target);
+    lazerGun.PlayRemoteTick(target, killed);
   }
 
   internal void StopRemoteLaser()

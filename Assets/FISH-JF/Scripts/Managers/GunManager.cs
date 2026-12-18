@@ -404,7 +404,10 @@ internal class GunManager : MonoBehaviour
 
     // The laser sends no FIRE (so no bullet_fired): each tick's shot_result draws the beam.
     if (result.weaponType == MLFGWeaponIds.Laser)
-      rig.PlayRemoteLaser(string.IsNullOrEmpty(result.targetFishId) ? result.fishId : result.targetFishId);
+    {
+      bool killed = result.outcome == MLFGShotOutcome.Kill && result.isDespawned != false;
+      rig.PlayRemoteLaser(string.IsNullOrEmpty(result.targetFishId) ? result.fishId : result.targetFishId, killed);
+    }
   }
 
   // game:laser_stopped for an opponent.

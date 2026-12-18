@@ -2545,7 +2545,7 @@ MonoBehaviour:
   blocker: {fileID: 1574267015}
   jsManager: {fileID: 65143892}
   testSocketURI: https://devrealtime.dingdinghouse.com/
-  testToken: 7b624213091f45e1a5c2b83f609550b3
+  testToken: e7aeed84a90f4a10b8f60b1aa85c07a4
   focusTimeoutEnabled: 0
   requestAckTimeout: 5
   clockSyncWait: 2

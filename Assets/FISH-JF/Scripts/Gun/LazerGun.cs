@@ -6,6 +6,7 @@ using UnityEngine;
 internal class LazerGun : BaseGun
 {
   private const float RemoteBeamTimeout = 0.5f; // an opponent's beam goes away without a shot_result this long
+  private const float RemoteKillHold = 0.25f; // longest an opponent's beam stays on the fish its tick killed (s)
   private const float MinCanvasScale = 0.0001f;
 
   [Header("Beam")]
@@ -53,6 +54,8 @@ internal class LazerGun : BaseGun
   private int pendingShots;
   private bool remote; // drawing an opponent's beam
   private float remoteBeamUntil;
+  private float remoteKillHoldUntil; // > 0: the beam is held on a fish the opponent's tick killed
+  private Vector3 remoteKillPoint;
   private string streamFishId; // fish of our last laser SHOOT; LASER_STOP is owed while set
   private float nextAllowedHitTime;
   private float nextAllowedDamageAnimationTime;
@@ -104,6 +107,16 @@ internal class LazerGun : BaseGun
     if (remote && Time.time > remoteBeamUntil)
     {
       StopAndClear();
+      return;
+    }
+
+    // The killed fish is dying and its path point keeps moving, so the beam stays on where it died.
+    if (remote && remoteKillHoldUntil > 0f)
+    {
+      if (Time.time < remoteKillHoldUntil)
+        DrawBeam(remoteKillPoint);
+      else
+        StopAndClear();
       return;
     }
 
@@ -204,11 +217,13 @@ internal class LazerGun : BaseGun
 
   private void UpdateBeam()
   {
-    if (LockedFish == null)
-      return;
+    if (LockedFish != null)
+      DrawBeam(LockedFish.GetAimPoint());
+  }
 
+  private void DrawBeam(Vector3 worldEnd)
+  {
     Vector3 worldStart = muzzle.position;
-    Vector3 worldEnd = LockedFish.GetAimPoint();
 
     // Rotate gun
     UpdateAim(worldEnd);
@@ -519,16 +534,32 @@ internal class LazerGun : BaseGun
 
   // Opponent's laser tick (their shot_result): beam only, never sends anything. Each tick keeps
   // the beam up for RemoteBeamTimeout, so steady ticks look continuous and it goes away once they stop.
-  internal void PlayRemoteTick(BaseFish fish)
+  // killed: the tick killed the fish, which is already dying by now (a one-tick kill would otherwise
+  // never show the beam), so the beam lands on it until the next tick or RemoteKillHold.
+  internal void PlayRemoteTick(BaseFish fish, bool killed)
   {
-    if (!IsFishValidForBeam(fish))
+    bool holdOnKill = killed && IsDyingFishForBeam(fish);
+    if (!holdOnKill && !IsFishValidForBeam(fish))
       return;
 
     remote = true;
     lockedVariant = null;
     EnsureLaserActive(fish);
     remoteBeamUntil = Time.time + RemoteBeamTimeout;
+    remoteKillHoldUntil = holdOnKill ? Time.time + RemoteKillHold : 0f;
+    if (holdOnKill)
+    {
+      remoteKillPoint = fish.GetAimPoint();
+      DrawBeam(remoteKillPoint);
+    }
     StartFiring();
+  }
+
+  // Effect kills (PendingVisualDeath) are left out: the effect plays instead of the beam.
+  private static bool IsDyingFishForBeam(BaseFish fish)
+  {
+    return fish != null && fish.data != null && fish.State == FishState.Dying &&
+      !fish.PendingVisualDeath && fish.gameObject.activeInHierarchy;
   }
 
   // game:laser_stopped from the opponent on this rig.
@@ -542,6 +573,7 @@ internal class LazerGun : BaseGun
   {
     isFiring = false;
     remote = false;
+    remoteKillHoldUntil = 0f;
     StopLaser();
     LockedFish = null;
     lockedFishRect = null;
