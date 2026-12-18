@@ -16826,6 +16826,9 @@ MonoBehaviour:
     bigWin:
       scale: 1
       size: {x: 0, y: 0}
+    laserImpact:
+      size: 0
+      alpha: 0.8
   - variant: clownfish
     fishId: clownfish
     animationFrames:
@@ -16881,6 +16884,9 @@ MonoBehaviour:
     bigWin:
       scale: 1
       size: {x: 0, y: 0}
+    laserImpact:
+      size: 0
+      alpha: 1
   - variant: angelfish
     fishId: angelfish
     animationFrames:
@@ -16934,6 +16940,9 @@ MonoBehaviour:
     bigWin:
       scale: 1
       size: {x: 0, y: 0}
+    laserImpact:
+      size: 0
+      alpha: 1
   - variant: blowfish
     fishId: blowfish
     animationFrames:
@@ -16983,6 +16992,9 @@ MonoBehaviour:
     bigWin:
       scale: 1
       size: {x: 0, y: 0}
+    laserImpact:
+      size: 0
+      alpha: 1
   - variant: pufferfish
     fishId: pufferfish
     animationFrames:
@@ -17032,6 +17044,9 @@ MonoBehaviour:
     bigWin:
       scale: 1
       size: {x: 0, y: 0}
+    laserImpact:
+      size: 0
+      alpha: 1
   - variant: sea_turtle
     fishId: sea_turtle
     animationFrames:
@@ -17085,6 +17100,9 @@ MonoBehaviour:
     bigWin:
       scale: 1
       size: {x: 0, y: 0}
+    laserImpact:
+      size: 0
+      alpha: 1
   - variant: jellyfish
     fishId: jellyfish
     animationFrames:
@@ -17136,6 +17154,9 @@ MonoBehaviour:
     bigWin:
       scale: 1
       size: {x: 0, y: 0}
+    laserImpact:
+      size: 0
+      alpha: 1
   - variant: lobster
     fishId: lobster
     animationFrames:
@@ -17185,6 +17206,9 @@ MonoBehaviour:
     bigWin:
       scale: 1
       size: {x: 0, y: 0}
+    laserImpact:
+      size: 0
+      alpha: 1
   - variant: hermit_crab
     fishId: hermit_crab
     animationFrames:
@@ -17234,6 +17258,9 @@ MonoBehaviour:
     bigWin:
       scale: 1
       size: {x: 0, y: 0}
+    laserImpact:
+      size: 0
+      alpha: 1
   - variant: octopus
     fishId: octopus
     animationFrames:
@@ -17283,6 +17310,9 @@ MonoBehaviour:
     bigWin:
       scale: 1
       size: {x: 0, y: 0}
+    laserImpact:
+      size: 0
+      alpha: 1
   - variant: lanternfish
     fishId: lanternfish
     animationFrames:
@@ -17329,6 +17359,9 @@ MonoBehaviour:
     bigWin:
       scale: 1
       size: {x: 0, y: 0}
+    laserImpact:
+      size: 0
+      alpha: 1
   - variant: manta_ray
     fishId: manta_ray
     animationFrames:
@@ -17390,6 +17423,9 @@ MonoBehaviour:
     bigWin:
       scale: 1
       size: {x: 0, y: 0}
+    laserImpact:
+      size: 0
+      alpha: 1
   - variant: hammerhead_shark
     fishId: hammerhead_shark
     animationFrames:
@@ -17437,6 +17473,9 @@ MonoBehaviour:
     bigWin:
       scale: 1
       size: {x: 0, y: 0}
+    laserImpact:
+      size: 0
+      alpha: 1
   - variant: golden_clownfish
     fishId: golden_clownfish
     animationFrames:
@@ -17491,6 +17530,9 @@ MonoBehaviour:
     bigWin:
       scale: 1
       size: {x: 0, y: 0}
+    laserImpact:
+      size: 0
+      alpha: 1
   - variant: golden_angelfish
     fishId: golden_angelfish
     animationFrames:
@@ -17538,6 +17580,9 @@ MonoBehaviour:
     bigWin:
       scale: 1
       size: {x: 0, y: 0}
+    laserImpact:
+      size: 0
+      alpha: 1
   - variant: golden_manta_ray
     fishId: golden_manta_ray
     animationFrames:
@@ -17599,6 +17644,9 @@ MonoBehaviour:
     bigWin:
       scale: 1
       size: {x: 250, y: 250}
+    laserImpact:
+      size: 0
+      alpha: 1
   - variant: armored_fish
     fishId: armored_fish
     animationFrames:
@@ -17656,6 +17704,9 @@ MonoBehaviour:
     bigWin:
       scale: 1
       size: {x: 0, y: 0}
+    laserImpact:
+      size: 0
+      alpha: 1
   - variant: anglerfish
     fishId: anglerfish
     animationFrames:
@@ -17707,6 +17758,9 @@ MonoBehaviour:
     bigWin:
       scale: 1
       size: {x: 0, y: 0}
+    laserImpact:
+      size: 0
+      alpha: 1
   - variant: fortune_terrapin
     fishId: fortune_terrapin
     animationFrames:
@@ -17759,6 +17813,9 @@ MonoBehaviour:
     bigWin:
       scale: 1
       size: {x: 0, y: 0}
+    laserImpact:
+      size: 0
+      alpha: 1
   - variant: thunder_shark
     fishId: thunder_shark
     animationFrames:
@@ -17798,6 +17855,9 @@ MonoBehaviour:
     bigWin:
       scale: 1
       size: {x: 270, y: 190}
+    laserImpact:
+      size: 0
+      alpha: 1
   - variant: sea_anemone
     fishId: sea_anemone
     animationFrames:
@@ -17858,6 +17918,9 @@ MonoBehaviour:
     bigWin:
       scale: 1
       size: {x: 252, y: 273}
+    laserImpact:
+      size: 0
+      alpha: 1
   - variant: torpedo_crab
     fishId: torpedo_crab
     animationFrames: []
@@ -17889,6 +17952,9 @@ MonoBehaviour:
     bigWin:
       scale: 0.2
       size: {x: 0, y: 0}
+    laserImpact:
+      size: 0
+      alpha: 0.9
   - variant: king_squid
     fishId: king_squid
     animationFrames: []
@@ -17920,6 +17986,9 @@ MonoBehaviour:
     bigWin:
       scale: 0.2
       size: {x: 0, y: 0}
+    laserImpact:
+      size: 0
+      alpha: 0.9
   - variant: golden_shark
     fishId: golden_shark
     animationFrames: []
@@ -17951,6 +18020,9 @@ MonoBehaviour:
     bigWin:
       scale: 0.2
       size: {x: 0, y: 0}
+    laserImpact:
+      size: 0
+      alpha: 1
   - variant: treasure_bowl
     fishId: treasure_bowl
     animationFrames: []
@@ -17982,6 +18054,9 @@ MonoBehaviour:
     bigWin:
       scale: 0.15
       size: {x: 0, y: 0}
+    laserImpact:
+      size: 0
+      alpha: 1
   - variant: jackpot_dragon
     fishId: jackpot_dragon
     animationFrames: []
@@ -18013,6 +18088,9 @@ MonoBehaviour:
     bigWin:
       scale: 0.09
       size: {x: 0, y: 0}
+    laserImpact:
+      size: 0
+      alpha: 1
   - variant: jackpot_fish
     fishId: jackpot_fish
     animationFrames:
@@ -18060,6 +18138,9 @@ MonoBehaviour:
     bigWin:
       scale: 1
       size: {x: 345.6, y: 288}
+    laserImpact:
+      size: 0
+      alpha: 1
   spineFishMaterial: {fileID: 2100000, guid: b66cf7a186d13054989b33a5c90044e4, type: 2}
   normalFishPool: {fileID: 231023209}
   goldenFishPool: {fileID: 204897145}
@@ -31868,7 +31949,7 @@ MonoBehaviour:
   countdownSeconds: 5
   timeoutMarginSeconds: 0.5
   ringPool: {fileID: 1006928001}
-  maxDeathWaitSeconds: 2
+  maxDeathWaitSeconds: 1
   ringPopSeconds: 0.35
   ringHoldSeconds: 2
   ringFlySeconds: 1.5
@@ -62354,7 +62435,7 @@ MonoBehaviour:
   impactScaleFactor: 0.6
   fishDamageColor: {r: 1, g: 0.2971698, b: 0.2971698, a: 1}
   minDamageAnimationInterval: 0.2
-  fallbackHitInterval: 0.2
+  fallbackHitInterval: 0.5
   maxPendingShots: 3
 --- !u!1 &7829840673508133094
 GameObject:

@@ -53,6 +53,7 @@ internal class InputManagerView : MonoBehaviour,
   private static Camera MainCamera => cachedCamera != null ? cachedCamera : (cachedCamera = Camera.main);
 
   private float MoveThresholdPx => moveThreshold * Mathf.Min(Screen.width, Screen.height);
+  private static bool WheelBlocksShots => JackpotWheelManager.Instance != null && JackpotWheelManager.Instance.BlocksShots;
 
   void Awake()
   {
@@ -146,7 +147,8 @@ internal class InputManagerView : MonoBehaviour,
 
   public void OnPointerDown(PointerEventData eventData)
   {
-    if (!TryClaimPointer(eventData))
+    // Our jackpot wheel holds every gun: no aiming, firing or new locks until it closes.
+    if (WheelBlocksShots || !TryClaimPointer(eventData))
       return;
 
     // Any playfield press means the player has found their cannon.
@@ -251,7 +253,8 @@ internal class InputManagerView : MonoBehaviour,
 
     if (IsLockMode(gun))
     {
-      if (releaseScreenPos.HasValue)
+      // A press begun before the wheel opened must not lock a fish once it's open.
+      if (releaseScreenPos.HasValue && !WheelBlocksShots)
       {
         BaseFish releaseFish = PickReleaseFish(gun, releaseScreenPos.Value);
         if (gun is LazerGun lazerGun)

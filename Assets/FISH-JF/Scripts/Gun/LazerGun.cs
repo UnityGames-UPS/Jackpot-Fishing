@@ -155,6 +155,10 @@ internal class LazerGun : BaseGun
   // carries the new targetFishId.
   internal void HandleRelease(BaseFish hitFish)
   {
+    // Our jackpot wheel cleared the lock when it opened; no new lock until it closes.
+    if (JackpotWheelManager.Instance != null && JackpotWheelManager.Instance.BlocksShots)
+      return;
+
     if (!IsFishValidForBeam(hitFish))
     {
       StopAndClear();

@@ -98,6 +98,10 @@ internal class TorpedoGun : BaseGun
   // lock (its variant too); empty space or an invalid fish clears the lock and stops firing.
   internal void HandleRelease(BaseFish hitFish)
   {
+    // Our jackpot wheel cleared the lock when it opened; no new lock until it closes.
+    if (JackpotWheelManager.Instance != null && JackpotWheelManager.Instance.BlocksShots)
+      return;
+
     if (!GunModeManager.Instance.IsValidTorpedoTarget(hitFish) || !IsFishValidForShot(hitFish))
     {
       StopAndClear();

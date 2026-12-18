@@ -22,16 +22,16 @@ internal partial class SocketIOManager
   // popup and the win text at once. Every other fish: the usual payout.
   private void PlayOwnKillPayout(JObject payload, ShotResultPayload result, float payout)
   {
-    if (TryReadWheelTrigger(payload, result.fishId, result.type))
+    if (TryReadWheelTrigger(payload, result.fishId, result.FishTypeName))
     {
       if (payout > 0f)
-        GameLog.Warn(LogCategory.Balance, WithJson($"Kill {result.fishId} ({result.type}) has a jackpot wheel and a payout {payout:N2}; the wheel shows only its own win", inboundJson));
+        GameLog.Warn(LogCategory.Balance, WithJson($"Kill {result.fishId} ({result.FishTypeName}) has a jackpot wheel and a payout {payout:N2}; the wheel shows only its own win", inboundJson));
       FishManager.Instance.PlayKillPayout(result.fishId, payout, skipRainbow: true);
       return;
     }
 
     if (payout > 0f && FishManager.Instance.TryGetFish(result.fishId, out var fish) && fish.data != null && (fish.data.fishType == FishType.Jackpot_Fish || fish.data.fishType == FishType.Jackpot_Dragon))
-      GameLog.Info(LogCategory.Socket, WithJson($"Jackpot fish {result.fishId} ({result.type}) paid {payout:N2} directly (no wheel)", inboundJson));
+      GameLog.Info(LogCategory.Socket, WithJson($"Jackpot fish {result.fishId} ({result.FishTypeName}) paid {payout:N2} directly (no wheel)", inboundJson));
     FishManager.Instance.PlayKillPayout(result.fishId, payout); // rainbow popup and both win texts
   }
 

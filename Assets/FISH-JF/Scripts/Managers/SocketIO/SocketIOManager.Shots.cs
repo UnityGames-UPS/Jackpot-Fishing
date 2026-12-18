@@ -57,7 +57,7 @@ internal partial class SocketIOManager
     {
       bool found = FishManager.Instance.TryGetFish(result.fishId, out var f);
       GameLog.Warn(LogCategory.Fish, WithJson(
-        $"Effect kill {result.fishId} ({result.type}) skipped the effect: found={found} class={(found ? f.GetType().Name : "-")} " +
+        $"Effect kill {result.fishId} ({result.FishTypeName}) skipped the effect: found={found} class={(found ? f.GetType().Name : "-")} " +
         $"state={(found ? f.State.ToString() : "-")} pending={found && f.PendingVisualDeath} variant={(found ? f.data?.variant : "-")} isDespawned={result.isDespawned}",
         inboundJson));
     }

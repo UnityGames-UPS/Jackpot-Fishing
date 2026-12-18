@@ -457,7 +457,8 @@ public class ShotResultPayload
   public string fishId;
   public string targetFishId; // same as fishId on hits; the laser's lock target
   public int? seatIndex;
-  public string type;
+  public string fishType; // logs only; may be missing
+  public string type; // older name for fishType
   public string category;
   public double? payout;
   public double? multiplier;
@@ -472,6 +473,7 @@ public class ShotResultPayload
   public MLFGEnergyState energy; // the shooter's charge after this shot
 
   internal double? ShooterBalance => shooterBalance ?? balance;
+  internal string FishTypeName => fishType ?? type;
 }
 
 // Effect fish post-kill data. Only the type is read (for logs). Positions, radius, counts and
@@ -727,7 +729,7 @@ public class JackpotWheelTriggeredPayload
   public string fishId;
   public string fishType;
   public double? shotCost;
-  public double? timeoutSeconds; // 60 live
+  public double? timeoutSeconds; // 180 live
   public List<WheelSegment> segments;
 }
 
