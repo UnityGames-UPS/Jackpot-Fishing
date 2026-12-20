@@ -2545,7 +2545,7 @@ MonoBehaviour:
   blocker: {fileID: 1574267015}
   jsManager: {fileID: 65143892}
   testSocketURI: https://devrealtime.dingdinghouse.com/
-  testToken: e7aeed84a90f4a10b8f60b1aa85c07a4
+  testToken: dc46e238e0a84d769ca9f059ba8e2108
   focusTimeoutEnabled: 0
   requestAckTimeout: 5
   clockSyncWait: 2
@@ -39254,7 +39254,7 @@ MonoBehaviour:
   m_Color: {r: 0, g: 0, b: 0, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
+  m_Maskable: 0
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []

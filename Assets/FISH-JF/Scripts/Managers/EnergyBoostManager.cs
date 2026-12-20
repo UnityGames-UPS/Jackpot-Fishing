@@ -399,6 +399,16 @@ internal class EnergyBoostManager : MonoBehaviour
     return Mathf.Max(0.01f, animation.Duration / speed);
   }
 
+  // Init (new room): drops the blast and its queued kills. Their win is already in the server balance.
+  internal void CancelDischarge()
+  {
+    if (dischargeRoutine != null)
+      StopCoroutine(dischargeRoutine);
+    dischargeRoutine = null;
+    pendingKills.Clear();
+    StopBlast();
+  }
+
   private void StopBlast()
   {
     if (blastSpine == null)

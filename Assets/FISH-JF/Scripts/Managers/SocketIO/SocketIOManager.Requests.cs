@@ -56,7 +56,7 @@ internal partial class SocketIOManager
       }
 
       ApplyAckBalance(MLFGRequestTypes.Fire, bulletId, ack);
-      ApplyAckEnergy(ack, betIndex);
+      ApplyAckEnergy(ack, betIndex, payload.roomId);
       onAccepted?.Invoke();
     });
 
@@ -101,12 +101,14 @@ internal partial class SocketIOManager
       }
 
       ApplyAckBalance(MLFGRequestTypes.Shoot, bulletId, ack);
-      ApplyAckEnergy(ack, betIndex);
+      ApplyAckEnergy(ack, betIndex, payload.roomId);
 
       // The shooter gets the full result here (the shot_result broadcast skips the sender), so
       // play kills, rewards and effects from the ack. OnShotResult drops a repeat by shotId.
       if (ack["payload"] is JObject result && result["outcome"] != null)
       {
+        if (payload.roomId != RoomId)
+          result.Remove("energy"); // the old room's charge: OnShotResult would apply it here
         RunWhenClockReady(() =>
         {
           JToken previous = inboundToken;
@@ -208,7 +210,7 @@ internal partial class SocketIOManager
   }
 
   // Live, the ack only carries the move (roomId, oldRoomId, mode, level, hall, currentHall) and the
-  // snapshot comes in the game:init that follows. Older servers put the full snapshot in the ack;
+  // snapshot comes in its own game:init, usually just before the ack. Older servers put the full snapshot in the ack;
   // if gameData is there it's still applied like game:init (the init after it re-applies it).
   private void HandleJoinLevelAck(JObject payload, string json, string source)
   {
@@ -227,6 +229,12 @@ internal partial class SocketIOManager
     }
 
     GameLog.Info(LogCategory.Socket, $"JOIN_LEVEL ack ({source}): {ack.oldRoomId} -> {ack.roomId}, level {ack.level}, mode {ack.mode}");
+    // The only place a switch gives the new room id: no room:joined follows and init has none.
+    if (!string.IsNullOrEmpty(ack.roomId))
+    {
+      RoomId = ack.roomId;
+      RestoreFreezeCooldown();
+    }
     if (ack.gameData != null)
       ApplyInit(ack, $"JOIN_LEVEL ack ({source})", json);
     else

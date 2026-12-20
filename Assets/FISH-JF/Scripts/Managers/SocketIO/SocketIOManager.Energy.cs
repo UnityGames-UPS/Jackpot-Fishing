@@ -13,8 +13,10 @@ internal partial class SocketIOManager
   // Our own discharge plays once: from the ENERGY_BOOST ack or our energy_boost_triggered, whichever is first.
   private bool ownBoostPlayed = true;
   private int boostBetIndex; // the betIndex of our last ENERGY_BOOST
+  private string boostRoomId; // the room it was sent in, null = none sent yet
   // The bet index Energy belongs to; -1 unknown (then treated as the current bet).
   private int energyBetIndex = -1;
+  private string energyHall; // the last init's hall, null = no init yet
   // GET_ENERGY_STATE on bet change, debounced so fast +/- presses send one request.
   private const float EnergyStateDebounce = 0.2f;
   private int energyStateBetIndex = -1; // -1: nothing waiting to be sent
@@ -26,12 +28,19 @@ internal partial class SocketIOManager
   // The button stays off until the charge for the new bet arrives.
   internal bool EnergyStatePending => energyStateBetIndex >= 0 || energyStateAwaitingAck;
 
-  // FIRE/SHOOT acks carry payload.energy (live-confirmed on SHOOT). betIndex is the one we sent.
-  private void ApplyAckEnergy(JObject ack, int betIndex)
+  // FIRE/SHOOT acks carry payload.energy (live-confirmed on SHOOT). betIndex and
+  // roomId are the ones we sent: an ack landing after a hall switch carries the old room's charge.
+  private void ApplyAckEnergy(JObject ack, int betIndex, string roomId)
   {
     var energy = (ack.SelectToken("payload.energy") ?? ack["energy"]) as JObject;
-    if (energy != null)
-      ApplyEnergy(energy.ToObject<MLFGEnergyState>(), "ack", betIndex);
+    if (energy == null)
+      return;
+    if (roomId != RoomId)
+    {
+      GameLog.Info(LogCategory.Socket, $"Energy from ack ignored: for room {roomId}, current is {RoomId}");
+      return;
+    }
+    ApplyEnergy(energy.ToObject<MLFGEnergyState>(), "ack", betIndex);
   }
 
   // Server-authoritative: shown as sent. betIndex is the bet the state belongs to (the request's,
@@ -51,6 +60,23 @@ internal partial class SocketIOManager
     Energy = energy;
     energyBetIndex = betIndex ?? -1;
     EnergyBoostManager.Instance?.OnEnergyChanged();
+  }
+
+  // init's charge. After a hall switch it's still the old room's (live: 100% and ready in a room where
+  // ENERGY_BOOST is refused), so it's dropped and ResetBet, later in ApplyInit, asks for the real one.
+  private void ApplyInitEnergy(MLFGInitData init)
+  {
+    // Init usually beats the JOIN_LEVEL ack; the hall check covers the other order.
+    bool switched = pendingJoinLevel != null || (energyHall != null && energyHall != init.currentHall);
+    energyHall = init.currentHall;
+    var energyBoost = init.gameData?.capabilities?.energyBoost;
+    EnergyBoostEnabled = energyBoost?.enabled ?? false;
+    Energy = switched ? null : energyBoost;
+    energyBetIndex = switched ? -1 : init.player?.betIndex ?? -1;
+    energyStateBetIndex = -1;
+    energyStateAwaitingSeq = 0;
+    if (switched)
+      GameLog.Info(LogCategory.Socket, $"Hall switch: init energy ({energyBoost?.progressPercent}%) ignored, asking for the real charge");
   }
 
   private int CurrentBetIndex => BetBalanceManager.Instance != null ? BetBalanceManager.Instance.BetIndex : 0;
@@ -155,6 +181,7 @@ internal partial class SocketIOManager
     EnergyClaimPending = true;
     ownBoostPlayed = false;
     boostBetIndex = betIndex;
+    boostRoomId = RoomId;
     var request = new EnergyBoostPayload { roomId = RoomId, requestId = requestId, betIndex = betIndex };
     bool sent = SendRequest(MLFGRequestTypes.EnergyBoost, request, ack =>
     {
@@ -179,7 +206,7 @@ internal partial class SocketIOManager
       var result = (ack["payload"] as JObject ?? ack).ToObject<EnergyBoostResult>();
       if (result?.kills != null)
         PlayOwnEnergyBoost(result, "ack");
-      else if (result?.energy != null)
+      else if (result?.energy != null && !BoostIsFromOldRoom)
         ApplyEnergy(result.energy, "ENERGY_BOOST ack", betIndex);
       onSettled?.Invoke(true);
     });
@@ -192,10 +219,15 @@ internal partial class SocketIOManager
     }
   }
 
+  // We switched halls since our last ENERGY_BOOST: its charge and fish belong to the room we left.
+  private bool BoostIsFromOldRoom => boostRoomId != null && boostRoomId != RoomId;
+
   // First of the ack / our broadcast: balance, energy and the discharge. The second only applies energy.
+  // After a hall switch only the balance still counts.
   private void PlayOwnEnergyBoost(EnergyBoostResult result, string source)
   {
-    if (result.energy != null)
+    bool oldRoom = BoostIsFromOldRoom;
+    if (result.energy != null && !oldRoom)
       ApplyEnergy(result.energy, $"ENERGY_BOOST {source}", boostBetIndex);
     if (ownBoostPlayed)
       return;
@@ -205,6 +237,11 @@ internal partial class SocketIOManager
       BetBalanceManager.Instance.ApplyServerBalance(result.balance.Value);
     else
       GameLog.Warn(LogCategory.Balance, $"ENERGY_BOOST {source} has no balance (totalWinAmount {result.totalWinAmount ?? 0:N2}); keeping the last server balance until the next one arrives");
+    if (oldRoom)
+    {
+      GameLog.Info(LogCategory.Socket, $"ENERGY_BOOST {source} discharge ignored: for room {boostRoomId}, current is {RoomId}");
+      return;
+    }
     RunWhenClockReady(() => EnergyBoostManager.Instance.PlayDischarge(result.kills, true));
   }
 

@@ -129,7 +129,8 @@ internal partial class SocketIOManager : MonoBehaviour
       if (FishManager.Instance != null)
         FishManager.Instance.EndRoomFreeze(ServerClock.NowMs, "local endTime");
 
-    if (energyStateBetIndex >= 0 && Time.unscaledTime >= energyStateSendAt)
+    // Held during a hall switch: RoomId is the old room until the JOIN_LEVEL ack.
+    if (energyStateBetIndex >= 0 && Time.unscaledTime >= energyStateSendAt && pendingJoinLevel == null)
       SendGetEnergyState();
   }
 

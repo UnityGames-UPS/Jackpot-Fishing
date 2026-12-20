@@ -48,12 +48,7 @@ internal partial class SocketIOManager
     FreezeCost = freezeCost > 0f ? freezeCost : DefaultFreezeCost;
     double freezeDuration = init.gameData?.capabilities?.freeze?.durationMs ?? 0;
     FreezeDurationMs = freezeDuration > 0 ? freezeDuration : DefaultFreezeDurationMs;
-    var energyBoost = init.gameData?.capabilities?.energyBoost;
-    EnergyBoostEnabled = energyBoost?.enabled ?? false;
-    Energy = energyBoost;
-    energyBetIndex = init.player?.betIndex ?? -1;
-    energyStateBetIndex = -1;
-    energyStateAwaitingSeq = 0;
+    ApplyInitEnergy(init);
 
     bets = init.gameData?.bets != null && init.gameData.bets.Count > 0
       ? init.gameData.bets
@@ -63,6 +58,7 @@ internal partial class SocketIOManager
     BetBalanceManager.Instance.ResetBet(); // each hall has its own bet list
     FishTideManager.Instance.Hide(); // new room: drop a tide from the old one
     FishTideManager.Instance.ResetShotHold();
+    EnergyBoostManager.Instance.CancelDischarge();
     FreezeManager.Instance.RefreshCost();
     PaytableManager.Instance.ApplyPaytable(init.gameData, init.halls);
     AutoFishManager.Instance?.ApplyFishPayouts(init.gameData?.fishes);
@@ -76,6 +72,9 @@ internal partial class SocketIOManager
     // A re-init (reconnect) starts from the server's fish list, not ours.
     var activeFish = init.activeFish;
     var activeFreeze = init.activeFreeze;
+    // On a hall switch init comes just before the ack with the new room id: RoomId is still the old
+    // room, so our freeze cooldown is left to RestoreFreezeCooldown on the ack.
+    bool roomIdPending = pendingJoinLevel != null && string.IsNullOrEmpty(init.roomId);
     RunWhenClockReady(() =>
     {
       FishManager.Instance.ClearAllFish();
@@ -85,9 +84,10 @@ internal partial class SocketIOManager
       // Init has no userCooldownExpiresAt, and after an extension activatorUserId is the last
       // extender, so our cooldown in this room comes from what we remembered this session.
       // Without that (page reload): if we're the activator, it runs to endTime.
-      double cooldown = FreezeManager.Instance.RememberedCooldown(RoomId);
+      double cooldown = roomIdPending ? 0 : FreezeManager.Instance.RememberedCooldown(RoomId);
+      bool ownFreeze = !roomIdPending && (cooldown > 0 || IsOwnUser(activeFreeze?.activatorUserId));
       if (activeFreeze != null)
-        FishManager.Instance.BeginRoomFreeze(activeFreeze, source, cooldown > 0 || IsOwnUser(activeFreeze.activatorUserId), cooldown);
+        FishManager.Instance.BeginRoomFreeze(activeFreeze, source, ownFreeze, cooldown);
       else if (cooldown > 0)
         FreezeManager.Instance.StartOwnCooldown(cooldown);
       if (activeFish != null)
@@ -111,6 +111,17 @@ internal partial class SocketIOManager
 #if UNITY_WEBGL && !UNITY_EDITOR
     jsManager.SendCustomMessage("OnEnter");
 #endif
+  }
+
+  // JOIN_LEVEL ack: RoomId is the new room now, so show our cooldown there if one is still running.
+  private void RestoreFreezeCooldown()
+  {
+    RunWhenClockReady(() =>
+    {
+      double cooldown = FreezeManager.Instance.RememberedCooldown(RoomId);
+      if (cooldown > 0)
+        FreezeManager.Instance.StartOwnCooldown(cooldown);
+    });
   }
 
   private void ApplyWeapons(MLFGGameData gameData)
