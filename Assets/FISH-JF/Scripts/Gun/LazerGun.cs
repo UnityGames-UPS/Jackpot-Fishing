@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.UI;
 
 // The laser weapon: a continuous beam on a locked fish. No FIRE; each tick sends a SHOOT, and one
 // LASER_STOP goes out when the beam stops. Also draws opponents' beams from their shot results.
@@ -7,13 +8,14 @@ internal class LazerGun : BaseGun
 {
   private const float RemoteBeamTimeout = 0.5f; // an opponent's beam goes away without a shot_result this long
   private const float RemoteKillHold = 0.12f; // longest an opponent's beam stays on the fish its tick killed (s)
-  private const float MinCanvasScale = 0.0001f;
 
   [Header("Beam")]
-  [Tooltip("The beam image.")]
+  [Tooltip("The beam's root. Its first child is the laser strip image.")]
   [SerializeField] private RectTransform laserBeam;
-  [Tooltip("Longest the beam can be (canvas px, before the canvas scale).")]
+  [Tooltip("Longest the beam can be (canvas px). Keep it at most the laser strip's height.")]
   [SerializeField] private float maxLength = 2500f;
+  [Tooltip("Length of the fade at the beam's tip, centered on the aim point (canvas px). 0 = hard edge.")]
+  [SerializeField] private float tipFadeLength = 60f;
   [Tooltip("Canvas the beam is on. Used to size the beam right.")]
   [SerializeField] private Canvas canvas;
   [Tooltip("Camera used to turn world positions into screen positions.")]
@@ -22,7 +24,7 @@ internal class LazerGun : BaseGun
   [Header("Impact")]
   [Tooltip("The hit effect at the end of the beam.")]
   [SerializeField] private RectTransform laserImpactAnimation;
-  [Tooltip("The glow behind the hit effect.")]
+  [Tooltip("The glow behind the hit effect. Each gun shows its own copy of it, at the same layer.")]
   [SerializeField] private RectTransform laserImpactBGAnimation;
   [Tooltip("Size of the hit effect.")]
   [SerializeField] private float impactScaleFactor = 0.8f;
@@ -59,37 +61,49 @@ internal class LazerGun : BaseGun
   private string streamFishId; // fish of our last laser SHOOT; LASER_STOP is owed while set
   private float nextAllowedHitTime;
   private float nextAllowedDamageAnimationTime;
+  private string flashedFishId; // fish of the last hit flash
   private Vector3 lastLockedPosition;
   private bool hasLastLockedPosition;
   private Vector2 impactInitSize;
   private Vector2 impactBgInitSize;
-  private string impactSizedFishId; // fish the impact was last sized for
+  private float appliedGlowSize = -1f;
 
-  // On the beam and the glow, so the opacity covers their children and Spine. The impact itself is
-  // never faded: a faded impact shows the beam's top edge through it.
+  // The glow copies of every seat's laser, at the scene glow's place in the draw order (under the fish).
+  private static RectTransform glowParent;
+
+  // Opponents' beam, glow and impact fade together, children included. Ours are always full.
   private CanvasGroup beamFade;
+  private CanvasGroup impactFade;
   private CanvasGroup impactBgFade;
-  private float appliedBeamAlpha = -1f;
-  private float appliedGlowAlpha = -1f;
+  private BeamTipFade beamTip;
+  private float appliedAlpha = -1f;
 
   internal void Awake()
   {
     if (worldCamera == null)
       worldCamera = Camera.main;
 
+    // The scene glow is outside the rig, so every cloned rig points at the same one.
+    laserImpactBGAnimation = CopyGlow(laserImpactBGAnimation);
+
     impactInitSize = laserImpactAnimation.sizeDelta;
     impactBgInitSize = laserImpactBGAnimation.sizeDelta;
-    impactSizedFishId = null;
 
-    // The beam mask grows from the muzzle: its bottom edge stays on the gun mouth and only its
-    // height changes, so the fixed-size laser strip inside is revealed, never stretched.
+    // The beam grows from the muzzle: BeamTipFade cuts the fixed-size laser strip to length, so it's
+    // revealed, never stretched. It replaces the scene's mask, which can only cut a hard edge.
     laserBeam.pivot = new Vector2(0.5f, 0f);
+    if (laserBeam.TryGetComponent(out Mask beamMask))
+      beamMask.enabled = false;
+    if (laserBeam.TryGetComponent(out Image maskImage))
+      maskImage.enabled = false;
+    beamTip = laserBeam.GetChild(0).gameObject.AddComponent<BeamTipFade>();
 
     laserBeam.gameObject.SetActive(false);
     laserImpactAnimation.gameObject.SetActive(false);
     laserImpactBGAnimation.gameObject.SetActive(false);
 
     beamFade = FadeGroupOf(laserBeam);
+    impactFade = FadeGroupOf(laserImpactAnimation);
     impactBgFade = FadeGroupOf(laserImpactBGAnimation);
   }
 
@@ -211,7 +225,6 @@ internal class LazerGun : BaseGun
     // Also runs from OnDisable while exiting Play mode, when the beam may already be destroyed.
     if (laserBeam != null)
       laserBeam.gameObject.SetActive(false);
-    impactSizedFishId = null;
   }
 
   private void UpdateBeam()
@@ -249,9 +262,7 @@ internal class LazerGun : BaseGun
         RectTransformUtility.ScreenPointToLocalPointInRectangle(beamParent, screenEnd, uiCamera, out Vector2 localEnd))
     {
       Vector2 localDir = localEnd - localStart;
-      float canvasScale = canvas != null ? Mathf.Max(canvas.scaleFactor, MinCanvasScale) : 1f;
-      float maxLengthLocal = maxLength / canvasScale;
-      float localDistance = Mathf.Min(localDir.magnitude, maxLengthLocal);
+      float localDistance = Mathf.Min(localDir.magnitude, maxLength);
 
       if (localDistance <= 1f)
         return;
@@ -259,9 +270,7 @@ internal class LazerGun : BaseGun
       float angle = Mathf.Atan2(localDir.y, localDir.x) * Mathf.Rad2Deg - 90f;
       laserBeam.localRotation = Quaternion.Euler(0, 0, angle);
 
-      Vector2 size = laserBeam.sizeDelta;
-      size.y = localDistance;
-      laserBeam.sizeDelta = size;
+      beamTip.SetTip(localDistance, tipFadeLength);
 
       laserBeam.anchoredPosition = localStart;
 
@@ -272,9 +281,7 @@ internal class LazerGun : BaseGun
       float angle = Mathf.Atan2(dirScreen.y, dirScreen.x) * Mathf.Rad2Deg - 90f;
       laserBeam.rotation = Quaternion.Euler(0, 0, angle);
 
-      Vector2 size = laserBeam.sizeDelta;
-      size.y = screenDistance;
-      laserBeam.sizeDelta = size;
+      beamTip.SetTip(screenDistance, tipFadeLength);
 
       laserImpactBGAnimation.position = worldEnd;
       laserImpactAnimation.position = worldEnd;
@@ -321,45 +328,35 @@ internal class LazerGun : BaseGun
       laserImpactAnimation.gameObject.SetActive(enable);
   }
 
-  // Sized once per locked fish: its own laserImpact.size, else the type default × its art size.
+  // Its own laserImpact.size, else the type default × its art size. Checked every frame, so Play-mode
+  // edits to the size show on the beamed fish right away.
   private void UpdateLaserImpactScale()
   {
-    if (!laserImpactBGAnimation.gameObject.activeInHierarchy ||
-        !laserImpactAnimation.gameObject.activeInHierarchy ||
-        LockedFish == null ||
-        LockedFish.data == null)
+    if (LockedFish == null || LockedFish.data == null)
       return;
 
-    if (impactSizedFishId == LockedFish.Id)
+    float bgRef = Mathf.Max(impactBgInitSize.x, impactBgInitSize.y);
+    if (bgRef <= 0f)
       return;
 
     float bgSize = LockedFish.data.laserImpact != null ? LockedFish.data.laserImpact.size : 0f;
-    Vector2 bgSizeDelta;
-    if (bgSize > 0f)
-    {
-      bgSizeDelta = new Vector2(bgSize, bgSize);
-    }
-    else
+    if (bgSize <= 0f)
     {
       float typeScale = FishManager.Instance != null
         ? FishManager.Instance.GetLaserImpactScale(LockedFish.data.fishType)
         : 1f;
-      float fishScale = 1f;
-      if (lockedFishRect != null)
-      {
-        float refSize = Mathf.Max(impactBgInitSize.x, impactBgInitSize.y);
-        if (refSize > 0f)
-          fishScale = Mathf.Max(lockedFishRect.sizeDelta.x, lockedFishRect.sizeDelta.y) / refSize;
-      }
-      bgSizeDelta = impactBgInitSize * typeScale * fishScale;
+      Vector2 artSize = lockedFishRect != null ? lockedFishRect.sizeDelta : impactBgInitSize;
+      bgSize = Mathf.Max(artSize.x, artSize.y) * typeScale;
     }
 
-    // The impact keeps its own aspect, scaled with the glow.
-    float bgRef = Mathf.Max(impactBgInitSize.x, impactBgInitSize.y);
-    float ratio = bgRef > 0f ? Mathf.Max(bgSizeDelta.x, bgSizeDelta.y) / bgRef : 1f;
-    laserImpactBGAnimation.sizeDelta = bgSizeDelta;
+    if (bgSize == appliedGlowSize)
+      return;
+
+    // Both keep their own aspect; the impact scales with the glow.
+    appliedGlowSize = bgSize;
+    float ratio = bgSize / bgRef;
+    laserImpactBGAnimation.sizeDelta = impactBgInitSize * ratio;
     laserImpactAnimation.sizeDelta = impactInitSize * ratio * impactScaleFactor;
-    impactSizedFishId = LockedFish.Id;
   }
 
   internal bool IsFishValidForBeam(BaseFish fish)
@@ -429,28 +426,33 @@ internal class LazerGun : BaseGun
     }
 
     UpdateLaserImpactScale();
-    float shotAlpha = GunManager.ShotAlpha(remote);
-    float fishAlpha = LockedFish.data?.laserImpact != null && LockedFish.data.laserImpact.alpha > 0f
-      ? Mathf.Clamp01(LockedFish.data.laserImpact.alpha)
-      : 1f;
-    ApplyAlpha(shotAlpha, shotAlpha * fishAlpha);
+    ApplyAlpha(GunManager.ShotAlpha(remote));
   }
 
-  // The fish's laserImpact.alpha only touches the glow, never the beam.
-  private void ApplyAlpha(float beamAlpha, float glowAlpha)
+  private void ApplyAlpha(float alpha)
   {
-    if (beamFade == null)
+    if (beamFade == null || alpha == appliedAlpha)
       return;
-    if (beamAlpha != appliedBeamAlpha)
+    appliedAlpha = alpha;
+    beamFade.alpha = alpha;
+    impactFade.alpha = alpha;
+    impactBgFade.alpha = alpha;
+  }
+
+  private static RectTransform CopyGlow(RectTransform sceneGlow)
+  {
+    if (glowParent == null)
     {
-      appliedBeamAlpha = beamAlpha;
-      beamFade.alpha = beamAlpha;
+      var parentObject = new GameObject("LaserGlows", typeof(RectTransform)) { layer = sceneGlow.gameObject.layer };
+      glowParent = (RectTransform)parentObject.transform;
+      glowParent.SetParent(sceneGlow.parent, false);
+      glowParent.anchorMin = Vector2.zero;
+      glowParent.anchorMax = Vector2.one;
+      glowParent.sizeDelta = Vector2.zero;
+      glowParent.SetSiblingIndex(sceneGlow.GetSiblingIndex());
+      sceneGlow.gameObject.SetActive(false);
     }
-    if (glowAlpha != appliedGlowAlpha)
-    {
-      appliedGlowAlpha = glowAlpha;
-      impactBgFade.alpha = glowAlpha;
-    }
+    return Instantiate(sceneGlow, glowParent, false);
   }
 
   private static CanvasGroup FadeGroupOf(RectTransform rect)
@@ -469,8 +471,10 @@ internal class LazerGun : BaseGun
     if (LockedFish == null)
       return;
 
-    if (Time.time >= nextAllowedDamageAnimationTime)
+    // A new target flashes at once.
+    if (flashedFishId != LockedFish.Id || Time.time >= nextAllowedDamageAnimationTime)
     {
+      flashedFishId = LockedFish.Id;
       StartCoroutine(LockedFish.DamageAnimation(fishDamageColor));
       nextAllowedDamageAnimationTime = Time.time + minDamageAnimationInterval;
     }
@@ -545,11 +549,11 @@ internal class LazerGun : BaseGun
     EnsureLaserActive(fish);
     remoteBeamUntil = Time.time + RemoteBeamTimeout;
     remoteKillHoldUntil = holdOnKill ? Time.time + RemoteKillHold : 0f;
+    // Drawn now, not on the next Update, so the beam never shows a frame at its old spot.
+    Vector3 aimPoint = fish.GetAimPoint();
     if (holdOnKill)
-    {
-      remoteKillPoint = fish.GetAimPoint();
-      DrawBeam(remoteKillPoint);
-    }
+      remoteKillPoint = aimPoint;
+    DrawBeam(aimPoint);
     StartFiring();
   }
 

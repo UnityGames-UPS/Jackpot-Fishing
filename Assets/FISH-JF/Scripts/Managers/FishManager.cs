@@ -1269,8 +1269,6 @@ internal class FishLaserImpactSettings
 {
   [Tooltip("Glow size on this fish (px). The impact is this × Impact Scale Factor. 0 = type default × art size.")]
   public float size;
-  [Tooltip("Opacity of the glow on this fish (0-1); the impact is always full. 0 = 1.")]
-  public float alpha = 1f;
 }
 
 // Spine art for a fish. The skeleton is drawn by a SkeletonGraphic child of the fish, placed

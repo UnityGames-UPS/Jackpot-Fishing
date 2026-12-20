@@ -16828,7 +16828,6 @@ MonoBehaviour:
       size: {x: 0, y: 0}
     laserImpact:
       size: 0
-      alpha: 0.8
   - variant: clownfish
     fishId: clownfish
     animationFrames:
@@ -16886,7 +16885,6 @@ MonoBehaviour:
       size: {x: 0, y: 0}
     laserImpact:
       size: 0
-      alpha: 1
   - variant: angelfish
     fishId: angelfish
     animationFrames:
@@ -16942,7 +16940,6 @@ MonoBehaviour:
       size: {x: 0, y: 0}
     laserImpact:
       size: 0
-      alpha: 1
   - variant: blowfish
     fishId: blowfish
     animationFrames:
@@ -16994,7 +16991,6 @@ MonoBehaviour:
       size: {x: 0, y: 0}
     laserImpact:
       size: 0
-      alpha: 1
   - variant: pufferfish
     fishId: pufferfish
     animationFrames:
@@ -17046,7 +17042,6 @@ MonoBehaviour:
       size: {x: 0, y: 0}
     laserImpact:
       size: 0
-      alpha: 1
   - variant: sea_turtle
     fishId: sea_turtle
     animationFrames:
@@ -17102,7 +17097,6 @@ MonoBehaviour:
       size: {x: 0, y: 0}
     laserImpact:
       size: 0
-      alpha: 1
   - variant: jellyfish
     fishId: jellyfish
     animationFrames:
@@ -17156,7 +17150,6 @@ MonoBehaviour:
       size: {x: 0, y: 0}
     laserImpact:
       size: 0
-      alpha: 1
   - variant: lobster
     fishId: lobster
     animationFrames:
@@ -17208,7 +17201,6 @@ MonoBehaviour:
       size: {x: 0, y: 0}
     laserImpact:
       size: 0
-      alpha: 1
   - variant: hermit_crab
     fishId: hermit_crab
     animationFrames:
@@ -17260,7 +17252,6 @@ MonoBehaviour:
       size: {x: 0, y: 0}
     laserImpact:
       size: 0
-      alpha: 1
   - variant: octopus
     fishId: octopus
     animationFrames:
@@ -17312,7 +17303,6 @@ MonoBehaviour:
       size: {x: 0, y: 0}
     laserImpact:
       size: 0
-      alpha: 1
   - variant: lanternfish
     fishId: lanternfish
     animationFrames:
@@ -17361,7 +17351,6 @@ MonoBehaviour:
       size: {x: 0, y: 0}
     laserImpact:
       size: 0
-      alpha: 1
   - variant: manta_ray
     fishId: manta_ray
     animationFrames:
@@ -17425,7 +17414,6 @@ MonoBehaviour:
       size: {x: 0, y: 0}
     laserImpact:
       size: 0
-      alpha: 1
   - variant: hammerhead_shark
     fishId: hammerhead_shark
     animationFrames:
@@ -17475,7 +17463,6 @@ MonoBehaviour:
       size: {x: 0, y: 0}
     laserImpact:
       size: 0
-      alpha: 1
   - variant: golden_clownfish
     fishId: golden_clownfish
     animationFrames:
@@ -17532,7 +17519,6 @@ MonoBehaviour:
       size: {x: 0, y: 0}
     laserImpact:
       size: 0
-      alpha: 1
   - variant: golden_angelfish
     fishId: golden_angelfish
     animationFrames:
@@ -17582,7 +17568,6 @@ MonoBehaviour:
       size: {x: 0, y: 0}
     laserImpact:
       size: 0
-      alpha: 1
   - variant: golden_manta_ray
     fishId: golden_manta_ray
     animationFrames:
@@ -17646,7 +17631,6 @@ MonoBehaviour:
       size: {x: 250, y: 250}
     laserImpact:
       size: 0
-      alpha: 1
   - variant: armored_fish
     fishId: armored_fish
     animationFrames:
@@ -17706,7 +17690,6 @@ MonoBehaviour:
       size: {x: 0, y: 0}
     laserImpact:
       size: 0
-      alpha: 1
   - variant: anglerfish
     fishId: anglerfish
     animationFrames:
@@ -17760,7 +17743,6 @@ MonoBehaviour:
       size: {x: 0, y: 0}
     laserImpact:
       size: 0
-      alpha: 1
   - variant: fortune_terrapin
     fishId: fortune_terrapin
     animationFrames:
@@ -17815,7 +17797,6 @@ MonoBehaviour:
       size: {x: 0, y: 0}
     laserImpact:
       size: 0
-      alpha: 1
   - variant: thunder_shark
     fishId: thunder_shark
     animationFrames:
@@ -17857,7 +17838,6 @@ MonoBehaviour:
       size: {x: 270, y: 190}
     laserImpact:
       size: 0
-      alpha: 1
   - variant: sea_anemone
     fishId: sea_anemone
     animationFrames:
@@ -17920,7 +17900,6 @@ MonoBehaviour:
       size: {x: 252, y: 273}
     laserImpact:
       size: 0
-      alpha: 1
   - variant: torpedo_crab
     fishId: torpedo_crab
     animationFrames: []
@@ -17954,7 +17933,6 @@ MonoBehaviour:
       size: {x: 0, y: 0}
     laserImpact:
       size: 0
-      alpha: 0.9
   - variant: king_squid
     fishId: king_squid
     animationFrames: []
@@ -17988,7 +17966,6 @@ MonoBehaviour:
       size: {x: 0, y: 0}
     laserImpact:
       size: 0
-      alpha: 0.9
   - variant: golden_shark
     fishId: golden_shark
     animationFrames: []
@@ -18022,7 +17999,6 @@ MonoBehaviour:
       size: {x: 0, y: 0}
     laserImpact:
       size: 0
-      alpha: 1
   - variant: treasure_bowl
     fishId: treasure_bowl
     animationFrames: []
@@ -18056,7 +18032,6 @@ MonoBehaviour:
       size: {x: 0, y: 0}
     laserImpact:
       size: 0
-      alpha: 1
   - variant: jackpot_dragon
     fishId: jackpot_dragon
     animationFrames: []
@@ -18090,7 +18065,6 @@ MonoBehaviour:
       size: {x: 0, y: 0}
     laserImpact:
       size: 0
-      alpha: 1
   - variant: jackpot_fish
     fishId: jackpot_fish
     animationFrames:
@@ -18140,7 +18114,6 @@ MonoBehaviour:
       size: {x: 345.6, y: 288}
     laserImpact:
       size: 0
-      alpha: 1
   spineFishMaterial: {fileID: 2100000, guid: b66cf7a186d13054989b33a5c90044e4, type: 2}
   normalFishPool: {fileID: 231023209}
   goldenFishPool: {fileID: 204897145}
@@ -18175,7 +18148,7 @@ MonoBehaviour:
   immortalCoinBlastScale: 0.5
   jackpotFishCoinBlastScale: 0.5
   jackpotDragonCoinBlastScale: 0.5
-  normalLaserImpactScale: 1
+  normalLaserImpactScale: 1.2
   specialLaserImpactScale: 1.2
   goldenLaserImpactScale: 1
   effectLaserImpactScale: 1
@@ -27525,7 +27498,7 @@ MonoBehaviour:
   seatRigTemplate: {fileID: 811884613588632705}
   seatRigParent: {fileID: 1959532511}
   prewarmSeats: 4
-  opponentShotAlpha: 0.75
+  opponentAlpha: 0.9
 --- !u!1 &1158755807
 GameObject:
   m_ObjectHideFlags: 0
@@ -62428,13 +62401,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   laserBeam: {fileID: 27657398265122888}
   maxLength: 2500
+  tipFadeLength: 100
   canvas: {fileID: 425042029}
   worldCamera: {fileID: 519420031}
   laserImpactAnimation: {fileID: 5982612093850136087}
   laserImpactBGAnimation: {fileID: 211605844}
   impactScaleFactor: 0.6
   fishDamageColor: {r: 1, g: 0.2971698, b: 0.2971698, a: 1}
-  minDamageAnimationInterval: 0.2
+  minDamageAnimationInterval: 0.5
   fallbackHitInterval: 0.5
   maxPendingShots: 3
 --- !u!1 &7829840673508133094
