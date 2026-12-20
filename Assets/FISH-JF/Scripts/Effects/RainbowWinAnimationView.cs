@@ -44,14 +44,11 @@ internal class RainbowWinAnimationView : MonoBehaviour
   [SerializeField] private float ttl = 2.5f;
 
   [Header("Placement")]
-  [Tooltip("How far apart two popups' centers must be, as a share of the popup's size. Below 1 they may overlap (0.5 = up to half covered); 1 = edges just touch.")]
-  [SerializeField, Range(0.2f, 1.5f)] private float spacing = 0.5f;
-  [Tooltip("Random spots tried to find one clear of the other popups. If none is clear, the most open one is used.")]
+  [Tooltip("Random spots tried, plus the area's corners. The one farthest from the other popups is used.")]
   [SerializeField, Min(1)] private int placementTries = 16;
 
   // Popups on screen now, so a new one can keep clear of them.
   private static readonly List<RainbowWinAnimationView> showing = new List<RainbowWinAnimationView>();
-  private static readonly Vector3[] cornerBuffer = new Vector3[4];
 
   private Vector3 rainbowInitScale;
   private Vector2 fishInitPosition;
@@ -99,6 +96,7 @@ internal class RainbowWinAnimationView : MonoBehaviour
     showing.Remove(this);
     transform.position = ResolveSpawnPosition(fishPoint, area);
     showing.Add(this);
+    transform.SetAsLastSibling(); // the newest win draws on top; pooled copies keep their old order
 
     if (winAmountLabel != null)
     {
@@ -135,38 +133,25 @@ internal class RainbowWinAnimationView : MonoBehaviour
       ttlRoutine = StartCoroutine(TtlReturnRoutine(ttl));
   }
 
-  // A random spot inside the area that keeps the whole popup in it, as far as possible from the
-  // popups already showing: tries several spots, takes the first clear one, else the most open.
+  // The spot in the area farthest from the popups already showing (random when there are none). Only
+  // the popup's center stays in the area: it's small, so fitting the whole popup leaves no room to spread.
   private Vector3 ResolveSpawnPosition(Vector3 fishPoint, RectTransform area)
   {
-    float z = fishPoint.z;
     if (area == null)
       area = transform.parent as RectTransform;
     if (area == null)
       return fishPoint;
 
-    // Popup size in world units, then in the area's own units (the area may be scaled or turned).
-    Vector2 popupWorld = WorldSize((RectTransform)transform);
-    Vector2 areaWorld = WorldSize(area);
     Rect rect = area.rect;
-    Vector2 worldToArea = new Vector2(
-      areaWorld.x > 0f ? rect.width / areaWorld.x : 0f,
-      areaWorld.y > 0f ? rect.height / areaWorld.y : 0f);
-    // The area may be turned 180° (top seat) but not 90°, so width stays width.
-    Vector2 half = Vector2.Scale(popupWorld * 0.5f, worldToArea);
-    float halfX = Mathf.Min(half.x, rect.width * 0.5f);
-    float halfY = Mathf.Min(half.y, rect.height * 0.5f);
-
-    float minGap = Mathf.Max(popupWorld.x, popupWorld.y) * spacing;
-    float minGapSqr = minGap * minGap;
-
     Vector3 best = area.TransformPoint(rect.center);
     float bestGapSqr = -1f;
-    for (int i = 0; i < placementTries; i++)
+    // Random spots first, so a popup on its own takes a random one instead of a corner.
+    for (int i = 0; i < placementTries + 4; i++)
     {
-      Vector2 local = new Vector2(
-        Random.Range(rect.xMin + halfX, rect.xMax - halfX),
-        Random.Range(rect.yMin + halfY, rect.yMax - halfY));
+      int corner = i - placementTries;
+      Vector2 local = corner < 0
+        ? new Vector2(Random.Range(rect.xMin, rect.xMax), Random.Range(rect.yMin, rect.yMax))
+        : new Vector2(corner % 2 == 0 ? rect.xMin : rect.xMax, corner < 2 ? rect.yMin : rect.yMax);
       Vector3 candidate = area.TransformPoint(local);
       float gapSqr = NearestShowingSqr(candidate);
       if (gapSqr > bestGapSqr)
@@ -174,13 +159,8 @@ internal class RainbowWinAnimationView : MonoBehaviour
         best = candidate;
         bestGapSqr = gapSqr;
       }
-      if (gapSqr >= minGapSqr)
-        break;
     }
-
-    if (bestGapSqr >= 0f && bestGapSqr < minGapSqr)
-      GameLog.Info(LogCategory.UI, $"Win popup: no clear spot among {showing.Count} showing, using the most open one");
-    return new Vector3(best.x, best.y, z);
+    return new Vector3(best.x, best.y, fishPoint.z);
   }
 
   // Squared distance (2D) from point to the nearest popup on screen. Infinity when there is none.
@@ -199,15 +179,6 @@ internal class RainbowWinAnimationView : MonoBehaviour
       nearest = Mathf.Min(nearest, d.sqrMagnitude);
     }
     return nearest;
-  }
-
-  // Width and height of a rect in world units (unaffected by a 180° turn).
-  private static Vector2 WorldSize(RectTransform rt)
-  {
-    rt.GetWorldCorners(cornerBuffer);
-    return new Vector2(
-      Mathf.Abs(cornerBuffer[2].x - cornerBuffer[0].x),
-      Mathf.Abs(cornerBuffer[2].y - cornerBuffer[0].y));
   }
 
   internal void ReturnToPool()
