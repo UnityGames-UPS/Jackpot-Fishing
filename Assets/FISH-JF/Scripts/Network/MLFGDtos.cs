@@ -211,6 +211,22 @@ public class MLFGFishInfo
   public float MinMultiplier => Range(true);
   public float MaxMultiplier => Range(false);
 
+  // Where the critical rolls start: criticalThresholdMultiplier, else the top half of multipliers
+  // (the top one of three). Null for a fish with a single payout.
+  internal float? CriticalFrom
+  {
+    get
+    {
+      if (criticalThresholdMultiplier.HasValue)
+        return criticalThresholdMultiplier;
+      if (multipliers == null || multipliers.Count < 2)
+        return null;
+      var sorted = new List<float>(multipliers);
+      sorted.Sort();
+      return sorted[sorted.Count - sorted.Count / 2];
+    }
+  }
+
   private float Range(bool min)
   {
     if (multipliers != null && multipliers.Count > 0)

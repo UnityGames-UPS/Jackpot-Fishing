@@ -100,7 +100,7 @@ internal class FishManager : MonoBehaviour
   [SerializeField] private StarCoinSetPool starCoinSmallPoolB;
   [Tooltip("Normal fish, sorted by payout, whose multipliers use the smallest coin set (first this many).")]
   [SerializeField, Min(0)] private int smallCoinNormalFish = 3;
-  [Tooltip("The next this many use the middle set, the rest the big one. Other fish follow the same multipliers.")]
+  [Tooltip("The next this many use the middle set, the rest the big one. Fish with several payouts: big on critical only.")]
   [SerializeField, Min(0)] private int mediumCoinNormalFish = 5;
   [Tooltip("Seconds to wait before star coins show.")]
   [SerializeField, Min(0f)] private float starCoinDelay = 0.5f;
@@ -137,6 +137,7 @@ internal class FishManager : MonoBehaviour
   private float mediumCoinMultiplier = DefaultMediumCoinMultiplier;
   private float bigCoinMultiplier = DefaultBigCoinMultiplier;
   private readonly Dictionary<string, float> lowestPayouts = new(); // by fish type, for wins without a multiplier
+  private readonly Dictionary<string, float> bigCoinFromByFish = new(); // fish with several payouts: their own big set limit
 
   // Where recently released fish were (see RecentlyRemovedTtl).
   private readonly Dictionary<string, RemovedFish> recentlyRemoved = new();
@@ -807,7 +808,8 @@ internal class FishManager : MonoBehaviour
     PlayStarCoinsFromPool(starCoinBigPool, position, coins);
   }
 
-  // The coin set for a win: by the win's own multiplier, for every kind of fish.
+  // The coin set for a win, by its multiplier. Fish with several payouts (special, immortal, jackpot)
+  // get the big set only for their critical rolls; the rest use the limits from the normal fish.
   private StarCoinSetPool ResolveStarCoinPool(FishData fishData, float? multiplier)
   {
     if (fishData == null)
@@ -817,7 +819,9 @@ internal class FishManager : MonoBehaviour
     if (value <= 0f && !lowestPayouts.TryGetValue(fishData.variant ?? "", out value))
       GameLog.Warn(LogCategory.Fish, $"Star coins for {fishData.variant}: no multiplier in the win or in init, smallest set used");
 
-    StarCoinSetPool pool = value >= bigCoinMultiplier ? starCoinBigPool
+    if (!bigCoinFromByFish.TryGetValue(fishData.variant ?? "", out float bigFrom))
+      bigFrom = bigCoinMultiplier;
+    StarCoinSetPool pool = value >= bigFrom ? starCoinBigPool
       : value >= mediumCoinMultiplier ? starCoinSmallPoolB
       : starCoinSmallPoolA;
     if (GameLog.IsOn(LogCategory.Fish))
@@ -826,10 +830,12 @@ internal class FishManager : MonoBehaviour
   }
 
   // Init's fish payouts. Splits the normal fish, sorted by multiplier, by count into small / medium /
-  // big sets; the first multiplier of the medium and big groups are the limits every win is checked against.
+  // big sets: the medium and big groups' first multipliers are the limits. Fish with several payouts
+  // get their own big limit, where their critical rolls start.
   internal void ApplyFishPayouts(List<MLFGFishInfo> fishes)
   {
     lowestPayouts.Clear();
+    bigCoinFromByFish.Clear();
     mediumCoinMultiplier = DefaultMediumCoinMultiplier;
     bigCoinMultiplier = DefaultBigCoinMultiplier;
 
@@ -841,7 +847,12 @@ internal class FishManager : MonoBehaviour
         if (fish == null || string.IsNullOrEmpty(fish.type) || fish.MinMultiplier <= 0f)
           continue;
         lowestPayouts[fish.type] = fish.MinMultiplier;
-        if (FindTemplate(fish.type)?.fishType == FishType.Normal)
+        FishType? fishType = FindTemplate(fish.type)?.fishType;
+        // Effect fish always get the big set, also when they're gone before their payout arrives.
+        if (fishType != FishType.Effect && fish.multipliers != null && fish.multipliers.Count > 1 &&
+            fish.CriticalFrom is float criticalFrom)
+          bigCoinFromByFish[fish.type] = criticalFrom;
+        if (fishType == FishType.Normal)
           normal.Add(fish.MinMultiplier);
       }
     }
@@ -857,7 +868,7 @@ internal class FishManager : MonoBehaviour
     {
       GameLog.Warn(LogCategory.Fish, $"Star coins: init has {normal.Count} normal fish payouts, need more than {bigStart}; using the default limits");
     }
-    GameLog.Info(LogCategory.Fish, $"Star coin limits: medium from {mediumCoinMultiplier:0.##}x, big from {bigCoinMultiplier:0.##}x");
+    GameLog.Info(LogCategory.Fish, $"Star coin limits: medium from {mediumCoinMultiplier:0.##}x, big from {bigCoinMultiplier:0.##}x; own big limit: {string.Join(", ", bigCoinFromByFish)}");
   }
 
   private void PlayStarCoinsFromPool(StarCoinSetPool pool, Vector3 position, CoinArrivalGroup coins)
@@ -1133,7 +1144,12 @@ internal class FishManager : MonoBehaviour
         if (root?.fishPayouts != null)
           foreach (var pair in root.fishPayouts)
             if (pair.Value != null)
+            {
+              pair.Value.type = pair.Key; // the config has it only as the key
               mockPayouts[pair.Key] = pair.Value;
+            }
+        if (lowestPayouts.Count == 0) // no init: the mocks' coin sets follow the config
+          ApplyFishPayouts(new List<MLFGFishInfo>(mockPayouts.Values));
         if (root?.fishBehaviors != null)
         {
           foreach (var pair in root.fishBehaviors)

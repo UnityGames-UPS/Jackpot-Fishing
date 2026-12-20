@@ -12,6 +12,8 @@ internal class LazerGun : BaseGun
   [Header("Beam")]
   [Tooltip("The beam's root. Its first child is the laser strip image.")]
   [SerializeField] private RectTransform laserBeam;
+  [Tooltip("Layer every gun's beam and hit effect are drawn in. Empty = they stay on the gun.")]
+  [SerializeField] private RectTransform beamParent;
   [Tooltip("Longest the beam can be (canvas px). Keep it at most the laser strip's height.")]
   [SerializeField] private float maxLength = 2500f;
   [Tooltip("Length of the fade at the beam's tip, centered on the aim point (canvas px). 0 = hard edge.")]
@@ -83,6 +85,12 @@ internal class LazerGun : BaseGun
     if (worldCamera == null)
       worldCamera = Camera.main;
 
+    if (beamParent != null)
+    {
+      laserBeam = CopyToBeamParent(laserBeam);
+      laserImpactAnimation = CopyToBeamParent(laserImpactAnimation);
+    }
+
     // The scene glow is outside the rig, so every cloned rig points at the same one.
     laserImpactBGAnimation = CopyGlow(laserImpactBGAnimation);
 
@@ -110,6 +118,17 @@ internal class LazerGun : BaseGun
   private void OnDisable()
   {
     StopAndClear();
+  }
+
+  // The copies aren't children of the rig, so they don't go away with it.
+  private void OnDestroy()
+  {
+    if (beamParent == null)
+      return;
+    if (laserBeam != null)
+      Destroy(laserBeam.gameObject);
+    if (laserImpactAnimation != null)
+      Destroy(laserImpactAnimation.gameObject);
   }
 
   private void Update()
@@ -255,11 +274,11 @@ internal class LazerGun : BaseGun
     if (screenDistance <= 1f)
       return;
 
-    RectTransform beamParent = laserBeam != null ? laserBeam.parent as RectTransform : null;
+    RectTransform beamSpace = laserBeam != null ? laserBeam.parent as RectTransform : null;
     Camera uiCamera = GetCanvasCamera();
-    if (beamParent != null &&
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(beamParent, screenStart, uiCamera, out Vector2 localStart) &&
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(beamParent, screenEnd, uiCamera, out Vector2 localEnd))
+    if (beamSpace != null &&
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(beamSpace, screenStart, uiCamera, out Vector2 localStart) &&
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(beamSpace, screenEnd, uiCamera, out Vector2 localEnd))
     {
       Vector2 localDir = localEnd - localStart;
       float localDistance = Mathf.Min(localDir.magnitude, maxLength);
@@ -417,6 +436,7 @@ internal class LazerGun : BaseGun
       lastLockedPosition = LockedFish.HitMidPoint;
       hasLastLockedPosition = true;
       laserActive = true;
+      SortBeam();
       laserBeam.gameObject.SetActive(true);
       ToggleLaserImpact(true);
     }
@@ -429,6 +449,30 @@ internal class LazerGun : BaseGun
     ApplyAlpha(GunManager.OpponentAlpha(remote));
   }
 
+  // Our beam draws over every opponent's, whichever seat used its laser first. The impact stays over its beam.
+  private void SortBeam()
+  {
+    if (remote)
+      laserImpactBGAnimation.SetAsFirstSibling();
+    else
+      laserImpactBGAnimation.SetAsLastSibling();
+
+    // Without a shared parent, they're on the gun and keep the rig's order.
+    if (beamParent == null)
+      return;
+
+    if (remote)
+    {
+      laserImpactAnimation.SetAsFirstSibling();
+      laserBeam.SetAsFirstSibling();
+    }
+    else
+    {
+      laserBeam.SetAsLastSibling();
+      laserImpactAnimation.SetAsLastSibling();
+    }
+  }
+
   private void ApplyAlpha(float alpha)
   {
     if (beamFade == null || alpha == appliedAlpha)
@@ -437,6 +481,13 @@ internal class LazerGun : BaseGun
     beamFade.alpha = alpha;
     impactFade.alpha = alpha;
     impactBgFade.alpha = alpha;
+  }
+
+  // A copy, not a move: Unity refuses to reparent a child while its parent is being activated (Awake).
+  private RectTransform CopyToBeamParent(RectTransform original)
+  {
+    original.gameObject.SetActive(false);
+    return Instantiate(original, beamParent, false);
   }
 
   private static RectTransform CopyGlow(RectTransform sceneGlow)

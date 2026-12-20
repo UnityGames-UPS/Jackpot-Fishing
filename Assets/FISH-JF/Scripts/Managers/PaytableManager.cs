@@ -316,22 +316,13 @@ internal class PaytableManager : MonoBehaviour
     return Mathf.Abs(value - whole) < 0.001f && whole >= 0 && whole < words.Length ? words[whole] : Num(value);
   }
 
-  // Base rolls are below criticalThresholdMultiplier, critical rolls at or above it. Without a
-  // threshold, the second half of the list is critical.
+  // Base rolls are below MLFGFishInfo.CriticalFrom, critical rolls at or above it.
   private static void SplitCritical(MLFGFishInfo fish, out List<float> baseRolls, out List<float> criticalRolls)
   {
     var all = Sorted(fish);
-    if (fish.criticalThresholdMultiplier is float threshold)
-    {
-      baseRolls = all.Where(m => m < threshold).ToList();
-      criticalRolls = all.Where(m => m >= threshold).ToList();
-    }
-    else
-    {
-      int half = all.Count / 2;
-      baseRolls = all.Take(all.Count - half).ToList();
-      criticalRolls = all.Skip(all.Count - half).ToList();
-    }
+    float criticalFrom = fish.CriticalFrom ?? float.PositiveInfinity;
+    baseRolls = all.Where(m => m < criticalFrom).ToList();
+    criticalRolls = all.Where(m => m >= criticalFrom).ToList();
   }
 
   // All of a fish's payouts, ascending: multipliers[], else the single multiplier.
