@@ -53,6 +53,7 @@ internal class CrabTorpedoBulletView : MonoBehaviour
   private float timer;
   private Phase phase;
   private bool finished;
+  private float coinBlastAlpha = 1f;
 
   private void Awake()
   {
@@ -70,6 +71,9 @@ internal class CrabTorpedoBulletView : MonoBehaviour
   {
     coinBlastScaleMultiplier = Mathf.Max(0.01f, multiplier);
   }
+
+  // Set on every launch (pooled): an opponent's coin blasts are faded.
+  internal void SetCoinBlastAlpha(float alpha) => coinBlastAlpha = alpha;
 
   private void InitInternal(System.Action<Vector3> onHitCallback, Vector3 targetPos)
   {
@@ -260,6 +264,7 @@ internal class CrabTorpedoBulletView : MonoBehaviour
       onHit(pos);
 
     PlayBlast(pos);
+    OrientationChange.Instance?.ShakePlayfield();
     PlayCoinBlast(pos);
     Finish();
   }
@@ -272,7 +277,7 @@ internal class CrabTorpedoBulletView : MonoBehaviour
     var coinAnimation = CoinBlastAnimPool.Instance.GetFromPool();
     coinAnimation.transform.SetPositionAndRotation(pos, Quaternion.identity);
     coinAnimation.transform.localScale = Vector3.one * coinBlastScaleMultiplier;
-
+    coinAnimation.SetAlpha(coinBlastAlpha);
   }
 
   private void Finish()

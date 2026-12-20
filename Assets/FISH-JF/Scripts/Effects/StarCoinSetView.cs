@@ -22,9 +22,16 @@ internal class StarCoinSetView : MonoBehaviour
   private readonly List<Vector3> coinInitialPositions = new List<Vector3>();
   private readonly List<Tween> activeTweens = new List<Tween>();
   private int activeMoves;
+  private CanvasGroup canvasGroup;
+  private float playSpeed = 1f;
 
   private void Awake()
   {
+    canvasGroup = GetComponent<CanvasGroup>();
+    if (canvasGroup == null)
+      canvasGroup = gameObject.AddComponent<CanvasGroup>();
+    canvasGroup.blocksRaycasts = false;
+    canvasGroup.interactable = false;
     CacheCoins();
     SetCoinsScale(Vector3.zero);
   }
@@ -43,14 +50,19 @@ internal class StarCoinSetView : MonoBehaviour
     activeMoves = 0;
   }
 
+  // alpha, speed (1 = normal): opponents' coins are faded and a bit faster.
   internal void Play(
     Vector3 worldPosition,
     Vector3 firstTargetPosition,
     Vector3 targetPosition,
+    float alpha,
+    float speed,
     System.Action<StarCoinSetView> onComplete
   )
   {
     KillTweens();
+    canvasGroup.alpha = alpha;
+    playSpeed = Mathf.Max(0.01f, speed);
     CacheCoins();
     transform.position = worldPosition;
     ResetCoinsToInitial();
@@ -75,6 +87,7 @@ internal class StarCoinSetView : MonoBehaviour
       targetPosition,
       onComplete
     ));
+    scaleSequence.timeScale = playSpeed;
     activeTweens.Add(scaleSequence);
   }
 
@@ -159,6 +172,7 @@ internal class StarCoinSetView : MonoBehaviour
         }
       });
 
+      seq.timeScale = playSpeed;
       activeTweens.Add(seq);
     }
 

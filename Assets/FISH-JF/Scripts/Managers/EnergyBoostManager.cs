@@ -78,7 +78,7 @@ internal class EnergyBoostManager : MonoBehaviour
 
   // Discharge
   private Coroutine dischargeRoutine;
-  private readonly List<(EnergyBoostKill kill, bool own, float at)> pendingKills = new();
+  private readonly List<(EnergyBoostKill kill, string opponentId, float at)> pendingKills = new();
   private float nextAutoFireTime;
 
   private void Awake()
@@ -336,7 +336,8 @@ internal class EnergyBoostManager : MonoBehaviour
   // Our ENERGY_BOOST result or an opponent's game:energy_boost_triggered. Plays the full-screen
   // blast once and kills the caught fish left to right across it. A discharge arriving while one
   // is playing restarts the blast and joins the queue.
-  internal void PlayDischarge(List<EnergyBoostKill> kills, bool own)
+  // opponentId: who fired it, null = us.
+  internal void PlayDischarge(List<EnergyBoostKill> kills, string opponentId = null)
   {
     float duration = StartBlast();
     float now = Time.unscaledTime;
@@ -351,11 +352,11 @@ internal class EnergyBoostManager : MonoBehaviour
         float x = 0f;
         if (FishManager.Instance != null && FishManager.Instance.TryGetFish(kill.fishId, out var fish))
           x = Mathf.Clamp01(fish.AimServerPointAt(nowMs).x / Playfield.Width);
-        pendingKills.Add((kill, own, now + x * duration * 0.9f));
+        pendingKills.Add((kill, opponentId, now + x * duration * 0.9f));
       }
     }
 
-    GameLog.Info(LogCategory.UI, $"Energy boost ({(own ? "own" : "opponent")}): {kills?.Count ?? 0} fish");
+    GameLog.Info(LogCategory.UI, $"Energy boost ({(opponentId == null ? "own" : "opponent " + opponentId)}): {kills?.Count ?? 0} fish");
     if (dischargeRoutine != null)
       StopCoroutine(dischargeRoutine);
     dischargeRoutine = StartCoroutine(DischargeRoutine(now + duration));
@@ -430,7 +431,7 @@ internal class EnergyBoostManager : MonoBehaviour
         if (entry.at > now)
           continue;
         pendingKills.RemoveAt(i);
-        FishManager.Instance?.ApplyEnergyBoostKill(entry.kill, entry.own);
+        FishManager.Instance?.ApplyEnergyBoostKill(entry.kill, entry.opponentId);
       }
       yield return null;
     }

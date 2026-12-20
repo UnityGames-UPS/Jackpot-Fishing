@@ -438,6 +438,7 @@ public class SplashHit
   public string type;
   public string outcome;
   public double? payout;
+  public double? multiplier; // missing on MISS_GATE
   public bool? isDespawned;
 }
 

@@ -30,7 +30,7 @@ internal class HitMarker : MonoBehaviour
     transform.position = worldPos;
     transform.localScale = Vector3.zero;
 
-    image.color = new Color(1f, 1f, 1f, GunManager.ShotAlpha(opponent));
+    image.color = new Color(1f, 1f, 1f, GunManager.OpponentAlpha(opponent));
     gameObject.SetActive(true);
 
     tween = DOTween.Sequence()

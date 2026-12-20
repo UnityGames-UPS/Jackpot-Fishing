@@ -675,6 +675,21 @@ internal class BaseFish : MonoBehaviour
       FadeOutDeath(onComplete);
   }
 
+  // A small hop on the spot, then the fade (normal, golden and jackpot fish).
+  protected void HopThenFade(Action onComplete)
+  {
+    const float jumpHeight = 100f;
+    float currentY = transform.localPosition.y;
+
+    Sequence dieSeq = DOTween.Sequence()
+      .AppendInterval(0.1f)
+      .Append(transform.DOLocalMoveY(currentY + jumpHeight, 0.15f).SetEase(Ease.OutQuad))
+      .Append(transform.DOLocalMoveY(currentY, 0.15f).SetEase(Ease.InQuad))
+      .Append(fishGraphic.DOFade(0f, 0.15f));
+
+    BindLifecycle(dieSeq, onComplete);
+  }
+
   // The short fade every death ends with.
   protected void FadeOutDeath(Action onComplete)
   {

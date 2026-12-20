@@ -28,12 +28,20 @@ internal class OrientationChange : MonoBehaviour
   [SerializeField] private float transitionDuration = 0.2f;
   [Tooltip("Seconds to wait for the device to finish turning before changing the UI.")]
   [SerializeField] private float waitForRotation = 0.2f;
+  [Header("Torpedo Hit Shake")]
+  [Tooltip("How far the playfield shakes on a torpedo hit (px). 0 = no shake.")]
+  [SerializeField, Min(0f)] private float shakeStrength = 4f;
+  [Tooltip("Seconds one shake lasts. 0 = no shake.")]
+  [SerializeField, Min(0f)] private float shakeDuration = 0.2f;
+  [Tooltip("Shakes per second.")]
+  [SerializeField, Min(1)] private int shakeVibrato = 30;
 
   private Tween matchTweenPrimary;
   private Tween matchTweenSecondary;
   private Tween rotationTweenPrimary;
   private Tween rotationTweenSecondary;
   private Coroutine rotationRoutine;
+  private Tween shakeTween; // built once and replayed, so a hit allocates nothing
   internal bool IsLandscape { get; private set; }
   internal int CurrentWidth { get; private set; }
   internal int CurrentHeight { get; private set; }
@@ -74,6 +82,32 @@ internal class OrientationChange : MonoBehaviour
   {
     if (scaler != null)
       scaler.referenceResolution = new Vector2(width, scaler.referenceResolution.y);
+  }
+
+  // Moves the playfield, not the camera: the canvases follow the camera, so moving it shows nothing.
+  // The UI canvas (guns, buttons, balance) stays still.
+  internal void ShakePlayfield()
+  {
+    if (playfieldWrapper == null || shakeStrength <= 0f || shakeDuration <= 0f)
+      return;
+
+    if (shakeTween == null || !shakeTween.IsActive())
+    {
+      playfieldWrapper.anchoredPosition = Vector2.zero;
+      shakeTween = playfieldWrapper
+        .DOShakeAnchorPos(shakeDuration, shakeStrength, shakeVibrato)
+        .SetAutoKill(false)
+        .SetLink(gameObject);
+      return;
+    }
+    shakeTween.Restart();
+  }
+
+  // Puts the playfield back in place. Call before anything is positioned through it for good (the seats).
+  internal void StopShake()
+  {
+    if (shakeTween != null && shakeTween.IsActive())
+      shakeTween.Rewind();
   }
 
   private void Start()
@@ -163,6 +197,13 @@ internal class OrientationChange : MonoBehaviour
   }
 
 #if UNITY_EDITOR
+  // Rebuilds the shake on the next hit, so Play-mode tuning applies.
+  private void OnValidate()
+  {
+    shakeTween?.Kill(true);
+    shakeTween = null;
+  }
+
   private void Update()
   {
     if (Input.GetKeyDown(KeyCode.Space))

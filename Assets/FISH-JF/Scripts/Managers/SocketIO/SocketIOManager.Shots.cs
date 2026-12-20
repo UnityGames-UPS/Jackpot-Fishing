@@ -39,6 +39,12 @@ internal partial class SocketIOManager
     }
 
     float payout = (float)(result.payout ?? 0);
+    // The rig this result pays, ours or the opponent's. Null: nobody to show a win for.
+    SeatRig winner = null;
+    if (ownShot)
+      winner = GunManager.Instance?.LocalRig;
+    else if (result.outcome == MLFGShotOutcome.Kill || result.outcome == MLFGShotOutcome.Reward)
+      winner = GunManager.Instance?.ResolveOpponentRig(result.shooterId, result.origin);
 
     // Effect fish: one routine plays the kill and every splash hit. payout already includes the
     // splash payouts. Falls through to the plain path when the fish isn't on screen.
@@ -48,7 +54,7 @@ internal partial class SocketIOManager
         killedFish is EffectFish effectFish && killedFish.State == FishState.Alive && !killedFish.PendingVisualDeath &&
         EffectFish.IsEffectVariant(killedFish.data?.variant))
     {
-      FishManager.Instance.PlayEffectKill(effectFish, result, ownShot, payout);
+      FishManager.Instance.PlayEffectKill(effectFish, result, winner, payout);
       playedEffect = true;
     }
 
@@ -83,13 +89,14 @@ internal partial class SocketIOManager
     // Immortal and special fish are paid but keep swimming.
     else if (result.outcome == MLFGShotOutcome.Reward || (result.outcome == MLFGShotOutcome.Kill && result.isDespawned == false))
     {
-      if (ownShot)
-        FishManager.Instance.PlayRewardPayout(result.fishId, payout);
+      FishManager.Instance.PlayRewardPayout(result.fishId, payout, (float?)result.multiplier, winner);
     }
     else if (result.outcome == MLFGShotOutcome.Kill)
     {
       if (ownShot)
         PlayOwnKillPayout(payload, result, payout);
+      else
+        PlayOpponentKillPayout(payload, result, payout, winner);
       FishManager.Instance.KillFish(result.fishId);
     }
 
@@ -103,8 +110,7 @@ internal partial class SocketIOManager
         if (hit.outcome == MLFGShotOutcome.Reward || (hit.outcome == MLFGShotOutcome.Kill && hit.isDespawned == false))
         {
           // Immortal fish caught in an effect: paid, never removed.
-          if (ownShot)
-            FishManager.Instance.PlayRewardPayout(hit.fishId, (float)(hit.payout ?? 0));
+          FishManager.Instance.PlayRewardPayout(hit.fishId, (float)(hit.payout ?? 0), (float?)hit.multiplier, winner);
         }
         else if (hit.outcome == MLFGShotOutcome.Kill)
         {

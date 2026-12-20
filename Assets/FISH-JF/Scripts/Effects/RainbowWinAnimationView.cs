@@ -44,11 +44,14 @@ internal class RainbowWinAnimationView : MonoBehaviour
   [SerializeField] private float ttl = 2.5f;
 
   [Header("Placement")]
-  [Tooltip("Random spots tried, plus the area's corners. The one farthest from the other popups is used.")]
-  [SerializeField, Min(1)] private int placementTries = 16;
+  [Tooltip("Distance popups keep between their centers (px). The circle is about 250 wide, so less overlaps a bit.")]
+  [SerializeField, Min(0f)] private float idealGap = 200f;
+  [Tooltip("How strongly popups stay near the area's center. 0 = only keep apart, 1 = all in the center.")]
+  [SerializeField, Range(0f, 1f)] private float centerPull = 0.25f;
 
   // Popups on screen now, so a new one can keep clear of them.
   private static readonly List<RainbowWinAnimationView> showing = new List<RainbowWinAnimationView>();
+  private static readonly List<Vector2> takenSpots = new List<Vector2>(); // scratch for ResolveSpawnPosition
 
   private Vector3 rainbowInitScale;
   private Vector2 fishInitPosition;
@@ -62,6 +65,7 @@ internal class RainbowWinAnimationView : MonoBehaviour
   private Tween fishSpineTween;
   private Coroutine ttlRoutine;
   private bool scalesCached;
+  private bool isOurs;
   private bool lastLandscape;
 
   private void Awake()
@@ -79,9 +83,10 @@ internal class RainbowWinAnimationView : MonoBehaviour
   }
 
   // fishPoint: where the fish is or was (it may be gone: jackpot wheel). area: where the popup may
-  // appear (the local seat rig's winPopupArea); null = the pool's parent rect. showFish false: no
-  // fish art (small normal fish), the win text moves to textPositionWithoutFish.
-  internal void Play(Vector3 fishPoint, FishData fishData, float winAmount, RectTransform area, bool showFish = true)
+  // appear (the winner's winPopupArea); null = the pool's parent rect. showFish false: no
+  // fish art (small normal fish), the win text moves to textPositionWithoutFish. ours: our own win,
+  // drawn above every opponent's.
+  internal void Play(Vector3 fishPoint, FishData fishData, float winAmount, RectTransform area, bool showFish, bool ours)
   {
     if (fishData == null || winAmount <= 0)
       return;
@@ -96,7 +101,8 @@ internal class RainbowWinAnimationView : MonoBehaviour
     showing.Remove(this);
     transform.position = ResolveSpawnPosition(fishPoint, area);
     showing.Add(this);
-    transform.SetAsLastSibling(); // the newest win draws on top; pooled copies keep their old order
+    isOurs = ours;
+    BringToFront();
 
     if (winAmountLabel != null)
     {
@@ -133,52 +139,67 @@ internal class RainbowWinAnimationView : MonoBehaviour
       ttlRoutine = StartCoroutine(TtlReturnRoutine(ttl));
   }
 
-  // The spot in the area farthest from the popups already showing (random when there are none). Only
-  // the popup's center stays in the area: it's small, so fitting the whole popup leaves no room to spread.
+  // The newest win draws on top, but an opponent's stays under all of ours.
+  private void BringToFront()
+  {
+    transform.SetAsLastSibling();
+    if (isOurs)
+      return;
+    foreach (var other in showing) // oldest first, so ours keep their order
+    {
+      if (other != null && other.isOurs)
+        other.transform.SetAsLastSibling();
+    }
+  }
+
+  // The area's center when it's free, else the spot nearest to it that keeps idealGap from the popups
+  // showing. When it's crowded, the best mix of open and central. Only the popup's center stays in the area.
   private Vector3 ResolveSpawnPosition(Vector3 fishPoint, RectTransform area)
   {
+    const int Columns = 13; // odd, so the grid has a spot in the exact center
+    const int Rows = 5;
+
     if (area == null)
       area = transform.parent as RectTransform;
     if (area == null)
       return fishPoint;
 
-    Rect rect = area.rect;
-    Vector3 best = area.TransformPoint(rect.center);
-    float bestGapSqr = -1f;
-    // Random spots first, so a popup on its own takes a random one instead of a corner.
-    for (int i = 0; i < placementTries + 4; i++)
+    takenSpots.Clear();
+    foreach (var other in showing)
     {
-      int corner = i - placementTries;
-      Vector2 local = corner < 0
-        ? new Vector2(Random.Range(rect.xMin, rect.xMax), Random.Range(rect.yMin, rect.yMax))
-        : new Vector2(corner % 2 == 0 ? rect.xMin : rect.xMax, corner < 2 ? rect.yMin : rect.yMax);
-      Vector3 candidate = area.TransformPoint(local);
-      float gapSqr = NearestShowingSqr(candidate);
-      if (gapSqr > bestGapSqr)
-      {
-        best = candidate;
-        bestGapSqr = gapSqr;
-      }
+      if (other != null && other.isActiveAndEnabled)
+        takenSpots.Add(area.InverseTransformPoint(other.transform.position));
     }
-    return new Vector3(best.x, best.y, fishPoint.z);
-  }
 
-  // Squared distance (2D) from point to the nearest popup on screen. Infinity when there is none.
-  private static float NearestShowingSqr(Vector3 point)
-  {
-    float nearest = float.PositiveInfinity;
-    for (int i = showing.Count - 1; i >= 0; i--)
+    Rect rect = area.rect;
+    // Equal spots on both sides: a random side wins, so the popups don't always fill the same way.
+    float sideX = Random.value < 0.5f ? -1f : 1f;
+    float sideY = Random.value < 0.5f ? -1f : 1f;
+    Vector2 best = rect.center;
+    float bestScore = float.NegativeInfinity;
+    for (int column = 0; column < Columns; column++)
     {
-      var other = showing[i];
-      if (other == null || !other.isActiveAndEnabled)
+      for (int row = 0; row < Rows; row++)
       {
-        showing.RemoveAt(i);
-        continue;
+        var fromCenter = new Vector2(
+          sideX * rect.width * (column / (Columns - 1f) - 0.5f),
+          sideY * rect.height * (row / (Rows - 1f) - 0.5f));
+        Vector2 spot = rect.center + fromCenter;
+        float gap = idealGap; // more than this earns nothing, so popups don't run to the corners
+        foreach (Vector2 taken in takenSpots)
+          gap = Mathf.Min(gap, Vector2.Distance(spot, taken));
+
+        float score = gap - centerPull * fromCenter.magnitude;
+        if (score > bestScore)
+        {
+          bestScore = score;
+          best = spot;
+        }
       }
-      Vector2 d = (Vector2)(other.transform.position - point);
-      nearest = Mathf.Min(nearest, d.sqrMagnitude);
     }
-    return nearest;
+
+    Vector3 world = area.TransformPoint(best);
+    return new Vector3(world.x, world.y, fishPoint.z);
   }
 
   internal void ReturnToPool()

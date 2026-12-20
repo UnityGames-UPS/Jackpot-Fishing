@@ -242,7 +242,7 @@ internal partial class SocketIOManager
       GameLog.Info(LogCategory.Socket, $"ENERGY_BOOST {source} discharge ignored: for room {boostRoomId}, current is {RoomId}");
       return;
     }
-    RunWhenClockReady(() => EnergyBoostManager.Instance.PlayDischarge(result.kills, true));
+    RunWhenClockReady(() => EnergyBoostManager.Instance.PlayDischarge(result.kills));
   }
 
   // Room broadcast of any player's discharge.
@@ -261,6 +261,6 @@ internal partial class SocketIOManager
 
     if (result.balance.HasValue && !string.IsNullOrEmpty(result.activatorUserId))
       GunManager.Instance?.SetOpponentBalance(result.activatorUserId, result.balance.Value);
-    EnergyBoostManager.Instance.PlayDischarge(result.kills, false);
+    EnergyBoostManager.Instance.PlayDischarge(result.kills, result.activatorUserId ?? "");
   }
 }

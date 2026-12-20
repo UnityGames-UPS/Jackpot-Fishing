@@ -156,7 +156,7 @@ internal class EffectFish : BaseFish
   private int rockCrabPendingTorpedos;
   private bool blueFishDeathActive;
   private float pendingWinAmount;
-  // This effect's star coin sets (own kills only); the gun win text waits for all of them.
+  // This effect's winner and star coin sets; the gun win text waits for all of them. Null = no winner known, effect visuals only.
   private CoinArrivalGroup effectCoins;
   private enum EffectKind
   {
@@ -191,7 +191,6 @@ internal class EffectFish : BaseFish
   private int rockCrabTorpedoFiredCount;
 
   // Set per kill by PlayServerKillEffect.
-  private bool effectIsOwn = true;                                  // coins and win only for our kills
   private readonly List<BaseFish> damagedFishes = new List<BaseFish>(); // MISS_GATE splash fish
   // Fish this effect kills, with their ids (fish are pooled). If the effect ends early (this fish
   // released mid-routine), the ones it never finished are faded out on reset, instead of staying
@@ -204,13 +203,12 @@ internal class EffectFish : BaseFish
 
   // ML-JF: the server already decided who dies (killed) and who survived the roll (damaged);
   // this only plays the effect, with client-side targets and timings. payout is the
-  // consolidated win (0 for an opponent's kill).
-  internal void PlayServerKillEffect(List<BaseFish> killed, List<BaseFish> damaged, bool own, float payout)
+  // consolidated win. winner: the killer's rig; null = no coins or win.
+  internal void PlayServerKillEffect(List<BaseFish> killed, List<BaseFish> damaged, SeatRig winner, float payout)
   {
     if (data == null)
       return;
 
-    effectIsOwn = own;
     effectVictims.Clear();
     if (killed != null)
       foreach (var fish in killed)
@@ -219,8 +217,8 @@ internal class EffectFish : BaseFish
     damagedFishes.Clear();
     if (damaged != null)
       damagedFishes.AddRange(damaged);
-    SetPendingWinAmount(own ? payout : 0f);
-    effectCoins = own ? new CoinArrivalGroup() : null;
+    SetPendingWinAmount(winner != null ? payout : 0f);
+    effectCoins = winner != null ? new CoinArrivalGroup(winner) : null;
 
     switch (data.variant)
     {
@@ -311,7 +309,6 @@ internal class EffectFish : BaseFish
     pendingWinAmount = 0f;
     effectCoins = null;
     rockCrabTorpedoFiredCount = 0;
-    effectIsOwn = true;
     damagedFishes.Clear();
     base.ResetFish();
   }
@@ -504,7 +501,7 @@ internal class EffectFish : BaseFish
       yield return new WaitForSeconds(hold);
 
     // Coins first, so the win (played by the coin blast) waits for them.
-    if (effectIsOwn)
+    if (effectCoins != null)
       FishManager.Instance?.PlayEffectFishStarCoins(this, validTargets.Count, effectCoins);
     PlayCoinBlast(this);
 
@@ -630,6 +627,7 @@ internal class EffectFish : BaseFish
       : transform.position;
     torpedo.transform.SetPositionAndRotation(launchPos, Quaternion.identity);
     torpedo.SetCoinBlastScaleMultiplier(rockCrabTorpedoCoinBlastScaleMultiplier);
+    torpedo.SetCoinBlastAlpha(GunManager.OpponentAlpha(effectCoins == null || effectCoins.IsOpponent));
     rockCrabTorpedoFiredCount++;
     // Fish are pooled: a torpedo still flying after this crab is gone must not count toward (or
     // drop star coins for) whatever fish reuses this object.
@@ -647,7 +645,7 @@ internal class EffectFish : BaseFish
     if (rockCrabPendingTorpedos > 0)
       rockCrabPendingTorpedos--;
 
-    if (effectIsOwn)
+    if (effectCoins != null)
       FishManager.Instance?.PlayRockCrabTorpedoStarCoins(impactPosition, effectCoins);
   }
 
@@ -1054,7 +1052,7 @@ internal class EffectFish : BaseFish
 
     if (!blueFishCoinBlastPlayed)
     {
-      if (effectIsOwn)
+      if (effectCoins != null)
         FishManager.Instance?.PlayEffectFishStarCoins(this, validTargets.Count, effectCoins);
       PlayCoinBlast(this);
       foreach (var fish in validTargets)
@@ -1478,7 +1476,7 @@ internal class EffectFish : BaseFish
 
     if (blueFishEffectTargets != null)
     {
-      if (effectIsOwn)
+      if (effectCoins != null)
         FishManager.Instance?.PlayEffectFishStarCoins(this, blueFishEffectTargets.Count, effectCoins);
       PlayCoinBlast(this);
       foreach (var fish in blueFishEffectTargets)
@@ -1545,7 +1543,7 @@ internal class EffectFish : BaseFish
 
   private void PlayCoinBlast(BaseFish fish, float scaleMultiplier)
   {
-    if (!effectIsOwn) // opponents' kills: effect visuals only
+    if (effectCoins == null) // no winner: effect visuals only
       return;
 
     if (fish == null || fish.data == null)
@@ -1564,6 +1562,7 @@ internal class EffectFish : BaseFish
     Vector3 pos = fish.HitMidPoint;
     coinAnimation.transform.SetPositionAndRotation(pos, Quaternion.identity);
     coinAnimation.transform.localScale = Vector3.one * Mathf.Max(0.01f, scaleMultiplier);
+    coinAnimation.SetAlpha(GunManager.OpponentAlpha(effectCoins.IsOpponent));
     TryPlayPendingWin();
   }
 
@@ -1574,15 +1573,15 @@ internal class EffectFish : BaseFish
 
   private void TryPlayPendingWin()
   {
-    if (pendingWinAmount <= 0f)
+    if (pendingWinAmount <= 0f || effectCoins == null)
       return;
 
     float amount = pendingWinAmount;
     pendingWinAmount = 0f;
-    RewardEffectsManager.Instance?.PlayRainbowWin(this, this.data, amount);
-    RewardEffectsManager.Instance?.PlayFishWinText(HitMidPoint, data, amount);
+    RewardEffectsManager.Instance?.PlayRainbowWin(this, this.data, amount, effectCoins.Rig);
+    RewardEffectsManager.Instance?.PlayFishWinText(HitMidPoint, data, amount, effectCoins.IsOpponent);
     // Gun text once every coin set this effect launched has landed (torpedo impacts included).
-    (effectCoins ?? new CoinArrivalGroup()).SetWin(amount);
+    effectCoins.SetWin(amount);
   }
 
   private void StartBubbleCrabWhirlpoolImage()

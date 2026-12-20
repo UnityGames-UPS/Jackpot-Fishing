@@ -23,8 +23,10 @@ internal class GunManager : MonoBehaviour
   [SerializeField] private int prewarmSeats = 4;
 
   [Header("Opponents")]
-  [Tooltip("Opacity of opponents' bullets, torpedoes, lasers and hit markers (0–1). 1 = same as ours.")]
+  [Tooltip("Opacity of opponents' shots, star coins, coin blasts and win texts (0–1). 1 = same as ours.")]
   [SerializeField, Range(0f, 1f)] private float opponentAlpha = 0.9f;
+  [Tooltip("Speed of opponents' star coins (× ours).")]
+  [SerializeField, Min(0.01f)] private float opponentCoinSpeed = 1.25f;
 
   // Pooled rigs, index = seatIndex. Rigs past the room's seat count stay inactive.
   private readonly List<SeatRig> seatRigs = new();
@@ -37,9 +39,12 @@ internal class GunManager : MonoBehaviour
   private SeatRig localRig;
   internal SeatRig LocalRig => localRig;
 
-  // Read on every shot, so an Inspector change applies from the next one.
-  internal static float ShotAlpha(bool opponent) =>
+  // The one fade for everything of an opponent's. Read on every use, so an Inspector change applies from the next one.
+  internal static float OpponentAlpha(bool opponent) =>
     opponent && Instance != null ? Instance.opponentAlpha : 1f;
+
+  internal static float CoinSpeed(bool opponent) =>
+    opponent && Instance != null ? Instance.opponentCoinSpeed : 1f;
 
   void Awake()
   {
@@ -198,6 +203,7 @@ internal class GunManager : MonoBehaviour
       return;
     }
 
+    OrientationChange.Instance?.StopShake(); // seats placed mid-shake would stay off by the shake
     AutoFishManager.Instance?.OnSeatsReset(); // new seat, maybe a new hall: auto fishing ends
     SetBulletFiring(false);
     localRig = null;
@@ -269,6 +275,20 @@ internal class GunManager : MonoBehaviour
     GameLog.Info(LogCategory.UI, "Mock: no seat yet, seating us on seat 0 for the editor mocks");
     SetupSeats(seats, 0, null, null, "mock_user", "Mock");
   }
+
+  // Shift+K: an opponent on the first other seat (whoever sits there, else a mock player).
+  internal SeatRig EnsureMockOpponent()
+  {
+    foreach (var rig in seatRigs)
+    {
+      if (rig == null || rig == localRig || rig.SeatIndex < 0)
+        continue;
+      if (string.IsNullOrEmpty(rig.OccupantId))
+        OccupySeat("mock_opponent", "Opponent", rig.SeatIndex);
+      return rig;
+    }
+    return null;
+  }
 #endif
 
   private SeatRig RigAt(int seatIndex, List<MLFGVec3> seats)
@@ -325,7 +345,7 @@ internal class GunManager : MonoBehaviour
       rig.Clear();
   }
 
-  private SeatRig FindOpponentRig(string userId)
+  internal SeatRig FindOpponentRig(string userId)
   {
     foreach (var rig in seatRigs)
     {
@@ -336,7 +356,7 @@ internal class GunManager : MonoBehaviour
   }
 
   // No join events yet, so an unknown shooter claims the seat their shot came from.
-  private SeatRig ResolveOpponentRig(string shooterId, MLFGVec3 origin)
+  internal SeatRig ResolveOpponentRig(string shooterId, MLFGVec3 origin)
   {
     if (string.IsNullOrEmpty(shooterId))
       return null;

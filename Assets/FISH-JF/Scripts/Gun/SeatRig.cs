@@ -34,15 +34,15 @@ internal class SeatRig : MonoBehaviour
   [SerializeField] private TMP_Text nameText;
 
   [Header("Win Popups")]
-  [Tooltip("Area where the local player's big-win popups appear, at random spots kept apart. Only the local seat uses it.")]
+  [Tooltip("Area where this player's rainbow win popups appear, near its center and kept apart.")]
   [SerializeField] internal RectTransform winPopupArea;
-  [Tooltip("Where the local player's win text (after the coins land) and refund text appear. Only the local seat uses it.")]
+  [Tooltip("Where this player's win text (after the coins land) and our refund text appear.")]
   [SerializeField] internal Transform winTextAnchor;
 
   [Header("Star Coins")]
-  [Tooltip("Where the local player's star coins fly to at the end. Only the local seat uses it.")]
+  [Tooltip("Where this player's star coins fly to at the end.")]
   [SerializeField] internal Transform starCoinTarget;
-  [Tooltip("Where the local player's star coins stop first, on the way.")]
+  [Tooltip("Where this player's star coins stop first, on the way.")]
   [SerializeField] internal Transform starCoinFirstTarget;
 
   [Header("Your Seat Marker")]

@@ -45,34 +45,35 @@ internal class WinTextPopup : MonoBehaviour
   }
 
   // localOffset: in the parent's units (playfield px), added after placing at worldPos.
-  internal void PlayOnFish(Vector3 worldPos, Vector2 localOffset, float amount, float fontSize)
+  // alpha: its full opacity (opponents' texts are faded).
+  internal void PlayOnFish(Vector3 worldPos, Vector2 localOffset, float amount, float fontSize, float alpha)
   {
     Setup(worldPos, amount, fontSize);
     transform.localPosition += (Vector3)localOffset;
 
     tween = DOTween.Sequence()
-      .Append(canvasGroup.DOFade(1f, fadeDuration))
+      .Append(canvasGroup.DOFade(alpha, fadeDuration))
       .AppendInterval(holdSeconds)
       .Append(canvasGroup.DOFade(0f, fadeDuration))
       .OnComplete(ReturnToPool);
   }
 
-  internal void PlayAtGun(Vector3 worldPos, float amount, float fontSize)
+  internal void PlayAtGun(Vector3 worldPos, float amount, float fontSize, float alpha)
   {
     Setup(worldPos, amount, fontSize);
-    tween = FloatUpSequence(transform, canvasGroup, slowDriftRange, slowRiseDuration, fadeDuration, riseDistance, riseDuration)
+    tween = FloatUpSequence(transform, canvasGroup, slowDriftRange, slowRiseDuration, fadeDuration, riseDistance, riseDuration, alpha)
       .OnComplete(ReturnToPool);
   }
 
   // Shared with RefundTextPopup: fade in while drifting slowly up a random slowDriftRange (local
   // px), then a fast rise from wherever the drift ended, fading out.
   internal static Sequence FloatUpSequence(Transform target, CanvasGroup group, Vector2 slowDriftRange,
-    float slowRiseDuration, float fadeDuration, float riseDistance, float riseDuration)
+    float slowRiseDuration, float fadeDuration, float riseDistance, float riseDuration, float alpha = 1f)
   {
     float drift = Random.Range(Mathf.Min(slowDriftRange.x, slowDriftRange.y), Mathf.Max(slowDriftRange.x, slowDriftRange.y));
     return DOTween.Sequence()
       .Append(target.DOLocalMoveY(drift, Mathf.Max(0.01f, slowRiseDuration)).SetRelative().SetEase(Ease.OutSine))
-      .Join(group.DOFade(1f, fadeDuration))
+      .Join(group.DOFade(alpha, fadeDuration))
       .Append(target.DOMove(Vector3.up * riseDistance, riseDuration).SetRelative().SetEase(Ease.OutQuad))
       .Join(group.DOFade(0f, riseDuration));
   }

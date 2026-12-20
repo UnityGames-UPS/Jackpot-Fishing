@@ -2984,6 +2984,9 @@ MonoBehaviour:
   playfieldWidth: 1920
   transitionDuration: 0.1
   waitForRotation: 0
+  shakeStrength: 8
+  shakeDuration: 0.4
+  shakeVibrato: 40
 --- !u!1 &130175917
 GameObject:
   m_ObjectHideFlags: 0
@@ -18158,9 +18161,8 @@ MonoBehaviour:
   starCoinBigPool: {fileID: 951896359}
   starCoinSmallPoolA: {fileID: 1706973013}
   starCoinSmallPoolB: {fileID: 1212727767}
-  normalSmallPoolAThreshold: 2
-  normalSmallPoolBThreshold: 7
-  normalBigPoolThreshold: 8
+  smallCoinNormalFish: 3
+  mediumCoinNormalFish: 5
   starCoinDelay: 0.5
   effectStarCoinOffsetRadius: 2
   effectStarCoinOffsetRadiusPerFishWidth: 1
@@ -27498,7 +27500,8 @@ MonoBehaviour:
   seatRigTemplate: {fileID: 811884613588632705}
   seatRigParent: {fileID: 1959532511}
   prewarmSeats: 4
-  opponentAlpha: 0.9
+  opponentAlpha: 0.7
+  opponentCoinSpeed: 1.25
 --- !u!1 &1158755807
 GameObject:
   m_ObjectHideFlags: 0
@@ -62401,7 +62404,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   laserBeam: {fileID: 27657398265122888}
   maxLength: 2500
-  tipFadeLength: 100
+  tipFadeLength: 60
   canvas: {fileID: 425042029}
   worldCamera: {fileID: 519420031}
   laserImpactAnimation: {fileID: 5982612093850136087}

@@ -61,6 +61,7 @@ internal partial class SocketIOManager
     EnergyBoostManager.Instance.CancelDischarge();
     FreezeManager.Instance.RefreshCost();
     PaytableManager.Instance.ApplyPaytable(init.gameData, init.halls);
+    FishManager.Instance.ApplyFishPayouts(init.gameData?.fishes);
     AutoFishManager.Instance?.ApplyFishPayouts(init.gameData?.fishes);
     EnergyBoostManager.Instance.OnEnergyChanged();
     var jackpotConfig = init.JackpotConfig;

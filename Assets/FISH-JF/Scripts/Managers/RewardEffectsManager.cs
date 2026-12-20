@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-// Payout feedback on screen: refund text, win text (on the dead fish and at our gun rig), the
+// Payout feedback on screen, ours and opponents': refund text, win text (on the dead fish and at the gun rig), the
 // coin blast where a fish died, and the rainbow win popup for big fish.
 internal class RewardEffectsManager : MonoBehaviour
 {
@@ -39,7 +39,7 @@ internal class RewardEffectsManager : MonoBehaviour
   {
     if (amount <= 0f || RefundTextPool.Instance == null)
       return;
-    Transform anchor = GunTextAnchor($"Refund text {amount:0.##}");
+    Transform anchor = GunTextAnchor(GunManager.Instance?.LocalRig, $"Refund text {amount:0.##}");
     if (anchor == null)
       return;
     var popup = RefundTextPool.Instance.GetFromPool();
@@ -48,7 +48,7 @@ internal class RewardEffectsManager : MonoBehaviour
   }
 
   // Win text where a fish died, at a random spot within fishWinTextRange, sized per fish.
-  internal void PlayFishWinText(Vector3 fishPoint, FishData data, float amount)
+  internal void PlayFishWinText(Vector3 fishPoint, FishData data, float amount, bool opponent = false)
   {
     if (amount <= 0f)
       return;
@@ -60,23 +60,26 @@ internal class RewardEffectsManager : MonoBehaviour
     var offset = new Vector2(
       Random.Range(-fishWinTextRange.x, fishWinTextRange.x),
       Random.Range(-fishWinTextRange.y, fishWinTextRange.y));
-    popup.PlayOnFish(fishPoint, offset, amount, size);
+    popup.PlayOnFish(fishPoint, offset, amount, size, GunManager.OpponentAlpha(opponent));
   }
 
-  // Win text at our gun rig (SeatRig.winTextAnchor). For a fish payout, CoinArrivalGroup calls
-  // it once that payout's star coins have landed.
-  internal void PlayGunWinText(float amount)
+  // Win text at our own gun (jackpot wins, the wheel).
+  internal void PlayGunWinText(float amount) => PlayGunWinText(amount, GunManager.Instance?.LocalRig);
+
+  // Win text at the winner's gun rig (SeatRig.winTextAnchor). For a fish payout, CoinArrivalGroup
+  // calls it once that payout's star coins have landed. No rig (the winner left): nothing.
+  internal void PlayGunWinText(float amount, SeatRig rig)
   {
-    if (amount <= 0f)
+    if (amount <= 0f || rig == null)
       return;
 
-    Transform anchor = GunTextAnchor($"Gun win text +{amount:0.##}");
+    Transform anchor = GunTextAnchor(rig, $"Gun win text +{amount:0.##}");
     if (anchor == null)
       return;
 
     var popup = GetWinPopup(amount);
     if (popup != null)
-      popup.PlayAtGun(anchor.position + Jitter(), amount, gunWinTextSize);
+      popup.PlayAtGun(anchor.position + Jitter(), amount, gunWinTextSize, GunManager.OpponentAlpha(!rig.IsLocal));
   }
 
   internal void RunAfterRealtime(float seconds, System.Action action) => StartCoroutine(RunAfterRealtimeRoutine(seconds, action));
@@ -87,12 +90,12 @@ internal class RewardEffectsManager : MonoBehaviour
     action?.Invoke();
   }
 
-  // Where refund and gun win text start: the local seat's SeatRig.winTextAnchor.
-  private Transform GunTextAnchor(string what)
+  // Where refund and gun win text start: the seat's SeatRig.winTextAnchor.
+  private Transform GunTextAnchor(SeatRig rig, string what)
   {
-    Transform anchor = GunManager.Instance?.LocalRig?.winTextAnchor;
+    Transform anchor = rig != null ? rig.winTextAnchor : null;
     if (anchor == null)
-      GameLog.Warn(LogCategory.UI, $"{what} not shown: the local seat has no Win Text Anchor");
+      GameLog.Warn(LogCategory.UI, $"{what} not shown: no seat, or it has no Win Text Anchor");
     return anchor;
   }
 
@@ -111,7 +114,7 @@ internal class RewardEffectsManager : MonoBehaviour
     new Vector3(Random.Range(0f, floatingTextJitterX), Random.Range(0f, floatingTextJitterY), 0f);
 
   // Coins bursting from the fish's middle, for the fish types FishManager.PlaysCoinBlast picks.
-  internal void PlayCoinBlast(BaseFish fish)
+  internal void PlayCoinBlast(BaseFish fish, bool opponent = false)
   {
     if (fish == null || fish.data == null)
       return;
@@ -121,21 +124,23 @@ internal class RewardEffectsManager : MonoBehaviour
 
     var coinBlast = CoinBlastAnimPool.Instance.GetFromPool();
     coinBlast.transform.SetPositionAndRotation(fish.HitMidPoint, Quaternion.identity);
+    coinBlast.SetAlpha(GunManager.OpponentAlpha(opponent));
     float scale = fishManager.GetCoinBlastScale(fish.data.fishType);
     coinBlast.transform.localScale = Vector3.one * (scale > 0f ? scale : 1f);
   }
 
   // Every paid fish shows it; FishManager.ShowsFishInRainbowWin decides whether its art does.
-  internal void PlayRainbowWin(BaseFish fish, FishData fishData, float winAmount)
+  // winner: the popup shows in that rig's area, at full opacity for opponents too.
+  internal void PlayRainbowWin(BaseFish fish, FishData fishData, float winAmount, SeatRig winner)
   {
-    if (fish == null || fishData == null || winAmount <= 0)
+    if (fish == null || fishData == null || winAmount <= 0 || winner == null)
       return;
 
-    PlayRainbowWinAt(fish.HitMidPoint, fishData, winAmount);
+    PlayRainbowWinAt(fish.HitMidPoint, fishData, winAmount, winner);
   }
 
-  // The rainbow win popup for a fish that may be gone (jackpot wheel). fishPoint: where it was.
-  internal void PlayRainbowWinAt(Vector3 fishPoint, FishData fishData, float winAmount)
+  // The rainbow win popup for a fish that may be gone (jackpot wheel). fishPoint: where it was. No winner = us.
+  internal void PlayRainbowWinAt(Vector3 fishPoint, FishData fishData, float winAmount, SeatRig winner = null)
   {
     if (fishData == null || winAmount <= 0)
       return;
@@ -151,8 +156,10 @@ internal class RewardEffectsManager : MonoBehaviour
     if (popup == null)
       return;
 
-    RectTransform area = GunManager.Instance?.LocalRig?.winPopupArea;
+    SeatRig localRig = GunManager.Instance?.LocalRig;
+    SeatRig rig = winner != null ? winner : localRig;
+    RectTransform area = rig != null ? rig.winPopupArea : null;
     bool showFish = FishManager.Instance == null || FishManager.Instance.ShowsFishInRainbowWin(fishData);
-    popup.Play(fishPoint, fishData, winAmount, area, showFish);
+    popup.Play(fishPoint, fishData, winAmount, area, showFish, ours: rig == localRig);
   }
 }

@@ -26,13 +26,24 @@ internal partial class SocketIOManager
     {
       if (payout > 0f)
         GameLog.Warn(LogCategory.Balance, WithJson($"Kill {result.fishId} ({result.FishTypeName}) has a jackpot wheel and a payout {payout:N2}; the wheel shows only its own win", inboundJson));
-      FishManager.Instance.PlayKillPayout(result.fishId, payout, skipRainbow: true);
+      FishManager.Instance.MarkOpensWheel(result.fishId);
+      FishManager.Instance.PlayKillPayout(result.fishId, payout, (float?)result.multiplier, GunManager.Instance?.LocalRig, skipRainbow: true);
       return;
     }
 
     if (payout > 0f && FishManager.Instance.TryGetFish(result.fishId, out var fish) && fish.data != null && (fish.data.fishType == FishType.Jackpot_Fish || fish.data.fishType == FishType.Jackpot_Dragon))
       GameLog.Info(LogCategory.Socket, WithJson($"Jackpot fish {result.fishId} ({result.FishTypeName}) paid {payout:N2} directly (no wheel)", inboundJson));
-    FishManager.Instance.PlayKillPayout(result.fishId, payout); // rainbow popup and both win texts
+    FishManager.Instance.PlayKillPayout(result.fishId, payout, (float?)result.multiplier, GunManager.Instance?.LocalRig); // rainbow popup and both win texts
+  }
+
+  // An opponent's kill, shown like ours at their rig. Only they get their wheel's result, so a
+  // wheel kill shows just its coins here.
+  private void PlayOpponentKillPayout(JObject payload, ShotResultPayload result, float payout, SeatRig winner)
+  {
+    bool opensWheel = payload.SelectToken("killEffect.jackpotWheel") is JObject;
+    if (opensWheel)
+      FishManager.Instance.MarkOpensWheel(result.fishId);
+    FishManager.Instance.PlayKillPayout(result.fishId, payout, (float?)result.multiplier, winner, skipRainbow: opensWheel);
   }
 
   private bool IsOwnWheelFish(string fishId)

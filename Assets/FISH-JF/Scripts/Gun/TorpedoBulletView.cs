@@ -138,7 +138,7 @@ internal class TorpedoBulletView : MonoBehaviour
 
     shot = torpedoShot;
     opponent = torpedoShot == null; // only opponents' torpedoes fly without a shot to settle
-    SetAlpha(anim.rendererDelegate, GunManager.ShotAlpha(opponent));
+    SetAlpha(anim.rendererDelegate, GunManager.OpponentAlpha(opponent));
     target = fish;
     targetFishId = fish != null ? fish.Id : null;
     target?.RegisterIncomingTorpedo();
@@ -371,9 +371,10 @@ internal class TorpedoBulletView : MonoBehaviour
 
   void Explode(Vector3 pos)
   {
+    OrientationChange.Instance?.ShakePlayfield();
     var blast = BlastAnimationPool.Instance.GetFromPool();
     blast.transform.SetPositionAndRotation(pos, Quaternion.identity);
-    SetAlpha(blast.rendererDelegate, GunManager.ShotAlpha(opponent));
+    SetAlpha(blast.rendererDelegate, GunManager.OpponentAlpha(opponent));
     blast.PlayOnce(() =>
     {
       // The pool is shared with the crab's torpedoes, which never set the opacity.

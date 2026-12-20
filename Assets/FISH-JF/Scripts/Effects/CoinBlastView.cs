@@ -14,16 +14,30 @@ internal class CoinBlastView : MonoBehaviour
   [SerializeField] private float timeScale = 1f;
 
   private TrackEntry entry;
+  private float baseAlpha = 1f; // the prefab's own opacity
 
   private void Awake()
   {
     if (skeleton == null)
       skeleton = GetComponent<SkeletonGraphic>();
     if (skeleton != null)
+    {
       skeleton.raycastTarget = false;
+      baseAlpha = skeleton.color.a;
+    }
   }
 
   private void OnEnable() => Play();
+
+  // Call on every use: blasts are pooled and an opponent's is faded.
+  internal void SetAlpha(float alpha)
+  {
+    if (skeleton == null)
+      return;
+    Color color = skeleton.color;
+    color.a = baseAlpha * alpha;
+    skeleton.color = color;
+  }
 
   private void OnDisable() => StopTrack();
 

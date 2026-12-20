@@ -120,7 +120,7 @@ internal class BulletView : MonoBehaviour
     if (bulletImage)
     {
       Color color = bulletImage.color;
-      color.a = GunManager.ShotAlpha(remote);
+      color.a = GunManager.OpponentAlpha(remote);
       bulletImage.color = color;
     }
   }

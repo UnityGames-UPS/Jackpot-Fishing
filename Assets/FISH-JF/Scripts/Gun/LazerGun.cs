@@ -426,7 +426,7 @@ internal class LazerGun : BaseGun
     }
 
     UpdateLaserImpactScale();
-    ApplyAlpha(GunManager.ShotAlpha(remote));
+    ApplyAlpha(GunManager.OpponentAlpha(remote));
   }
 
   private void ApplyAlpha(float alpha)
