@@ -160,13 +160,13 @@
   "fishPayouts": {
     "lobster": {
       "category": "normal",
-      "hitChance": 0.09259,
+      "hitChance": 0.2,
       "multiplier": 12,
       "spawnWeight": 18
     },
     "octopus": {
       "category": "normal",
-      "hitChance": 0.05556,
+      "hitChance": 0.2,
       "multiplier": 20,
       "spawnWeight": 15
     },
@@ -190,13 +190,13 @@
     },
     "jellyfish": {
       "category": "normal",
-      "hitChance": 0.11111,
+      "hitChance": 0.2,
       "multiplier": 10,
       "spawnWeight": 20
     },
     "manta_ray": {
       "category": "normal",
-      "hitChance": 0.03704,
+      "hitChance": 0.2,
       "multiplier": 30,
       "spawnWeight": 12
     },
@@ -204,12 +204,12 @@
       "category": "special",
       "hitChance": 0.22,
       "multipliers": [
-        30,
+        12,
+        16,
+        20,
         35,
-        40,
-        150,
-        175,
-        200
+        45,
+        55
       ],
       "spawnWeight": 6,
       "multiplierWeights": [
@@ -221,15 +221,15 @@
         4
       ],
       "despawnOnCriticalOnly": true,
-      "criticalThresholdMultiplier": 150
+      "criticalThresholdMultiplier": 35
     },
     "king_squid": {
       "category": "immortal",
       "hitChance": 0.2,
       "multipliers": [
-        60,
-        120,
-        180
+        20,
+        35,
+        50
       ],
       "spawnWeight": 6,
       "despawnOnKill": false,
@@ -241,31 +241,31 @@
     },
     "pufferfish": {
       "category": "normal",
-      "hitChance": 0.18518,
+      "hitChance": 0.2,
       "multiplier": 6,
       "spawnWeight": 25
     },
     "sea_turtle": {
       "category": "normal",
-      "hitChance": 0.13889,
+      "hitChance": 0.2,
       "multiplier": 8,
       "spawnWeight": 22
     },
     "flying_fish": {
       "category": "normal",
-      "hitChance": 0.55555,
+      "hitChance": 0.5,
       "multiplier": 2,
       "spawnWeight": 45
     },
     "hermit_crab": {
       "category": "normal",
-      "hitChance": 0.07407,
+      "hitChance": 0.2,
       "multiplier": 15,
       "spawnWeight": 16
     },
     "lanternfish": {
       "category": "normal",
-      "hitChance": 0.04444,
+      "hitChance": 0.2,
       "multiplier": 25,
       "spawnWeight": 14
     },
@@ -273,8 +273,8 @@
       "category": "effects",
       "hitChance": 0.2,
       "multipliers": [
-        90,
-        110
+        25,
+        40
       ],
       "spawnWeight": 5,
       "multiplierWeights": [
@@ -286,12 +286,12 @@
       "category": "special",
       "hitChance": 0.25,
       "multipliers": [
+        10,
+        15,
         20,
-        25,
         30,
-        100,
-        125,
-        150
+        40,
+        50
       ],
       "spawnWeight": 8,
       "multiplierWeights": [
@@ -303,15 +303,15 @@
         4
       ],
       "despawnOnCriticalOnly": true,
-      "criticalThresholdMultiplier": 100
+      "criticalThresholdMultiplier": 30
     },
     "golden_shark": {
       "category": "immortal",
-      "hitChance": 0.18,
+      "hitChance": 0.2,
       "multipliers": [
-        80,
-        160,
-        240
+        25,
+        40,
+        60
       ],
       "spawnWeight": 5,
       "despawnOnKill": false,
@@ -325,9 +325,9 @@
       "category": "jackpot",
       "hitChance": 0.25,
       "multipliers": [
-        66,
-        88,
-        168
+        20,
+        35,
+        50
       ],
       "spawnWeight": 5,
       "multiplierWeights": [
@@ -335,14 +335,14 @@
         35,
         15
       ],
-      "criticalThresholdMultiplier": 168
+      "criticalThresholdMultiplier": 50
     },
     "torpedo_crab": {
       "category": "effects",
       "hitChance": 0.2,
       "multipliers": [
-        80,
-        100
+        25,
+        40
       ],
       "spawnWeight": 5,
       "multiplierWeights": [
@@ -354,8 +354,8 @@
       "category": "effects",
       "hitChance": 0.22,
       "multipliers": [
-        70,
-        90
+        25,
+        40
       ],
       "spawnWeight": 6,
       "multiplierWeights": [
@@ -365,12 +365,12 @@
     },
     "treasure_bowl": {
       "category": "immortal",
-      "hitChance": 0.15,
+      "hitChance": 0.2,
       "multipliers": [
         3,
-        168,
-        666,
-        888
+        25,
+        50,
+        88
       ],
       "spawnWeight": 5,
       "despawnOnKill": false,
@@ -380,15 +380,15 @@
         4,
         1
       ],
-      "criticalThresholdMultiplier": 168
+      "criticalThresholdMultiplier": 50
     },
     "jackpot_dragon": {
       "category": "jackpot",
       "hitChance": 0.2,
       "multipliers": [
-        160,
-        240,
-        320
+        30,
+        45,
+        60
       ],
       "spawnWeight": 4,
       "multiplierWeights": [
@@ -396,18 +396,18 @@
         30,
         10
       ],
-      "criticalThresholdMultiplier": 320
+      "criticalThresholdMultiplier": 60
     },
     "fortune_terrapin": {
       "category": "special",
       "hitChance": 0.2,
       "multipliers": [
+        15,
+        20,
+        25,
         40,
-        45,
         50,
-        200,
-        225,
-        250
+        60
       ],
       "spawnWeight": 5,
       "multiplierWeights": [
@@ -419,29 +419,29 @@
         4
       ],
       "despawnOnCriticalOnly": true,
-      "criticalThresholdMultiplier": 200
+      "criticalThresholdMultiplier": 40
     },
     "golden_angelfish": {
       "category": "golden",
-      "hitChance": 0.02222,
+      "hitChance": 0.2,
       "multiplier": 50,
       "spawnWeight": 8
     },
     "golden_clownfish": {
       "category": "golden",
-      "hitChance": 0.0202,
+      "hitChance": 0.2,
       "multiplier": 55,
       "spawnWeight": 7
     },
     "golden_manta_ray": {
       "category": "golden",
-      "hitChance": 0.01852,
+      "hitChance": 0.2,
       "multiplier": 60,
       "spawnWeight": 6
     },
     "hammerhead_shark": {
       "category": "normal",
-      "hitChance": 0.03175,
+      "hitChance": 0.2,
       "multiplier": 35,
       "spawnWeight": 10
     }
@@ -1183,6 +1183,15 @@
   },
   "jackpotConfig": {
     "tiers": {
+      "lucky": {
+        "name": "Lucky Jackpot",
+        "seed": 200,
+        "minBet": 0.8,
+        "winWeight": 25,
+        "multipliedBet": 2,
+        "contributionRate": 0.3,
+        "multipliedFactor": 2
+      },
       "prize": {
         "name": "Prize Jackpot",
         "seed": 1000,
@@ -1193,15 +1202,6 @@
         "contributionRate": 0.3,
         "multipliedFactor": 2,
         "reMultipliedFactor": 5
-      },
-      "lucky": {
-        "name": "Lucky Jackpot",
-        "seed": 200,
-        "minBet": 0.8,
-        "winWeight": 25,
-        "multipliedBet": 2,
-        "contributionRate": 0.3,
-        "multipliedFactor": 2
       },
       "speed": {
         "name": "Speed Jackpot",
@@ -1226,11 +1226,12 @@
       "fortune_terrapin"
     ],
     "baseTriggerRate": 0.25,
-    "wheelTriggerRate": 1,
+    "wheelTriggerRate": 0.35,
     "wheelEligibleFishes": [
       "jackpot_dragon",
       "jackpot_fish"
-    ]
+    ],
+    "wheelTimeoutSeconds": 180
   },
   "weaponEconomy": {
     "laser": {
@@ -1317,7 +1318,7 @@
     },
     "phaseDurationMs": 45000,
     "triggerProbability": 0.75,
-    "sprintSpeedMultiplier": 10,
+    "sprintSpeedMultiplier": 20,
     "textAnimationDurationMs": 3000
   }
 }
