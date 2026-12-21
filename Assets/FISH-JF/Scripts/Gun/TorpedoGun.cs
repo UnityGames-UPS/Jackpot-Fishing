@@ -234,8 +234,12 @@ internal class TorpedoGun : BaseGun
     if (lockedVariant != null && FishTideManager.Instance != null && FishTideManager.Instance.HoldsLockedFire)
       return;
 
+    // The lock drops so the popup shows once instead of reopening every frame.
     if (!BetBalanceManager.Instance.CanAffordShot())
+    {
+      StopAndClear();
       return;
+    }
 
     PlayMuzzleFlash();
     PlayRecoil();

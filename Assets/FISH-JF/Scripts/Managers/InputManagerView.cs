@@ -176,12 +176,14 @@ internal class InputManagerView : MonoBehaviour,
     // No-lock torpedo: fire at the pressed fish while held. Empty space does nothing.
     if (gun is TorpedoGun torpedoGun)
     {
-      if (hitFish != null)
+      if (hitFish != null && !BlockedByBalance(gun, hitFish))
         torpedoGun.UpdateUnlockedFire(hitFish);
       return;
     }
 
-    GunManager.Instance.SetBulletFiring(true);
+    // Short of balance: the popup shows and the crosshair still follows, but the gun neither fires nor turns.
+    if (BetBalanceManager.Instance.CanAffordShot())
+      GunManager.Instance.SetBulletFiring(true);
   }
 
   public void OnDrag(PointerEventData eventData)
@@ -210,7 +212,7 @@ internal class InputManagerView : MonoBehaviour,
     moveAnchor = lastPointerScreenPos;
 
     BaseFish hitFish = PickFish(gun, lastPointerScreenPos, pressIsTouch);
-    if (hitFish != null && hitFish != torpedoGun.GetLockedFish())
+    if (hitFish != null && hitFish != torpedoGun.GetLockedFish() && !BlockedByBalance(gun, hitFish))
       torpedoGun.UpdateUnlockedFire(hitFish);
   }
 
@@ -257,7 +259,10 @@ internal class InputManagerView : MonoBehaviour,
       if (releaseScreenPos.HasValue && !WheelBlocksShots)
       {
         BaseFish releaseFish = PickReleaseFish(gun, releaseScreenPos.Value);
-        if (gun is LazerGun lazerGun)
+        // Short of balance, a fish isn't locked and any old lock drops; empty space just clears as usual.
+        if (BlockedByBalance(gun, releaseFish))
+          GunManager.Instance.StopLocalFire();
+        else if (gun is LazerGun lazerGun)
           lazerGun.HandleRelease(releaseFish);
         else if (gun is TorpedoGun lockedTorpedo)
           lockedTorpedo.HandleRelease(releaseFish);
@@ -354,6 +359,11 @@ internal class InputManagerView : MonoBehaviour,
     _ => false
   };
 
+  // A fish this gun would shoot, but the balance can't cover the shot: shows the low balance popup.
+  // Empty space or a fish the gun can't target is never blocked (it only clears or does nothing).
+  private static bool BlockedByBalance(BaseGun gun, BaseFish fish) =>
+    fish != null && CanGunTarget(gun, fish) && !BetBalanceManager.Instance.CanAffordShot();
+
   private static Vector2 ScreenToServer(Camera cam, Vector2 screenPos)
   {
     float z = Mathf.Abs(cam.transform.position.z);
@@ -407,9 +417,9 @@ internal class InputManagerView : MonoBehaviour,
   private void UpdatePointer(Vector2 screenPos)
   {
     lastPointerScreenPos = screenPos;
-    // Only the normal gun follows the pointer; the torpedo and laser turn toward their target
-    // while they are actually shooting.
-    if (GunManager.Instance.currentGun is SimpleGun)
+    // Only the normal gun follows the pointer, and only while a shot is affordable; the torpedo
+    // and laser turn toward their target while they are actually shooting.
+    if (GunManager.Instance.currentGun is SimpleGun && BetBalanceManager.Instance.HasBalanceForShot())
       GunManager.Instance.UpdateAim(lastPointerScreenPos);
     SetCrosshairActive(true);
     UpdateCrosshairPosition(lastPointerScreenPos);

@@ -552,16 +552,8 @@ internal class JackpotWheelManager : MonoBehaviour
     if (BlocksShots)
       return;
     BlocksShots = true;
-    var guns = GunManager.Instance;
-    if (guns != null)
-    {
-      guns.SetBulletFiring(false);
-      // Locks are cleared, not held; torpedoes already in the air still settle (SHOOT isn't blocked).
-      if (guns.currentGun is LazerGun laser)
-        laser.DisableTargetLock();
-      else if (guns.currentGun is TorpedoGun torpedo)
-        torpedo.DisableTargetLock();
-    }
+    // Locks are cleared, not held; torpedoes already in the air still settle (SHOOT isn't blocked).
+    GunManager.Instance?.StopLocalFire();
     AutoFishManager.Instance?.SetPaused(AutoFishPause.JackpotWheel, true);
     JackpotManager.Instance?.CloseTopPanel();
   }

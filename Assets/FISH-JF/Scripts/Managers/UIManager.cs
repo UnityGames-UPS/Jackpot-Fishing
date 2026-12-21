@@ -86,10 +86,15 @@ internal class UIManager : MonoBehaviour
   private bool isMenuOpen;
   private bool isSoundOn = true;
   private bool hasQuit; // the player left (quit or disconnected popup): ignore later disconnects
+  private float lowBalanceClosedAt = float.NegativeInfinity; // Time.unscaledTime
 
   // Seat marker
   private SeatRig markedRig;
   private bool seatMarkerButtonsBound;
+
+  // When the low balance popup was last closed (Time.unscaledTime). Refusals of shots sent
+  // before it don't reopen it.
+  internal float LowBalanceClosedAt => lowBalanceClosedAt;
 
   private void Awake()
   {
@@ -149,6 +154,8 @@ internal class UIManager : MonoBehaviour
   {
     if (!disconnectedPopup.activeInHierarchy && !reconnectingPopup.activeInHierarchy)
       popupBackdropButton.gameObject.SetActive(false);
+    if (lowBalancePopup.activeSelf)
+      lowBalanceClosedAt = Time.unscaledTime;
     lowBalancePopup.SetActive(false);
     quitPopup.SetActive(false);
     helpPopup.SetActive(false);

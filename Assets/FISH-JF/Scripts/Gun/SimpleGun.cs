@@ -88,8 +88,12 @@ internal class SimpleGun : BaseGun
     if (BulletView.InFlight >= maxBulletsInFlight)
       return;
 
+    // The loop stops so the popup shows once instead of reopening every frame.
     if (!BetBalanceManager.Instance.CanAffordShot())
+    {
+      GunManager.Instance?.SetBulletFiring(false);
       return;
+    }
 
     string bulletId = "bullet_" + Guid.NewGuid().ToString("N").Substring(0, 12);
     int betIndex = BetBalanceManager.Instance.BetIndex;

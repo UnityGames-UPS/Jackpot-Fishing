@@ -38,6 +38,7 @@ internal partial class SocketIOManager
       targetFishId = targetFishId,
       targetFishType = FishTypeOf(targetFishId)
     };
+    float sentAt = Time.unscaledTime;
 
     bool sent = SendRequest(MLFGRequestTypes.Fire, payload, ack =>
     {
@@ -51,7 +52,7 @@ internal partial class SocketIOManager
       {
         onRejected?.Invoke();
         if (!HandleTargetNotFound(ack, targetFishId))
-          BetBalanceManager.Instance.OnFireRejected(RejectionMessage(ack));
+          BetBalanceManager.Instance.OnFireRejected(RejectionMessage(ack), sentAt);
         return;
       }
 
@@ -83,6 +84,7 @@ internal partial class SocketIOManager
       targetFishId = targetFishId,
       targetFishType = FishTypeOf(targetFishId)
     };
+    float sentAt = Time.unscaledTime;
 
     bool sent = SendRequest(MLFGRequestTypes.Shoot, payload, ack =>
     {
@@ -95,7 +97,7 @@ internal partial class SocketIOManager
       if (IsRejected(ack))
       {
         if (!HandleTargetNotFound(ack, targetFishId) && weaponType == MLFGWeaponIds.Laser)
-          BetBalanceManager.Instance.OnFireRejected(RejectionMessage(ack)); // the laser's SHOOT is the charge
+          BetBalanceManager.Instance.OnFireRejected(RejectionMessage(ack), sentAt); // the laser's SHOOT is the charge
         onSettled?.Invoke(false);
         return;
       }

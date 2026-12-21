@@ -144,22 +144,28 @@ internal class BetBalanceManager : MonoBehaviour
     GameLog.Info(LogCategory.Balance, $"balance:sync {balance:N2}");
     serverBalance = balance;
     SnapBalanceText();
-    if (serverBalance < (GunModeManager.Instance?.ShotCost ?? 0f))
+    if (!HasBalanceForShot())
+    {
+      GunManager.Instance?.StopLocalFire();
       UIManager.Instance?.ShowLowBalancePopup();
+    }
   }
 
-  // Fire gate for every gun. The server makes the final call and sends the new balance in the
-  // FIRE ack (or SHOOT ack for the laser).
+  // Fire gate for every gun: shows the low balance popup when short. Call it once per shot or
+  // player action, never from a per-frame retry, or the popup reopens as soon as it's closed.
+  // The server makes the final call and sends the new balance in the FIRE ack (SHOOT for the laser).
   internal bool CanAffordShot()
   {
-    float cost = GunModeManager.Instance?.ShotCost ?? 0f;
-    if (serverBalance >= cost)
+    if (HasBalanceForShot())
       return true;
 
-    GameLog.Info(LogCategory.Balance, $"Can't afford shot {cost:N2} (balance {serverBalance:N2})");
+    GameLog.Info(LogCategory.Balance, $"Can't afford shot {GunModeManager.Instance?.ShotCost ?? 0f:N2} (balance {serverBalance:N2})");
     UIManager.Instance?.ShowLowBalancePopup();
     return false;
   }
+
+  // The same check without the popup (aiming, every frame).
+  internal bool HasBalanceForShot() => serverBalance >= (GunModeManager.Instance?.ShotCost ?? 0f);
 
   // Gate for anything else that costs coins (freeze). Shows the low balance popup when short.
   internal bool CanAfford(float cost, string what)
@@ -172,11 +178,17 @@ internal class BetBalanceManager : MonoBehaviour
     return false;
   }
 
-  // A FIRE (or laser SHOOT) the server turned down.
-  internal void OnFireRejected(string message)
+  // A FIRE (or laser SHOOT) the server turned down; sentAt is Time.unscaledTime when it went out.
+  // Shots go out ahead of their acks, so refusals of shots sent before the player closed the
+  // popup are ignored: they'd reopen it, or drop a lock made since at a lower bet.
+  internal void OnFireRejected(string message, float sentAt)
   {
-    if (!string.IsNullOrEmpty(message) && message.Contains("Insufficient balance"))
-      UIManager.Instance?.ShowLowBalancePopup();
+    if (string.IsNullOrEmpty(message) || !message.Contains("Insufficient balance"))
+      return;
+    if (UIManager.Instance != null && sentAt < UIManager.Instance.LowBalanceClosedAt)
+      return;
+    GunManager.Instance?.StopLocalFire();
+    UIManager.Instance?.ShowLowBalancePopup();
   }
 
   private void RollBalanceText(float target)

@@ -135,6 +135,16 @@ internal class GunManager : MonoBehaviour
     }
   }
 
+  // Stops the normal gun's fire loop and drops any torpedo or laser lock.
+  internal void StopLocalFire()
+  {
+    SetBulletFiring(false);
+    if (currentGun is TorpedoGun torpedo)
+      torpedo.DisableTargetLock();
+    else if (currentGun is LazerGun laser)
+      laser.DisableTargetLock();
+  }
+
   private IEnumerator BulletFireLoop()
   {
     while (true)

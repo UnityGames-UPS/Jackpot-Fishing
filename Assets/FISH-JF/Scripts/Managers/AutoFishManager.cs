@@ -473,14 +473,7 @@ internal class AutoFishManager : MonoBehaviour
 
   private void StopAllFiring()
   {
-    var guns = GunManager.Instance;
-    if (guns == null)
-      return;
-    guns.SetBulletFiring(false);
-    if (guns.currentGun is TorpedoGun torpedo)
-      torpedo.DisableTargetLock();
-    else if (guns.currentGun is LazerGun laser)
-      laser.DisableTargetLock();
+    GunManager.Instance?.StopLocalFire();
   }
 
   private void SetRunningVisuals(bool running)
