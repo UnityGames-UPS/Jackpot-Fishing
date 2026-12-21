@@ -111,7 +111,7 @@ internal class RewardEffectsManager : MonoBehaviour
   }
 
   private Vector3 Jitter() =>
-    new Vector3(Random.Range(0f, floatingTextJitterX), Random.Range(0f, floatingTextJitterY), 0f);
+    Playfield.Upright * new Vector3(Random.Range(0f, floatingTextJitterX), Random.Range(0f, floatingTextJitterY), 0f);
 
   // Coins bursting from the fish's middle, for the fish types FishManager.PlaysCoinBlast picks.
   internal void PlayCoinBlast(BaseFish fish, bool opponent = false)
@@ -123,7 +123,7 @@ internal class RewardEffectsManager : MonoBehaviour
       return;
 
     var coinBlast = CoinBlastAnimPool.Instance.GetFromPool();
-    coinBlast.transform.SetPositionAndRotation(fish.HitMidPoint, Quaternion.identity);
+    coinBlast.transform.SetPositionAndRotation(fish.HitMidPoint, Playfield.Upright);
     coinBlast.SetAlpha(GunManager.OpponentAlpha(opponent));
     float scale = fishManager.GetCoinBlastScale(fish.data.fishType);
     coinBlast.transform.localScale = Vector3.one * (scale > 0f ? scale : 1f);

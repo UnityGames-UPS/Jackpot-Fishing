@@ -74,7 +74,7 @@ internal class WinTextPopup : MonoBehaviour
     return DOTween.Sequence()
       .Append(target.DOLocalMoveY(drift, Mathf.Max(0.01f, slowRiseDuration)).SetRelative().SetEase(Ease.OutSine))
       .Join(group.DOFade(alpha, fadeDuration))
-      .Append(target.DOMove(Vector3.up * riseDistance, riseDuration).SetRelative().SetEase(Ease.OutQuad))
+      .Append(target.DOMove(Playfield.Upright * Vector3.up * riseDistance, riseDuration).SetRelative().SetEase(Ease.OutQuad))
       .Join(group.DOFade(0f, riseDuration));
   }
 
@@ -82,7 +82,7 @@ internal class WinTextPopup : MonoBehaviour
   {
     tween?.Kill();
     transform.position = worldPos;
-    transform.rotation = Quaternion.identity; // upright, also on the turned top seats
+    transform.rotation = Playfield.Upright;   // upright in both orientations, also on the turned top seats
     transform.localScale = Vector3.one;
     transform.SetAsLastSibling();             // newest on top when they stack
 

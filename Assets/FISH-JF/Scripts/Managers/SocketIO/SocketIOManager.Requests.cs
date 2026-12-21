@@ -85,6 +85,7 @@ internal partial class SocketIOManager
       targetFishType = FishTypeOf(targetFishId)
     };
     float sentAt = Time.unscaledTime;
+    int epoch = RoomEpoch;
 
     bool sent = SendRequest(MLFGRequestTypes.Shoot, payload, ack =>
     {
@@ -107,7 +108,8 @@ internal partial class SocketIOManager
 
       // The shooter gets the full result here (the shot_result broadcast skips the sender), so
       // play kills, rewards and effects from the ack. OnShotResult drops a repeat by shotId.
-      if (ack["payload"] is JObject result && result["outcome"] != null)
+      // A result from a room we've since left has nothing to play on here (its balance is applied).
+      if (ack["payload"] is JObject result && result["outcome"] != null && epoch == RoomEpoch)
       {
         if (payload.roomId != RoomId)
           result.Remove("energy"); // the old room's charge: OnShotResult would apply it here
@@ -169,11 +171,15 @@ internal partial class SocketIOManager
     SendRequest(MLFGRequestTypes.LaserStop, payload, _ => { });
   }
 
+  // Shots stamp RoomEpoch when fired; false once a hall switch has started since then.
+  internal bool IsCurrentRoom(int roomEpoch) => roomEpoch == RoomEpoch;
+
   // Hall switch. The server answers with the ack callback (live; a JOIN_LEVEL_ACK event is also
   // handled) and then pushes a fresh game:init with the new room's snapshot. onSettled runs once:
   // true on a successful ack, false if it can't be sent, times out or is refused.
   internal void SendJoinLevel(string level, Action<bool> onSettled)
   {
+    RoomEpoch++;
     pendingJoinLevel = onSettled;
     bool sent = SendRequest(MLFGRequestTypes.JoinLevel, new JoinLevelPayload { level = level }, ack =>
     {
@@ -291,6 +297,12 @@ internal partial class SocketIOManager
     if (!IsConnected)
     {
       GameLog.Warn(LogCategory.Socket, WithJson($"Not connected, dropping {type}", json));
+      return false;
+    }
+    // Nothing more goes to the room we're leaving; the switch itself and exiting still go out.
+    if (IsSwitchingRoom && type != MLFGRequestTypes.JoinLevel && type != MLFGRequestTypes.Home)
+    {
+      GameLog.Info(LogCategory.Socket, WithJson($"Hall switch in progress, dropping {type}", json));
       return false;
     }
 

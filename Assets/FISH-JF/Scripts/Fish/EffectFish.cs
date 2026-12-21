@@ -869,7 +869,7 @@ internal class EffectFish : BaseFish
       return;
 
     var blast = OrangeBlastEffectPool.Instance.GetFromPool();
-    blast.transform.SetPositionAndRotation(pos, Quaternion.identity);
+    blast.transform.SetPositionAndRotation(pos, Playfield.Upright);
     blast.PlayOnce(() =>
     {
       if (OrangeBlastEffectPool.Instance != null)
@@ -1560,7 +1560,7 @@ internal class EffectFish : BaseFish
     }
 
     Vector3 pos = fish.HitMidPoint;
-    coinAnimation.transform.SetPositionAndRotation(pos, Quaternion.identity);
+    coinAnimation.transform.SetPositionAndRotation(pos, Playfield.Upright);
     coinAnimation.transform.localScale = Vector3.one * Mathf.Max(0.01f, scaleMultiplier);
     coinAnimation.SetAlpha(GunManager.OpponentAlpha(effectCoins.IsOpponent));
     TryPlayPendingWin();

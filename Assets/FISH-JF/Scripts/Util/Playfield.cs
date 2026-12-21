@@ -24,6 +24,10 @@ internal static class Playfield
   internal static bool IsReady => space != null;
   internal static RectTransform Rect => space;
 
+  // The playfield's turn on screen (−90° in portrait). Art placed by world position takes this,
+  // not Quaternion.identity, or it shows sideways in portrait.
+  internal static Quaternion Upright => space != null ? space.rotation : Quaternion.identity;
+
   internal static void Init(RectTransform playfieldRect)
   {
     space = playfieldRect;

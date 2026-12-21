@@ -21,7 +21,7 @@ internal class SpecialFishRingView : MonoBehaviour
 
     transform.position = targetFish.HitMidPoint;
     spinAngle = GetNextSpinAngle();
-    transform.localRotation = Quaternion.Euler(0f, 0f, GetOrientationZ() + spinAngle);
+    transform.localRotation = Quaternion.Euler(0f, 0f, spinAngle);
   }
 
   private void OnDisable()
@@ -35,7 +35,7 @@ internal class SpecialFishRingView : MonoBehaviour
     targetFish = fish;
 
     transform.position = targetFish.HitMidPoint;
-    transform.localRotation = Quaternion.Euler(0f, 0f, GetOrientationZ() + spinAngle);
+    transform.localRotation = Quaternion.Euler(0f, 0f, spinAngle);
 
     StartRotation();
   }
@@ -73,7 +73,7 @@ internal class SpecialFishRingView : MonoBehaviour
   {
     // DOTween rotation disabled; LateUpdate handles spin.
     spinAngle = 0f;
-    transform.localRotation = Quaternion.Euler(0f, 0f, GetOrientationZ());
+    transform.localRotation = Quaternion.identity;
   }
 
   private float GetNextSpinAngle()
@@ -87,14 +87,5 @@ internal class SpecialFishRingView : MonoBehaviour
       nextAngle -= 360f;
 
     return nextAngle;
-  }
-
-  private float GetOrientationZ()
-  {
-    OrientationChange orientation = OrientationChange.Instance;
-    if (orientation != null && !orientation.IsLandscape)
-      return 90f;
-
-    return 0f;
   }
 }

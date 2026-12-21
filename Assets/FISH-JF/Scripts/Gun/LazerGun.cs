@@ -123,6 +123,8 @@ internal class LazerGun : BaseGun
   // The copies aren't children of the rig, so they don't go away with it.
   private void OnDestroy()
   {
+    if (laserImpactBGAnimation != null) // the glow is always a copy (CopyGlow)
+      Destroy(laserImpactBGAnimation.gameObject);
     if (beamParent == null)
       return;
     if (laserBeam != null)

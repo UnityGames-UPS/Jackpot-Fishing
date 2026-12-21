@@ -826,7 +826,7 @@ internal class BaseFish : MonoBehaviour
     dashRate = 0;
     FishManager.Instance?.RestoreFromAnimParent(this);
 
-    transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+    transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity); // local: world identity is sideways in portrait
     transform.localScale = Vector3.one;
 
     data = null;

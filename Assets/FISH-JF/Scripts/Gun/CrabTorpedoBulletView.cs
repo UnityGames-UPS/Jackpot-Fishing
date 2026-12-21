@@ -250,7 +250,7 @@ internal class CrabTorpedoBulletView : MonoBehaviour
       return;
 
     var blast = BlastAnimationPool.Instance.GetFromPool();
-    blast.transform.SetPositionAndRotation(pos, Quaternion.identity);
+    blast.transform.SetPositionAndRotation(pos, Playfield.Upright);
     blast.PlayOnce(() =>
     {
       if (BlastAnimationPool.Instance != null)
@@ -275,7 +275,7 @@ internal class CrabTorpedoBulletView : MonoBehaviour
       return;
 
     var coinAnimation = CoinBlastAnimPool.Instance.GetFromPool();
-    coinAnimation.transform.SetPositionAndRotation(pos, Quaternion.identity);
+    coinAnimation.transform.SetPositionAndRotation(pos, Playfield.Upright);
     coinAnimation.transform.localScale = Vector3.one * coinBlastScaleMultiplier;
     coinAnimation.SetAlpha(coinBlastAlpha);
   }

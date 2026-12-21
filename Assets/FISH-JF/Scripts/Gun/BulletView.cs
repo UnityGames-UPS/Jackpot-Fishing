@@ -110,6 +110,15 @@ internal class BulletView : MonoBehaviour
     bullet.Finish();
   }
 
+  // Hall switch: every bullet in flight, ours and opponents', ends now without settling.
+  internal static void StopAll()
+  {
+    if (BulletPool.Instance == null)
+      return;
+    foreach (var bullet in BulletPool.Instance.InUseSnapshot())
+      bullet.Finish();
+  }
+
   // Pooled bullets are shared by every rig, so the art and opacity are set on each fire.
   private void SetTier(GunTier firedTier)
   {
@@ -308,6 +317,7 @@ internal class NormalShot
   internal readonly string WeaponId;
   internal readonly Vector2 Origin;
   internal readonly int BetIndex;
+  private readonly int roomEpoch; // the room it was fired in (SocketIOManager.RoomEpoch)
 
   private bool accepted;
   private bool rejected;
@@ -325,6 +335,7 @@ internal class NormalShot
     WeaponId = weaponId;
     Origin = origin;
     BetIndex = betIndex;
+    roomEpoch = SocketIOManager.Instance != null ? SocketIOManager.Instance.RoomEpoch : 0;
   }
 
   internal void OnFireAccepted()
@@ -360,8 +371,16 @@ internal class NormalShot
       return;
     settled = true;
 
+    // Fired in the room we left: the new room doesn't know this bullet, so it's never settled.
+    var socket = SocketIOManager.Instance;
+    if (socket == null || !socket.IsCurrentRoom(roomEpoch))
+    {
+      GameLog.Info(LogCategory.Bullet, $"{BulletId} was fired before the hall switch: no SHOOT");
+      return;
+    }
+
     if (GameLog.IsOn(LogCategory.Bullet))
       GameLog.Info(LogCategory.Bullet, $"{BulletId} {(hitFishId != null ? "hit -> " + hitFishId : "miss")} at ({aimTarget.x:F0},{aimTarget.y:F0}) bounces={bounceCount}");
-    SocketIOManager.Instance?.SendShoot(WeaponId, BulletId, Origin, lastBouncePoint, aimTarget, bounceCount, BetIndex, hitFishId, resolveTs);
+    socket.SendShoot(WeaponId, BulletId, Origin, lastBouncePoint, aimTarget, bounceCount, BetIndex, hitFishId, resolveTs);
   }
 }

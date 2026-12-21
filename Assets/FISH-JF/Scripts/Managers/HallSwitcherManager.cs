@@ -361,7 +361,7 @@ internal class HallSwitcherManager : MonoBehaviour
     switchAcked = false;
     switchInitReceived = false;
 
-    GunManager.Instance?.SetBulletFiring(false);
+    GunManager.Instance?.StopForHallSwitch();
     SetLoadingVisible(true);
 
     switchMinTween?.Kill();

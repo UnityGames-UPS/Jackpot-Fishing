@@ -74,6 +74,9 @@ internal partial class SocketIOManager : MonoBehaviour
   internal bool IsInitialized { get; private set; }
   private List<MLFGVec3> seats;
   private Action<bool> pendingJoinLevel; // in-flight JOIN_LEVEL, settled by its ack
+  // Bumped when a hall switch starts: a shot stamped with an older epoch belongs to the room we
+  // left, so it never settles (its bulletId and fish mean nothing to the new room).
+  internal int RoomEpoch { get; private set; }
 
   // Fish events wait here (in order) until the clock is synced, so spawns and their
   // despawns/kills are never applied out of order or against an unsynced clock.
@@ -86,8 +89,10 @@ internal partial class SocketIOManager : MonoBehaviour
   internal bool IsConnected => gameSocket != null && gameSocket.IsOpen;
   internal bool CanShoot =>
     IsConnected && IsInitialized && ServerClock.IsSynced && !string.IsNullOrEmpty(RoomId) &&
-    Time.unscaledTime >= shotsPausedUntil &&
+    Time.unscaledTime >= shotsPausedUntil && !IsSwitchingRoom &&
     !(JackpotWheelManager.Instance != null && JackpotWheelManager.Instance.BlocksShots);
+
+  internal bool IsSwitchingRoom => pendingJoinLevel != null;
 
   internal Vector2 SeatOrigin =>
     seats != null && SeatIndex >= 0 && SeatIndex < seats.Count
@@ -384,10 +389,13 @@ internal partial class SocketIOManager : MonoBehaviour
 
     GameLog.Info(LogCategory.Lifecycle, "Socket closed");
 
+    // WebGL never quits itself: the host unloads the game after OnExit, and tearing down the player
+    // while the host navigates away leaves a black screen or crashes the tab.
 #if UNITY_WEBGL && !UNITY_EDITOR
     jsManager.SendCustomMessage("OnExit");
-#endif
+#else
     Application.Quit();
+#endif
   }
   #endregion
 }

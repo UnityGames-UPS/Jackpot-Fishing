@@ -145,6 +145,18 @@ internal class GunManager : MonoBehaviour
       laser.DisableTargetLock();
   }
 
+  // Hall switch: auto fishing ends, our firing stops and its locks drop, Torpedo / Target go off (the
+  // new hall starts on the normal gun), and every bullet and torpedo in flight vanishes unsettled.
+  // Runs before JOIN_LEVEL, so a laser's LASER_STOP still goes out first.
+  internal void StopForHallSwitch()
+  {
+    AutoFishManager.Instance?.Stop(); // may restore the pre-run gun mode, so the reset comes after
+    StopLocalFire();
+    GunModeManager.Instance?.SetGunMode(false, false);
+    BulletView.StopAll();
+    TorpedoBulletView.StopAll();
+  }
+
   private IEnumerator BulletFireLoop()
   {
     while (true)
@@ -318,7 +330,7 @@ internal class GunManager : MonoBehaviour
     BetBalanceManager.Instance.BindGunPanel(rig);
     UIManager.Instance.ShowSeatMarker(rig);
     // The rig starts on its normal gun; switch to whatever the panel shows (Torpedo / Target can be
-    // toggled before init, and stay on across a re-init or hall switch).
+    // toggled before init, and stay on across a re-init; a hall switch turns them off first).
     GunModeManager.Instance.ReapplyGunMode();
     // The bet was reset before the seats were set up, so the new rig picks up its tier here.
     rig.NormalGun?.SetTier(GunTiers.ForBet(BetBalanceManager.Instance.BetIndex));

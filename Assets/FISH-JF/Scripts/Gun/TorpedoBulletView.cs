@@ -10,6 +10,7 @@ internal class TorpedoShot
   internal readonly string FishId;
   internal readonly Vector2 Origin;
   internal readonly int BetIndex;
+  private readonly int roomEpoch; // the room it was fired in (SocketIOManager.RoomEpoch)
 
   internal bool Rejected { get; private set; }
   private bool accepted;
@@ -25,6 +26,7 @@ internal class TorpedoShot
     FishId = fishId;
     Origin = origin;
     BetIndex = betIndex;
+    roomEpoch = SocketIOManager.Instance != null ? SocketIOManager.Instance.RoomEpoch : 0;
   }
 
   internal void OnFireAccepted()
@@ -57,9 +59,17 @@ internal class TorpedoShot
       return;
     settled = true;
 
+    // Fired in the room we left: the new room doesn't know this bullet, so it's never settled.
+    var socket = SocketIOManager.Instance;
+    if (socket == null || !socket.IsCurrentRoom(roomEpoch))
+    {
+      GameLog.Info(LogCategory.Bullet, $"{BulletId} was fired before the hall switch: no SHOOT");
+      return;
+    }
+
     if (GameLog.IsOn(LogCategory.Bullet))
       GameLog.Info(LogCategory.Bullet, $"Torpedo {BulletId} impact -> {hitFishId ?? "miss"} at ({aimTarget.x:F0},{aimTarget.y:F0})");
-    SocketIOManager.Instance?.SendShoot(MLFGWeaponIds.Torpedo, BulletId, Origin, Origin, aimTarget, 0, BetIndex, hitFishId ?? FishId, impactTs);
+    socket.SendShoot(MLFGWeaponIds.Torpedo, BulletId, Origin, Origin, aimTarget, 0, BetIndex, hitFishId ?? FishId, impactTs);
   }
 }
 
@@ -373,7 +383,7 @@ internal class TorpedoBulletView : MonoBehaviour
   {
     OrientationChange.Instance?.ShakePlayfield();
     var blast = BlastAnimationPool.Instance.GetFromPool();
-    blast.transform.SetPositionAndRotation(pos, Quaternion.identity);
+    blast.transform.SetPositionAndRotation(pos, Playfield.Upright);
     SetAlpha(blast.rendererDelegate, GunManager.OpponentAlpha(opponent));
     blast.PlayOnce(() =>
     {
@@ -382,6 +392,15 @@ internal class TorpedoBulletView : MonoBehaviour
       if (BlastAnimationPool.Instance != null)
         BlastAnimationPool.Instance.ReturnToPool(blast);
     });
+  }
+
+  // Hall switch: every torpedo in flight, ours and opponents', vanishes without settling.
+  internal static void StopAll()
+  {
+    if (TorpedoPool.Instance == null)
+      return;
+    foreach (var torpedo in TorpedoPool.Instance.InUseSnapshot())
+      torpedo.Finish();
   }
 
   void Finish()

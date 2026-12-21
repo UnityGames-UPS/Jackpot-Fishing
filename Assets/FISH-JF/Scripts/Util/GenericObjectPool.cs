@@ -92,6 +92,14 @@ internal class GenericObjectPool<T> : MonoBehaviour where T : MonoBehaviour
     }
   }
 
+  // A copy, so callers can return items while going through it.
+  internal T[] InUseSnapshot()
+  {
+    var items = new T[inUse.Count];
+    inUse.CopyTo(items);
+    return items;
+  }
+
   // The Inspector list is a debug view only, so it's kept in the Editor alone.
   protected void TrackInUse(T item)
   {
