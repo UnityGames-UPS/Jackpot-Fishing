@@ -6,8 +6,8 @@ using UnityEngine.UI;
 // constant speed, bounces off the playfield edges (Playfield.Width x 1080) (each axis hit counts as one bounce),
 // point-in-circle hit test against each fish's server hit circles (hitboxRadius, or segments).
 //
-// Every bullet resolves exactly once and sends exactly one SHOOT, which settles the shot
-// FIRE charged for: on a hit, when it bounces more than maxBulletBounces, or when its lifetime ends.
+// Every bullet resolves exactly once (a hit, more than maxBulletBounces bounces, or the end of its
+// lifetime) and hands that to its NormalShot, which sends the one SHOOT once FIRE is accepted.
 // Remote (opponent) bullets run the same simulation for show and never send anything.
 internal class BulletView : MonoBehaviour
 {
@@ -36,9 +36,8 @@ internal class BulletView : MonoBehaviour
   private static readonly Dictionary<string, BulletView> remoteById = new();
 
   private string bulletId;
-  private Vector2 origin;   // the seat, as reported to the server
+  private NormalShot shot;  // own bullets only
   private Vector2 lastBouncePoint; // where the server raycasts from; the seat until the first bounce
-  private int betIndex;     // the bet this bullet was fired with
   private Vector2 position; // server px
   private Vector2 velocity; // server px/s
   private int bounceCount;
@@ -60,14 +59,13 @@ internal class BulletView : MonoBehaviour
       bulletImage = GetComponent<Image>();
   }
 
-  internal void Fire(string id, Vector2 serverOrigin, Vector2 serverStart, Vector2 serverDirection, int maxBulletBounces, float? speed, int firedBetIndex)
+  internal void Fire(NormalShot firedShot, Vector2 serverStart, Vector2 serverDirection, int maxBulletBounces, float? speed)
   {
     remote = false;
-    origin = serverOrigin;
-    lastBouncePoint = serverOrigin;
-    betIndex = firedBetIndex;
-    SetTier(GunTiers.ForBet(firedBetIndex));
-    Launch(id, serverStart, serverDirection, maxBulletBounces, speed);
+    shot = firedShot;
+    lastBouncePoint = firedShot.Origin;
+    SetTier(GunTiers.ForBet(firedShot.BetIndex));
+    Launch(firedShot.BulletId, serverStart, serverDirection, maxBulletBounces, speed);
     InFlight++;
   }
 
@@ -76,8 +74,8 @@ internal class BulletView : MonoBehaviour
   internal void FireRemote(string id, Vector2 serverStart, Vector2 serverDirection, int maxBulletBounces, float? speed, float elapsedSec, GunTier firedTier)
   {
     remote = true;
+    shot = null;
     SetTier(firedTier);
-    origin = serverStart;
     Launch(id, serverStart, serverDirection, maxBulletBounces, speed);
     if (!string.IsNullOrEmpty(id))
       remoteById[id] = this;
@@ -236,7 +234,7 @@ internal class BulletView : MonoBehaviour
     {
       if (GameLog.IsOn(LogCategory.Bullet))
         GameLog.Info(LogCategory.Bullet, $"Hit {bulletId} -> {fish.Id} ({fish.data?.variant}) at ({position.x:F0},{position.y:F0}) bounces={bounceCount}");
-      SocketIOManager.Instance.SendShoot(SocketIOManager.Instance.NormalWeaponId, bulletId, origin, lastBouncePoint, position, bounceCount, betIndex, fish.Id, now);
+      shot.OnResolved(now, lastBouncePoint, position, bounceCount, fish.Id);
     }
 
     Vector3 world = Playfield.ServerToWorld(position);
@@ -255,7 +253,7 @@ internal class BulletView : MonoBehaviour
 
     if (GameLog.IsOn(LogCategory.Bullet))
       GameLog.Info(LogCategory.Bullet, $"Miss {bulletId} at ({position.x:F0},{position.y:F0}) bounces={bounceCount} age={age:F1}s");
-    SocketIOManager.Instance.SendShoot(SocketIOManager.Instance.NormalWeaponId, bulletId, origin, lastBouncePoint, position, bounceCount, betIndex, null, ServerClock.NowMs);
+    shot.OnResolved(ServerClock.NowMs, lastBouncePoint, position, bounceCount, null);
     Finish();
   }
 
@@ -265,6 +263,7 @@ internal class BulletView : MonoBehaviour
       return;
 
     active = false;
+    shot = null;
     ReleaseCount();
     BulletPool.Instance.ReturnToPool(this);
   }
@@ -294,7 +293,75 @@ internal class BulletView : MonoBehaviour
     // Should never happen.
     if (!remote)
       GameLog.Warn(LogCategory.Bullet, $"{bulletId} disabled before resolving; no SHOOT was sent");
+    shot = null;
     active = false;
     ReleaseCount();
+  }
+}
+
+// One normal bullet's FIRE/SHOOT state. Lives apart from the pooled view, because the FIRE ack can
+// arrive after the bullet has resolved and been reused. SHOOT goes out once both the FIRE ack and
+// the hit or miss have happened; a refused or timed-out FIRE never sends one.
+internal class NormalShot
+{
+  internal readonly string BulletId;
+  internal readonly string WeaponId;
+  internal readonly Vector2 Origin;
+  internal readonly int BetIndex;
+
+  private bool accepted;
+  private bool rejected;
+  private bool resolved;
+  private bool settled;
+  private double resolveTs;
+  private Vector2 lastBouncePoint;
+  private Vector2 aimTarget;
+  private int bounceCount;
+  private string hitFishId;
+
+  internal NormalShot(string bulletId, string weaponId, Vector2 origin, int betIndex)
+  {
+    BulletId = bulletId;
+    WeaponId = weaponId;
+    Origin = origin;
+    BetIndex = betIndex;
+  }
+
+  internal void OnFireAccepted()
+  {
+    accepted = true;
+    TrySettle();
+  }
+
+  internal void OnFireRejected()
+  {
+    rejected = true;
+    if (GameLog.IsOn(LogCategory.Bullet))
+      GameLog.Info(LogCategory.Bullet, $"{BulletId} FIRE refused; it flies on for show, no SHOOT");
+  }
+
+  // hitFishId is null on a miss.
+  internal void OnResolved(double ts, Vector2 bouncePoint, Vector2 serverAimTarget, int bounces, string fishId)
+  {
+    if (resolved)
+      return;
+    resolved = true;
+    resolveTs = ts;
+    lastBouncePoint = bouncePoint;
+    aimTarget = serverAimTarget;
+    bounceCount = bounces;
+    hitFishId = fishId;
+    TrySettle();
+  }
+
+  private void TrySettle()
+  {
+    if (settled || rejected || !accepted || !resolved)
+      return;
+    settled = true;
+
+    if (GameLog.IsOn(LogCategory.Bullet))
+      GameLog.Info(LogCategory.Bullet, $"{BulletId} {(hitFishId != null ? "hit -> " + hitFishId : "miss")} at ({aimTarget.x:F0},{aimTarget.y:F0}) bounces={bounceCount}");
+    SocketIOManager.Instance?.SendShoot(WeaponId, BulletId, Origin, lastBouncePoint, aimTarget, bounceCount, BetIndex, hitFishId, resolveTs);
   }
 }
