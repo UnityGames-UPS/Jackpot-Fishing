@@ -157,6 +157,8 @@ internal class BaseFish : MonoBehaviour
   // Every circle lies within reach (offset + radius) of the head; with this frame's head position
   // a hit test can skip fish that are clearly too far away.
   private float reach;
+  // Torpedo/laser aim circle: the biggest trailing segment (the body), not the head.
+  private int aimCircleIndex;
   private Vector2 headServerPos;
   private int headSampleFrame = -1;
 
@@ -552,7 +554,26 @@ internal class BaseFish : MonoBehaviour
     reach = 0f;
     foreach (var seg in segments)
       reach = Mathf.Max(reach, Mathf.Abs(seg.offset) + seg.radius);
+    aimCircleIndex = PickAimCircle(segments);
     headSampleFrame = -1;
+  }
+
+  // Biggest circle behind the head; ties go to the one nearest the middle (equal-sized dragon
+  // segments). Single-circle fish aim at the head.
+  private static int PickAimCircle(HitSegment[] segs)
+  {
+    if (segs.Length < 2)
+      return 0;
+
+    int mid = (segs.Length - 1) / 2;
+    int best = 1;
+    for (int i = 2; i < segs.Length; i++)
+    {
+      float diff = segs[i].radius - segs[best].radius;
+      if (diff > 0f || (diff == 0f && Mathf.Abs(i - mid) < Mathf.Abs(best - mid)))
+        best = i;
+    }
+    return best;
   }
 
   private void PrepareCircles()
@@ -913,11 +934,10 @@ internal class BaseFish : MonoBehaviour
     IsVisibleInViewport = TryGetAimServerPoint(ServerClock.NowMs, out _);
   }
 
-  // Torpedo/laser aim point in server px: the center of the hit circle nearest the fish's middle
-  // segment that is inside the playfield (middle first, then outward: mid-1, mid+1, ...), so a long
-  // fish is aimed at its body rather than whichever end is on screen first. Always a circle center,
-  // so the SHOOT aimTarget stays inside a hitbox. False when no circle is inside; `point` is then
-  // the first circle's center.
+  // Torpedo/laser aim point in server px: the center of the aim circle (biggest trailing segment)
+  // if it's inside the playfield, else the nearest trailing circle that is (outward from it), and
+  // the head only when no body circle is on screen. Always a circle center, so the SHOOT aimTarget
+  // stays inside a hitbox. False when no circle is inside; `point` is then the first circle's center.
   // Frozen or dying fish use the circles as last placed, since their path keeps advancing.
   internal bool TryGetAimServerPoint(double nowMs, out Vector2 point)
   {
@@ -942,26 +962,34 @@ internal class BaseFish : MonoBehaviour
 
     float padX = viewportPadding * Playfield.Width;
     float padY = viewportPadding * Playfield.Height;
-    int mid = (count - 1) / 2;
+    int start = aimCircleIndex < count ? aimCircleIndex : 0;
     for (int step = 0; step < 2 * count; step++) // 2x: out-of-range sides are skipped
     {
-      // Center-out: mid, mid-1, mid+1, mid-2, mid+2, ...
+      // Outward from the aim circle: start, start-1, start+1, ...; the head (0) is tried last.
       int half = (step + 1) / 2;
-      int i = step % 2 == 1 ? mid - half : mid + half;
-      if (i < 0 || i >= count)
+      int i = step % 2 == 1 ? start - half : start + half;
+      if (i < 1 || i >= count)
         continue;
 
-      Vector2 c = circleScratch[i].center;
-      if (c.x >= padX && c.x <= Playfield.Width - padX && c.y >= padY && c.y <= Playfield.Height - padY)
+      if (InsidePlayfield(circleScratch[i].center, padX, padY))
       {
-        point = c;
+        point = circleScratch[i].center;
         return true;
       }
+    }
+
+    if (InsidePlayfield(circleScratch[0].center, padX, padY))
+    {
+      point = circleScratch[0].center;
+      return true;
     }
 
     point = circleScratch[0].center;
     return false;
   }
+
+  private static bool InsidePlayfield(Vector2 c, float padX, float padY) =>
+    c.x >= padX && c.x <= Playfield.Width - padX && c.y >= padY && c.y <= Playfield.Height - padY;
 
   internal Vector2 AimServerPointAt(double nowMs)
   {

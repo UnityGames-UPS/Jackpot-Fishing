@@ -2545,7 +2545,7 @@ MonoBehaviour:
   blocker: {fileID: 1574267015}
   jsManager: {fileID: 65143892}
   testSocketURI: https://devrealtime.dingdinghouse.com/
-  testToken: 7ed50c4299414784ae04a7899f01cdf0
+  testToken: 8565a191992749809d078c132faab34b
   focusTimeoutEnabled: 0
   requestAckTimeout: 5
   clockSyncWait: 2
@@ -16917,7 +16917,7 @@ MonoBehaviour:
     animationSpeed: 12
     loop: 1
     spriteSize: {x: 130, y: 110}
-    pivot: {x: 0.4, y: 0.5}
+    pivot: {x: 0.45, y: 0.4}
     coinBlastScaleMult: 1.8
     winFontSize: 100
     fishType: 0
@@ -16994,7 +16994,7 @@ MonoBehaviour:
       scale: 1
       size: {x: 0, y: 0}
     laserImpact:
-      size: 0
+      size: 150
   - variant: pufferfish
     fishId: pufferfish
     animationFrames:
@@ -17045,7 +17045,7 @@ MonoBehaviour:
       scale: 1
       size: {x: 0, y: 0}
     laserImpact:
-      size: 0
+      size: 125
   - variant: sea_turtle
     fishId: sea_turtle
     animationFrames:
@@ -17354,7 +17354,7 @@ MonoBehaviour:
       scale: 1
       size: {x: 0, y: 0}
     laserImpact:
-      size: 0
+      size: 200
   - variant: manta_ray
     fishId: manta_ray
     animationFrames:
@@ -17417,7 +17417,7 @@ MonoBehaviour:
       scale: 1
       size: {x: 0, y: 0}
     laserImpact:
-      size: 0
+      size: 300
   - variant: hammerhead_shark
     fishId: hammerhead_shark
     animationFrames:
@@ -17440,7 +17440,7 @@ MonoBehaviour:
     animationSpeed: 8.9
     loop: 1
     spriteSize: {x: 400, y: 250}
-    pivot: {x: 0.2, y: 0.65}
+    pivot: {x: 0.15, y: 0.65}
     coinBlastScaleMult: 1.8
     winFontSize: 115
     fishType: 0
@@ -17466,7 +17466,7 @@ MonoBehaviour:
       scale: 1
       size: {x: 0, y: 0}
     laserImpact:
-      size: 0
+      size: 300
   - variant: golden_clownfish
     fishId: golden_clownfish
     animationFrames:
@@ -17545,7 +17545,7 @@ MonoBehaviour:
     animationSpeed: 8
     loop: 1
     spriteSize: {x: 230.4, y: 129.6}
-    pivot: {x: 0.45, y: 0.45}
+    pivot: {x: 0.45, y: 0.4}
     coinBlastScaleMult: 1.8
     winFontSize: 130
     fishType: 1
@@ -18152,12 +18152,12 @@ MonoBehaviour:
   immortalCoinBlastScale: 0.5
   jackpotFishCoinBlastScale: 0.5
   jackpotDragonCoinBlastScale: 0.5
-  normalLaserImpactScale: 1.2
-  specialLaserImpactScale: 1.2
-  goldenLaserImpactScale: 1
-  effectLaserImpactScale: 1
-  immortalLaserImpactScale: 1
-  jackpotFishLaserImpactScale: 1
+  normalLaserImpactScale: 0.9
+  specialLaserImpactScale: 1.3
+  goldenLaserImpactScale: 0.7
+  effectLaserImpactScale: 0.78
+  immortalLaserImpactScale: 0.65
+  jackpotFishLaserImpactScale: 0.6
   jackpotDragonLaserImpactScale: 0.2
   starCoinBigPool: {fileID: 951896359}
   starCoinSmallPoolA: {fileID: 1706973013}
@@ -18170,7 +18170,7 @@ MonoBehaviour:
   effectStarCoinOffsetRadiusMax: 3
   playfieldRect: {fileID: 469943435}
   enableMockSpawning: 0
-  mockFishIndex: 0
+  mockFishIndex: 26
   mockConfig: {fileID: 4900000, guid: 983a5ed27297d4e04aa1838f0f38513b, type: 3}
   activeFishes: []
 --- !u!4 &690078718

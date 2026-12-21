@@ -173,6 +173,8 @@ internal class FishManager : MonoBehaviour
   private void Awake()
   {
     Instance = this;
+    // Runtime state shown in the Inspector: drop anything the scene saved into it (e.g. an empty slot).
+    activeFishes.Clear();
 
     if (playfieldRect != null)
       Playfield.Init(playfieldRect);
