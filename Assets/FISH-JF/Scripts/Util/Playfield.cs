@@ -5,11 +5,11 @@ using UnityEngine;
 // server pixel == one local unit. Its rotation (portrait) and canvas scaling are handled by
 // TransformPoint, so nothing else needs to know about them.
 // Width is the server's map width: OrientationChange sets it (its serialized playfieldWidth,
-// then init's gameData.mapBounds.width when sent), 1920 by default. Both canvases fit
+// then init's gameData.mapBounds.width when sent), 2040 by default. Both canvases fit
 // Width x 1080 on screen, so the whole map is always visible.
 internal static class Playfield
 {
-  internal const float DefaultWidth = 1920f;
+  internal const float DefaultWidth = 2040f;
   internal static float Width { get; private set; } = DefaultWidth;
   internal const float Height = 1080f;
 

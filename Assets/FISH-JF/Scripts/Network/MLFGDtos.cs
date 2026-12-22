@@ -5,7 +5,7 @@ using UnityEngine;
 
 // Wire contract for the ML-JF (server-authoritative fish game) backend. Live payloads win over any
 // doc: Scripts/JSONS holds the live config, a live game:init and a few captured samples.
-// All coordinates are server pixels: Playfield.Width (mapBounds, 1920) x 1080, origin top-left, y pointing down.
+// All coordinates are server pixels: Playfield.Width (mapBounds, 2040) x 1080, origin top-left, y pointing down.
 
 internal static class MLFGEvents
 {
@@ -178,7 +178,7 @@ public class MLFGGameData
   public int maxBulletBounces = 3; // fallback until each weapon carries its own
   public int spawnInterval;
   public int maxConcurrentFish;
-  public MLFGMapBounds mapBounds; // server map size; 1920 x 1080 since 2026-12-09
+  public MLFGMapBounds mapBounds; // server map size; 2040 x 1080
   public List<float> bets;
   public List<string> levels; // hall ids, in display order
   public MLFGCapabilities capabilities;

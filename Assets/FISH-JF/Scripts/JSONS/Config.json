@@ -4,23 +4,23 @@
   "arena": {
     "seats": [
       {
-        "x": 958.9,
+        "x": 1018.9,
         "y": 1080,
         "z": 0
       },
       {
-        "x": 416,
+        "x": 476,
         "y": 1080,
         "z": 0
       },
       {
-        "x": 1501,
+        "x": 1561,
         "y": 1080,
         "z": 0
       }
     ],
     "mapBounds": {
-      "width": 1920,
+      "width": 2040,
       "height": 1080
     },
     "lagCompensationWindowMs": 400

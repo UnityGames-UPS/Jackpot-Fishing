@@ -22,8 +22,15 @@ internal class OrientationChange : MonoBehaviour
   [FormerlySerializedAs("CanvasScalerSecondary")]
   [SerializeField] private CanvasScaler uiScaler;
   [Header("Playfield Width")]
-  [Tooltip("Server map width in px, used until init sends mapBounds. Both canvases fit width x 1080 on screen; other aspect ratios get black bars.")]
-  [SerializeField] private float playfieldWidth = 1920f;
+  [Tooltip("Server map width in px, used until init sends mapBounds. Both canvases fit width x 1080 on screen; other aspect ratios get bars.")]
+  [SerializeField] private float playfieldWidth = 2040f;
+  [Header("Map-Wide Art")]
+  [Tooltip("Width the background and full-screen effect art were drawn for (px).")]
+  [SerializeField, Min(1f)] private float artWidth = 1920f;
+  [Tooltip("Background (SpineBGAnim). Stretched sideways to the map width, height kept.")]
+  [SerializeField] private RectTransform background;
+  [Tooltip("Full-screen effects (frozen screen, electric blast, tide wave). Stretched sideways to the map width, height kept.")]
+  [SerializeField] private RectTransform[] fullScreenEffects;
   [Tooltip("Seconds for the turn animation.")]
   [SerializeField] private float transitionDuration = 0.2f;
   [Tooltip("Seconds to wait for the device to finish turning before changing the UI.")]
@@ -68,6 +75,7 @@ internal class OrientationChange : MonoBehaviour
     SetWidth(uiWrapper, width);
     SetReferenceWidth(playfieldScaler, width);
     SetReferenceWidth(uiScaler, width);
+    FitArtToWidth(width);
     if (CurrentWidth > 0)
       ApplyMatch(IsLandscape ? CurrentWidth : CurrentHeight, IsLandscape ? CurrentHeight : CurrentWidth);
   }
@@ -82,6 +90,22 @@ internal class OrientationChange : MonoBehaviour
   {
     if (scaler != null)
       scaler.referenceResolution = new Vector2(width, scaler.referenceResolution.y);
+  }
+
+  // The Spine art draws at its own size (not the rect's), so on a map wider than the art
+  // the strips at the map's sides would show the black camera background through it.
+  private void FitArtToWidth(float width)
+  {
+    var scale = new Vector3(width / artWidth, 1f, 1f);
+    if (background != null)
+      background.localScale = scale;
+    if (fullScreenEffects == null)
+      return;
+    foreach (RectTransform effect in fullScreenEffects)
+    {
+      if (effect != null)
+        effect.localScale = scale;
+    }
   }
 
   // Moves the playfield, not the camera: the canvases follow the camera, so moving it shows nothing.
