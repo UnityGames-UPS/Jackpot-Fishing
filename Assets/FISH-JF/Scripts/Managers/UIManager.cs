@@ -240,6 +240,12 @@ internal class UIManager : MonoBehaviour
     menuBackdropButton.gameObject.SetActive(isMenuOpen);
   }
 
+  internal void CloseMenu()
+  {
+    if (isMenuOpen)
+      ToggleMenu();
+  }
+
   private void SetSound(bool soundOn)
   {
     isSoundOn = soundOn;

@@ -217,6 +217,17 @@ internal class HallSwitcherManager : MonoBehaviour
 
   private bool IsConfirmOpen => confirmPopup && confirmPopup.activeSelf;
 
+  // Drops the dropdown and an unanswered confirm (they sit above the jackpot wheel); a switch in flight is left alone.
+  internal void ClosePanel()
+  {
+    if (isSwitching)
+      return;
+    if (IsConfirmOpen)
+      OnClickConfirmNo();
+    if (isOpen)
+      Close();
+  }
+
   private void Open()
   {
     if (!panel)

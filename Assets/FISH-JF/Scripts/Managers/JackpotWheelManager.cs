@@ -556,6 +556,11 @@ internal class JackpotWheelManager : MonoBehaviour
     GunManager.Instance?.StopLocalFire();
     AutoFishManager.Instance?.SetPaused(AutoFishPause.JackpotWheel, true);
     JackpotManager.Instance?.CloseTopPanel();
+    // These sit above the wheel's tap catcher and would take the spin tap.
+    UIManager.Instance?.CloseAllPopups();
+    UIManager.Instance?.CloseMenu();
+    HallSwitcherManager.Instance?.ClosePanel();
+    AutoFishManager.Instance?.ClosePanel();
   }
 
   private void EndBlock()

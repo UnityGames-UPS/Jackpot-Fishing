@@ -243,7 +243,7 @@ internal class AutoFishManager : MonoBehaviour
     panelRoot.SetActive(true);
   }
 
-  private void ClosePanel()
+  internal void ClosePanel()
   {
     if (panelRoot) panelRoot.SetActive(false);
   }
