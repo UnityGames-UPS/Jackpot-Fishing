@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-This is **Jackpot Fishing**, a multiplayer fish-shooting game built in Unity **6000.3.24f1**. It ships as a WebGL build that runs inside a React Native WebView or a web iframe.
+This is **Jackpot Fishing**, a multiplayer fish-shooting game built in Unity **6000.3.24f1**. It ships as a WebGL build that runs inside a web iframe.
 
 The client was first written against an **old backend** and is being ported to the new **ML-JF** backend (server-authoritative: the server owns fish paths, hit resolution and balance). Most of the core game is ported. Features the backend doesn't support yet are paused (disabled or stubbed, not deleted).
 
@@ -86,8 +86,8 @@ Plain static state: `ServerClock` (server time from `time_sync` samples), `RoomF
 
 ### WebGL ↔ host bridge
 `CustomJsLib.jslib` ↔ `JSFunctCalls`:
-- `SendPostMessage("authToken")` reads `window.ReactNativeWebView.injectedObjectJson()` (`socketURL`, `token`, `nameSpace`) and calls back `SendMessage('SocketManager', 'ReceiveAuthToken', json)`, where the token arrives as `cookie` (`AuthTokenData`). No token in 15 s: `OnEnter`, then `EndSession`. **The GameObject must stay named `SocketManager`.**
-- Other messages to the host: `OnEnter` (once, after the first init), `OnExit`, `error`, `session_expired`. They go to the RN WebView, or to `window.parent.dispatchReactUnityEvent` when the game runs in an iframe.
+- `SendPostMessage("authToken")` asks the parent page, which calls back `SendMessage('SocketManager', 'ReceiveAuthToken', json)` with `socketURL`, `cookie` (the token) and `nameSpace` (`AuthTokenData`). No token in 15 s: `OnEnter`, then `EndSession`. **The GameObject must stay named `SocketManager`.**
+- Other messages to the host: `OnEnter` (once, after the first init), `OnExit`, `error`, `session_expired`. Every message goes to `window.parent.dispatchReactUnityEvent`.
 - `RegisterVisibilityChangeListener` suspends Web Audio and calls `UIManager.OnFocusChanged('1'|'0')` (on the GameObject that registered the listener) on visibility / blur / focus.
 - The host calls `SendMessage('OC', 'SwitchDisplay', "<w>,<h>")` on resize / rotation. **The `OrientationChange` GameObject must stay named `OC`.**
 
