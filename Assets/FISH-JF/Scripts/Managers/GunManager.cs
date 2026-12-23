@@ -67,6 +67,8 @@ internal class GunManager : MonoBehaviour
       SeatRig rig = Instantiate(seatRigTemplate, parent, true);
       rig.name = $"GunRig (seat {seatRigs.Count})";
       rig.gameObject.SetActive(false);
+      // Clones don't copy code-added listeners; null for the Awake prewarm, which AudioController.Start covers.
+      AudioController.Instance?.BindButtons(rig.gameObject);
       seatRigs.Add(rig);
     }
   }

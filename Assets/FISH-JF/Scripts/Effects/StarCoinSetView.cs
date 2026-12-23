@@ -24,6 +24,8 @@ internal class StarCoinSetView : MonoBehaviour
   private int activeMoves;
   private CanvasGroup canvasGroup;
   private float playSpeed = 1f;
+  // Server spot the set sits on, re-applied each frame so a screen rotation can't strand it.
+  private Vector2? anchorServer;
 
   private void Awake()
   {
@@ -42,19 +44,27 @@ internal class StarCoinSetView : MonoBehaviour
     SetCoinsScale(Vector3.zero);
   }
 
+  private void LateUpdate()
+  {
+    if (anchorServer.HasValue && Playfield.IsReady)
+      transform.position = Playfield.ServerToWorld(anchorServer.Value);
+  }
+
   private void OnDisable()
   {
     KillTweens();
     ResetCoinsToInitial();
     SetCoinsScale(Vector3.zero);
     activeMoves = 0;
+    anchorServer = null;
   }
 
   // alpha, speed (1 = normal): opponents' coins are faded and a bit faster.
+  // Targets are followed live, so the flight still ends on the gun if the screen turns mid-flight.
   internal void Play(
     Vector3 worldPosition,
-    Vector3 firstTargetPosition,
-    Vector3 targetPosition,
+    Transform firstTarget,
+    Transform target,
     float alpha,
     float speed,
     System.Action<StarCoinSetView> onComplete
@@ -65,6 +75,7 @@ internal class StarCoinSetView : MonoBehaviour
     playSpeed = Mathf.Max(0.01f, speed);
     CacheCoins();
     transform.position = worldPosition;
+    anchorServer = Playfield.IsReady ? Playfield.WorldToServer(worldPosition) : (Vector2?)null;
     ResetCoinsToInitial();
     SetCoinsScale(Vector3.zero);
 
@@ -82,11 +93,7 @@ internal class StarCoinSetView : MonoBehaviour
     if (postScaleHoldDuration > 0f)
       scaleSequence.AppendInterval(postScaleHoldDuration);
 
-    scaleSequence.OnComplete(() => BeginMove(
-      firstTargetPosition,
-      targetPosition,
-      onComplete
-    ));
+    scaleSequence.OnComplete(() => BeginMove(firstTarget, target, onComplete));
     scaleSequence.timeScale = playSpeed;
     activeTweens.Add(scaleSequence);
   }
@@ -130,8 +137,8 @@ internal class StarCoinSetView : MonoBehaviour
   }
 
   private void BeginMove(
-    Vector3 firstTargetPosition,
-    Vector3 targetPosition,
+    Transform firstTarget,
+    Transform target,
     System.Action<StarCoinSetView> onComplete
   )
   {
@@ -144,8 +151,9 @@ internal class StarCoinSetView : MonoBehaviour
         continue;
 
       Vector3 startScale = i < coinInitialScales.Count ? coinInitialScales[i] : Vector3.one;
-      Vector3 endPos = targetPosition;
-      Vector3 midPos = firstTargetPosition;
+      Vector3 startLocal = coin.localPosition;
+      Vector3 midLocal = firstTarget != null ? transform.InverseTransformPoint(firstTarget.position) : startLocal;
+      Vector3 endLocal = target != null ? transform.InverseTransformPoint(target.position) : midLocal;
       activeMoves++;
       float delay = coinMoveStagger * i;
 
@@ -154,14 +162,26 @@ internal class StarCoinSetView : MonoBehaviour
       float firstDuration = Mathf.Max(0.01f, totalDuration * firstPercent);
       float secondDuration = Mathf.Max(0.01f, totalDuration - firstDuration);
 
+      // Lerped in the set's local space with the targets re-read every frame: fixed world points
+      // go stale when the wrappers rotate and rescale for a new orientation.
       Sequence seq = DOTween.Sequence();
-      seq.Append(coin.DOMove(midPos, firstDuration).SetEase(Ease.OutQuad));
-      seq.Append(coin.DOMove(endPos, secondDuration).SetEase(Ease.InQuad));
+      seq.Append(DOVirtual.Float(0f, 1f, firstDuration, t =>
+      {
+        if (firstTarget != null) // the winner's rig can go mid-flight
+          midLocal = transform.InverseTransformPoint(firstTarget.position);
+        coin.localPosition = Vector3.LerpUnclamped(startLocal, midLocal, t);
+      }).SetEase(Ease.OutQuad));
+      seq.Append(DOVirtual.Float(0f, 1f, secondDuration, t =>
+      {
+        if (target != null)
+          endLocal = transform.InverseTransformPoint(target.position);
+        coin.localPosition = Vector3.LerpUnclamped(midLocal, endLocal, t);
+      }).SetEase(Ease.InQuad));
       seq.Join(coin.DOScale(Vector3.zero, secondDuration).SetEase(Ease.InQuad));
       seq.SetDelay(delay);
       seq.OnComplete(() =>
       {
-        coin.position = endPos;
+        coin.localPosition = endLocal;
         coin.localScale = Vector3.zero;
         activeMoves--;
         if (activeMoves <= 0)

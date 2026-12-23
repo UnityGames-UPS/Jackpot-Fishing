@@ -382,6 +382,8 @@ internal class TorpedoBulletView : MonoBehaviour
   void Explode(Vector3 pos)
   {
     OrientationChange.Instance?.ShakePlayfield();
+    if (!opponent)
+      AudioController.Instance?.Play(Sfx.TorpedoImpact);
     var blast = BlastAnimationPool.Instance.GetFromPool();
     blast.transform.SetPositionAndRotation(pos, Playfield.Upright);
     SetAlpha(blast.rendererDelegate, GunManager.OpponentAlpha(opponent));

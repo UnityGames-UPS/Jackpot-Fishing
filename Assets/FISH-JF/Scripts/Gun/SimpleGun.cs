@@ -111,6 +111,7 @@ internal class SimpleGun : BaseGun
     var shot = new NormalShot(bulletId, weapon, origin, betIndex);
     PlayMuzzleFlash();
     PlayRecoil();
+    AudioController.Instance?.Play(Sfx.NormalFire);
     BulletView bullet = BulletPool.Instance.GetFromPool();
     bullet.transform.SetPositionAndRotation(muzzle.position, muzzle.rotation);
     bullet.Fire(shot, start, direction, socket.BouncesFor(weapon), socket.BulletSpeedFor(weapon));

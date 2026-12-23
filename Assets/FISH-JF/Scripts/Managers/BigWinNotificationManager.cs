@@ -140,6 +140,7 @@ internal class BigWinNotificationManager : MonoBehaviour
     ShowFish(win.fishType);
 
     float burstSeconds = PlayBurst();
+    AudioController.Instance?.Play(Sfx.BigWinNotification);
 
     if (panel != null)
       panel.gameObject.SetActive(true);

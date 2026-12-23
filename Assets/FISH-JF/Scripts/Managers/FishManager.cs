@@ -145,8 +145,10 @@ internal class FishManager : MonoBehaviour
 
   private struct RemovedFish
   {
-    internal Vector3 position;
+    // Kept in server space, so a screen rotation after the fish left doesn't move it.
+    internal Vector2 serverPosition;
     internal FishData data;
+    internal Vector3 Position => Playfield.IsReady ? Playfield.ServerToWorld(serverPosition) : Vector3.zero;
   }
 
   internal Transform AnimParent => animParent;
@@ -270,7 +272,7 @@ internal class FishManager : MonoBehaviour
     }
     if (!string.IsNullOrEmpty(fishId) && recentlyRemoved.TryGetValue(fishId, out var removed))
     {
-      position = removed.position;
+      position = removed.Position;
       data = removed.data;
       return true;
     }
@@ -399,6 +401,8 @@ internal class FishManager : MonoBehaviour
     if (TryGetFish(fishId, out var fish))
     {
       PlayStarCoinsForFish(fish, multiplier, coins);
+      if (!opponent)
+        PlayWinSound(fish.data, multiplier);
       if (!skipRainbow)
       {
         RewardEffectsManager.Instance?.PlayRainbowWin(fish, fish.data, payout, winner);
@@ -413,11 +417,15 @@ internal class FishManager : MonoBehaviour
     RemovedFish removed = default;
     bool known = !string.IsNullOrEmpty(fishId) && recentlyRemoved.TryGetValue(fishId, out removed);
     if (known)
-      PlayStarCoinsAtPosition(removed.data, removed.position, multiplier, coins);
+    {
+      PlayStarCoinsAtPosition(removed.data, removed.Position, multiplier, coins);
+      if (!opponent)
+        PlayWinSound(removed.data, multiplier);
+    }
     if (skipRainbow)
       return;
     if (known)
-      RewardEffectsManager.Instance?.PlayFishWinText(removed.position, removed.data, payout, opponent);
+      RewardEffectsManager.Instance?.PlayFishWinText(removed.Position, removed.data, payout, opponent);
     coins.SetWin(payout);
   }
 
@@ -430,6 +438,8 @@ internal class FishManager : MonoBehaviour
 
     var coins = new CoinArrivalGroup(winner);
     PlayStarCoinsAtPosition(fish.data, fish.HitMidPoint, multiplier, coins);
+    if (!coins.IsOpponent && payout > 0f)
+      PlayWinSound(fish.data, multiplier);
     // Treasure bowl: the bucket jumps out of its back (no-op for the other immortal fish).
     if (fish is ImmortalFish immortal && payout > 0f)
       immortal.PlayTreasureBucket();
@@ -474,7 +484,8 @@ internal class FishManager : MonoBehaviour
 
   // FREEZE ack, game:room_frozen or init's activeFreeze: a new freeze or an extension (same
   // startTime, later endTime). own = we clicked it; cooldownEndMs = userCooldownExpiresAt.
-  internal void BeginRoomFreeze(MLFGActiveFreeze freeze, string source, bool own, double cooldownEndMs)
+  // joined: init's activeFreeze, already running when we came in, so no freeze start sound.
+  internal void BeginRoomFreeze(MLFGActiveFreeze freeze, string source, bool own, double cooldownEndMs, bool joined = false)
   {
     if (freeze == null || freeze.startTime <= 0)
       return;
@@ -515,6 +526,8 @@ internal class FishManager : MonoBehaviour
     else
     {
       RoomFreeze.Begin(freeze.startTime, freeze.startTime, end, freeze.activatorUserId);
+      if (!joined)
+        AudioController.Instance?.Play(Sfx.FreezeStart);
       GameLog.Info(LogCategory.Fish, WithEventJson(
         $"Room frozen ({source}) by {freeze.activatorUserId}: {RoomFreeze.ServerStartMs:F0} -> {RoomFreeze.EndMs:F0} ({RoomFreeze.HeldSpanMs:F0} ms), " +
         $"now {ServerClock.NowMs:F0}, {activeFishes.Count} fish{remaining}"));
@@ -583,7 +596,7 @@ internal class FishManager : MonoBehaviour
       $"Fish {dto.id} ({dto.type}) spawned during a room freeze (spawnTime {path.SpawnTime:F0} >= freeze start {RoomFreeze.HoldMs:F0}, " +
       $"freeze ends {RoomFreeze.EndMs:F0}); the server should have held it. It won't be frozen", dto));
   }
-
+  
   // On freeze start: fish already received but queued past the freeze start (a staggered wave) are
   // held unspawned until the unfreeze, then come in with the same spacing.
   private void LogHeldQueuedFish(string source)
@@ -656,7 +669,8 @@ internal class FishManager : MonoBehaviour
     while (recentlyRemovedOrder.Count > 0 && now - recentlyRemovedOrder.Peek().time > RecentlyRemovedTtl)
       recentlyRemoved.Remove(recentlyRemovedOrder.Dequeue().id);
 
-    recentlyRemoved[id] = new RemovedFish { position = fish.HitMidPoint, data = fish.data };
+    Vector2 serverPosition = Playfield.IsReady ? Playfield.WorldToServer(fish.HitMidPoint) : Vector2.zero;
+    recentlyRemoved[id] = new RemovedFish { serverPosition = serverPosition, data = fish.data };
     recentlyRemovedOrder.Enqueue((id, now));
   }
 
@@ -785,6 +799,28 @@ internal class FishManager : MonoBehaviour
     PlayStarCoinsFromPool(pool, position, coins);
   }
 
+  // Our payout's sound: special, immortal and jackpot fish have their own, the rest follow their coin
+  // set. Effect fish play theirs at the end of the effect (EffectFish).
+  private void PlayWinSound(FishData fishData, float? multiplier)
+  {
+    if (fishData == null || fishData.fishType == FishType.Effect)
+      return;
+
+    Sfx sfx;
+    if (fishData.fishType == FishType.Special)
+      sfx = Sfx.WinSpecial;
+    else if (fishData.fishType == FishType.Immortal)
+      sfx = Sfx.WinImmortal;
+    else if (fishData.fishType == FishType.Jackpot_Fish || fishData.fishType == FishType.Jackpot_Dragon)
+      sfx = Sfx.WinJackpot;
+    else
+    {
+      StarCoinSetPool pool = ResolveStarCoinPool(fishData, multiplier, log: false);
+      sfx = pool == starCoinBigPool ? Sfx.WinBig : pool == starCoinSmallPoolB ? Sfx.WinMedium : Sfx.WinSmall;
+    }
+    AudioController.Instance?.Play(sfx);
+  }
+
   internal void PlayEffectFishStarCoins(BaseFish effectFish, int affectedCount, CoinArrivalGroup coins)
   {
     if (effectFish == null || effectFish.data == null)
@@ -812,7 +848,7 @@ internal class FishManager : MonoBehaviour
 
   // The coin set for a win, by its multiplier. Fish with several payouts (special, immortal, jackpot)
   // get the big set only for their critical rolls; the rest use the limits from the normal fish.
-  private StarCoinSetPool ResolveStarCoinPool(FishData fishData, float? multiplier)
+  private StarCoinSetPool ResolveStarCoinPool(FishData fishData, float? multiplier, bool log = true)
   {
     if (fishData == null)
       return null;
@@ -826,7 +862,7 @@ internal class FishManager : MonoBehaviour
     StarCoinSetPool pool = value >= bigFrom ? starCoinBigPool
       : value >= mediumCoinMultiplier ? starCoinSmallPoolB
       : starCoinSmallPoolA;
-    if (GameLog.IsOn(LogCategory.Fish))
+    if (log && GameLog.IsOn(LogCategory.Fish))
       GameLog.Info(LogCategory.Fish, $"Star coins {fishData.variant} {value:0.##}x -> {(pool != null ? pool.name : "no pool")}");
     return pool;
   }
@@ -876,19 +912,20 @@ internal class FishManager : MonoBehaviour
   private void PlayStarCoinsFromPool(StarCoinSetPool pool, Vector3 position, CoinArrivalGroup coins)
   {
     Action landed = coins.Track();
-    if (starCoinDelay > 0f)
+    if (starCoinDelay > 0f && Playfield.IsReady)
     {
-      StartCoroutine(PlayStarCoinsAfterDelay(pool, position, starCoinDelay, coins, landed));
+      // Held in server space: a screen rotation during the delay moves the fish's world spot.
+      StartCoroutine(PlayStarCoinsAfterDelay(pool, Playfield.WorldToServer(position), starCoinDelay, coins, landed));
       return;
     }
 
     PlayStarCoinsFromPoolImmediate(pool, position, coins, landed);
   }
 
-  private IEnumerator PlayStarCoinsAfterDelay(StarCoinSetPool pool, Vector3 position, float delay, CoinArrivalGroup coins, Action landed)
+  private IEnumerator PlayStarCoinsAfterDelay(StarCoinSetPool pool, Vector2 serverPosition, float delay, CoinArrivalGroup coins, Action landed)
   {
     yield return new WaitForSeconds(delay);
-    PlayStarCoinsFromPoolImmediate(pool, position, coins, landed);
+    PlayStarCoinsFromPoolImmediate(pool, Playfield.ServerToWorld(serverPosition), coins, landed);
   }
 
   private void PlayStarCoinsFromPoolImmediate(StarCoinSetPool pool, Vector3 position, CoinArrivalGroup coins, Action landed)
@@ -909,8 +946,8 @@ internal class FishManager : MonoBehaviour
 
     view.Play(
       position,
-      rig.starCoinFirstTarget.position,
-      rig.starCoinTarget.position,
+      rig.starCoinFirstTarget,
+      rig.starCoinTarget,
       GunManager.OpponentAlpha(coins.IsOpponent),
       GunManager.CoinSpeed(coins.IsOpponent),
       v =>

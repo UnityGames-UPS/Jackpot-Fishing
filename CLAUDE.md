@@ -58,7 +58,7 @@ Everything lives in `MainScene.unity`. Managers are MonoBehaviours with `interna
 - `GunManager`: seat rigs (`SeatRig`, cloned from `seatRigTemplate`, one per server seat), the local rig's `Guns` and `currentGun`, aiming and the fire loop, opponent joins / leaves / shots.
 - `HallSwitcherManager`: hall panel, confirm popup and loading cover around `JOIN_LEVEL`.
 - `InputManagerView`: pointer events → aim and fire, and the tap / drag rules for picking and locking fish.
-- `JSFunctCalls`: C# side of the JS bridge. `OrientationChange`: portrait / landscape layout. `AudioController`: mute. `LogSettings`: log toggles.
+- `JSFunctCalls`: C# side of the JS bridge. `OrientationChange`: portrait / landscape layout. `AudioController`: every sound, one child `AudioSource` per clip, played by `Sfx` id (`Play` one-shots always play to the end and are never stopped; owner-held `StartLoop` / `StopLoop` for our laser beam; `StartLoopCopy` gives each whirlpool, thunder shark chain and chained fish its own loop; `StopLoops(owner)` ends an owner's loops). A hall switch stops every sound (`BeginHallSwitch`), keeps the loading cover silent, and restarts the music when the cover closes (`EndHallSwitch`); only our own actions make sound, except room freeze and big win notifications. The jackpot wheel has no spin sound; `LongWinAudio` plays when a jackpot fish dies and when our wheel stops on its slot. It adds the click to every `Button` but its `silentButtons`, and mutes everything. `LogSettings`: log toggles.
 
 Plain static state: `ServerClock` (server time from `time_sync` samples), `RoomFreeze` (the frozen fish clock), `Playfield` (server space `Playfield.Width`×1080, origin top-left, y down; one server px = one local unit on the playfield rect).
 

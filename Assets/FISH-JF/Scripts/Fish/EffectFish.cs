@@ -191,6 +191,7 @@ internal class EffectFish : BaseFish
   private int rockCrabTorpedoFiredCount;
 
   // Set per kill by PlayServerKillEffect.
+  private bool ownEffect; // our kill: only ours make sound
   private readonly List<BaseFish> damagedFishes = new List<BaseFish>(); // MISS_GATE splash fish
   // Fish this effect kills, with their ids (fish are pooled). If the effect ends early (this fish
   // released mid-routine), the ones it never finished are faded out on reset, instead of staying
@@ -219,6 +220,7 @@ internal class EffectFish : BaseFish
       damagedFishes.AddRange(damaged);
     SetPendingWinAmount(winner != null ? payout : 0f);
     effectCoins = winner != null ? new CoinArrivalGroup(winner) : null;
+    ownEffect = winner != null && winner.IsLocal;
 
     switch (data.variant)
     {
@@ -262,6 +264,8 @@ internal class EffectFish : BaseFish
   internal override void ResetFish()
   {
     FinishStrandedVictims();
+    StopEffectSounds();
+    ownEffect = false;
     bubbleCrabDeathActive = false;
     bubbleCrabAwaitingTorpedoImpact = false;
     bubbleCrabTorpedoImpactReceived = false;
@@ -466,6 +470,8 @@ internal class EffectFish : BaseFish
     }
     
     StartBubbleCrabWhirlpoolImage();
+    if (ownEffect)
+      AudioController.Instance?.StartLoopCopy(Sfx.WhirlpoolLoop, this);
     float whirlpoolStartTime = Time.time;
     PlayDamageOnSurvivors();
     if (bubbleCrabShakeRoutine != null)
@@ -500,6 +506,7 @@ internal class EffectFish : BaseFish
     if (hold > 0f)
       yield return new WaitForSeconds(hold);
 
+    StopEffectSounds();
     // Coins first, so the win (played by the coin blast) waits for them.
     if (effectCoins != null)
       FishManager.Instance?.PlayEffectFishStarCoins(this, validTargets.Count, effectCoins);
@@ -638,12 +645,16 @@ internal class EffectFish : BaseFish
         OnRockCrabTorpedoHit(pos);
     });
     PlayRockCrabLaunchBlast(launchPos);
+    if (ownEffect)
+      AudioController.Instance?.Play(Sfx.CrabTorpedoLaunch);
   }
 
   private void OnRockCrabTorpedoHit(Vector3 impactPosition)
   {
     if (rockCrabPendingTorpedos > 0)
       rockCrabPendingTorpedos--;
+    if (ownEffect)
+      AudioController.Instance?.Play(Sfx.TorpedoImpact);
 
     if (effectCoins != null)
       FishManager.Instance?.PlayRockCrabTorpedoStarCoins(impactPosition, effectCoins);
@@ -1050,6 +1061,7 @@ internal class EffectFish : BaseFish
     if (validTargets.Count > 0)
       yield return StartCoroutine(ChainLightningRoutine(validTargets));
 
+    StopEffectSounds();
     if (!blueFishCoinBlastPlayed)
     {
       if (effectCoins != null)
@@ -1084,6 +1096,9 @@ internal class EffectFish : BaseFish
     float chainTime = targets.Count * chainStepDuration;
     blueFishMoveArrivalTime = Time.time + blueFishAttractDuration + chainTime + blueFishChainExtraDelayBuffer;
 
+    // A copy, so it plays over our own laser's hum instead of sharing it.
+    if (ownEffect)
+      AudioController.Instance?.StartLoopCopy(Sfx.LaserLoop, this);
     BaseFish source = this;
     for (int i = 0; i < targets.Count; i++)
     {
@@ -1094,6 +1109,8 @@ internal class EffectFish : BaseFish
         continue;
 
       SpawnElectricBall(target);
+      if (ownEffect)
+        AudioController.Instance?.StartLoopCopy(Sfx.ElectricLoop, this);
       yield return StartCoroutine(PlayElectricLinkRoutine(source, target));
       StartMovingAffectedFish(source);
 
@@ -1458,6 +1475,7 @@ internal class EffectFish : BaseFish
 
     blueFishFinishTriggered = true;
     blueFishCoinBlastPlayed = true;
+    StopEffectSounds();
 
     foreach (var pair in blueFishMoveRoutines)
     {
@@ -1578,11 +1596,26 @@ internal class EffectFish : BaseFish
 
     float amount = pendingWinAmount;
     pendingWinAmount = 0f;
+    if (ownEffect)
+      PlayEffectWinSound();
     RewardEffectsManager.Instance?.PlayRainbowWin(this, this.data, amount, effectCoins.Rig);
     RewardEffectsManager.Instance?.PlayFishWinText(HitMidPoint, data, amount, effectCoins.IsOpponent);
     // Gun text once every coin set this effect launched has landed (torpedo impacts included).
     effectCoins.SetWin(amount);
   }
+
+  private void PlayEffectWinSound()
+  {
+    switch (data?.variant)
+    {
+      case RockCrabVariant: AudioController.Instance?.Play(Sfx.CrabWin); break;
+      case BubbleCrabVariant: AudioController.Instance?.Play(Sfx.WhirlpoolWin); break;
+      case BlueFishVariant: AudioController.Instance?.Play(Sfx.ElectricWin); break;
+    }
+  }
+
+  // The whirlpool or chain loops this fish holds.
+  private void StopEffectSounds() => AudioController.Instance?.StopLoops(this);
 
   private void StartBubbleCrabWhirlpoolImage()
   {

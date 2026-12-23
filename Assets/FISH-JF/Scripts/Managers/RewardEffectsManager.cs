@@ -45,6 +45,7 @@ internal class RewardEffectsManager : MonoBehaviour
     var popup = RefundTextPool.Instance.GetFromPool();
     if (popup != null)
       popup.Play(anchor.position + Jitter(), amount);
+    AudioController.Instance?.Play(Sfx.Refund);
   }
 
   // Win text where a fish died, at a random spot within fishWinTextRange, sized per fish.
@@ -80,6 +81,8 @@ internal class RewardEffectsManager : MonoBehaviour
     var popup = GetWinPopup(amount);
     if (popup != null)
       popup.PlayAtGun(anchor.position + Jitter(), amount, gunWinTextSize, GunManager.OpponentAlpha(!rig.IsLocal));
+    if (rig.IsLocal)
+      AudioController.Instance?.Play(Sfx.CoinLand);
   }
 
   internal void RunAfterRealtime(float seconds, System.Action action) => StartCoroutine(RunAfterRealtimeRoutine(seconds, action));

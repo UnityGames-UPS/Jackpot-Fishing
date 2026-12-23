@@ -457,6 +457,7 @@ internal class JackpotWheelManager : MonoBehaviour
     StopOn(slot, () => stopped = true);
     while (!stopped)
       yield return null;
+    AudioController.Instance?.Play(Sfx.WinJackpot);
 
     // 6. The winning slot pulses, then the wheel shrinks away.
     if (slot >= 0)

@@ -139,6 +139,7 @@ internal class FishTideManager : MonoBehaviour
     waveSpine.Skeleton.SetToSetupPose();
     waveSpine.AnimationState.SetAnimation(0, animation, false);
     waveSpine.Update(0f); // first frame now, so the setup pose doesn't flash
+    AudioController.Instance?.Play(Sfx.FishTideWave);
     float seconds = animation.Duration / Mathf.Max(0.01f, waveSpine.timeScale);
     GameLog.Info(LogCategory.UI, $"Fish tide wave ({seconds:F1}s)");
     waveRoutine = StartCoroutine(StopWaveAfter(seconds));

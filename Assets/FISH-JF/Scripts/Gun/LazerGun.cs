@@ -57,6 +57,8 @@ internal class LazerGun : BaseGun
   private string lockedVariant;
   private int pendingShots;
   private bool remote; // drawing an opponent's beam
+  private bool beamSoundOn; // our beam's loop is held, until the beam stops
+  private string startSoundFishId; // fish the start sound last played for (fish are pooled: by id)
   private float remoteBeamUntil;
   private float remoteKillHoldUntil; // > 0: the beam is held on a fish the opponent's tick killed
   private Vector3 remoteKillPoint;
@@ -240,6 +242,12 @@ internal class LazerGun : BaseGun
   {
     EndStream();
     laserActive = false;
+    startSoundFishId = null; // a beam that comes back starts with its sound again
+    if (beamSoundOn)
+    {
+      beamSoundOn = false;
+      AudioController.Instance?.StopLoop(Sfx.LaserLoop, this);
+    }
 
     ToggleLaserImpact(false);
 
@@ -447,8 +455,27 @@ internal class LazerGun : BaseGun
       lockedFishRect = LockedFish.Rect;
     }
 
+    // Outside the branch above: moving on to the next fish of the locked kind sets LockedFish first.
+    if (!remote)
+      PlayBeamSounds(fish);
+
     UpdateLaserImpactScale();
     ApplyAlpha(GunManager.OpponentAlpha(remote));
+  }
+
+  // The start sound on every new fish, the loop from the first one until the beam stops.
+  private void PlayBeamSounds(BaseFish fish)
+  {
+    if (fish.Id != startSoundFishId)
+    {
+      startSoundFishId = fish.Id;
+      AudioController.Instance?.Play(Sfx.LaserStart);
+    }
+    if (!beamSoundOn)
+    {
+      beamSoundOn = true;
+      AudioController.Instance?.StartLoop(Sfx.LaserLoop, this);
+    }
   }
 
   // Our beam draws over every opponent's, whichever seat used its laser first. The impact stays over its beam.

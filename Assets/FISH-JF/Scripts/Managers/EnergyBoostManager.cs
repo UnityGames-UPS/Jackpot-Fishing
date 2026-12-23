@@ -340,6 +340,8 @@ internal class EnergyBoostManager : MonoBehaviour
   internal void PlayDischarge(List<EnergyBoostKill> kills, string opponentId = null)
   {
     float duration = StartBlast();
+    if (opponentId == null)
+      AudioController.Instance?.Play(Sfx.CannonDischarge);
     float now = Time.unscaledTime;
     if (kills != null)
     {

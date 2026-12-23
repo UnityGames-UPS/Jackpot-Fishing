@@ -88,7 +88,7 @@ internal partial class SocketIOManager
       double cooldown = roomIdPending ? 0 : FreezeManager.Instance.RememberedCooldown(RoomId);
       bool ownFreeze = !roomIdPending && (cooldown > 0 || IsOwnUser(activeFreeze?.activatorUserId));
       if (activeFreeze != null)
-        FishManager.Instance.BeginRoomFreeze(activeFreeze, source, ownFreeze, cooldown);
+        FishManager.Instance.BeginRoomFreeze(activeFreeze, source, ownFreeze, cooldown, joined: true);
       else if (cooldown > 0)
         FreezeManager.Instance.StartOwnCooldown(cooldown);
       if (activeFish != null)
@@ -107,6 +107,7 @@ internal partial class SocketIOManager
     IsInitialized = true;
     isLoaded = true;
     HallSwitcherManager.Instance?.OnInit(init.currentHall, init.halls, init.gameData?.levels);
+    AudioController.Instance?.RestartBackground();
 
     blocker.SetActive(false);
 #if UNITY_WEBGL && !UNITY_EDITOR

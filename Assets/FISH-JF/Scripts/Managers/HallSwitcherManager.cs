@@ -373,6 +373,7 @@ internal class HallSwitcherManager : MonoBehaviour
     switchInitReceived = false;
 
     GunManager.Instance?.StopForHallSwitch();
+    AudioController.Instance?.BeginHallSwitch(); // after the guns, so their gun switch sound is cut too
     SetLoadingVisible(true);
 
     switchMinTween?.Kill();
@@ -419,6 +420,7 @@ internal class HallSwitcherManager : MonoBehaviour
     else GameLog.Error(LogCategory.Socket, message);
 
     SetLoadingVisible(false);
+    AudioController.Instance?.EndHallSwitch();
     Open();
   }
 

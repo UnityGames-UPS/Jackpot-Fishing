@@ -243,6 +243,7 @@ internal class TorpedoGun : BaseGun
 
     PlayMuzzleFlash();
     PlayRecoil();
+    AudioController.Instance?.Play(Sfx.TorpedoLaunch);
 
     BaseFish fish = CurrentTarget;
     string bulletId = "torpedo_" + Guid.NewGuid().ToString("N").Substring(0, 12);
