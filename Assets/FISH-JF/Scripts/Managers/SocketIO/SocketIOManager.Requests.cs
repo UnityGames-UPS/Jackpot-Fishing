@@ -303,8 +303,8 @@ internal partial class SocketIOManager
       GameLog.Warn(LogCategory.Socket, WithJson($"Not connected, dropping {type}", json));
       return false;
     }
-    // Nothing more goes to the room we're leaving; the switch itself and exiting still go out.
-    if (IsSwitchingRoom && type != MLFGRequestTypes.JoinLevel && type != MLFGRequestTypes.Home)
+    // Nothing more goes to the room we're leaving; only the switch itself goes out.
+    if (IsSwitchingRoom && type != MLFGRequestTypes.JoinLevel)
     {
       GameLog.Info(LogCategory.Socket, WithJson($"Hall switch in progress, dropping {type}", json));
       return false;

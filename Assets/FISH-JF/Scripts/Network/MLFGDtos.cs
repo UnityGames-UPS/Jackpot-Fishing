@@ -48,7 +48,6 @@ internal static class MLFGRequestTypes
 {
   internal const string Fire = "FIRE";
   internal const string Shoot = "SHOOT";
-  internal const string Home = "HOME";
   internal const string LaserStop = "LASER_STOP";
   internal const string JoinLevel = "JOIN_LEVEL";
   internal const string Freeze = "FREEZE";
@@ -600,12 +599,6 @@ public class LaserStopPayload
   public string targetFishId;
   [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
   public string targetFishType; // server fish type (FishData.variant) of targetFishId
-}
-
-[Serializable]
-public class HomePayload
-{
-  public string roomId;
 }
 
 [Serializable]

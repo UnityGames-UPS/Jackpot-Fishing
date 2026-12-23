@@ -1,6 +1,5 @@
 using System.Collections;
 using UnityEngine;
-using System;
 using Newtonsoft.Json.Linq;
 
 // time_sync clock and heartbeat (3 missed pongs: reconnect popup, 15: disconnect), and the
@@ -94,9 +93,8 @@ internal partial class SocketIOManager
 
         if (missedPongs >= MaxMissedPongs)
         {
-          GameLog.Error(LogCategory.Socket, $"❌ Unable to connect to server — {MaxMissedPongs} consecutive pongs missed.");
-          IsInitialized = false;
-          UIManager.Instance.ShowDisconnectedPopup();
+          pingRoutine = null; // EndSession stops it; this is the routine itself
+          EndSession($"❌ {MaxMissedPongs} consecutive pongs missed");
           yield break;
         }
       }
@@ -155,20 +153,8 @@ internal partial class SocketIOManager
 
   private void CloseForBackgroundTimeout()
   {
-    if (!focusTimeoutEnabled || isExiting || isBeingDestroyed)
-      return;
-
-    GameLog.Warn(LogCategory.Lifecycle, "Background timeout — closing connection");
-    IsInitialized = false;
-    ResetPingRoutine();
-
-    if (mainSocketManager != null)
-    {
-      try { mainSocketManager.Close(); }
-      catch (Exception e) { GameLog.Warn(LogCategory.Lifecycle, $"Focus close error: {e.Message}"); }
-    }
-
-    UIManager.Instance?.ShowDisconnectedPopup();
+    if (focusTimeoutEnabled)
+      EndSession($"In the background for over {maxBackgroundTime:F0} s");
   }
   #endregion
 }

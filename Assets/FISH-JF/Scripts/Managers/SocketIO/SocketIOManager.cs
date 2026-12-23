@@ -16,6 +16,9 @@ using DG.Tweening;
 // (the JS bridge calls ReceiveAuthToken on it).
 internal partial class SocketIOManager : MonoBehaviour
 {
+  private const float AuthTokenTimeout = 15f; // seconds to wait for the host's token (WebGL)
+  private const float InitTimeout = 15f; // seconds from connecting to the first game:init
+
   internal static SocketIOManager Instance;
   [Tooltip("Full-screen cover that blocks taps while connecting.")]
   [SerializeField] private GameObject blocker;
@@ -61,6 +64,8 @@ internal partial class SocketIOManager : MonoBehaviour
   private string gameNamespace = "playground-multiplayer";
   private string myAuth = null;
   internal bool isLoaded = false;
+  private bool enterSent; // OnEnter goes to the host once, to drop its loader
+  private bool sessionEnded; // EndSession ran: the socket is closed for good
   private bool isExiting = false;
   private bool isBeingDestroyed = false;
 
@@ -173,8 +178,16 @@ internal partial class SocketIOManager : MonoBehaviour
 
   private IEnumerator WaitForAuthToken(SocketOptions options)
   {
+    float deadline = Time.realtimeSinceStartup + AuthTokenTimeout;
     while (myAuth == null || socketURI == null)
+    {
+      if (Time.realtimeSinceStartup >= deadline)
+      {
+        EndSession($"No auth token from the host in {AuthTokenTimeout:F0} s");
+        yield break;
+      }
       yield return null;
+    }
 
     options.Auth = (manager, socket) => new { token = myAuth };
     SetupGameSocketManager(options);
@@ -322,14 +335,57 @@ internal partial class SocketIOManager : MonoBehaviour
     missedPongs = 0;
     ServerClock.Reset();
     SendPing();
+    if (!isLoaded)
+      StartCoroutine(WaitForInit());
+  }
+
+  private IEnumerator WaitForInit()
+  {
+    yield return new WaitForSecondsRealtime(InitTimeout);
+    if (!isLoaded)
+      EndSession($"No game:init in {InitTimeout:F0} s after connecting");
+  }
+
+  // Ends the session for good (no auto-reconnect): socket closed, heartbeat stopped, guns held
+  // (CanShoot needs the socket), and the disconnected popup up; its button leaves the game.
+  // Fish already on screen swim out on their paths.
+  internal void EndSession(string reason)
+  {
+    if (sessionEnded || isExiting || isBeingDestroyed)
+      return;
+    sessionEnded = true;
+
+    GameLog.Error(LogCategory.Socket, "Session ended: " + reason);
+    IsInitialized = false;
+    ResetPingRoutine();
+    blocker.SetActive(false); // the popup's leave button must take taps
+    SendEnter(); // before init, the host's loader would cover the popup
+
+    // Cleared first: closing raises our own Disconnect handler, which lands back here.
+    SocketManager manager = mainSocketManager;
+    mainSocketManager = null;
+    if (manager != null)
+    {
+      try { manager.Close(); }
+      catch (Exception e) { GameLog.Warn(LogCategory.Socket, $"Close error: {e.Message}"); }
+    }
+
+    UIManager.Instance?.ShowDisconnectedPopup();
+  }
+
+  private void SendEnter()
+  {
+    if (enterSent)
+      return;
+    enterSent = true;
+#if UNITY_WEBGL && !UNITY_EDITOR
+    jsManager.SendCustomMessage("OnEnter");
+#endif
   }
 
   private void OnDisconnected()
   {
-    GameLog.Warn(LogCategory.Socket, "⚠️ Disconnected from server.");
-    IsInitialized = false;
-    UIManager.Instance.ShowDisconnectedPopup();
-    ResetPingRoutine();
+    EndSession("⚠️ Disconnected from server");
   }
 
   private void OnError(Error err)
@@ -376,11 +432,6 @@ internal partial class SocketIOManager : MonoBehaviour
     isExiting = true;
     blocker.SetActive(true);
     ResetPingRoutine();
-
-    if (IsConnected && !string.IsNullOrEmpty(RoomId))
-      SendRequest(MLFGRequestTypes.Home, new HomePayload { roomId = RoomId }, _ => { });
-
-    yield return new WaitForSecondsRealtime(0.2f);
 
     mainSocketManager?.Close();
     mainSocketManager = null;

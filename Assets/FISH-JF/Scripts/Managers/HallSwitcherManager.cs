@@ -418,11 +418,16 @@ internal class HallSwitcherManager : MonoBehaviour
     switchMinTween?.Kill();
     switchTimeoutTween?.Kill();
 
-    if (ok) GameLog.Info(LogCategory.Socket, message);
-    else GameLog.Error(LogCategory.Socket, message);
-
     SetLoadingVisible(false);
     AudioController.Instance?.EndHallSwitch();
+    if (!ok)
+    {
+      // Neither room is certain now (the server may have moved us), so the session ends.
+      SocketIOManager.Instance?.EndSession(message);
+      return;
+    }
+
+    GameLog.Info(LogCategory.Socket, message);
     Open();
   }
 
