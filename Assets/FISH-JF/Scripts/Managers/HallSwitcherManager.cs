@@ -384,7 +384,9 @@ internal class HallSwitcherManager : MonoBehaviour
     });
 
     switchTimeoutTween?.Kill();
-    switchTimeoutTween = DOVirtual.DelayedCall(switchTimeout, () =>
+    // Never before the JOIN_LEVEL ack times out: until then every other request is still held.
+    float timeout = Mathf.Max(switchTimeout, SocketIOManager.JoinLevelAckTimeout + 1f);
+    switchTimeoutTween = DOVirtual.DelayedCall(timeout, () =>
     {
       if (isSwitching)
         EndSwitch($"Hall switch to '{hall}' timed out (ack {switchAcked}, init {switchInitReceived})", false);

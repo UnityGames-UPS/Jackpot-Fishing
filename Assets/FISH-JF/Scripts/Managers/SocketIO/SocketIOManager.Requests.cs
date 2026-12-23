@@ -13,6 +13,8 @@ internal partial class SocketIOManager
   // (1.5, 3, 6, 12 s) and resets once a request is answered again.
   private const float RequestLimitBackoff = 1.5f;
   private const float MaxRequestLimitBackoff = 12f;
+  // A room move can take the server longer than an ordinary request.
+  internal const float JoinLevelAckTimeout = 10f;
   private int requestLimitStrikes;
   private float shotsPausedUntil;
 
@@ -197,7 +199,7 @@ internal partial class SocketIOManager
       }
 
       HandleJoinLevelAck(ack["payload"] as JObject ?? ack, ack.ToString(Formatting.None), "callback");
-    });
+    }, JoinLevelAckTimeout);
 
     if (!sent)
       SettleJoinLevel(false);
@@ -291,8 +293,10 @@ internal partial class SocketIOManager
   }
 
   // Every request carries an ack callback: the server always calls it.
-  private bool SendRequest<T>(string type, T payload, Action<JObject> onAck)
+  // ackTimeout: seconds to wait for the ack; 0 = requestAckTimeout.
+  private bool SendRequest<T>(string type, T payload, Action<JObject> onAck, float ackTimeout = 0f)
   {
+    float timeout = ackTimeout > 0f ? ackTimeout : requestAckTimeout;
     string json = JsonConvert.SerializeObject(new MLFGRequest<T> { type = type, payload = payload });
     if (!IsConnected)
     {
@@ -324,7 +328,7 @@ internal partial class SocketIOManager
           GameLog.Error(LogCategory.Socket, $"{type} rejected: {RejectionMessage(ack)}\nAck: {RawJson(token)}\nSent: {json}");
         onAck(ack);
       })
-      .Timeout(TimeSpan.FromSeconds(requestAckTimeout), _ =>
+      .Timeout(TimeSpan.FromSeconds(timeout), _ =>
       {
         if (acked) return;
         GameLog.Warn(LogCategory.Socket, WithJson($"{type} ack timed out", json));

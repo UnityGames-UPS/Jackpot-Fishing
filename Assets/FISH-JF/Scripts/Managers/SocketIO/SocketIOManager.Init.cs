@@ -105,13 +105,15 @@ internal partial class SocketIOManager
       json));
 
     IsInitialized = true;
+    bool firstInit = !isLoaded;
     isLoaded = true;
     HallSwitcherManager.Instance?.OnInit(init.currentHall, init.halls, init.gameData?.levels);
     AudioController.Instance?.RestartBackground();
 
     blocker.SetActive(false);
 #if UNITY_WEBGL && !UNITY_EDITOR
-    jsManager.SendCustomMessage("OnEnter");
+    if (firstInit) // the host only needs it once, to drop its loader
+      jsManager.SendCustomMessage("OnEnter");
 #endif
   }
 

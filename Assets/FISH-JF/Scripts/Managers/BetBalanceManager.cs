@@ -29,7 +29,7 @@ internal class BetBalanceManager : MonoBehaviour
   internal double Balance => serverBalance;
 
   private double serverBalance;
-  private float shownBalance; // what the balance text shows (rolls to serverBalance)
+  private double shownBalance; // what the balance text shows (rolls to serverBalance)
   private Tween balanceRollTween;
 
   private void Awake()
@@ -135,7 +135,7 @@ internal class BetBalanceManager : MonoBehaviour
   {
     GameLog.Info(LogCategory.Balance, $"Server balance {balance:N2}");
     serverBalance = balance;
-    RollBalanceText((float)serverBalance);
+    RollBalanceText(serverBalance);
   }
 
   // balance:sync: an outside correction, so snap (no roll) and re-check the fire gate.
@@ -191,21 +191,23 @@ internal class BetBalanceManager : MonoBehaviour
     UIManager.Instance?.ShowLowBalancePopup();
   }
 
-  private void RollBalanceText(float target)
+  // Rolled as a 0-1 blend of doubles: a float balance loses its cents above about a million.
+  private void RollBalanceText(double target)
   {
-    if (Mathf.Approximately(shownBalance, target))
+    if (shownBalance == target)
       return;
     balanceRollTween?.Kill();
-    balanceRollTween = DOTween.To(() => shownBalance, SetBalanceText, target, BalanceRollSeconds);
+    double from = shownBalance;
+    balanceRollTween = DOVirtual.Float(0f, 1f, BalanceRollSeconds, t => SetBalanceText(t >= 1f ? target : from + (target - from) * t));
   }
 
   private void SnapBalanceText()
   {
     balanceRollTween?.Kill();
-    SetBalanceText((float)serverBalance);
+    SetBalanceText(serverBalance);
   }
 
-  private void SetBalanceText(float value)
+  private void SetBalanceText(double value)
   {
     shownBalance = value;
     if (balanceText) balanceText.text = value.ToString("N2");

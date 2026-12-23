@@ -112,13 +112,15 @@ internal partial class SocketIOManager
 
   // Driven only by the JS visibility bridge (UIManager.OnFocusChanged), never OnApplicationFocus.
   // Does nothing while focusTimeoutEnabled is off (dev builds); prod builds must have it on.
+  // A hidden tab runs no frames, so the coroutine only covers a visible but blurred page; a
+  // hidden one is caught when it comes back. Real time, since Time.time stops while hidden.
   internal void HandleFocusChange(bool focus)
   {
     hasFocus = focus;
 
     if (!focus)
     {
-      focusLostTime = Time.time;
+      focusLostTime = Time.realtimeSinceStartup;
       if (focusTimeoutEnabled && focusCheckRoutine == null && !isExiting && !isBeingDestroyed)
         focusCheckRoutine = StartCoroutine(FocusTimeoutCheck());
     }
@@ -128,6 +130,8 @@ internal partial class SocketIOManager
       {
         StopCoroutine(focusCheckRoutine);
         focusCheckRoutine = null;
+        if (Time.realtimeSinceStartup - focusLostTime >= maxBackgroundTime)
+          CloseForBackgroundTimeout();
       }
     }
   }
@@ -136,20 +140,10 @@ internal partial class SocketIOManager
   {
     while (focusTimeoutEnabled && !hasFocus && !isExiting && !isBeingDestroyed)
     {
-      if (Time.time - focusLostTime >= maxBackgroundTime)
+      if (Time.realtimeSinceStartup - focusLostTime >= maxBackgroundTime)
       {
-        GameLog.Warn(LogCategory.Lifecycle, "Background timeout — closing connection");
-        IsInitialized = false;
-        ResetPingRoutine();
-
-        if (mainSocketManager != null)
-        {
-          try { mainSocketManager.Close(); }
-          catch (Exception e) { GameLog.Warn(LogCategory.Lifecycle, $"Focus close error: {e.Message}"); }
-        }
-
-        UIManager.Instance?.ShowDisconnectedPopup();
         focusCheckRoutine = null;
+        CloseForBackgroundTimeout();
         yield break;
       }
 
@@ -157,6 +151,24 @@ internal partial class SocketIOManager
     }
 
     focusCheckRoutine = null;
+  }
+
+  private void CloseForBackgroundTimeout()
+  {
+    if (!focusTimeoutEnabled || isExiting || isBeingDestroyed)
+      return;
+
+    GameLog.Warn(LogCategory.Lifecycle, "Background timeout — closing connection");
+    IsInitialized = false;
+    ResetPingRoutine();
+
+    if (mainSocketManager != null)
+    {
+      try { mainSocketManager.Close(); }
+      catch (Exception e) { GameLog.Warn(LogCategory.Lifecycle, $"Focus close error: {e.Message}"); }
+    }
+
+    UIManager.Instance?.ShowDisconnectedPopup();
   }
   #endregion
 }
